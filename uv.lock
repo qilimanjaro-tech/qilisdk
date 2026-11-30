@@ -3543,7 +3543,7 @@ docs = [
     { name = "sphinx-design", specifier = ">=0.7.0" },
     { name = "sphinx-intl" },
     { name = "sphinx-mdinclude", specifier = ">=0.6.2" },
-    { name = "sphinx-multiversion", git = "https://github.com/sphinx-contrib/multiversion?branch=main" },
+    { name = "sphinx-multiversion", git = "https://github.com/sphinx-contrib/multiversion?rev=cd4c0db66473f04d7e037188f5f13444574b4b0e" },
     { name = "sphinx-tabs", specifier = ">=3.5.0" },
     { name = "sphinxawesome-theme", specifier = "==6.0.6" },
 ]
@@ -4197,7 +4197,7 @@ wheels = [
 [[package]]
 name = "sphinx-multiversion"
 version = "0.2.5"
-source = { git = "https://github.com/sphinx-contrib/multiversion?branch=main#cd4c0db66473f04d7e037188f5f13444574b4b0e" }
+source = { git = "https://github.com/sphinx-contrib/multiversion?rev=cd4c0db66473f04d7e037188f5f13444574b4b0e#cd4c0db66473f04d7e037188f5f13444574b4b0e" }
 dependencies = [
     { name = "sphinx" },
 ]
