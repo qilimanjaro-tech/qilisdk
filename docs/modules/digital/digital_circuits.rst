@@ -66,6 +66,54 @@ You can also initialize a random circuit with a specified number of gates using 
     )
     circuit.draw()
 
+.. _classical_registers:
+
+Classical Registers
+^^^^^^^^^^^^^^^^^^^
+
+A circuit can also hold a register of classical bits, set with the ``nbits`` argument. A measurement stores its outcomes in
+that register when it is given the bits to store them ``onto``, one bit per measured qubit:
+
+.. code-block:: python
+
+    from qilisdk.backends import QiliSim
+    from qilisdk.digital import CNOT, Circuit, H, M, X
+    from qilisdk.functionals import DigitalPropagation
+    from qilisdk.readout import Readout
+
+    # Three qubits and a register of two classical bits
+    circuit = Circuit(nqubits=3, nbits=2)
+    circuit.add([H(0), CNOT(0, 1), X(2)])
+
+    # Measure qubits 0 and 1 as usual, and store the outcome of qubit 2 in bit 0
+    circuit.add(M(0, 1))
+    circuit.add(M(2, onto=0))
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'001|10': 505, '111|10': 495}
+
+Once a measurement stores into the register, every sample shows the measured qubits, a ``|`` separator and then the
+classical bits, starting from bit 0. A qubit measured onto a bit still appears in the qubit part of the sample, and a bit
+that no measurement writes to reads ``0``. Circuits that never measure onto a bit return their samples exactly as before,
+even if they declare a register.
+
+Measuring several qubits at once takes one bit per qubit, in the same order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0
+in bit 1 and qubit 2 in bit 0. A bit outside the register raises a :class:`~qilisdk.digital.exceptions.BitOutOfRangeError`.
+
+.. note::
+
+    Measurements onto classical bits are currently only supported at the end of the circuit, after every other gate.
+    Executing a circuit with a measurement onto a bit followed by further gates raises a ``NotImplementedError``.
+
+When drawn, each classical bit gets its own double-lined wire below the qubits, and every measurement onto a bit gets its
+own column with an arrow down to that bit.
+
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^
 

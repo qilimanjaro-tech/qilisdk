@@ -137,7 +137,7 @@ class FuseSingleQubitGatesPass(CircuitTranspilerPass):
         while pending:
             flush_pending_qubit(next(iter(pending)))
 
-        output_circuit = Circuit(circuit.nqubits)
+        output_circuit = Circuit(circuit.nqubits, circuit.nbits)
         for gate in output_gates:
             output_circuit.add(gate)
 

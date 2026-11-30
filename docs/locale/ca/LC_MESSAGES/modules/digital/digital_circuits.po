@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 11:41+0200\n"
+"POT-Creation-Date: 2026-11-30 18:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -65,6 +65,75 @@ msgstr ""
 "També podeu inicialitzar un circuit aleatori amb un nombre especificat de"
 " portes utilitzant el mètode "
 ":meth:`~qilisdk.digital.circuit.Circuit.random`:"
+
+#: ../../modules/digital/digital_circuits.rst:72
+msgid "Classical Registers"
+msgstr "Registres clàssics"
+
+#: ../../modules/digital/digital_circuits.rst:74
+msgid ""
+"A circuit can also hold a register of classical bits, set with the "
+"``nbits`` argument. A measurement stores its outcomes in that register "
+"when it is given the bits to store them ``onto``, one bit per measured "
+"qubit:"
+msgstr ""
+"Un circuit també pot contenir un registre de bits clàssics, definit amb "
+"l'argument ``nbits``. Una mesura desa els seus resultats en aquest "
+"registre quan se li indiquen els bits on desar-los amb ``onto``, un bit "
+"per cada qubit mesurat:"
+
+#: ../../modules/digital/digital_circuits.rst:146
+msgid "**Output**"
+msgstr "**Sortida**"
+
+#: ../../modules/digital/digital_circuits.rst:101
+msgid ""
+"Once a measurement stores into the register, every sample shows the "
+"measured qubits, a ``|`` separator and then the classical bits, starting "
+"from bit 0. A qubit measured onto a bit still appears in the qubit part "
+"of the sample, and a bit that no measurement writes to reads ``0``. "
+"Circuits that never measure onto a bit return their samples exactly as "
+"before, even if they declare a register."
+msgstr ""
+"Quan una mesura desa resultats al registre, cada mostra indica els qubits"
+" mesurats, un separador ``|`` i a continuació els bits clàssics, "
+"començant pel bit 0. Un qubit mesurat en un bit continua apareixent a la "
+"part de qubits de la mostra, i un bit on no escriu cap mesura val ``0``. "
+"Els circuits que mai no mesuren en un bit retornen les mostres exactament"
+" igual que abans, encara que declarin un registre."
+
+#: ../../modules/digital/digital_circuits.rst:106
+msgid ""
+"Measuring several qubits at once takes one bit per qubit, in the same "
+"order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0 in bit 1 and qubit 2 in"
+" bit 0. A bit outside the register raises a "
+":class:`~qilisdk.digital.exceptions.BitOutOfRangeError`."
+msgstr ""
+"En mesurar diversos qubits alhora s'indica un bit per qubit, en el mateix"
+" ordre, de manera que ``M(0, 2, onto=[1, 0])`` desa el qubit 0 al bit 1 i"
+" el qubit 2 al bit 0. Un bit fora del registre llança un "
+":class:`~qilisdk.digital.exceptions.BitOutOfRangeError`."
+
+#: ../../modules/digital/digital_circuits.rst:111
+msgid ""
+"Measurements onto classical bits are currently only supported at the end "
+"of the circuit, after every other gate. Executing a circuit with a "
+"measurement onto a bit followed by further gates raises a "
+"``NotImplementedError``."
+msgstr ""
+"De moment, les mesures en bits clàssics només s'admeten al final del "
+"circuit, després de totes les altres portes. Executar un circuit amb una "
+"mesura en un bit seguida de més portes llança un ``NotImplementedError``."
+
+#: ../../modules/digital/digital_circuits.rst:114
+msgid ""
+"When drawn, each classical bit gets its own double-lined wire below the "
+"qubits, and every measurement onto a bit gets its own column with an "
+"arrow down to that bit."
+msgstr ""
+"En dibuixar-lo, cada bit clàssic té el seu propi cable de línia doble "
+"sota els qubits, i cada mesura en un bit ocupa la seva pròpia columna, "
+"amb una fletxa que baixa fins a aquest bit."
 
 #: ../../modules/digital/digital_circuits.rst:70
 msgid "Parameterized Circuits"
@@ -130,10 +199,6 @@ msgstr ""
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle` personalitzat, "
 "que limita l'estil a la crida específica sense modificar la configuració "
 "global de Matplotlib."
-
-#: ../../modules/digital/digital_circuits.rst:146
-msgid "**Output**"
-msgstr "**Sortida**"
 
 #: ../../modules/digital/digital_circuits.rst:148
 msgid "Example digital circuit rendered with Circuit.draw"

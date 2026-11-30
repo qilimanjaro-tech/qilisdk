@@ -27,7 +27,7 @@ from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
 from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, M, S, X, Y
 from qilisdk.digital.circuit import _apply_gate_left
-from qilisdk.digital.exceptions import GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
+from qilisdk.digital.exceptions import BitOutOfRangeError, GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
 from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
 
 
@@ -980,3 +980,66 @@ def test_gate_minus_analog_hamiltonian_raises_helpful_error():
     hamiltonian = analog_Y(0)
     with pytest.raises(NotAGateError, match="did you mean to import X, Y, Z or I from qilisdk"):
         _ = gate - hamiltonian
+
+
+def test_circuit_has_no_classical_bits_by_default():
+    assert Circuit(2).nbits == 0
+
+
+def test_circuit_classical_bits():
+    circuit = Circuit(2, nbits=3)
+    circuit.add(M(0, 1, onto=[2, 0]))
+    circuit.insert(M(1, onto=1), index=0)
+    assert circuit.nbits == 3
+    assert circuit.gates == [M(1, onto=1), M(0, 1, onto=[2, 0])]
+    assert repr(circuit) == "Circuit(nqubits=2, nbits=3, gates=[M(1, onto=1), M(0, 1, onto=[2, 0])])"
+
+
+def test_circuit_rejects_negative_classical_bits():
+    with pytest.raises(ValueError, match="can't be negative"):
+        Circuit(2, nbits=-1)
+
+
+@pytest.mark.parametrize("bit", [-1, 1])
+def test_circuit_rejects_measurement_into_missing_bit(bit):
+    circuit = Circuit(2, nbits=1)
+    measurement = M(0, onto=bit)
+    with pytest.raises(BitOutOfRangeError):
+        circuit.add(measurement)
+    with pytest.raises(BitOutOfRangeError):
+        circuit.insert(measurement, index=0)
+
+
+def test_circuit_without_register_rejects_measurement_into_bit():
+    circuit = Circuit(1)
+    measurement = M(0, onto=0)
+    with pytest.raises(BitOutOfRangeError):
+        circuit.add(measurement)
+
+
+def test_circuit_equality_and_hash_include_classical_bits():
+    assert Circuit(2, nbits=1) == Circuit(2, nbits=1)
+    assert hash(Circuit(2, nbits=1)) == hash(Circuit(2, nbits=1))
+    assert Circuit(2, nbits=1) != Circuit(2)
+    assert hash(Circuit(2, nbits=1)) != hash(Circuit(2))
+
+
+def test_circuit_composition_keeps_the_larger_register():
+    with_bits = Circuit(2, nbits=2)
+    with_bits.add(M(0, onto=1))
+    without_bits = Circuit(2)
+    without_bits.add(X(0))
+
+    assert (without_bits + with_bits).nbits == 2
+    assert (with_bits + without_bits).nbits == 2
+    assert (with_bits + X(1)).nbits == 2
+    assert (X(1) + with_bits).nbits == 2
+    assert (without_bits + with_bits).gates == [X(0), M(0, onto=1)]
+
+
+def test_circuit_copy_keeps_classical_bits():
+    circuit = Circuit(2, nbits=1)
+    circuit.add(M(1, onto=0))
+    copied = circuit.copy()
+    assert copied == circuit
+    assert copied.nbits == 1

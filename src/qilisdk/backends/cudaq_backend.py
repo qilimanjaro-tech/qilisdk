@@ -283,12 +283,13 @@ class CudaqBackend(Backend):
         logger.info("[CudaqBackend] CudaqBackend initialised (sampling_method={})", sampling_method.value)
 
     @staticmethod
-    def _circuit_from_initial_state(initial_state: InitialState | QTensor, nqubits: int) -> Circuit:
+    def _circuit_from_initial_state(initial_state: InitialState | QTensor, nqubits: int, nbits: int = 0) -> Circuit:
         """Convert an initial state to a circuit representation.
 
         Args:
             initial_state (InitialState | QTensor): The initial state to convert.
             nqubits (int): The number of qubits in the circuit.
+            nbits (int): The number of classical bits in the circuit. Defaults to 0.
 
         Returns:
             Circuit: A circuit that prepares the specified initial state.
@@ -296,7 +297,7 @@ class CudaqBackend(Backend):
         Raises:
             ValueError: If the initial state is not supported for conversion.
         """
-        circuit = Circuit(nqubits)
+        circuit = Circuit(nqubits, nbits)
         if isinstance(initial_state, InitialState):
             if initial_state == InitialState.UNIFORM:
                 for i in range(nqubits):
@@ -351,7 +352,9 @@ class CudaqBackend(Backend):
             )
 
         # If an initial state is given, convert it to a circuit, since CUDA doesn't support any other initial state format
-        circuit = self._circuit_from_initial_state(functional.initial_state, functional.circuit.nqubits)
+        circuit = self._circuit_from_initial_state(
+            functional.initial_state, functional.circuit.nqubits, functional.circuit.nbits
+        )
         circuit.append(functional.circuit)
 
         # Apply parameter perturbations

@@ -40,8 +40,9 @@ Use these constructors to apply standard single- and two-qubit operations:
   Controlled-X: flips target if control is 1.
 - :class:`CZ(control: int, target: int)<qilisdk.digital.gates.CZ>`
   Controlled-Z: applies Z on target if control is 1.
-- :class:`M(*qubits: int)<qilisdk.digital.gates.M>`
-  Measures the listed qubits in the computational basis.
+- :class:`M(*qubits: int, onto: int | list[int] | None = None)<qilisdk.digital.gates.M>`
+  Measures the listed qubits in the computational basis, optionally storing each outcome in a bit of the circuit's
+  classical register (see :ref:`classical_registers`).
 
 Controlled Gates
 ^^^^^^^^^^^^^^^^

@@ -475,7 +475,7 @@ class DecomposeToCanonicalBasisPass(CircuitTranspilerPass):
         )
         rewritten_sequence = self._rewrite_list(circuit.gates)
 
-        output_circuit = Circuit(circuit.nqubits)
+        output_circuit = Circuit(circuit.nqubits, circuit.nbits)
         for gate in rewritten_sequence:
             output_circuit.add(gate)
 

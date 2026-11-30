@@ -39,7 +39,7 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from qilisdk.core.interpolator import ParameterizedNumber
 
@@ -643,18 +643,40 @@ class Exponential(Modified[TBasicGate]):
 @yaml.register_class
 class M(Gate):
     """
-    Measurement operation on a qubit. The measurement is performed in the computational basis and the
-    result is stored in a classical bit with the same label as the measured qubit.
+    Measurement operation on a qubit. The measurement is performed in the computational basis.
+
+    By default the outcome is only reported as part of the measured qubits' sample. If ``onto`` is given,
+    the outcome of each measured qubit is also copied into the corresponding bit of the circuit's classical
+    register, and the samples then show the register after a ``|`` separator, e.g. ``"000|0"``.
+
+    Example:
+        .. code-block:: python
+
+            circuit = Circuit(nqubits=3, nbits=1)
+            circuit.add(M(0, 1))
+            circuit.add(M(2, onto=0))
     """
 
-    def __init__(self, *qubits: int) -> None:
+    def __init__(self, *qubits: int, onto: int | Sequence[int] | None = None) -> None:
         """
         Initialize a measurement operation.
 
         Args:
             qubits (int): One or more qubit indices to measure.
+            onto (int | Sequence[int] | None): Classical bit(s) in which to store the outcome of each measured
+                qubit, one per qubit and in the same order. Defaults to None, which stores nothing in the
+                classical register.
+
+        Raises:
+            ValueError: If ``onto`` is given and does not contain exactly one bit per measured qubit.
         """
         self._target_qubits = qubits
+        self._bits: tuple[int, ...] = () if onto is None else (onto,) if isinstance(onto, int) else tuple(onto)
+        if self._bits and len(self._bits) != len(qubits):
+            raise ValueError(
+                f"A measurement needs exactly one classical bit per measured qubit, got {len(self._bits)} bits "
+                f"for {len(qubits)} qubits."
+            )
         super().__init__()
 
     @property
@@ -668,6 +690,30 @@ class M(Gate):
     @property
     def target_qubits(self) -> tuple[int, ...]:
         return self._target_qubits
+
+    @property
+    def bits(self) -> tuple[int, ...]:
+        """
+        Retrieve the classical bits in which the measurement outcomes are stored.
+
+        Returns:
+            tuple[int, ...]: One bit index per target qubit, or an empty tuple if the outcomes are not stored.
+        """
+        return self._bits
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, M):
+            return super().__eq__(other)
+        return self.qubits == other.qubits and self.bits == other.bits
+
+    def __hash__(self) -> int:
+        return qili_hash((self.name, self.qubits, self.bits))
+
+    def __repr__(self) -> str:
+        if not self.bits:
+            return super().__repr__()
+        bits = self.bits[0] if len(self.bits) == 1 else list(self.bits)
+        return f"{super().__repr__()[:-1]}, onto={bits})"
 
 
 @yaml.register_class

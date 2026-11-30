@@ -22,6 +22,7 @@ import pytest
 from matplotlib import font_manager as fm
 from matplotlib.colors import same_color, to_rgb
 from matplotlib.lines import Line2D
+from matplotlib.patches import Polygon
 from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 from pydantic import ValidationError
@@ -1263,3 +1264,63 @@ def test_dataset_renderer_legend_text_uses_on_surface(no_plot):
     texts = legend.get_texts()
     assert len(texts) == 2
     assert all(same_color(text.get_color(), DARK_SURFACE_THEME.on_surface) for text in texts)
+
+
+def _classical_circuit() -> Circuit:
+    circuit = Circuit(3, nbits=2)
+    circuit.add(XGate(0))
+    circuit.add(CNOT(0, 1))
+    circuit.add(M(1))
+    circuit.add(M(0, 2, onto=[1, 0]))
+    return circuit
+
+
+@pytest.mark.parametrize("layout", ["normal", "compact"])
+def test_measurements_into_bits_get_a_column_each(monkeypatch, layout):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=CircuitStyle(layout=layout))
+    renderer.plot()
+
+    bit_measures = sorted(
+        (layer, measure)
+        for layer, measures in renderer._inline_measures.items()
+        for measure in measures
+        if measure[1] is not None
+    )
+    assert [measure for _, measure in bit_measures] == [(0, 1), (2, 0)]
+    assert bit_measures[0][0] != bit_measures[1][0]
+    # Each connector ends in an arrowhead on its classical wire
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2
+
+
+def test_classical_wires_are_labelled_and_drawn_double(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=CircuitStyle(fold=None))
+    renderer.plot()
+
+    labels = [text.get_text() for text in renderer.axes.texts]
+    assert labels[:5] == ["$q_{0}$", "$q_{1}$", "$q_{2}$", "$c_{0}$", "$c_{1}$"]
+    wires = [line for line in renderer.axes.lines if line.get_xdata()[0] == 0 and len(set(line.get_ydata())) == 1]
+    # One line per qubit wire, two per classical wire
+    assert len(wires) == 3 + 2 * 2
+
+
+def test_custom_wire_labels_get_default_bit_labels(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    style = CircuitStyle(wire_label=["a", "b", "c", "bit"])
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=style)
+    renderer.plot()
+    assert [text.get_text() for text in renderer.axes.texts][:5] == ["a", "b", "c", "bit", "$c_{1}$"]
+
+
+def test_folded_circuit_with_classical_bits(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    circuit = Circuit(2, nbits=2)
+    for _ in range(40):
+        circuit.add(RX(0, theta=np.pi / 4))
+        circuit.add(CNOT(0, 1))
+    circuit.add(M(0, 1, onto=[0, 1]))
+    renderer = MatplotlibCircuitRenderer(circuit=circuit, style=CircuitStyle(fold_edges="closed"))
+    renderer.plot()
+    assert len(renderer._row_widths) > 1
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2

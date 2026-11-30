@@ -28,8 +28,8 @@ from qilisdk.utils.hashing import hash as qili_hash
 from qilisdk.utils.visualization import CircuitStyle
 from qilisdk.yaml import yaml
 
-from .exceptions import QubitOutOfRangeError
-from .gates import BasicGate, Gate, Modified, _reject_analog_object
+from .exceptions import BitOutOfRangeError, QubitOutOfRangeError
+from .gates import BasicGate, Gate, M, Modified, _reject_analog_object
 
 if TYPE_CHECKING:
     from qilisdk.core.types import RealNumber
@@ -67,19 +67,27 @@ def _apply_gate_left(operator: np.ndarray, gate: Gate, nqubits: int) -> np.ndarr
 
 @yaml.register_class
 class Circuit(Parameterizable):
-    def __init__(self, nqubits: int) -> None:
+    def __init__(self, nqubits: int, nbits: int = 0) -> None:
         """
-        Initialize a Circuit instance with a specified number of qubits.
+        Initialize a Circuit instance with a specified number of qubits and classical bits.
 
         Args:
             nqubits (int): The number of qubits in the circuit.
+            nbits (int): The number of bits in the circuit's classical register, which measurements can store
+                their outcomes in (see :class:`~qilisdk.digital.gates.M`). Defaults to 0, no classical register.
+
+        Raises:
+            ValueError: If ``nbits`` is negative.
         """
         super(Circuit, self).__init__()
+        if nbits < 0:
+            raise ValueError(f"The number of classical bits can't be negative, got {nbits}.")
         self._nqubits: int = nqubits
+        self._nbits: int = nbits
         self._gates: list[Gate] = []
         self._init_state: np.ndarray = np.zeros(nqubits)
         self._parameters_link: dict[str, list[tuple[str, Gate]]] = {}
-        logger.debug("[Circuit] Initialized Circuit with {} qubits", nqubits)
+        logger.debug("[Circuit] Initialized Circuit with {} qubits and {} bits", nqubits, nbits)
 
     @property
     def nqubits(self) -> int:
@@ -90,6 +98,16 @@ class Circuit(Parameterizable):
             int: The total number of qubits.
         """
         return self._nqubits
+
+    @property
+    def nbits(self) -> int:
+        """
+        Retrieve the number of bits in the circuit's classical register.
+
+        Returns:
+            int: The total number of classical bits.
+        """
+        return self._nbits
 
     @property
     def nparameters(self) -> int:
@@ -200,11 +218,14 @@ class Circuit(Parameterizable):
         Raises:
             NotAGateError: If the object to be added is an analog object rather than a gate.
             QubitOutOfRangeError: If any qubit index used by the gate is not within the circuit's qubit range.
+            BitOutOfRangeError: If a measurement stores into a bit outside the circuit's classical register.
         """
         logger.trace("[Circuit] Adding gate: {}", gate)
         _reject_analog_object(gate, _REJECT_TARGET)
         if any(qubit < 0 or qubit >= self.nqubits for qubit in gate.qubits):
             raise QubitOutOfRangeError
+        if isinstance(gate, M) and any(bit < 0 or bit >= self.nbits for bit in gate.bits):
+            raise BitOutOfRangeError(f"the measurement stores into bits {gate.bits} but the circuit has {self.nbits}.")
 
         self._parse_params(gate)
         self._gates.append(gate)
@@ -237,10 +258,13 @@ class Circuit(Parameterizable):
         Raises:
             NotAGateError: If the object to be inserted is an analog object rather than a gate.
             QubitOutOfRangeError: If any qubit index used by the gate is not within the circuit's qubit range.
+            BitOutOfRangeError: If a measurement stores into a bit outside the circuit's classical register.
         """
         _reject_analog_object(gate, _REJECT_TARGET)
         if any(qubit < 0 or qubit >= self.nqubits for qubit in gate.qubits):
             raise QubitOutOfRangeError
+        if isinstance(gate, M) and any(bit < 0 or bit >= self.nbits for bit in gate.bits):
+            raise BitOutOfRangeError(f"the measurement stores into bits {gate.bits} but the circuit has {self.nbits}.")
 
         logger.trace("[Circuit] Inserting gate: {} at index: {}", gate, index)
         self._parse_params(gate)
@@ -353,7 +377,7 @@ class Circuit(Parameterizable):
         _reject_analog_object(other, _REJECT_TARGET)
         if not isinstance(other, (Circuit, Gate)):
             return NotImplemented
-        new_circuit = Circuit(self.nqubits)
+        new_circuit = Circuit(self.nqubits, max(self.nbits, other.nbits if isinstance(other, Circuit) else 0))
         new_circuit.append(self)
         if isinstance(other, Gate):
             new_circuit.add(other)
@@ -374,7 +398,7 @@ class Circuit(Parameterizable):
         _reject_analog_object(other, _REJECT_TARGET)
         if not isinstance(other, (Circuit, Gate)):
             return NotImplemented
-        new_circuit = Circuit(self.nqubits)
+        new_circuit = Circuit(self.nqubits, max(self.nbits, other.nbits if isinstance(other, Circuit) else 0))
         if isinstance(other, Gate):
             new_circuit.add(other)
         else:
@@ -386,14 +410,14 @@ class Circuit(Parameterizable):
         logger.trace("[Circuit] Checking equality of circuit with {}.", other)
         if not isinstance(other, Circuit):
             return NotImplemented
-        if self.nqubits != other.nqubits:
+        if self.nqubits != other.nqubits or self.nbits != other.nbits:
             return False
         if len(self.gates) != len(other.gates):
             return False
         return all(g1 == g2 for g1, g2 in zip(self.gates, other.gates))
 
     def __hash__(self) -> int:
-        h = qili_hash((self.nqubits, tuple(self.gates)))
+        h = qili_hash((self.nqubits, self.nbits, tuple(self.gates)))
         logger.trace("[Circuit] Hashing circuit: {}", h)
         return h
 
@@ -523,4 +547,5 @@ class Circuit(Parameterizable):
             self.nqubits,
             len(self.gates),
         )
-        return f"Circuit(nqubits={self.nqubits}, gates={self.gates})"
+        nbits = f", nbits={self.nbits}" if self.nbits else ""
+        return f"Circuit(nqubits={self.nqubits}{nbits}, gates={self.gates})"

@@ -572,3 +572,49 @@ def test_simulator_rejects_out_of_range_qubit_from_unvalidated_gate():
     func = DigitalPropagation(circuit)
     with pytest.raises(ValueError, match="out of range"):
         backend.execute(func, readout)
+
+
+def _sample(circuit: Circuit, expand_samples: bool = True) -> dict[str, int]:
+    backend = QiliSim(execution_config=ExecutionConfig(seed=1234))
+    readout = Readout().with_sampling(nshots=100, expand_samples=expand_samples)
+    return backend.execute(DigitalPropagation(circuit), readout).get_samples()
+
+
+def test_samples_without_measurements_into_bits_are_unchanged():
+    circuit = Circuit(3, nbits=1)
+    circuit.add([X(0), X(2), M(0, 1, 2)])
+    assert _sample(circuit) == {"101": 100}
+
+
+def test_samples_show_the_classical_register_after_the_qubits():
+    circuit = Circuit(3, nbits=1)
+    circuit.add([X(2), M(0, 1), M(2, onto=0)])
+    assert _sample(circuit) == {"001|1": 100}
+
+
+def test_unwritten_bits_are_zero_and_the_last_write_wins():
+    circuit = Circuit(2, nbits=3)
+    circuit.add([X(1), M(0, onto=2), M(1, onto=2)])
+    assert _sample(circuit) == {"01|001": 100}
+
+
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"1_0|01": 100}), (False, {"10|01": 100})])
+def test_classical_bits_follow_partially_measured_qubits(expand_samples, expected):
+    circuit = Circuit(3, nbits=2)
+    circuit.add([X(0), M(0, 2, onto=[1, 0])])
+    assert _sample(circuit, expand_samples) == expected
+
+
+def test_classical_bits_are_added_to_the_probabilities():
+    circuit = Circuit(1, nbits=1)
+    circuit.add([X(0), M(0, onto=0)])
+    backend = QiliSim(execution_config=ExecutionConfig(seed=1234))
+    result = backend.execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=10))
+    assert result.sampling.probabilities == {"1|1": 1.0}
+
+
+def test_measurement_into_bits_must_end_the_circuit():
+    circuit = Circuit(2, nbits=1)
+    circuit.add([M(0, onto=0), X(1), M(1)])
+    with pytest.raises(NotImplementedError, match="only supported at the end of the circuit"):
+        _sample(circuit)
