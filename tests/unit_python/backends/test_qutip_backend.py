@@ -697,3 +697,20 @@ def test_qutip_backend_lindblad_with_hamiltonian_delta():
     )
 
     assert np.isclose(np.real_if_close(result.get_expectation_values()[0]), np.cos(2.0), atol=1e-2)
+
+
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"1_|01": 10}), (False, {"1|01": 10})])
+def test_samples_show_the_classical_register(expand_samples, expected):
+    circuit = Circuit(2, nbits=2)
+    circuit.add([X(0), M(0, onto=1)])
+    readout = Readout().with_sampling(nshots=10, expand_samples=expand_samples)
+    result = QutipBackend().execute(DigitalPropagation(circuit), readout)
+    assert result.get_samples() == expected
+
+
+def test_mid_circuit_measurement_onto_bits_is_not_supported():
+    circuit = Circuit(2, nbits=1)
+    circuit.add([M(0, onto=0), X(1), M(1)])
+    readout = Readout().with_sampling(nshots=10)
+    with pytest.raises(NotImplementedError, match="only supported at the end of the circuit"):
+        QutipBackend().execute(DigitalPropagation(circuit), readout)

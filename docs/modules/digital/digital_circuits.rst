@@ -106,10 +106,29 @@ even if they declare a register.
 Measuring several qubits at once takes one bit per qubit, in the same order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0
 in bit 1 and qubit 2 in bit 0. A bit outside the register raises a :class:`~qilisdk.digital.exceptions.BitOutOfRangeError`.
 
+Measurements onto bits can also be made in the middle of a circuit, and every bit keeps the outcome of its own shot. Here
+the ``CNOT`` copies whatever the first measurement found, so the bit always agrees with both final qubits:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=2, nbits=1)
+    circuit.add([H(0), M(0, onto=0), CNOT(0, 1), M(0, 1)])
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'00|0': 522, '11|1': 478}
+
 .. note::
 
-    Measurements onto classical bits are currently only supported at the end of the circuit, after every other gate.
-    Executing a circuit with a measurement onto a bit followed by further gates raises a ``NotImplementedError``.
+    QiliSim simulates circuits that measure onto bits shot by shot, so every measurement in them, stored or not,
+    collapses each shot onto its own outcome. This works with every simulation method that can sample, but only with
+    sampling readouts, and no intermediate results are returned. The other backends only support measurements onto bits
+    at the end of the circuit, after every other gate, and raise a ``NotImplementedError`` otherwise.
 
 When drawn, each classical bit gets its own double-lined wire below the qubits, and every measurement onto a bit gets its
 own column with an arrow down to that bit.

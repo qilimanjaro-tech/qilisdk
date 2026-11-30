@@ -21,6 +21,7 @@
 #include "../../libs/numpy.h"
 #include "analog/time_evolution.h"
 #include "config/qilisim_config.h"
+#include "digital/branching.h"
 #include "digital/gate.h"
 #include "digital/sampling.h"
 #include "noise/noise_model.h"
@@ -270,6 +271,13 @@ py::object QiliSimCpp::execute_digital_propagation(const py::object& functional,
         throw py::value_error("nqubits must be positive.");
     }
 
+    // Circuits that measure onto classical bits are simulated shot by shot, which the non-Markovian path cannot do
+    const bool measures_onto_bits = has_classical_bit_measurements(functional.attr("circuit"));
+    if (measures_onto_bits && has_non_markovian_noise(noise_model)) {
+        PyErr_SetString(PyExc_NotImplementedError, "QiliSim cannot simulate measurements onto classical bits with non-Markovian noise.");
+        throw py::error_already_set();
+    }
+
     // Non-Markovian noise can't be applied as per-gate channels, so it has its own path
     if (has_non_markovian_noise(noise_model)) {
         return execute_digital_propagation_with_non_markovian_noise(functional, readout, noise_model, initial_state, config);
@@ -292,6 +300,10 @@ py::object QiliSimCpp::execute_digital_propagation(const py::object& functional,
                 break;
             }
         }
+    }
+
+    if (measures_onto_bits) {
+        return execute_branched_digital_propagation(functional, readout, noise_model_cpp, gates, final_qubits_to_measure, initial_state, config);
     }
 
     // Pass everything to the internal implementation

@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 import numpy as np
 from loguru import logger
 from scipy.linalg import expm
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from qilisdk.core.expression import Expression
 from qilisdk.core.parameterizable import Parameterizable
@@ -701,14 +701,17 @@ class M(Gate):
         """
         return self._bits
 
+    @override
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, M):
             return super().__eq__(other)
         return self.qubits == other.qubits and self.bits == other.bits
 
+    @override
     def __hash__(self) -> int:
         return qili_hash((self.name, self.qubits, self.bits))
 
+    @override
     def __repr__(self) -> str:
         if not self.bits:
             return super().__repr__()

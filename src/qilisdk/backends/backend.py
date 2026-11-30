@@ -64,6 +64,9 @@ class Backend(ABC):
     # Whether the backend can simulate non-Markovian noise
     _supports_non_markovian_noise: bool = False
 
+    # Whether the backend records measurements onto classical bits itself, anywhere in the circuit
+    _supports_classical_bits: bool = False
+
     def __init__(
         self,
         noise_model: NoiseModel | None = None,
@@ -144,12 +147,14 @@ class Backend(ABC):
             raise ValueError("At least one readout method must be provided in the Readout.")
         logger.opt(lazy=True).debug("[Backend] Readout methods: {}", lambda: [type(ro).__name__ for ro in readout_list])
 
-        # Measurements into the classical register are copies of final qubit outcomes, so they must end the circuit
+        # Otherwise measurements onto classical bits are copies of final qubit outcomes, so they must end the circuit
         bit_sources: dict[int, int] = {}
         measured_qubits: list[int] = []
         nqubits = nbits = 0
-        if isinstance(functional, DigitalPropagation) and any(
-            isinstance(gate, M) and gate.bits for gate in functional.circuit.gates
+        if (
+            not self._supports_classical_bits
+            and isinstance(functional, DigitalPropagation)
+            and any(isinstance(gate, M) and gate.bits for gate in functional.circuit.gates)
         ):
             gates = functional.circuit.gates
             final_block = len(gates)

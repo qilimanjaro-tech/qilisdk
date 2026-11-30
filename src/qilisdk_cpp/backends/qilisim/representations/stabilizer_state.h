@@ -92,6 +92,7 @@ class StabilizerStateSum {
     void truncate();
     void combine_duplicates();
     void normalize();
+    void project_z(int q, bool outcome, double probability);
     DenseMatrix as_dense() const;
     double expectation_value(const MatrixFreeHamiltonian& H) const;
 };
