@@ -72,11 +72,11 @@ class QiliSDKSettings(BaseSettings):
         description="SpeQtrum API key associated with the user account. [env: QILISDK_SPEQTRUM_APIKEY]",
     )
     speqtrum_api_url: str = Field(
-        default="https://qilimanjaro.ddns.net/public-api/api/v1",
+        default="https://backend-pro.qaas.qilimanjaro.tech/api/v1",
         description="Base URL of the SpeQtrum API endpoint. [env: QILISDK_SPEQTRUM_API_URL]",
     )
     speqtrum_audience: str = Field(
-        default="urn:qilimanjaro.tech:public-api:beren",
+        default="urn:qilimanjaro.tech:public-api:pro",
         description="Audience claim expected in the JWT used for authentication. [env: QILISDK_SPEQTRUM_AUDIENCE]",
     )
     atol: float = Field(
