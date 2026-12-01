@@ -56,6 +56,7 @@ from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.functionals.variational_program_result import VariationalProgramResult
 from qilisdk.optimizers.optimizer_result import OptimizerResult
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
+from qilisdk.settings import QiliSDKSettings
 from qilisdk.speqtrum.speqtrum_models import ExecuteResult
 
 
@@ -1040,22 +1041,8 @@ def test_repr(monkeypatch):
 
 
 def test_default_endpoint_settings(monkeypatch):
-    from qilisdk.settings import QiliSDKSettings
-
     monkeypatch.delenv("QILISDK_SPEQTRUM_API_URL", raising=False)
     monkeypatch.delenv("QILISDK_SPEQTRUM_AUDIENCE", raising=False)
     settings = QiliSDKSettings(_env_file=None)
     assert settings.speqtrum_api_url == "https://backend-pro.qaas.qilimanjaro.tech/api/v1"
     assert settings.speqtrum_audience == "urn:qilimanjaro.tech:public-api:pro"
-
-
-def test_default_endpoint_is_reachable():
-    from qilisdk.settings import QiliSDKSettings
-
-    url = httpx.URL(QiliSDKSettings(_env_file=None).speqtrum_api_url)
-    # The status route sits at the host root, not under the versioned API path.
-    status_url = url.copy_with(path="/status")
-    transport = httpx.HTTPTransport(retries=3)
-    with httpx.Client(transport=transport, timeout=10.0) as client:
-        response = client.get(status_url)
-    assert response.status_code == 200, f"GET {status_url} returned {response.status_code}"
