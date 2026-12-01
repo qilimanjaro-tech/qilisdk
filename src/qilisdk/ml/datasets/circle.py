@@ -25,29 +25,29 @@ if TYPE_CHECKING:
     from qilisdk.utils.visualization.dataset_renderers import Transform
     from qilisdk.utils.visualization.style import DatasetStyle
 
-# Distance from the centre of the unit square to a corner, the largest radius a circle centred there can have.
-_HALF_DIAGONAL = math.sqrt(0.5)
-
 
 class Circle(Dataset):
     r"""Circle classification, a two-dimensional binary classification task.
 
-    Points :math:`(x, y)` are drawn uniformly from the unit square
-    :math:`[0, 1]^2` and labelled by whether they fall inside a circle of radius
-    :math:`r` centred at :math:`(0.5, 0.5)`:
+    Points :math:`(x, y)` are drawn uniformly from the square :math:`[a, b]^2`
+    given by ``bounds`` and labelled by whether they fall inside a circle of radius :math:`r`
+    centred at :math:`c = (c_x, c_y)`:
 
     .. math::
 
         t(x, y) = \begin{cases}
-            1 & \text{if } \lVert (x, y) - (0.5, 0.5) \rVert < r, \\
+            1 & \text{if } \lVert (x, y) - c \rVert < r, \\
             0 & \text{otherwise}.
         \end{cases}
 
-    The default radius :math:`r = 1 / \sqrt{2\pi}` makes the circle cover half
-    of the square, so the two classes are balanced. A ``margin`` can be left
-    empty around the boundary to make the classes linearly separable in the
-    radial direction. ``inputs`` are the points, shaped ``(npoints, 2)``, and
-    ``targets`` are the labels, shaped ``(npoints, 1)``.
+    By default the square is the unit square and the circle sits at its
+    centre, with radius :math:`r = (b - a) / \sqrt{2\pi}` so that it covers
+    half of the square and the two classes are balanced. The circle can be
+    moved anywhere with ``center``, including partly outside the square. A
+    ``margin`` can be left empty around the boundary to make the classes
+    linearly separable in the radial direction. ``inputs`` are the points,
+    shaped ``(npoints, 2)``, and ``targets`` are the labels, shaped
+    ``(npoints, 1)``.
     """
 
     _DEFAULT_DRAW_STYLE = "2d"
@@ -93,32 +93,54 @@ class Circle(Dataset):
     def __init__(
         self,
         *,
-        radius: float = 1.0 / math.sqrt(2.0 * math.pi),
+        bounds: tuple[float, float] = (0.0, 1.0),
+        center: tuple[float, float] | None = None,
+        radius: float | None = None,
         margin: float = 0.0,
         seed: int | None = None,
     ) -> None:
         """Configure a circle classification generator.
 
         Args:
-            radius (float): Radius of the circle centred at ``(0.5, 0.5)``.
-                Defaults to ``1 / sqrt(2 pi)``, which balances the two classes.
+            bounds (tuple[float, float]): Lower and upper limits ``(a, b)`` of the
+                sampling square ``[a, b]^2``, applied to both coordinates.
+                Defaults to ``(0.0, 1.0)``.
+            center (tuple[float, float] | None): Centre ``(x, y)`` of the circle.
+                Defaults to the centre of the square.
+            radius (float | None): Radius of the circle. Defaults to
+                ``(b - a) / sqrt(2 pi)``, which balances the two classes when the
+                circle is at the centre of the square.
             margin (float): Width of the empty band straddling the circle
                 boundary, inside which no points are sampled. Defaults to ``0.0``.
             seed (int | None): Seed for the random number generator. Defaults to ``None``.
 
         Raises:
-            ValueError: If ``radius`` is not positive, ``margin`` is negative, or
-                the band leaves no room for one of the two classes.
+            ValueError: If ``bounds`` is not increasing, ``radius`` is not positive,
+                ``margin`` is negative, or the band leaves no room for one of the
+                two classes.
         """
         super().__init__(seed=seed)
+        low, high = float(bounds[0]), float(bounds[1])
+        if high <= low:
+            raise ValueError(f"bounds must satisfy low < high, got {bounds}.")
+        if center is None:
+            center = ((low + high) / 2.0, (low + high) / 2.0)
+        if radius is None:
+            radius = (high - low) / math.sqrt(2.0 * math.pi)
         if radius <= 0.0:
             raise ValueError(f"radius must be positive, got {radius}.")
         if margin < 0.0:
             raise ValueError(f"margin must be non-negative, got {margin}.")
-        if margin / 2.0 >= radius or radius + margin / 2.0 >= _HALF_DIAGONAL:
+        c = np.asarray(center, dtype=np.float64)
+        nearest = np.linalg.norm(c - np.clip(c, low, high))
+        farthest = np.linalg.norm(np.maximum(c - low, high - c))
+        if nearest >= radius - margin / 2.0 or farthest <= radius + margin / 2.0:
             raise ValueError(
-                f"a margin of {margin} around a circle of radius {radius} leaves no room for one of the two classes."
+                f"a circle of radius {radius} at {tuple(center)} with a margin of {margin} leaves no room in "
+                f"[{low}, {high}]^2 for one of the two classes."
             )
+        self._bounds = (low, high)
+        self._center = (float(c[0]), float(c[1]))
         self._radius = radius
         self._margin = margin
 
@@ -140,9 +162,27 @@ class Circle(Dataset):
         """
         return self._margin
 
+    @property
+    def center(self) -> tuple[float, float]:
+        """Return the centre of the circle.
+
+        Returns:
+            tuple[float, float]: The configured centre ``(x, y)``.
+        """
+        return self._center
+
+    @property
+    def bounds(self) -> tuple[float, float]:
+        """Return the limits of the sampling square, applied to both coordinates.
+
+        Returns:
+            tuple[float, float]: The configured ``(low, high)`` bounds.
+        """
+        return self._bounds
+
     def generate(self, npoints: int) -> DatasetSample:
         """
-        Sample labelled points from the unit square.
+        Sample labelled points from the square given by :attr:`bounds`.
 
         Points falling inside the ``margin`` band around the circle are rejected
         and redrawn, so exactly ``npoints`` points are returned.
@@ -163,12 +203,13 @@ class Circle(Dataset):
 
         rng = self._rng()
         half_margin = self._margin / 2.0
+        center = np.asarray(self._center)
         points = np.empty((0, 2), dtype=np.float64)
         while len(points) < npoints:
-            batch = rng.uniform(0.0, 1.0, size=(npoints, 2))
-            distance = np.linalg.norm(batch - 0.5, axis=1)
+            batch = rng.uniform(*self._bounds, size=(npoints, 2))
+            distance = np.linalg.norm(batch - center, axis=1)
             points = np.concatenate([points, batch[np.abs(distance - self._radius) >= half_margin]])
 
         points = points[:npoints]
-        inside = np.linalg.norm(points - 0.5, axis=1) < self._radius
+        inside = np.linalg.norm(points - center, axis=1) < self._radius
         return DatasetSample(inputs=points, targets=inside.astype(np.float64).reshape(-1, 1))

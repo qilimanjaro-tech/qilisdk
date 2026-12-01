@@ -519,6 +519,26 @@ def test_circle_margin_leaves_band_empty():
     assert dataset.margin == 0.1
 
 
+def test_circle_bounds_set_square_and_default_circle():
+    dataset = Circle(bounds=(-2.0, 4.0), seed=2)
+    assert dataset.bounds == (-2.0, 4.0)
+    assert dataset.center == (1.0, 1.0)
+    assert dataset.radius == pytest.approx(6.0 / np.sqrt(2.0 * np.pi))
+    sample = dataset.generate(20000)
+    assert np.all((sample.inputs >= -2.0) & (sample.inputs <= 4.0))
+    assert abs(sample.targets.mean() - 0.5) < 0.02
+
+
+def test_circle_offset_center_in_unit_square():
+    dataset = Circle(center=(0.8, 0.8), radius=0.05, seed=4)
+    assert dataset.center == (0.8, 0.8)
+    sample = dataset.generate(20000)
+    assert np.all((sample.inputs >= 0.0) & (sample.inputs <= 1.0))
+    inside = np.linalg.norm(sample.inputs - 0.8, axis=1) < 0.05
+    assert np.array_equal(sample.targets[:, 0], inside.astype(np.float64))
+    assert abs(sample.targets.mean() - np.pi * 0.05**2) < 0.003
+
+
 def test_circle_is_reproducible_with_seed():
     a = Circle(seed=7).generate(100)
     b = Circle(seed=7).generate(100)
@@ -534,6 +554,18 @@ def test_circle_is_reproducible_with_seed():
 def test_circle_invalid_configuration_raises(radius, margin):
     with pytest.raises(ValueError, match=r"radius|margin"):
         Circle(radius=radius, margin=margin)
+
+
+@pytest.mark.parametrize("bounds", [(0.0, 0.0), (1.0, 0.0)])
+def test_circle_invalid_bounds_raises(bounds):
+    with pytest.raises(ValueError, match="bounds"):
+        Circle(bounds=bounds)
+
+
+@pytest.mark.parametrize("center", [(2.0, 2.0), (-0.5, 0.5)])
+def test_circle_outside_square_raises(center):
+    with pytest.raises(ValueError, match="no room"):
+        Circle(center=center, radius=0.2)
 
 
 def test_circle_invalid_npoints_raises():

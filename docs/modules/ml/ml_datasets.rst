@@ -181,6 +181,10 @@ the circle cover half of the square, so the two classes are balanced. A ``margin
 boundary, making the classes easier to separate. ``inputs`` are the points, shaped ``(npoints, 2)``, and ``targets``
 are the labels, shaped ``(npoints, 1)``. When drawn, the points are coloured by class.
 
+The sampling square :math:`[a, b]^2` is set by ``bounds=(a, b)``, and ``center`` places the circle anywhere, e.g.
+``Circle(center=(0.8, 0.8), radius=0.05)`` gives a small offset circle in the unit square. By default the circle sits
+at the centre of the square with radius :math:`(b - a) / \sqrt{2\pi}`, which keeps the classes balanced.
+
 .. code-block:: python
 
     from qilisdk.ml.datasets import Circle
@@ -188,3 +192,6 @@ are the labels, shaped ``(npoints, 1)``. When drawn, the points are coloured by 
     dataset = Circle(margin=0.05, seed=0)
     sample = dataset.generate(2000)
     dataset.draw(sample)
+
+    offset = Circle(bounds=(0.0, 2.0), center=(1.4, 0.6), radius=0.4, seed=0)
+    offset.draw(offset.generate(2000))
