@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from functools import cached_property
+from numbers import Integral
 from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 
 import numpy as np
@@ -652,10 +653,15 @@ class M(Gate):
     Example:
         .. code-block:: python
 
+            from qilisdk.digital import Circuit, M
+
             circuit = Circuit(nqubits=3, nbits=1)
             circuit.add(M(0, 1))
             circuit.add(M(2, onto=0))
     """
+
+    # Default for measurements serialized before they could store into classical bits
+    _bits: tuple[int, ...] = ()
 
     def __init__(self, *qubits: int, onto: int | Sequence[int] | None = None) -> None:
         """
@@ -671,7 +677,11 @@ class M(Gate):
             ValueError: If ``onto`` is given and does not contain exactly one bit per measured qubit.
         """
         self._target_qubits = qubits
-        self._bits: tuple[int, ...] = () if onto is None else (onto,) if isinstance(onto, int) else tuple(onto)
+        self._bits: tuple[int, ...] = ()
+        if isinstance(onto, (int, Integral)):
+            self._bits = (int(onto),)
+        elif onto is not None:
+            self._bits = tuple(int(bit) for bit in onto)
         if self._bits and len(self._bits) != len(qubits):
             raise ValueError(
                 f"A measurement needs exactly one classical bit per measured qubit, got {len(self._bits)} bits "

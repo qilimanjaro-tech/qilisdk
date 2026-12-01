@@ -1175,11 +1175,12 @@ def test_measurement_needs_one_bit_per_qubit():
 
 
 def test_measurement_equality_and_hash_include_bits():
-    assert M(0, onto=0) == M(0, onto=0)
-    assert hash(M(0, onto=0)) == hash(M(0, onto=0))
-    assert M(0, onto=0) != M(0, onto=1)
-    assert M(0, onto=0) != M(0)
-    assert hash(M(0, onto=0)) != hash(M(0))
+    measurement, same_measurement = M(0, onto=0), M(0, onto=0)
+    assert measurement == same_measurement
+    assert hash(measurement) == hash(same_measurement)
+    assert measurement != M(0, onto=1)
+    assert measurement != M(0)
+    assert hash(measurement) != hash(M(0))
     assert M(0) != X(0)
 
 
@@ -1187,3 +1188,8 @@ def test_measurement_repr_shows_bits():
     assert repr(M(0)) == "M(0)"
     assert repr(M(0, onto=1)) == "M(0, onto=1)"
     assert repr(M(0, 2, onto=[1, 0])) == "M(0, 2, onto=[1, 0])"
+
+
+def test_measurement_accepts_numpy_bits():
+    assert M(0, onto=np.int64(1)).bits == (1,)
+    assert M(0, 1, onto=np.array([1, 0])).bits == (1, 0)

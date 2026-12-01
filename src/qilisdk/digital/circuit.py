@@ -67,6 +67,9 @@ def _apply_gate_left(operator: np.ndarray, gate: Gate, nqubits: int) -> np.ndarr
 
 @yaml.register_class
 class Circuit(Parameterizable):
+    # Default for circuits serialized before they had a classical register
+    _nbits: int = 0
+
     def __init__(self, nqubits: int, nbits: int = 0) -> None:
         """
         Initialize a Circuit instance with a specified number of qubits and classical bits.
@@ -301,6 +304,8 @@ class Circuit(Parameterizable):
     def append(self, circuit: Circuit) -> None:
         """Append circuit elements at the end of the current circuit.
 
+        The classical register grows to the size of the appended circuit's if that is larger.
+
         Args:
             circuit (Circuit): The circuit to be appended.
 
@@ -312,12 +317,15 @@ class Circuit(Parameterizable):
             raise QubitOutOfRangeError(
                 "the appended circuit contains different number of qubits than the current circuit."
             )
+        self._nbits = max(self.nbits, circuit.nbits)
 
         for g in circuit.gates:
             self.add(g)
 
     def prepend(self, circuit: Circuit) -> None:
         """Prepend circuit elements to the beginning of the current circuit.
+
+        The classical register grows to the size of the prepended circuit's if that is larger.
 
         Args:
             circuit (Circuit): The circuit to be prepended.
@@ -330,6 +338,7 @@ class Circuit(Parameterizable):
             raise QubitOutOfRangeError(
                 "the prepended circuit contains different number of qubits than the current circuit."
             )
+        self._nbits = max(self.nbits, circuit.nbits)
 
         for i, g in enumerate(circuit.gates):
             self.insert(g, i)

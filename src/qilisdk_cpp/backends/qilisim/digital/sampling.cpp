@@ -100,6 +100,21 @@ static unsigned long long measured_qubit_mask(const std::vector<bool>& qubits_me
     return mask;
 }
 
+static bool has_mid_circuit_measurements(const std::vector<Gate>& gates) {
+    /*
+    Whether a measurement is followed by a gate that is not a measurement.
+
+    Args:
+        gates (std::vector<Gate>&): The gates of the circuit.
+
+    Returns:
+        bool: True if some measurement comes before the final block of measurements.
+    */
+    const auto is_measurement = [](const Gate& gate) { return gate.get_name() == "M"; };
+    const auto final_block = std::find_if_not(gates.rbegin(), gates.rend(), is_measurement).base();
+    return std::any_of(gates.begin(), final_block, is_measurement);
+}
+
 static int group_measurements(const std::vector<Gate>& gates, int start, std::vector<bool>& qubits_to_measure) {
     /*
     Group the run of adjacent measurement gates starting at a given index, so they can be done all at once.
@@ -444,7 +459,9 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
     // Fuse gates for speed if not using noise models, either in groups of single-qubit gates or multi-qubit gates (up to a limit)
     const int min_threads_for_fusion = 4;
-    bool use_fusion = !has_noise && config.get_fuse_gates() && (is_statevector || monte_carlo) && config.get_num_threads() >= min_threads_for_fusion;
+    // A collapsing mid-circuit measurement turns a statevector into a density matrix, which fused gates cannot act on
+    const bool becomes_density_matrix = config.get_measurement_collapse() && has_mid_circuit_measurements(gates);
+    bool use_fusion = !has_noise && config.get_fuse_gates() && ((is_statevector && !becomes_density_matrix) || monte_carlo) && config.get_num_threads() >= min_threads_for_fusion;
     std::vector<Gate> optimized_gates = gates;
     if (use_fusion) {
         // A configured value of <= 0 means auto pick the depth from the qubit count
@@ -592,7 +609,7 @@ void sampling_stabilizer(const std::vector<Gate>& gates, int n_qubits, const Sta
     }
 
     // Throw a warning if we are using measurement collapse, since a stabilizer sum cannot represent the resulting mixed state
-    if (config.get_measurement_collapse()) {
+    if (config.get_measurement_collapse() && has_mid_circuit_measurements(gates)) {
         warning("Measurement collapse is not supported in the stabilizer simulator. Measurement collapse will be ignored.");
     }
 
@@ -672,7 +689,7 @@ void sampling_mps(const std::vector<Gate>& gates, int n_qubits, const MPSState& 
     }
 
     // Throw a warning if we are using measurement collapse, since an MPS cannot represent the resulting mixed state
-    if (config.get_measurement_collapse()) {
+    if (config.get_measurement_collapse() && has_mid_circuit_measurements(gates)) {
         warning("Measurement collapse is not supported in the MPS simulator. Measurement collapse will be ignored.");
     }
 

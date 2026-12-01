@@ -279,7 +279,13 @@ std::map<std::string, int> run_branches(const Method& method, State initial_stat
                 const auto [p01, p10] = noise_model_cpp.get_relevant_readout_error(q);
                 std::vector<Branch<State>> split;
                 for (auto& branch : branches) {
-                    const double p_one = std::clamp(Method::probability_of_one(branch.state, q, n_qubits), 0.0, 1.0);
+                    // Rounding-level probabilities are snapped to 0 or 1, so no shot projects onto an outcome with zero norm
+                    double p_one = std::clamp(Method::probability_of_one(branch.state, q, n_qubits), 0.0, 1.0);
+                    if (p_one < config.get_atol()) {
+                        p_one = 0.0;
+                    } else if (p_one > 1.0 - config.get_atol()) {
+                        p_one = 1.0;
+                    }
                     Records by_outcome[2];
                     for (const auto& [bits, count] : branch.records) {
                         const int ones = std::binomial_distribution<int>(count, p_one)(engine);
@@ -393,7 +399,7 @@ py::object execute_branched_digital_propagation(const py::object& functional, co
 
     Args:
         functional (py::object): The DigitalPropagation functional to execute.
-        readout (py::object): The list of readout methods, which must only hold sampling readouts.
+        readout (py::object): The list of readout methods, which must hold a single sampling readout.
         noise_model_cpp (NoiseModelCpp&): The noise model to apply during simulation.
         gates (std::vector<Gate>&): The parsed gates of the circuit.
         final_qubits_to_measure (std::vector<bool>&): Which qubits the final measurements read.
@@ -404,15 +410,12 @@ py::object execute_branched_digital_propagation(const py::object& functional, co
         FunctionalResult: The result, holding the sampling result.
 
     Raises:
-        py::value_error: If a readout other than sampling is requested, or the simulation method cannot sample.
+        py::value_error: If the readout is not a single sampling readout, or the simulation method cannot sample.
     */
-    py::object sampling_readout = py::none();
-    for (py::handle ro : readout) {
-        if (!py::isinstance(ro, SamplingReadout)) {
-            throw py::value_error("QiliSim only supports sampling readouts for circuits that measure onto classical bits.");
-        }
-        sampling_readout = py::reinterpret_borrow<py::object>(ro);
+    if (py::len(readout) != 1 || !py::isinstance(readout[py::int_(0)], SamplingReadout)) {
+        throw py::value_error("QiliSim only supports a single sampling readout for circuits that measure onto classical bits.");
     }
+    const py::object sampling_readout = readout[py::int_(0)];
     const py::object circuit = functional.attr("circuit");
     const int n_qubits = circuit.attr("nqubits").cast<int>();
     const int n_bits = circuit.attr("nbits").cast<int>();
@@ -420,6 +423,14 @@ py::object execute_branched_digital_propagation(const py::object& functional, co
     const bool expand_samples = sampling_readout.attr("expand_samples").cast<bool>();
     const std::vector<Measurement> measurements = parse_classical_bits(circuit);
     const std::string method = config.get_digital_method();
+
+    // Every shot collapses at every measurement, and only the final samples are returned
+    const auto is_measurement = [](const Gate& gate) { return gate.get_name() == "M"; };
+    const size_t n_final_measurements = std::find_if_not(gates.rbegin(), gates.rend(), is_measurement) - gates.rbegin();
+    const bool has_unstored_mid_circuit_measurement = std::any_of(measurements.begin(), measurements.end() - n_final_measurements, [](const Measurement& measurement) { return !measurement.empty() && measurement.front().second < 0; });
+    if (has_unstored_mid_circuit_measurement) {
+        warning(std::string("In circuits that measure onto classical bits, mid-circuit measurements that store no bit are not reported as intermediate results") + (config.get_measurement_collapse() ? "." : ", and they collapse the state although measurement_collapse is False."));
+    }
     qilisdk::log_debug("[Branching, C++] Per-shot simulation of " + std::to_string(n_shots) + " shots with method=" + method);
 
     std::map<std::string, int> samples;

@@ -39,7 +39,7 @@ class QiliSimConfig {
     bool normalize_after_each_gate = false;
     bool normalize_state = true;
     double adaptive_tol = 1e-2;
-    bool measurement_collapse = false;
+    bool measurement_collapse = true;
     int order = 2;
     int shots = 1000;
     int warmups = 100;

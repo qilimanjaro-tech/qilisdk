@@ -774,3 +774,10 @@ def test_from_qasm2_rejects_a_toffoli_on_the_wrong_number_of_qubits():
     qasm_str = "\n".join(["OPENQASM 2.0;", "qreg q[2];", "ccx q[0], q[1];"])
     with pytest.raises(UnsupportedGateError, match="acts on three qubits, got 2"):
         from_qasm2(qasm_str)
+
+
+def test_measurement_onto_bits_cannot_be_exported_to_qasm2():
+    circuit = Circuit(1, nbits=1)
+    circuit.add(M(0, onto=0))
+    with pytest.raises(UnsupportedGateError, match="classical bits"):
+        to_qasm2(circuit)

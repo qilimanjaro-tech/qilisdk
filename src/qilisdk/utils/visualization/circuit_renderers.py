@@ -827,48 +827,32 @@ class MatplotlibCircuitRenderer:
         circuit are drawn open.
         """
         last_row = len(self._row_widths) - 1
+        closed = self.style.fold_edges == "closed" and self._wires > 1
+        # Classical wires are drawn as a double line
+        offsets = [
+            (0.0,) if q < self._nqubits else (-self._CLASSICAL_GAP, self._CLASSICAL_GAP) for q in range(self._wires)
+        ]
         for row, x_end in enumerate(self._row_widths):
             self._row = row
-            lead = self._fold_dash if row else 0.0
-            trail = self._fold_dash if row != last_row else 0.0
-            spans = [(lead, x_end - trail, "solid")]
-            if lead:
-                spans.append((0.0, lead, "dashed"))
-            if trail:
-                spans.append((x_end - trail, x_end, "dashed"))
-            for q in range(self._wires):
-                y_wire = self._ypos(q, n_qubits=self._wires, sep=self.style.wire_sep)
-                # Classical wires are drawn as a double line
-                ys = [y_wire] if q < self._nqubits else [y_wire - self._CLASSICAL_GAP, y_wire + self._CLASSICAL_GAP]
-                for y in ys:
-                    for x_start, x_stop, linestyle in spans:
-                        self._record(
-                            self.axes.add_line(
-                                plt.Line2D(
-                                    [x_start, x_stop],
-                                    [y, y],
-                                    lw=1,
-                                    ls=linestyle,
-                                    color=self.style.theme.border,
-                                    zorder=self._Z["wire"],
-                                )
-                            )
-                        )
-
-            if self.style.fold_edges != "closed" or self._wires == 1:
-                continue
+            wire_ys = [
+                self._ypos(q, n_qubits=self._wires, sep=self.style.wire_sep) + offset
+                for q in range(self._wires)
+                for offset in offsets[q]
+            ]
             top = self._ypos(0, n_qubits=self._wires, sep=self.style.wire_sep)
             bottom = self._ypos(self._wires - 1, n_qubits=self._wires, sep=self.style.wire_sep)
-            for x in ([0.0] if row else []) + ([x_end] if row != last_row else []):
+            lead = self._fold_dash if row else 0.0
+            trail = self._fold_dash if row != last_row else 0.0
+            dashed = ((0.0, lead), (x_end - trail, x_end))
+            spans = [(lead, x_end - trail, "solid")] + [(a, b, "dashed") for a, b in dashed if b > a]
+            lines = [([x_start, x_stop], [y, y], linestyle) for y in wire_ys for x_start, x_stop, linestyle in spans]
+            # Closed fold edges are vertical lines across every wire wherever the row is cut
+            fold_xs = [x for x, cut in ((0.0, row != 0), (x_end, row != last_row)) if closed and cut]
+            lines += [([x, x], [bottom, top], "solid") for x in fold_xs]
+            for xs, ys, linestyle in lines:
                 self._record(
                     self.axes.add_line(
-                        plt.Line2D(
-                            [x, x],
-                            [bottom, top],
-                            lw=1,
-                            color=self.style.theme.border,
-                            zorder=self._Z["wire"],
-                        )
+                        plt.Line2D(xs, ys, lw=1, ls=linestyle, color=self.style.theme.border, zorder=self._Z["wire"])
                     )
                 )
 
@@ -877,9 +861,10 @@ class MatplotlibCircuitRenderer:
         Labels of every wire, the qubits' first and then the classical bits'.
 
         Returns:
-            The custom ``style.wire_label`` labels, or the default ones, with default labels for any bits they omit.
+            The custom ``style.wire_label`` labels, with default labels for any qubits or bits they omit.
         """
-        labels = list(self.style.wire_label or [rf"$q_{{{i}}}$" for i in range(self._nqubits)])
+        labels = list(self.style.wire_label or [])
+        labels += [rf"$q_{{{i}}}$" for i in range(len(labels), self._nqubits)]
         return labels + [rf"$c_{{{i}}}$" for i in range(len(labels) - self._nqubits, self.circuit.nbits)]
 
     def _draw_wire_labels(self) -> None:

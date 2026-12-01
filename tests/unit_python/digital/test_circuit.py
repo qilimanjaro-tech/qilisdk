@@ -1018,10 +1018,11 @@ def test_circuit_without_register_rejects_measurement_into_bit():
 
 
 def test_circuit_equality_and_hash_include_classical_bits():
-    assert Circuit(2, nbits=1) == Circuit(2, nbits=1)
-    assert hash(Circuit(2, nbits=1)) == hash(Circuit(2, nbits=1))
-    assert Circuit(2, nbits=1) != Circuit(2)
-    assert hash(Circuit(2, nbits=1)) != hash(Circuit(2))
+    circuit, same_circuit, no_bits = Circuit(2, nbits=1), Circuit(2, nbits=1), Circuit(2)
+    assert circuit == same_circuit
+    assert hash(circuit) == hash(same_circuit)
+    assert circuit != no_bits
+    assert hash(circuit) != hash(no_bits)
 
 
 def test_circuit_composition_keeps_the_larger_register():
@@ -1043,3 +1044,22 @@ def test_circuit_copy_keeps_classical_bits():
     copied = circuit.copy()
     assert copied == circuit
     assert copied.nbits == 1
+
+
+@pytest.mark.parametrize("method", ["append", "prepend"])
+def test_append_and_prepend_grow_the_classical_register(method):
+    circuit = Circuit(2)
+    other = Circuit(2, nbits=2)
+    other.add(M(0, onto=1))
+    getattr(circuit, method)(other)
+    assert circuit.nbits == 2
+    assert circuit.gates == [M(0, onto=1)]
+
+
+def test_circuit_serialized_without_a_classical_register_has_no_bits():
+    circuit = Circuit(2)
+    circuit.add(M(0))
+    del circuit._nbits
+    del circuit.gates[0]._bits
+    assert circuit.nbits == 0
+    assert circuit.gates[0].bits == ()

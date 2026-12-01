@@ -321,7 +321,7 @@ class ExecutionConfig(BaseSimulatorConfig):
         ),
     )
     measurement_collapse: bool = Field(
-        default=False,
+        default=True,
         description=(
             "Whether to apply state collapse immediately after measurements. If `False`, measurements are recorded but the state is not collapsed."
         ),

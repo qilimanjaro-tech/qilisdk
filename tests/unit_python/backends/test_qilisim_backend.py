@@ -17,6 +17,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
+from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 from pydantic import ValidationError
 
 import qilisdk
@@ -708,7 +709,7 @@ def test_circuit_with_classical_bits_only_supports_sampling():
     circuit.add([H(0), M(0, onto=0)])
     backend = QiliSim()
     readout = Readout().with_state_tomography()
-    with pytest.raises(ValueError, match="only supports sampling readouts"):
+    with pytest.raises(ValueError, match="single sampling readout"):
         backend.execute(DigitalPropagation(circuit), readout)
 
 
@@ -721,3 +722,51 @@ def test_classical_bits_are_not_supported_with_non_markovian_noise():
     readout = Readout().with_sampling(nshots=10)
     with pytest.raises(NotImplementedError, match="non-Markovian noise"):
         backend.execute(DigitalPropagation(circuit), readout)
+
+
+def test_measurement_collapse_defaults_to_true():
+    assert ExecutionConfig().measurement_collapse
+
+
+def test_near_certain_outcome_does_not_split_the_shots():
+    # A rounding-level probability of 1 is snapped to 0, so no shot projects onto a zero-norm state
+    circuit = Circuit(1, nbits=1)
+    circuit.add([RX(0, theta=1e-7), M(0, onto=0), M(0)])
+    assert _sample(circuit, nshots=10**6) == {"0|0": 10**6}
+
+
+@pytest.mark.parametrize(
+    ("measurement_collapse", "message"),
+    [(True, "not reported as intermediate results."), (False, "although measurement_collapse is False")],
+)
+def test_unstored_mid_circuit_measurements_warn_with_classical_bits(caplog, measurement_collapse, message):  # ruff: ignore[redefined-while-unused]
+    circuit = Circuit(1, nbits=1)
+    circuit.add([H(0), M(0), H(0), M(0, onto=0)])
+    _sample(circuit, measurement_collapse=measurement_collapse)
+    assert message in caplog.text
+
+
+def test_stored_mid_circuit_measurements_do_not_warn(caplog):  # ruff: ignore[redefined-while-unused]
+    circuit = Circuit(1, nbits=1)
+    circuit.add([H(0), M(0, onto=0), H(0), M(0)])
+    _sample(circuit)
+    assert "not reported as intermediate" not in caplog.text
+
+
+@pytest.mark.parametrize("method", [DigitalMethod.stabilizer(), DigitalMethod.mps()])
+def test_default_collapse_only_warns_with_mid_circuit_measurements(caplog, method):  # ruff: ignore[redefined-while-unused]
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0)])
+    _sample(circuit, method=method)
+    assert "Measurement collapse is not supported" not in caplog.text
+    circuit.add([H(0), M(0)])
+    _sample(circuit, method=method)
+    assert "Measurement collapse is not supported" in caplog.text
+
+
+def test_circuit_with_classical_bits_only_supports_a_single_sampling_readout():
+    circuit = Circuit(1, nbits=1)
+    circuit.add([H(0), M(0, onto=0)])
+    readout = Readout().with_sampling(nshots=10).with_expectation([pauli_z(0)])
+    with pytest.raises(ValueError, match="single sampling readout"):
+        QiliSim().execute(DigitalPropagation(circuit), readout)

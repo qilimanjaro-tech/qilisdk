@@ -1324,3 +1324,12 @@ def test_folded_circuit_with_classical_bits(monkeypatch):
     renderer.plot()
     assert len(renderer._row_widths) > 1
     assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2
+
+
+def test_short_custom_wire_labels_get_default_qubit_and_bit_labels(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    style = CircuitStyle(wire_label=["a"])
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=style)
+    renderer.plot()
+    labels = ["a", "$q_{1}$", "$q_{2}$", "$c_{0}$", "$c_{1}$"]
+    assert [text.get_text() for text in renderer.axes.texts][:5] == labels
