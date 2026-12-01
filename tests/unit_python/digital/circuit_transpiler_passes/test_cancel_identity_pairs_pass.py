@@ -41,7 +41,7 @@ from qilisdk.digital.circuit_transpiler_passes.cancel_identity_pairs_pass import
     _try_matrix,
 )
 from qilisdk.digital.exceptions import GateHasNoMatrixError
-from qilisdk.digital.gates import Adjoint, Controlled, M
+from qilisdk.digital.gates import Adjoint, BasicGate, Controlled, M
 
 
 def describe_gates(circuit: Circuit) -> list[tuple[str, tuple[int, ...], tuple[float, ...]]]:
@@ -251,3 +251,76 @@ def test_qubits_key_and_blocking() -> None:
 
     pass_obj._block_overlapping(stack, (1,))
     assert stack == {(("INV", "X"), (0,)): 1}
+
+
+class GlobalPhaseGate(BasicGate):
+    """Dummy single-qubit gate with a non-trivial global phase."""
+
+    def __init__(self, qubit: int, *, global_phase: float) -> None:
+        super().__init__(target_qubits=(qubit,))
+        self._global_phase = global_phase
+
+    @property
+    def name(self) -> str:
+        return "GlobalPhaseGate"
+
+    def _generate_matrix(self) -> QTensor:
+        return QTensor(np.exp(1j * self._global_phase) * np.eye(2, dtype=complex))
+
+
+def test_controlled_rotations_with_2pi_sum_are_not_cancelled() -> None:
+    pairs = [
+        (Controlled(0, basic_gate=RX(1, theta=math.pi / 2)), Controlled(0, basic_gate=RX(1, theta=3 * math.pi / 2))),
+        (Controlled(0, basic_gate=RY(1, theta=math.pi / 2)), Controlled(0, basic_gate=RY(1, theta=3 * math.pi / 2))),
+        (Controlled(0, basic_gate=RZ(1, phi=math.pi / 2)), Controlled(0, basic_gate=RZ(1, phi=3 * math.pi / 2))),
+        (
+            Controlled(0, basic_gate=U3(1, theta=math.pi / 2, phi=0.0, gamma=0.0)),
+            Controlled(0, basic_gate=U3(1, theta=3 * math.pi / 2, phi=0.0, gamma=0.0)),
+        ),
+        (
+            Controlled(0, basic_gate=U2(1, phi=0.5, gamma=1.2)),
+            Controlled(0, basic_gate=U3(1, theta=3 * math.pi / 2, phi=-1.2, gamma=-0.5)),
+        ),
+    ]
+    for first, second in pairs:
+        circuit = Circuit(2)
+        circuit.add(first)
+        circuit.add(second)
+
+        result = CancelIdentityPairsPass().run(circuit)
+
+        assert len(result.gates) == 2
+
+
+def test_controlled_rotations_with_exact_identity_product_cancel() -> None:
+    circuit = Circuit(2)
+    circuit.add(Controlled(0, basic_gate=RX(1, theta=math.pi / 2)))
+    circuit.add(Controlled(0, basic_gate=RX(1, theta=7 * math.pi / 2)))
+    circuit.add(Controlled(0, basic_gate=RY(1, theta=2 * math.pi)))
+    circuit.add(Controlled(0, basic_gate=RY(1, theta=2 * math.pi)))
+    circuit.add(Controlled(0, basic_gate=U1(1, phi=math.pi / 2)))
+    circuit.add(Controlled(0, basic_gate=U1(1, phi=3 * math.pi / 2)))
+    circuit.add(Controlled(0, basic_gate=U2(1, phi=0.5, gamma=1.2)))
+    circuit.add(Controlled(0, basic_gate=U3(1, theta=-math.pi / 2, phi=-1.2, gamma=-0.5)))
+
+    result = CancelIdentityPairsPass().run(circuit)
+
+    assert describe_gates(result) == []
+
+
+def test_controlled_matrix_fallback_preserves_relative_phase() -> None:
+    circuit = Circuit(2)
+    circuit.add(Controlled(0, basic_gate=GlobalPhaseGate(1, global_phase=0.0)))
+    circuit.add(Controlled(0, basic_gate=GlobalPhaseGate(1, global_phase=math.pi)))
+
+    result = CancelIdentityPairsPass().run(circuit)
+
+    assert len(result.gates) == 2
+
+    exact_cancel_circuit = Circuit(2)
+    exact_cancel_circuit.add(Controlled(0, basic_gate=GlobalPhaseGate(1, global_phase=0.4)))
+    exact_cancel_circuit.add(Controlled(0, basic_gate=GlobalPhaseGate(1, global_phase=-0.4)))
+
+    exact_result = CancelIdentityPairsPass().run(exact_cancel_circuit)
+
+    assert describe_gates(exact_result) == []
