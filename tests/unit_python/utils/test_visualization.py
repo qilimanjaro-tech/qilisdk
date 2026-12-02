@@ -1287,10 +1287,10 @@ def test_measurements_into_bits_get_a_column_each(monkeypatch, layout):
         for measure in measures
         if measure[1] is not None
     )
-    assert [measure for _, measure in bit_measures] == [(0, 1), (2, 0)]
-    assert bit_measures[0][0] != bit_measures[1][0]
+    assert sorted(measure for _, measure in bit_measures) == [(0, 1), (1, 1), (2, 0)]
+    assert len({layer for layer, _ in bit_measures}) == 3
     # Each connector ends in an arrowhead on its classical wire
-    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 3
 
 
 def test_classical_wires_are_labelled_and_drawn_double(monkeypatch):
@@ -1319,7 +1319,7 @@ def test_folded_circuit_with_classical_bits(monkeypatch):
     for _ in range(40):
         circuit.add(RX(0, theta=np.pi / 4))
         circuit.add(CNOT(0, 1))
-    circuit.add(M(0, 1, onto=[0, 1]))
+    circuit.add(M(0, 1, onto=[1, 0]))
     renderer = MatplotlibCircuitRenderer(circuit=circuit, style=CircuitStyle(fold_edges="closed"))
     renderer.plot()
     assert len(renderer._row_widths) > 1
@@ -1333,3 +1333,23 @@ def test_short_custom_wire_labels_get_default_qubit_and_bit_labels(monkeypatch):
     renderer.plot()
     labels = ["a", "$q_{1}$", "$q_{2}$", "$c_{0}$", "$c_{1}$"]
     assert [text.get_text() for text in renderer.axes.texts][:5] == labels
+
+
+def test_measurements_into_their_own_bits_draw_no_classical_wires(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    circuit = Circuit(2)
+    circuit.add([XGate(0), M(0, 1)])
+    renderer = MatplotlibCircuitRenderer(circuit=circuit)
+    renderer.plot()
+    assert renderer._wires == 2
+    assert not any(type(patch) is Polygon for patch in renderer.axes.patches)
+
+
+def test_classical_wires_can_always_be_drawn(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    circuit = Circuit(2)
+    circuit.add([XGate(0), M(0, 1)])
+    renderer = MatplotlibCircuitRenderer(circuit=circuit, force_classical_registers=True)
+    renderer.plot()
+    assert renderer._wires == 4
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2

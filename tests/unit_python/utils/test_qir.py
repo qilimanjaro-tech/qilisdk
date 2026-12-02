@@ -251,7 +251,7 @@ declare void @__quantum__qis__h__body(ptr)
 
 
 def test_measurement_onto_bits_cannot_be_exported_to_qir():
-    circuit = Circuit(1, nbits=1)
-    circuit.add(M(0, onto=0))
-    with pytest.raises(NotImplementedError, match="classical bits"):
+    circuit = Circuit(1, nbits=2)
+    circuit.add(M(0, onto=1))
+    with pytest.raises(NotImplementedError, match="other than their own qubit"):
         to_qir(circuit)

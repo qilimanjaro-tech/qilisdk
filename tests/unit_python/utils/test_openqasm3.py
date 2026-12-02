@@ -2216,7 +2216,7 @@ def test_from_qasm3_control_modifier_after_another_modifier():
 
 
 def test_measurement_onto_bits_cannot_be_exported_to_qasm3():
-    circuit = Circuit(1, nbits=1)
-    circuit.add(M(0, onto=0))
-    with pytest.raises(UnsupportedGateError, match="classical bits"):
+    circuit = Circuit(1, nbits=2)
+    circuit.add(M(0, onto=1))
+    with pytest.raises(UnsupportedGateError, match="other than their own qubit"):
         to_qasm3(circuit)

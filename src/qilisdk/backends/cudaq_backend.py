@@ -283,13 +283,15 @@ class CudaqBackend(Backend):
         logger.info("[CudaqBackend] CudaqBackend initialised (sampling_method={})", sampling_method.value)
 
     @staticmethod
-    def _circuit_from_initial_state(initial_state: InitialState | QTensor, nqubits: int, nbits: int = 0) -> Circuit:
+    def _circuit_from_initial_state(
+        initial_state: InitialState | QTensor, nqubits: int, nbits: int | None = None
+    ) -> Circuit:
         """Convert an initial state to a circuit representation.
 
         Args:
             initial_state (InitialState | QTensor): The initial state to convert.
             nqubits (int): The number of qubits in the circuit.
-            nbits (int): The number of classical bits in the circuit. Defaults to 0.
+            nbits (int | None): The number of classical bits in the circuit. Defaults to None, one per qubit.
 
         Returns:
             Circuit: A circuit that prepares the specified initial state.

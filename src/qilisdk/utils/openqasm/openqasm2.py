@@ -295,8 +295,10 @@ def to_qasm2(circuit: Circuit) -> str:
         logger.trace("[OpenQASM2] Exporting gate {} on qubits {}", gate.name, gate.qubits)
         # Special conversion for measurement.
         if isinstance(gate, M):
-            if gate.bits:
-                raise UnsupportedGateError("Measurements onto classical bits cannot yet be exported to OpenQASM 2.0.")
+            if gate.bits != gate.target_qubits:
+                raise UnsupportedGateError(
+                    "Measurements onto a bit other than their own qubit's cannot yet be exported to OpenQASM 2.0."
+                )
             if len(gate.target_qubits) == circuit.nqubits:
                 qasm_lines.append("measure q -> c;")
             else:

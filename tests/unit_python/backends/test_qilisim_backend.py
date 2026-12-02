@@ -27,11 +27,11 @@ from qilisdk.analog.hamiltonian import Z as pauli_z
 from qilisdk.backends.backend_config import AnalogMethod, DigitalMethod, ExecutionConfig, MonteCarloConfig
 from qilisdk.backends.qilisim import QiliSim
 from qilisdk.core import QTensor, ket
-from qilisdk.digital import CNOT, RX, RY, Circuit, H, M, S, T, X
+from qilisdk.digital import CNOT, RX, RY, Circuit, H, M, S, X
 from qilisdk.digital.gates import Adjoint, Controlled, Exponential
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation, QuantumReservoir, ReservoirInput, ReservoirLayer
 from qilisdk.functionals.functional_result import FunctionalResult
-from qilisdk.noise import BitFlip, Dephasing, EnvironmentNoise, LindbladGenerator, NoiseModel, ReadoutAssignment
+from qilisdk.noise import Dephasing, LindbladGenerator, NoiseModel
 from qilisdk.readout import Readout
 from qilisdk.readout.readout_result import ReadoutCompositeResults, StateTomographyReadoutResult
 
@@ -583,174 +583,100 @@ _SAMPLING_METHODS = [
 ]
 
 
-def _sample(
+def _execute(
     circuit: Circuit,
     expand_samples: bool = True,
     method: DigitalMethod | None = None,
     noise_model: NoiseModel | None = None,
     nshots: int = 100,
     **config,
-) -> dict[str, int]:
+) -> FunctionalResult:
     backend = QiliSim(
         noise_model=noise_model,
         digital_simulation_method=method or DigitalMethod.statevector(),
         execution_config=ExecutionConfig(seed=1234, **config),
     )
     readout = Readout().with_sampling(nshots=nshots, expand_samples=expand_samples)
-    return backend.execute(DigitalPropagation(circuit), readout).get_samples()
+    return backend.execute(DigitalPropagation(circuit), readout)
 
 
-def test_samples_without_measurements_into_bits_are_unchanged():
-    circuit = Circuit(3, nbits=1)
+def _sample(
+    circuit: Circuit, expand_samples: bool = True, method: DigitalMethod | None = None, **kwargs
+) -> dict[str, int]:
+    return _execute(circuit, expand_samples, method, **kwargs).get_samples()
+
+
+def test_samples_of_measurements_into_their_own_bits_are_unchanged():
+    circuit = Circuit(3)
     circuit.add([X(0), X(2), M(0, 1, 2)])
     assert _sample(circuit) == {"101": 100}
 
 
-@pytest.mark.parametrize("method", _SAMPLING_METHODS)
-def test_samples_show_the_classical_register_after_the_qubits(method):
-    circuit = Circuit(3, nbits=1)
-    circuit.add([X(2), M(0, 1), M(2, onto=0)])
-    assert _sample(circuit, method=method) == {"001|1": 100}
+def test_circuit_without_measurements_reads_every_qubit():
+    circuit = Circuit(2)
+    circuit.add(X(0))
+    assert _sample(circuit) == {"10": 100}
 
 
 @pytest.mark.parametrize("method", _SAMPLING_METHODS)
-def test_unwritten_bits_are_zero_and_the_last_write_wins(method):
-    circuit = Circuit(2, nbits=3)
-    circuit.add([X(1), M(0, onto=2), M(1, onto=2)])
-    assert _sample(circuit, method=method) == {"01|001": 100}
-
-
-@pytest.mark.parametrize("method", _SAMPLING_METHODS)
-@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"1_0|01": 100}), (False, {"10|01": 100})])
-def test_classical_bits_follow_partially_measured_qubits(method, expand_samples, expected):
-    circuit = Circuit(3, nbits=2)
-    circuit.add([X(0), M(0, 2, onto=[1, 0])])
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"1_0": 100}), (False, {"10": 100})])
+def test_unwritten_bits_are_shown_like_unmeasured_qubits(method, expand_samples, expected):
+    circuit = Circuit(3)
+    circuit.add([X(0), M(0, 2)])
     assert _sample(circuit, expand_samples, method) == expected
 
 
-def test_classical_bits_are_added_to_the_probabilities():
-    circuit = Circuit(1, nbits=1)
-    circuit.add([X(0), M(0, onto=0)])
-    backend = QiliSim(execution_config=ExecutionConfig(seed=1234))
-    result = backend.execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=10))
-    assert result.sampling.probabilities == {"1|1": 1.0}
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"00_1": 100}), (False, {"001": 100})])
+def test_samples_are_the_classical_register(method, expand_samples, expected):
+    circuit = Circuit(3, nbits=4)
+    circuit.add([X(2), M(0, 1), M(2, onto=3)])
+    assert _sample(circuit, expand_samples, method) == expected
 
 
 @pytest.mark.parametrize("method", _SAMPLING_METHODS)
-def test_mid_circuit_bit_keeps_the_outcome_measured_at_that_point(method):
-    circuit = Circuit(1, nbits=1)
-    circuit.add([X(0), M(0, onto=0), X(0), M(0)])
-    assert _sample(circuit, method=method) == {"0|1": 100}
+def test_the_last_write_to_a_bit_wins(method):
+    circuit = Circuit(2, nbits=1)
+    circuit.add([X(1), M(0, onto=0), M(1, onto=0)])
+    assert _sample(circuit, method=method) == {"1": 100}
+
+
+def test_samples_and_probabilities_of_qubit_outcomes_sharing_a_register_value_are_summed():
+    circuit = Circuit(2, nbits=1)
+    circuit.add([H(0), X(1), M(0, onto=0), M(1, onto=0)])
+    result = _execute(circuit)
+    assert result.get_samples() == {"1": 100}
+    assert result.sampling.probabilities == {"1": pytest.approx(1.0)}
+
+
+def test_mid_circuit_measurement_without_final_measurements_reads_every_qubit():
+    # Without final measurements every qubit is read at the end, and the mid-circuit one is an intermediate result
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0), H(0)])
+    result = _execute(circuit, nshots=1000, measurement_collapse=False)
+    assert result.get_samples() == {"0": 1000}
+    assert len(result.intermediate_results) == 1
 
 
 @pytest.mark.parametrize("method", _SAMPLING_METHODS)
-def test_mid_circuit_bit_is_correlated_with_the_rest_of_its_shot(method):
-    # The CNOT copies whatever the measurement found, so the bit always agrees with both final qubits
-    circuit = Circuit(2, nbits=1)
-    circuit.add([H(0), M(0, onto=0), CNOT(0, 1), M(0, 1)])
-    samples = _sample(circuit, method=method, nshots=1000)
-    assert set(samples) == {"00|0", "11|1"}
-    assert 400 < samples["00|0"] < 600
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"_0", "_1"}), (False, {"0", "1"})])
+def test_mid_circuit_measurements_are_only_intermediate_results(method, expand_samples, expected):
+    circuit = Circuit(2)
+    circuit.add([H(0), M(0), CNOT(0, 1), M(1)])
+    result = _execute(circuit, expand_samples, method, nshots=1000)
+    assert set(result.get_samples()) == expected
+    assert len(result.intermediate_results) == 1
+    assert set(result.intermediate_results[0].get_samples()) == ({"0_", "1_"} if expand_samples else {"0", "1"})
 
 
-@pytest.mark.parametrize("method", _SAMPLING_METHODS)
-def test_mid_circuit_measurements_collapse_each_shot(method):
-    # The first, unstored, measurement destroys the superposition, so the second H gives either outcome
-    circuit = Circuit(1, nbits=1)
-    circuit.add([H(0), M(0), H(0), M(0, onto=0), M(0)])
-    samples = _sample(circuit, method=method, nshots=1000)
-    assert set(samples) == {"0|0", "1|1"}
-    assert 400 < samples["0|0"] < 600
-
-
-@pytest.mark.parametrize("method", _SAMPLING_METHODS)
-def test_mid_circuit_bits_with_non_clifford_gates(method):
-    # H T H leaves qubit 0 as 0 with probability cos^2(pi/8), about 0.854
-    circuit = Circuit(2, nbits=1)
-    circuit.add([H(0), T(0), H(0), M(0, onto=0), CNOT(0, 1), M(1)])
-    samples = _sample(circuit, method=method, nshots=2000)
-    assert set(samples) == {"_0|0", "_1|1"}
-    assert 1610 < samples["_0|0"] < 1810
-
-
-@pytest.mark.parametrize(
-    ("method", "expected_flips"),
-    [(DigitalMethod.statevector(), True), (DigitalMethod.mps(), True), (DigitalMethod.stabilizer(), False)],
-)
-def test_readout_error_flips_the_recorded_bit_but_not_the_state(method, expected_flips):
-    noise_model = NoiseModel()
-    noise_model.add(ReadoutAssignment(p01=0.3, p10=0.0), qubits=[0])
-    circuit = Circuit(2, nbits=1)
-    circuit.add([M(0, onto=0), CNOT(0, 1), M(1)])
-    samples = _sample(circuit, method=method, noise_model=noise_model, nshots=1000)
-    if expected_flips:
-        assert set(samples) == {"_0|0", "_0|1"}
-        assert 200 < samples["_0|1"] < 400
-    else:
-        assert samples == {"_0|0": 1000}
-
-
-@pytest.mark.parametrize(
-    "monte_carlo", [None, MonteCarloConfig(trajectories=100)], ids=["density-matrix", "trajectories"]
-)
-def test_mid_circuit_bits_with_gate_noise(monte_carlo):
-    # The bit flip after X leaves qubit 0 as 0 one time in five, and the CNOT copies the measured value
-    noise_model = NoiseModel()
-    noise_model.add(BitFlip(probability=0.2), gate=X)
-    circuit = Circuit(2, nbits=1)
-    circuit.add([X(0), M(0, onto=0), CNOT(0, 1), M(0, 1)])
-    samples = _sample(circuit, noise_model=noise_model, nshots=1000, monte_carlo=monte_carlo)
-    assert set(samples) == {"00|0", "11|1"}
-    assert 120 < samples["00|0"] < 280
-
-
-def test_circuit_with_classical_bits_only_supports_sampling():
-    circuit = Circuit(1, nbits=1)
-    circuit.add([H(0), M(0, onto=0)])
-    backend = QiliSim()
-    readout = Readout().with_state_tomography()
-    with pytest.raises(ValueError, match="single sampling readout"):
-        backend.execute(DigitalPropagation(circuit), readout)
-
-
-def test_classical_bits_are_not_supported_with_non_markovian_noise():
-    noise_model = NoiseModel()
-    noise_model.add(EnvironmentNoise(n_environment_qubits=1, couplings=[(1.0, pauli_z(0), pauli_z(0))]))
-    circuit = Circuit(1, nbits=1)
-    circuit.add(M(0, onto=0))
-    backend = QiliSim(noise_model=noise_model)
-    readout = Readout().with_sampling(nshots=10)
-    with pytest.raises(NotImplementedError, match="non-Markovian noise"):
-        backend.execute(DigitalPropagation(circuit), readout)
+def test_bits_written_only_mid_circuit_are_not_in_the_samples():
+    circuit = Circuit(1, nbits=2)
+    circuit.add([X(0), M(0, onto=1), X(0), M(0)])
+    assert _sample(circuit) == {"0_": 100}
 
 
 def test_measurement_collapse_defaults_to_true():
     assert ExecutionConfig().measurement_collapse
-
-
-def test_near_certain_outcome_does_not_split_the_shots():
-    # A rounding-level probability of 1 is snapped to 0, so no shot projects onto a zero-norm state
-    circuit = Circuit(1, nbits=1)
-    circuit.add([RX(0, theta=1e-7), M(0, onto=0), M(0)])
-    assert _sample(circuit, nshots=10**6) == {"0|0": 10**6}
-
-
-@pytest.mark.parametrize(
-    ("measurement_collapse", "message"),
-    [(True, "not reported as intermediate results."), (False, "although measurement_collapse is False")],
-)
-def test_unstored_mid_circuit_measurements_warn_with_classical_bits(caplog, measurement_collapse, message):  # ruff: ignore[redefined-while-unused]
-    circuit = Circuit(1, nbits=1)
-    circuit.add([H(0), M(0), H(0), M(0, onto=0)])
-    _sample(circuit, measurement_collapse=measurement_collapse)
-    assert message in caplog.text
-
-
-def test_stored_mid_circuit_measurements_do_not_warn(caplog):  # ruff: ignore[redefined-while-unused]
-    circuit = Circuit(1, nbits=1)
-    circuit.add([H(0), M(0, onto=0), H(0), M(0)])
-    _sample(circuit)
-    assert "not reported as intermediate" not in caplog.text
 
 
 @pytest.mark.parametrize("method", [DigitalMethod.stabilizer(), DigitalMethod.mps()])
@@ -762,11 +688,3 @@ def test_default_collapse_only_warns_with_mid_circuit_measurements(caplog, metho
     circuit.add([H(0), M(0)])
     _sample(circuit, method=method)
     assert "Measurement collapse is not supported" in caplog.text
-
-
-def test_circuit_with_classical_bits_only_supports_a_single_sampling_readout():
-    circuit = Circuit(1, nbits=1)
-    circuit.add([H(0), M(0, onto=0)])
-    readout = Readout().with_sampling(nshots=10).with_expectation([pauli_z(0)])
-    with pytest.raises(ValueError, match="single sampling readout"):
-        QiliSim().execute(DigitalPropagation(circuit), readout)

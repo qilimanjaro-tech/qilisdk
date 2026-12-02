@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 19:09+0100\n"
+"POT-Creation-Date: 2026-12-02 12:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -72,38 +72,43 @@ msgstr "Registros clásicos"
 
 #: ../../modules/digital/digital_circuits.rst:74
 msgid ""
-"A circuit can also hold a register of classical bits, set with the "
-"``nbits`` argument. A measurement stores its outcomes in that register "
-"when it is given the bits to store them ``onto``, one bit per measured "
+"Every circuit holds a register of classical bits, one per qubit unless "
+"the ``nbits`` argument says otherwise. Each measurement stores the "
+"outcome of every measured qubit in a bit, by default the bit with the "
+"same index as the qubit, or the bits given ``onto``, one per measured "
 "qubit:"
 msgstr ""
-"Un circuito también puede contener un registro de bits clásicos, definido"
-" con el argumento ``nbits``. Una medición guarda sus resultados en ese "
-"registro cuando se le indican los bits en los que guardarlos con "
-"``onto``, un bit por cada qubit medido:"
+"Todo circuito contiene un registro de bits clásicos, uno por qubit salvo "
+"que el argumento ``nbits`` indique otra cosa. Cada medición guarda el "
+"resultado de cada qubit medido en un bit, por defecto el bit con el mismo"
+" índice que el qubit, o los bits indicados con ``onto``, uno por cada "
+"qubit medido:"
 
-#: ../../modules/digital/digital_circuits.rst:146
+#: ../../modules/digital/digital_circuits.rst:96
+#: ../../modules/digital/digital_circuits.rst:122
+#: ../../modules/digital/digital_circuits.rst:210
 msgid "**Output**"
 msgstr "**Salida**"
 
-#: ../../modules/digital/digital_circuits.rst:101
+#: ../../modules/digital/digital_circuits.rst:102
 msgid ""
-"Once a measurement stores into the register, every sample shows the "
-"measured qubits, a ``|`` separator and then the classical bits, starting "
-"from bit 0. A qubit measured onto a bit still appears in the qubit part "
-"of the sample, and a bit that no measurement writes to reads ``0``. "
-"Circuits that never measure onto a bit return their samples exactly as "
-"before, even if they declare a register."
+"The samples are the bits written by the final block of measurements, "
+"starting from bit 0. If several of them write to the same bit, the last "
+"one wins, and a bit that none of them writes to is shown as ``_``, like "
+"an unmeasured qubit, or left out with ``expand_samples=False``. A circuit"
+" with no final measurements reads every qubit into its own bit at the "
+"end. With the default register and measurements, the samples are "
+"therefore the same as the measured qubits."
 msgstr ""
-"En cuanto una medición guarda resultados en el registro, cada muestra "
-"indica los qubits medidos, un separador ``|`` y a continuación los bits "
-"clásicos, empezando por el bit 0. Un qubit medido en un bit sigue "
-"apareciendo en la parte de qubits de la muestra, y un bit en el que no "
-"escribe ninguna medición vale ``0``. Los circuitos que nunca miden en un "
-"bit devuelven sus muestras exactamente igual que antes, aunque declaren "
-"un registro."
+"Las muestras son los bits escritos por el bloque final de mediciones, "
+"empezando por el bit 0. Si varias de ellas escriben en el mismo bit, gana"
+" la última, y un bit en el que ninguna escribe se muestra como ``_``, "
+"igual que un qubit no medido, o se omite con ``expand_samples=False``. Un"
+" circuito sin mediciones finales lee cada qubit en su propio bit al "
+"final. Con el registro y las mediciones por defecto, las muestras son por"
+" tanto las mismas que las de los qubits medidos."
 
-#: ../../modules/digital/digital_circuits.rst:106
+#: ../../modules/digital/digital_circuits.rst:107
 msgid ""
 "Measuring several qubits at once takes one bit per qubit, in the same "
 "order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0 in bit 1 and qubit 2 in"
@@ -115,51 +120,37 @@ msgstr ""
 " y el qubit 2 en el bit 0. Un bit fuera del registro lanza un "
 ":class:`~qilisdk.digital.exceptions.BitOutOfRangeError`."
 
-#: ../../modules/digital/digital_circuits.rst:109
+#: ../../modules/digital/digital_circuits.rst:110
 msgid ""
-"Measurements onto bits can also be made in the middle of a circuit, and "
-"every bit keeps the outcome of its own shot. Here the ``CNOT`` copies "
-"whatever the first measurement found, so the bit always agrees with both "
-"final qubits:"
+"Measurements in the middle of a circuit are reported as intermediate "
+"results, as usual, and do not appear in the final samples. Here only "
+"qubit 1 is measured at the end, so only bit 1 is read:"
 msgstr ""
-"Las mediciones en bits también pueden hacerse en mitad de un circuito, y "
-"cada bit conserva el resultado de su propio disparo. Aquí la ``CNOT`` "
-"copia lo que haya encontrado la primera medición, de modo que el bit "
-"siempre coincide con los dos qubits finales:"
+"Las mediciones en mitad de un circuito se devuelven como resultados "
+"intermedios, como de costumbre, y no aparecen en las muestras finales. "
+"Aquí solo el qubit 1 se mide al final, así que solo se lee el bit 1:"
 
-#: ../../modules/digital/digital_circuits.rst:128
+#: ../../modules/digital/digital_circuits.rst:129
 msgid ""
-"QiliSim simulates circuits that measure onto bits shot by shot, so every "
-"measurement in them, stored or not, collapses each shot onto its own "
-"outcome. This works with every simulation method that can sample, but "
-"only with sampling readouts, and no intermediate results are returned. "
-"The other backends only support measurements onto bits at the end of the "
-"circuit, after every other gate, and raise a ``NotImplementedError`` "
-"otherwise."
+"When a circuit has a different number of bits than qubits, or measures a "
+"qubit onto another bit, its drawing gives each classical bit its own "
+"double-lined wire below the qubits, and every measurement its own column "
+"with an arrow down to its bit. "
+"``circuit.draw(force_classical_registers=True)`` draws them for any "
+"circuit."
 msgstr ""
-"QiliSim simula disparo a disparo los circuitos que miden en bits, de modo"
-" que cada medición en ellos, se guarde o no, colapsa cada disparo en su "
-"propio resultado. Esto funciona con todos los métodos de simulación que "
-"admiten muestreo, pero solo con lecturas de muestreo, y no se devuelven "
-"resultados intermedios. Los demás backends solo admiten mediciones en "
-"bits al final del circuito, después de todas las demás puertas, y en caso"
-" contrario lanzan un ``NotImplementedError``."
+"Cuando un circuito tiene un número de bits distinto al de qubits, o mide "
+"un qubit en otro bit, su dibujo da a cada bit clásico su propio cable de "
+"línea doble debajo de los qubits, y a cada medición su propia columna, "
+"con una flecha que baja hasta su bit. "
+"``circuit.draw(force_classical_registers=True)`` los dibuja para "
+"cualquier circuito."
 
-#: ../../modules/digital/digital_circuits.rst:114
-msgid ""
-"When drawn, each classical bit gets its own double-lined wire below the "
-"qubits, and every measurement onto a bit gets its own column with an "
-"arrow down to that bit."
-msgstr ""
-"Al dibujarlo, cada bit clásico tiene su propio cable de línea doble "
-"debajo de los qubits, y cada medición en un bit ocupa su propia columna, "
-"con una flecha que baja hasta ese bit."
-
-#: ../../modules/digital/digital_circuits.rst:70
+#: ../../modules/digital/digital_circuits.rst:134
 msgid "Parameterized Circuits"
 msgstr "Circuitos parametrizados"
 
-#: ../../modules/digital/digital_circuits.rst:72
+#: ../../modules/digital/digital_circuits.rst:136
 msgid ""
 "Circuits can include parameterized gates. Adding them is similar to "
 "regular gates:"
@@ -167,30 +158,30 @@ msgstr ""
 "Los circuitos pueden incluir puertas parametrizadas. Su adición es "
 "similar a la de las puertas regulares:"
 
-#: ../../modules/digital/digital_circuits.rst:82
+#: ../../modules/digital/digital_circuits.rst:146
 msgid "You can retrieve the current parameter using:"
 msgstr "Se puede obtener el parámetro actual usando:"
 
-#: ../../modules/digital/digital_circuits.rst:89
-#: ../../modules/digital/digital_circuits.rst:103
+#: ../../modules/digital/digital_circuits.rst:153
+#: ../../modules/digital/digital_circuits.rst:167
 msgid "**Output:**"
 msgstr "**Salida:**"
 
-#: ../../modules/digital/digital_circuits.rst:96
+#: ../../modules/digital/digital_circuits.rst:160
 msgid "You can also retrieve a list containing only the current parameter values:"
 msgstr ""
 "También se puede obtener una lista que contenga solo los valores actuales"
 " de los parámetros:"
 
-#: ../../modules/digital/digital_circuits.rst:110
+#: ../../modules/digital/digital_circuits.rst:174
 msgid "To update parameters by their keys:"
 msgstr "Para actualizar parámetros por sus claves:"
 
-#: ../../modules/digital/digital_circuits.rst:116
+#: ../../modules/digital/digital_circuits.rst:180
 msgid "To update all parameters with new values:"
 msgstr "Para actualizar todos los parámetros con nuevos valores:"
 
-#: ../../modules/digital/digital_circuits.rst:124
+#: ../../modules/digital/digital_circuits.rst:188
 msgid ""
 "The order of parameters in the list passed to ``set_parameter_values`` "
 "must match the order in which the gates were added to the circuit."
@@ -198,11 +189,11 @@ msgstr ""
 "El orden de los parámetros en la lista pasada a ``set_parameter_values`` "
 "debe coincidir con el orden en que se añadieron las puertas al circuito."
 
-#: ../../modules/digital/digital_circuits.rst:127
+#: ../../modules/digital/digital_circuits.rst:191
 msgid "Visualization"
 msgstr "Visualización"
 
-#: ../../modules/digital/digital_circuits.rst:129
+#: ../../modules/digital/digital_circuits.rst:193
 msgid ""
 "Use :meth:`~qilisdk.digital.circuit.Circuit.draw` to render a circuit "
 "with Matplotlib. By default, the renderer applies the library's built-in "
@@ -220,15 +211,15 @@ msgstr ""
 "personalizado, que limita el estilo a la llamada específica sin modificar"
 " la configuración global de Matplotlib."
 
-#: ../../modules/digital/digital_circuits.rst:148
+#: ../../modules/digital/digital_circuits.rst:212
 msgid "Example digital circuit rendered with Circuit.draw"
 msgstr "Ejemplo de circuito digital renderizado con Circuit.draw"
 
-#: ../../modules/digital/digital_circuits.rst:152
+#: ../../modules/digital/digital_circuits.rst:216
 msgid "Example circuit produced by ``circuit.draw()``."
 msgstr "Circuito de ejemplo producido por ``circuit.draw()``."
 
-#: ../../modules/digital/digital_circuits.rst:154
+#: ../../modules/digital/digital_circuits.rst:218
 msgid ""
 "The plot can also be saved to a file by providing a filepath to the draw "
 "method:"
@@ -236,17 +227,17 @@ msgstr ""
 "El gráfico también se puede guardar en un archivo proporcionando una ruta"
 " de archivo al método draw:"
 
-#: ../../modules/digital/digital_circuits.rst:161
+#: ../../modules/digital/digital_circuits.rst:225
 msgid ""
 "By default, long circuits are wrapped onto multiple rows, to customize "
 "this behavior you can use the ``fold`` parameter in the "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 msgstr ""
 "Por defecto, los circuitos largos se dividen en varias filas; para "
-"personalizar este comportamiento se puede usar el parámetro ``fold`` de la "
-":class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
+"personalizar este comportamiento se puede usar el parámetro ``fold`` de "
+"la :class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 
-#: ../../modules/digital/digital_circuits.rst:176
+#: ../../modules/digital/digital_circuits.rst:240
 msgid ""
 "Custom styling with "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
@@ -254,7 +245,7 @@ msgstr ""
 "Estilo personalizado con "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
 
-#: ../../modules/digital/digital_circuits.rst:178
+#: ../../modules/digital/digital_circuits.rst:242
 msgid ""
 "Create a style object to control theme, fonts, spacing, DPI, labels, and "
 "more. Passing this object to "
@@ -272,7 +263,7 @@ msgstr ""
 " al máximo cambiando el parámetro **layout** a *\"normal\"* "
 "(predeterminado) o *\"compact\"* respectivamente."
 
-#: ../../modules/digital/digital_circuits.rst:222
+#: ../../modules/digital/digital_circuits.rst:286
 msgid ""
 "``CircuitStyle`` fields map directly to the renderer's layout and font "
 "configuration. In particular, you can switch fonts in two ways: (1) "
@@ -289,11 +280,11 @@ msgstr ""
 "``fontfamily=[...]`` para usar fuentes del sistema. Ambos enfoques solo "
 "afectan a la llamada de dibujo actual."
 
-#: ../../modules/digital/digital_circuits.rst:228
+#: ../../modules/digital/digital_circuits.rst:292
 msgid "Parameter Utilities"
 msgstr "Utilidades de parámetros"
 
-#: ../../modules/digital/digital_circuits.rst:230
+#: ../../modules/digital/digital_circuits.rst:294
 msgid ""
 "Circuits collect the symbolic parameters contributed by each gate. Beyond"
 " the quick examples above, you can query names, current values, and "
@@ -303,7 +294,7 @@ msgstr ""
 "puerta. Más allá de los ejemplos rápidos anteriores, se pueden consultar "
 "nombres, valores actuales y límites, o actualizarlos de forma selectiva:"
 
-#: ../../modules/digital/digital_circuits.rst:255
+#: ../../modules/digital/digital_circuits.rst:319
 msgid ""
 "These helpers make it straightforward to plug the circuit into classical "
 "optimization loops while keeping parameter metadata synchronized."
@@ -312,7 +303,7 @@ msgstr ""
 "optimización clásica manteniendo sincronizados los metadatos de los "
 "parámetros."
 
-#: ../../modules/digital/digital_circuits.rst:260
+#: ../../modules/digital/digital_circuits.rst:324
 msgid ""
 "Parameterized gates and circuits expose parameter information through "
 "``get_parameter_names``, ``get_parameters``, ``get_parameter_values``, "
@@ -344,4 +335,127 @@ msgstr ""
 #~ " una medición en un bit seguida "
 #~ "de más puertas lanza un "
 #~ "``NotImplementedError``."
+
+#~ msgid ""
+#~ "Once a measurement stores into the "
+#~ "register, every sample shows the "
+#~ "measured qubits, a ``|`` separator and"
+#~ " then the classical bits, starting "
+#~ "from bit 0. A qubit measured onto"
+#~ " a bit still appears in the "
+#~ "qubit part of the sample, and a"
+#~ " bit that no measurement writes to"
+#~ " reads ``0``. Circuits that never "
+#~ "measure onto a bit return their "
+#~ "samples exactly as before, even if "
+#~ "they declare a register."
+#~ msgstr ""
+#~ "En cuanto una medición guarda resultados"
+#~ " en el registro, cada muestra indica"
+#~ " los qubits medidos, un separador "
+#~ "``|`` y a continuación los bits "
+#~ "clásicos, empezando por el bit 0. "
+#~ "Un qubit medido en un bit sigue"
+#~ " apareciendo en la parte de qubits"
+#~ " de la muestra, y un bit en "
+#~ "el que no escribe ninguna medición "
+#~ "vale ``0``. Los circuitos que nunca "
+#~ "miden en un bit devuelven sus "
+#~ "muestras exactamente igual que antes, "
+#~ "aunque declaren un registro."
+
+#~ msgid ""
+#~ "QiliSim simulates circuits that measure "
+#~ "onto bits shot by shot, so every"
+#~ " measurement in them, stored or not,"
+#~ " collapses each shot onto its own "
+#~ "outcome. This works with every "
+#~ "simulation method that can sample, but"
+#~ " only with sampling readouts, and no"
+#~ " intermediate results are returned. The "
+#~ "other backends only support measurements "
+#~ "onto bits at the end of the "
+#~ "circuit, after every other gate, and "
+#~ "raise a ``NotImplementedError`` otherwise."
+#~ msgstr ""
+#~ "QiliSim simula disparo a disparo los "
+#~ "circuitos que miden en bits, de "
+#~ "modo que cada medición en ellos, "
+#~ "se guarde o no, colapsa cada "
+#~ "disparo en su propio resultado. Esto "
+#~ "funciona con todos los métodos de "
+#~ "simulación que admiten muestreo, pero "
+#~ "solo con lecturas de muestreo, y "
+#~ "no se devuelven resultados intermedios. "
+#~ "Los demás backends solo admiten "
+#~ "mediciones en bits al final del "
+#~ "circuito, después de todas las demás "
+#~ "puertas, y en caso contrario lanzan "
+#~ "un ``NotImplementedError``."
+
+#~ msgid ""
+#~ "A measurement in the middle of a"
+#~ " circuit also stores its outcome, and"
+#~ " if no later measurement writes to"
+#~ " the same bit, each sample keeps "
+#~ "the outcome of its own shot. Here"
+#~ " the ``CNOT`` copies whatever the "
+#~ "first measurement found, so the two "
+#~ "bits always agree:"
+#~ msgstr ""
+#~ "Una medición en mitad de un "
+#~ "circuito también guarda su resultado y,"
+#~ " si ninguna medición posterior escribe "
+#~ "en el mismo bit, cada muestra "
+#~ "conserva el resultado de su propio "
+#~ "disparo. Aquí la ``CNOT`` copia lo "
+#~ "que haya encontrado la primera medición,"
+#~ " de modo que los dos bits "
+#~ "siempre coinciden:"
+
+#~ msgid ""
+#~ "As usual, each block of mid-"
+#~ "circuit measurements also gives an "
+#~ "intermediate result, which samples the "
+#~ "measured qubits at that point."
+#~ msgstr ""
+#~ "Como de costumbre, cada bloque de "
+#~ "mediciones en mitad del circuito también"
+#~ " da un resultado intermedio, que "
+#~ "muestrea los qubits medidos en ese "
+#~ "punto."
+
+#~ msgid ""
+#~ "When a bit keeps a mid-circuit "
+#~ "outcome, QiliSim simulates the circuit "
+#~ "shot by shot, so every measurement "
+#~ "collapses each shot onto its own "
+#~ "outcome and ``measurement_collapse=False`` is "
+#~ "ignored. This works with every "
+#~ "simulation method that can sample, but"
+#~ " only with a single sampling readout."
+#~ " When every bit written in the "
+#~ "middle of the circuit is written "
+#~ "again at the end, the circuit is"
+#~ " simulated as before. The other "
+#~ "backends raise a ``NotImplementedError`` for"
+#~ " circuits that keep a mid-circuit "
+#~ "outcome."
+#~ msgstr ""
+#~ "Cuando un bit conserva un resultado "
+#~ "de mitad del circuito, QiliSim simula"
+#~ " el circuito disparo a disparo, de"
+#~ " modo que cada medición colapsa cada"
+#~ " disparo a su propio resultado y "
+#~ "``measurement_collapse=False`` se ignora. Esto "
+#~ "funciona con todos los métodos de "
+#~ "simulación que pueden muestrear, pero "
+#~ "solo con una única lectura de "
+#~ "muestreo. Cuando cada bit escrito en "
+#~ "mitad del circuito se vuelve a "
+#~ "escribir al final, el circuito se "
+#~ "simula como antes. Los demás backends"
+#~ " lanzan un ``NotImplementedError`` para los"
+#~ " circuitos que conservan un resultado "
+#~ "de mitad del circuito."
 

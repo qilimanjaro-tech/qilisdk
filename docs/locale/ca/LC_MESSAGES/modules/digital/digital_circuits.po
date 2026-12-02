@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 19:09+0100\n"
+"POT-Creation-Date: 2026-12-02 12:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -72,37 +72,43 @@ msgstr "Registres clàssics"
 
 #: ../../modules/digital/digital_circuits.rst:74
 msgid ""
-"A circuit can also hold a register of classical bits, set with the "
-"``nbits`` argument. A measurement stores its outcomes in that register "
-"when it is given the bits to store them ``onto``, one bit per measured "
+"Every circuit holds a register of classical bits, one per qubit unless "
+"the ``nbits`` argument says otherwise. Each measurement stores the "
+"outcome of every measured qubit in a bit, by default the bit with the "
+"same index as the qubit, or the bits given ``onto``, one per measured "
 "qubit:"
 msgstr ""
-"Un circuit també pot contenir un registre de bits clàssics, definit amb "
-"l'argument ``nbits``. Una mesura desa els seus resultats en aquest "
-"registre quan se li indiquen els bits on desar-los amb ``onto``, un bit "
-"per cada qubit mesurat:"
+"Tot circuit conté un registre de bits clàssics, un per qubit tret que "
+"l'argument ``nbits`` indiqui una altra cosa. Cada mesura desa el resultat"
+" de cada qubit mesurat en un bit, per defecte el bit amb el mateix índex "
+"que el qubit, o els bits indicats amb ``onto``, un per cada qubit "
+"mesurat:"
 
-#: ../../modules/digital/digital_circuits.rst:146
+#: ../../modules/digital/digital_circuits.rst:96
+#: ../../modules/digital/digital_circuits.rst:122
+#: ../../modules/digital/digital_circuits.rst:210
 msgid "**Output**"
 msgstr "**Sortida**"
 
-#: ../../modules/digital/digital_circuits.rst:101
+#: ../../modules/digital/digital_circuits.rst:102
 msgid ""
-"Once a measurement stores into the register, every sample shows the "
-"measured qubits, a ``|`` separator and then the classical bits, starting "
-"from bit 0. A qubit measured onto a bit still appears in the qubit part "
-"of the sample, and a bit that no measurement writes to reads ``0``. "
-"Circuits that never measure onto a bit return their samples exactly as "
-"before, even if they declare a register."
+"The samples are the bits written by the final block of measurements, "
+"starting from bit 0. If several of them write to the same bit, the last "
+"one wins, and a bit that none of them writes to is shown as ``_``, like "
+"an unmeasured qubit, or left out with ``expand_samples=False``. A circuit"
+" with no final measurements reads every qubit into its own bit at the "
+"end. With the default register and measurements, the samples are "
+"therefore the same as the measured qubits."
 msgstr ""
-"Quan una mesura desa resultats al registre, cada mostra indica els qubits"
-" mesurats, un separador ``|`` i a continuació els bits clàssics, "
-"començant pel bit 0. Un qubit mesurat en un bit continua apareixent a la "
-"part de qubits de la mostra, i un bit on no escriu cap mesura val ``0``. "
-"Els circuits que mai no mesuren en un bit retornen les mostres exactament"
-" igual que abans, encara que declarin un registre."
+"Les mostres són els bits escrits pel bloc final de mesures, començant pel"
+" bit 0. Si diverses d'elles escriuen al mateix bit, guanya l'última, i un"
+" bit on cap d'elles escriu es mostra com ``_``, igual que un qubit no "
+"mesurat, o s'omet amb ``expand_samples=False``. Un circuit sense mesures "
+"finals llegeix cada qubit en el seu propi bit al final. Amb el registre i"
+" les mesures per defecte, les mostres són per tant les mateixes que les "
+"dels qubits mesurats."
 
-#: ../../modules/digital/digital_circuits.rst:106
+#: ../../modules/digital/digital_circuits.rst:107
 msgid ""
 "Measuring several qubits at once takes one bit per qubit, in the same "
 "order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0 in bit 1 and qubit 2 in"
@@ -114,51 +120,37 @@ msgstr ""
 " el qubit 2 al bit 0. Un bit fora del registre llança un "
 ":class:`~qilisdk.digital.exceptions.BitOutOfRangeError`."
 
-#: ../../modules/digital/digital_circuits.rst:109
+#: ../../modules/digital/digital_circuits.rst:110
 msgid ""
-"Measurements onto bits can also be made in the middle of a circuit, and "
-"every bit keeps the outcome of its own shot. Here the ``CNOT`` copies "
-"whatever the first measurement found, so the bit always agrees with both "
-"final qubits:"
+"Measurements in the middle of a circuit are reported as intermediate "
+"results, as usual, and do not appear in the final samples. Here only "
+"qubit 1 is measured at the end, so only bit 1 is read:"
 msgstr ""
-"Les mesures en bits també es poden fer a mig circuit, i cada bit conserva"
-" el resultat del seu propi shot. Aquí la ``CNOT`` copia el que hagi "
-"trobat la primera mesura, de manera que el bit sempre coincideix amb els "
-"dos qubits finals:"
+"Les mesures a mig circuit es retornen com a resultats intermedis, com de "
+"costum, i no apareixen a les mostres finals. Aquí només el qubit 1 es "
+"mesura al final, així que només es llegeix el bit 1:"
 
-#: ../../modules/digital/digital_circuits.rst:128
+#: ../../modules/digital/digital_circuits.rst:129
 msgid ""
-"QiliSim simulates circuits that measure onto bits shot by shot, so every "
-"measurement in them, stored or not, collapses each shot onto its own "
-"outcome. This works with every simulation method that can sample, but "
-"only with sampling readouts, and no intermediate results are returned. "
-"The other backends only support measurements onto bits at the end of the "
-"circuit, after every other gate, and raise a ``NotImplementedError`` "
-"otherwise."
+"When a circuit has a different number of bits than qubits, or measures a "
+"qubit onto another bit, its drawing gives each classical bit its own "
+"double-lined wire below the qubits, and every measurement its own column "
+"with an arrow down to its bit. "
+"``circuit.draw(force_classical_registers=True)`` draws them for any "
+"circuit."
 msgstr ""
-"QiliSim simula shot a shot els circuits que mesuren en bits, de manera "
-"que cada mesura que contenen, es desi o no, col·lapsa cada shot en el seu"
-" propi resultat. Això funciona amb tots els mètodes de simulació que "
-"admeten mostreig, però només amb lectures de mostreig, i no es retornen "
-"resultats intermedis. Els altres backends només admeten mesures en bits "
-"al final del circuit, després de totes les altres portes, i altrament "
-"llancen un ``NotImplementedError``."
+"Quan un circuit té un nombre de bits diferent del de qubits, o mesura un "
+"qubit en un altre bit, el seu dibuix dona a cada bit clàssic el seu propi"
+" cable de línia doble sota els qubits, i a cada mesura la seva pròpia "
+"columna, amb una fletxa que baixa fins al seu bit. "
+"``circuit.draw(force_classical_registers=True)`` els dibuixa per a "
+"qualsevol circuit."
 
-#: ../../modules/digital/digital_circuits.rst:114
-msgid ""
-"When drawn, each classical bit gets its own double-lined wire below the "
-"qubits, and every measurement onto a bit gets its own column with an "
-"arrow down to that bit."
-msgstr ""
-"En dibuixar-lo, cada bit clàssic té el seu propi cable de línia doble "
-"sota els qubits, i cada mesura en un bit ocupa la seva pròpia columna, "
-"amb una fletxa que baixa fins a aquest bit."
-
-#: ../../modules/digital/digital_circuits.rst:70
+#: ../../modules/digital/digital_circuits.rst:134
 msgid "Parameterized Circuits"
 msgstr "Circuits parametritzats"
 
-#: ../../modules/digital/digital_circuits.rst:72
+#: ../../modules/digital/digital_circuits.rst:136
 msgid ""
 "Circuits can include parameterized gates. Adding them is similar to "
 "regular gates:"
@@ -166,30 +158,30 @@ msgstr ""
 "Els circuits poden incloure portes parametritzades. Afegir-les és similar"
 " a les portes regulars:"
 
-#: ../../modules/digital/digital_circuits.rst:82
+#: ../../modules/digital/digital_circuits.rst:146
 msgid "You can retrieve the current parameter using:"
 msgstr "Podeu recuperar el paràmetre actual utilitzant:"
 
-#: ../../modules/digital/digital_circuits.rst:89
-#: ../../modules/digital/digital_circuits.rst:103
+#: ../../modules/digital/digital_circuits.rst:153
+#: ../../modules/digital/digital_circuits.rst:167
 msgid "**Output:**"
 msgstr "**Sortida:**"
 
-#: ../../modules/digital/digital_circuits.rst:96
+#: ../../modules/digital/digital_circuits.rst:160
 msgid "You can also retrieve a list containing only the current parameter values:"
 msgstr ""
 "També podeu recuperar una llista que contingui només els valors actuals "
 "dels paràmetres:"
 
-#: ../../modules/digital/digital_circuits.rst:110
+#: ../../modules/digital/digital_circuits.rst:174
 msgid "To update parameters by their keys:"
 msgstr "Per actualitzar els paràmetres per les seves claus:"
 
-#: ../../modules/digital/digital_circuits.rst:116
+#: ../../modules/digital/digital_circuits.rst:180
 msgid "To update all parameters with new values:"
 msgstr "Per actualitzar tots els paràmetres amb nous valors:"
 
-#: ../../modules/digital/digital_circuits.rst:124
+#: ../../modules/digital/digital_circuits.rst:188
 msgid ""
 "The order of parameters in the list passed to ``set_parameter_values`` "
 "must match the order in which the gates were added to the circuit."
@@ -197,11 +189,11 @@ msgstr ""
 "L'ordre dels paràmetres a la llista passada a ``set_parameter_values`` ha"
 " de coincidir amb l'ordre en què les portes van ser afegides al circuit."
 
-#: ../../modules/digital/digital_circuits.rst:127
+#: ../../modules/digital/digital_circuits.rst:191
 msgid "Visualization"
 msgstr "Visualització"
 
-#: ../../modules/digital/digital_circuits.rst:129
+#: ../../modules/digital/digital_circuits.rst:193
 msgid ""
 "Use :meth:`~qilisdk.digital.circuit.Circuit.draw` to render a circuit "
 "with Matplotlib. By default, the renderer applies the library's built-in "
@@ -219,15 +211,15 @@ msgstr ""
 "que limita l'estil a la crida específica sense modificar la configuració "
 "global de Matplotlib."
 
-#: ../../modules/digital/digital_circuits.rst:148
+#: ../../modules/digital/digital_circuits.rst:212
 msgid "Example digital circuit rendered with Circuit.draw"
 msgstr "Exemple de circuit digital renderitzat amb Circuit.draw"
 
-#: ../../modules/digital/digital_circuits.rst:152
+#: ../../modules/digital/digital_circuits.rst:216
 msgid "Example circuit produced by ``circuit.draw()``."
 msgstr "Exemple de circuit produït per ``circuit.draw()``."
 
-#: ../../modules/digital/digital_circuits.rst:154
+#: ../../modules/digital/digital_circuits.rst:218
 msgid ""
 "The plot can also be saved to a file by providing a filepath to the draw "
 "method:"
@@ -235,17 +227,17 @@ msgstr ""
 "El gràfic també es pot desar en un fitxer proporcionant un camí de fitxer"
 " al mètode draw:"
 
-#: ../../modules/digital/digital_circuits.rst:161
+#: ../../modules/digital/digital_circuits.rst:225
 msgid ""
 "By default, long circuits are wrapped onto multiple rows, to customize "
 "this behavior you can use the ``fold`` parameter in the "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 msgstr ""
 "Per defecte, els circuits llargs es divideixen en diverses files; per "
-"personalitzar aquest comportament es pot fer servir el paràmetre ``fold`` "
-"de la :class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
+"personalitzar aquest comportament es pot fer servir el paràmetre ``fold``"
+" de la :class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 
-#: ../../modules/digital/digital_circuits.rst:176
+#: ../../modules/digital/digital_circuits.rst:240
 msgid ""
 "Custom styling with "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
@@ -253,7 +245,7 @@ msgstr ""
 "Estil personalitzat amb "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
 
-#: ../../modules/digital/digital_circuits.rst:178
+#: ../../modules/digital/digital_circuits.rst:242
 msgid ""
 "Create a style object to control theme, fonts, spacing, DPI, labels, and "
 "more. Passing this object to "
@@ -271,7 +263,7 @@ msgstr ""
 "les capes tant com sigui possible canviant el paràmetre **layout** a "
 "*\"normal\"* (predeterminat) o *\"compact\"* respectivament."
 
-#: ../../modules/digital/digital_circuits.rst:222
+#: ../../modules/digital/digital_circuits.rst:286
 msgid ""
 "``CircuitStyle`` fields map directly to the renderer's layout and font "
 "configuration. In particular, you can switch fonts in two ways: (1) "
@@ -288,11 +280,11 @@ msgstr ""
 "resoltes pel sistema. Ambdós enfocaments afecten únicament la crida de "
 "dibuix actual."
 
-#: ../../modules/digital/digital_circuits.rst:228
+#: ../../modules/digital/digital_circuits.rst:292
 msgid "Parameter Utilities"
 msgstr "Utilitats de paràmetres"
 
-#: ../../modules/digital/digital_circuits.rst:230
+#: ../../modules/digital/digital_circuits.rst:294
 msgid ""
 "Circuits collect the symbolic parameters contributed by each gate. Beyond"
 " the quick examples above, you can query names, current values, and "
@@ -302,7 +294,7 @@ msgstr ""
 "Més enllà dels exemples ràpids anteriors, podeu consultar noms, valors "
 "actuals i límits, o actualitzar-los de manera selectiva:"
 
-#: ../../modules/digital/digital_circuits.rst:255
+#: ../../modules/digital/digital_circuits.rst:319
 msgid ""
 "These helpers make it straightforward to plug the circuit into classical "
 "optimization loops while keeping parameter metadata synchronized."
@@ -311,7 +303,7 @@ msgstr ""
 "d'optimització clàssics mantenint els metadades dels paràmetres "
 "sincronitzats."
 
-#: ../../modules/digital/digital_circuits.rst:260
+#: ../../modules/digital/digital_circuits.rst:324
 msgid ""
 "Parameterized gates and circuits expose parameter information through "
 "``get_parameter_names``, ``get_parameters``, ``get_parameter_values``, "
@@ -342,4 +334,124 @@ msgstr ""
 #~ " portes. Executar un circuit amb una"
 #~ " mesura en un bit seguida de "
 #~ "més portes llança un ``NotImplementedError``."
+
+#~ msgid ""
+#~ "Once a measurement stores into the "
+#~ "register, every sample shows the "
+#~ "measured qubits, a ``|`` separator and"
+#~ " then the classical bits, starting "
+#~ "from bit 0. A qubit measured onto"
+#~ " a bit still appears in the "
+#~ "qubit part of the sample, and a"
+#~ " bit that no measurement writes to"
+#~ " reads ``0``. Circuits that never "
+#~ "measure onto a bit return their "
+#~ "samples exactly as before, even if "
+#~ "they declare a register."
+#~ msgstr ""
+#~ "Quan una mesura desa resultats al "
+#~ "registre, cada mostra indica els qubits"
+#~ " mesurats, un separador ``|`` i a "
+#~ "continuació els bits clàssics, començant "
+#~ "pel bit 0. Un qubit mesurat en "
+#~ "un bit continua apareixent a la "
+#~ "part de qubits de la mostra, i "
+#~ "un bit on no escriu cap mesura "
+#~ "val ``0``. Els circuits que mai no"
+#~ " mesuren en un bit retornen les "
+#~ "mostres exactament igual que abans, "
+#~ "encara que declarin un registre."
+
+#~ msgid ""
+#~ "QiliSim simulates circuits that measure "
+#~ "onto bits shot by shot, so every"
+#~ " measurement in them, stored or not,"
+#~ " collapses each shot onto its own "
+#~ "outcome. This works with every "
+#~ "simulation method that can sample, but"
+#~ " only with sampling readouts, and no"
+#~ " intermediate results are returned. The "
+#~ "other backends only support measurements "
+#~ "onto bits at the end of the "
+#~ "circuit, after every other gate, and "
+#~ "raise a ``NotImplementedError`` otherwise."
+#~ msgstr ""
+#~ "QiliSim simula shot a shot els "
+#~ "circuits que mesuren en bits, de "
+#~ "manera que cada mesura que contenen, "
+#~ "es desi o no, col·lapsa cada shot"
+#~ " en el seu propi resultat. Això "
+#~ "funciona amb tots els mètodes de "
+#~ "simulació que admeten mostreig, però "
+#~ "només amb lectures de mostreig, i "
+#~ "no es retornen resultats intermedis. Els"
+#~ " altres backends només admeten mesures "
+#~ "en bits al final del circuit, "
+#~ "després de totes les altres portes, "
+#~ "i altrament llancen un "
+#~ "``NotImplementedError``."
+
+#~ msgid ""
+#~ "A measurement in the middle of a"
+#~ " circuit also stores its outcome, and"
+#~ " if no later measurement writes to"
+#~ " the same bit, each sample keeps "
+#~ "the outcome of its own shot. Here"
+#~ " the ``CNOT`` copies whatever the "
+#~ "first measurement found, so the two "
+#~ "bits always agree:"
+#~ msgstr ""
+#~ "Una mesura a mig circuit també "
+#~ "desa el seu resultat i, si cap "
+#~ "mesura posterior escriu al mateix bit,"
+#~ " cada mostra conserva el resultat del"
+#~ " seu propi shot. Aquí la ``CNOT`` "
+#~ "copia el que hagi trobat la "
+#~ "primera mesura, de manera que els "
+#~ "dos bits sempre coincideixen:"
+
+#~ msgid ""
+#~ "As usual, each block of mid-"
+#~ "circuit measurements also gives an "
+#~ "intermediate result, which samples the "
+#~ "measured qubits at that point."
+#~ msgstr ""
+#~ "Com de costum, cada bloc de "
+#~ "mesures a mig circuit també dona "
+#~ "un resultat intermedi, que mostreja els"
+#~ " qubits mesurats en aquell punt."
+
+#~ msgid ""
+#~ "When a bit keeps a mid-circuit "
+#~ "outcome, QiliSim simulates the circuit "
+#~ "shot by shot, so every measurement "
+#~ "collapses each shot onto its own "
+#~ "outcome and ``measurement_collapse=False`` is "
+#~ "ignored. This works with every "
+#~ "simulation method that can sample, but"
+#~ " only with a single sampling readout."
+#~ " When every bit written in the "
+#~ "middle of the circuit is written "
+#~ "again at the end, the circuit is"
+#~ " simulated as before. The other "
+#~ "backends raise a ``NotImplementedError`` for"
+#~ " circuits that keep a mid-circuit "
+#~ "outcome."
+#~ msgstr ""
+#~ "Quan un bit conserva un resultat "
+#~ "de mig circuit, QiliSim simula el "
+#~ "circuit shot a shot, de manera que"
+#~ " cada mesura col·lapsa cada shot al"
+#~ " seu propi resultat i "
+#~ "``measurement_collapse=False`` s'ignora. Això "
+#~ "funciona amb tots els mètodes de "
+#~ "simulació que poden mostrejar, però "
+#~ "només amb una única lectura de "
+#~ "mostreig. Quan cada bit escrit a "
+#~ "mig circuit es torna a escriure al"
+#~ " final, el circuit es simula com "
+#~ "abans. La resta de backends llancen "
+#~ "un ``NotImplementedError`` per als circuits"
+#~ " que conserven un resultat de mig "
+#~ "circuit."
 

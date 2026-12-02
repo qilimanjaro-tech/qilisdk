@@ -61,7 +61,6 @@ class QiliSim(Backend):
     """
 
     _supports_non_markovian_noise = True
-    _supports_classical_bits = True
 
     def __init__(
         self,

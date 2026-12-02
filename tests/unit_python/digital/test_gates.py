@@ -1163,9 +1163,11 @@ def test_loosening_atol_merges_previously_distinct_hashes(monkeypatch):
     assert hash(gate1) == hash(gate2)
 
 
-@pytest.mark.parametrize(("bits", "expected"), [(None, ()), (1, (1,)), ([1, 0], (1, 0)), ((0, 1), (0, 1))])
-def test_measurement_bits(bits, expected):
-    qubits = (0,) if len(expected) <= 1 else (0, 1)
+@pytest.mark.parametrize(
+    ("qubits", "bits", "expected"),
+    [((2,), None, (2,)), ((0, 1), None, (0, 1)), ((0,), 1, (1,)), ((0, 1), [1, 0], (1, 0)), ((0, 1), (0, 1), (0, 1))],
+)
+def test_measurement_bits(qubits, bits, expected):
     assert M(*qubits, onto=bits).bits == expected
 
 
@@ -1175,12 +1177,13 @@ def test_measurement_needs_one_bit_per_qubit():
 
 
 def test_measurement_equality_and_hash_include_bits():
-    measurement, same_measurement = M(0, onto=0), M(0, onto=0)
+    measurement, same_measurement = M(0, onto=1), M(0, onto=1)
     assert measurement == same_measurement
     assert hash(measurement) == hash(same_measurement)
-    assert measurement != M(0, onto=1)
+    assert measurement != M(0, onto=2)
     assert measurement != M(0)
     assert hash(measurement) != hash(M(0))
+    assert M(0) == M(0, onto=0)
     assert M(0) != X(0)
 
 

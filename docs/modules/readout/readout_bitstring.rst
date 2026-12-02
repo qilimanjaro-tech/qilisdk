@@ -88,6 +88,7 @@ result is more compact but ambiguous unless you know the measurement configurati
 if there were mid-circuit measurements, since you might measure just qubit 1 early on and then just qubit 2 later, so the 
 position of the underscore would indicate which qubits were measured at each step.
 
-If the circuit stores measurement outcomes in a classical register, each sample also shows the register after a ``|``
-separator, for example ``'001|10'``. See :ref:`classical_registers` for details.
+Strictly, each position of a sample is a bit of the circuit's classical register, and an underscore marks a bit that no
+measurement writes to. By default the register has one bit per qubit and each measurement writes to the bit of its own
+qubit, so the positions match the qubits as above. See :ref:`classical_registers` for details.
 

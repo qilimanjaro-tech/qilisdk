@@ -1139,4 +1139,4 @@ def test_samples_show_the_classical_register(expand_samples):
     circuit.add(M(0, 1, onto=[1, 0]))
     readout = Readout().with_sampling(nshots=100, expand_samples=expand_samples)
     result = CudaqBackend().execute(DigitalPropagation(circuit), readout)
-    assert result.get_samples() == {"10_|01" if expand_samples else "10|01": 100}
+    assert result.get_samples() == {"01": 100}

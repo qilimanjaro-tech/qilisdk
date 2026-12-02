@@ -164,8 +164,10 @@ def _produce_gate(
             qis.t_adj(qubits[_qubit_index(gate.basic_gate)])
             return
     if cls is M:
-        if isinstance(gate, M) and gate.bits:
-            raise NotImplementedError("Measurements onto classical bits cannot yet be exported to QIR.")
+        if isinstance(gate, M) and gate.bits != gate.target_qubits:
+            raise NotImplementedError(
+                "Measurements onto a bit other than their own qubit's cannot yet be exported to QIR."
+            )
         for q in gate.qubits:
             qis.mz(qubits[q], results[q])
         return

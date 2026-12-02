@@ -67,30 +67,30 @@ def _apply_gate_left(operator: np.ndarray, gate: Gate, nqubits: int) -> np.ndarr
 
 @yaml.register_class
 class Circuit(Parameterizable):
-    # Default for circuits serialized before they had a classical register
-    _nbits: int = 0
+    # Default for circuits serialized before they had a classical register, which then has one bit per qubit
+    _nbits: int | None = None
 
-    def __init__(self, nqubits: int, nbits: int = 0) -> None:
+    def __init__(self, nqubits: int, nbits: int | None = None) -> None:
         """
         Initialize a Circuit instance with a specified number of qubits and classical bits.
 
         Args:
             nqubits (int): The number of qubits in the circuit.
-            nbits (int): The number of bits in the circuit's classical register, which measurements can store
-                their outcomes in (see :class:`~qilisdk.digital.gates.M`). Defaults to 0, no classical register.
+            nbits (int | None): The number of bits in the circuit's classical register, which measurements store
+                their outcomes in (see :class:`~qilisdk.digital.gates.M`). Defaults to None, one bit per qubit.
 
         Raises:
             ValueError: If ``nbits`` is negative.
         """
         super(Circuit, self).__init__()
-        if nbits < 0:
+        if nbits is not None and nbits < 0:
             raise ValueError(f"The number of classical bits can't be negative, got {nbits}.")
         self._nqubits: int = nqubits
-        self._nbits: int = nbits
+        self._nbits = nqubits if nbits is None else nbits
         self._gates: list[Gate] = []
         self._init_state: np.ndarray = np.zeros(nqubits)
         self._parameters_link: dict[str, list[tuple[str, Gate]]] = {}
-        logger.debug("[Circuit] Initialized Circuit with {} qubits and {} bits", nqubits, nbits)
+        logger.debug("[Circuit] Initialized Circuit with {} qubits and {} bits", nqubits, self._nbits)
 
     @property
     def nqubits(self) -> int:
@@ -110,7 +110,7 @@ class Circuit(Parameterizable):
         Returns:
             int: The total number of classical bits.
         """
-        return self._nbits
+        return self.nqubits if self._nbits is None else self._nbits
 
     @property
     def nparameters(self) -> int:
@@ -430,7 +430,13 @@ class Circuit(Parameterizable):
         logger.trace("[Circuit] Hashing circuit: {}", h)
         return h
 
-    def draw(self, style: CircuitStyle = CircuitStyle(), filepath: str | None = None) -> None:
+    def draw(
+        self,
+        style: CircuitStyle = CircuitStyle(),
+        filepath: str | None = None,
+        *,
+        force_classical_registers: bool = False,
+    ) -> None:
         """
         Render this circuit with Matplotlib and optionally save it to a file.
 
@@ -443,13 +449,16 @@ class Circuit(Parameterizable):
                 If not provided, the default :class:`CircuitStyle` is used.
             filepath (str | None): Destination file path for the rendered figure.
                 If ``None``, the figure is not saved.
+            force_classical_registers (bool): Whether to always draw a wire for every classical bit. By default
+                they are only drawn when the circuit has a different number of bits than qubits, or measures a qubit
+                onto another bit.
         """
         logger.debug("[Circuit] Drawing circuit with style: {} and filepath: {}", style, filepath)
         from qilisdk.utils.visualization.circuit_renderers import (  # ruff:ignore[import-outside-top-level]
             MatplotlibCircuitRenderer,
         )
 
-        renderer = MatplotlibCircuitRenderer(self, style=style)
+        renderer = MatplotlibCircuitRenderer(self, style=style, force_classical_registers=force_classical_registers)
         renderer.plot()
         if filepath:
             renderer.save(filepath)
@@ -556,5 +565,5 @@ class Circuit(Parameterizable):
             self.nqubits,
             len(self.gates),
         )
-        nbits = f", nbits={self.nbits}" if self.nbits else ""
+        nbits = f", nbits={self.nbits}" if self.nbits != self.nqubits else ""
         return f"Circuit(nqubits={self.nqubits}{nbits}, gates={self.gates})"

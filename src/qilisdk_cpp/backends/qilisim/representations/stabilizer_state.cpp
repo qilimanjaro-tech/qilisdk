@@ -1453,44 +1453,6 @@ void StabilizerStateSum::normalize() {
     }
 }
 
-void StabilizerStateSum::project_z(int q, bool outcome, double probability) {
-    /*
-    Collapse the state onto a Z_q measurement outcome, |psi> -> P_outcome |psi> / sqrt(probability).
-
-    A term whose outcome is deterministic is kept or dropped as a whole. A term whose outcome is random
-    is projected with StabilizerState::project_z, which loses its amplitude and phase relative to the
-    other terms, so its coefficient is rescaled by comparing one amplitude before and after.
-
-    Args:
-        q (int): The qubit measured.
-        outcome (bool): The outcome: false for 0 (Z_q = +1), true for 1 (Z_q = -1).
-        probability (double): The probability of this outcome, used to renormalize the state exactly.
-    */
-    std::vector<StabilizerState> new_states;
-    std::vector<std::complex<double>> new_coefficients;
-    for (size_t i = 0; i < states.size(); ++i) {
-        if (states[i].find_x_pivot(q) < 0) {
-            if (states[i].z_eigenvalue(q) == outcome) {
-                new_states.push_back(states[i]);
-                new_coefficients.push_back(coefficients[i]);
-            }
-            continue;
-        }
-        StabilizerState projected = states[i];
-        projected.project_z(q, outcome);
-        const std::string b = projected.representative();
-        new_coefficients.push_back(coefficients[i] * states[i].amplitude(b) / projected.amplitude(b));
-        new_states.push_back(projected);
-    }
-    states = new_states;
-    coefficients = new_coefficients;
-    combine_duplicates();
-    const double scale = 1.0 / std::sqrt(probability);
-    for (auto& c : coefficients) {
-        c *= scale;
-    }
-}
-
 DenseMatrix StabilizerState::as_dense() const {
     /*
     Convert the StabilizerState to a dense vector representation.

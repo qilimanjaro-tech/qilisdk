@@ -1234,9 +1234,9 @@ class OpenQasmParser:
         for gate in circuit.gates:
             logger.trace("[OpenQASM3] Exporting gate {} on qubits {}", gate.name, gate.qubits)
             if isinstance(gate, M):
-                if gate.bits:
+                if gate.bits != gate.target_qubits:
                     raise UnsupportedGateError(
-                        "Measurements onto classical bits cannot yet be exported to OpenQASM 3.0."
+                        "Measurements onto a bit other than their own qubit's cannot yet be exported to OpenQASM 3.0."
                     )
                 qasm3 += "measure q[" + ",".join([str(qb) for qb in gate.qubits]) + "];\n"
                 continue

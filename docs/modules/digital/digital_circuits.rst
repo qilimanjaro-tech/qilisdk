@@ -71,8 +71,9 @@ You can also initialize a random circuit with a specified number of gates using 
 Classical Registers
 ^^^^^^^^^^^^^^^^^^^
 
-A circuit can also hold a register of classical bits, set with the ``nbits`` argument. A measurement stores its outcomes in
-that register when it is given the bits to store them ``onto``, one bit per measured qubit:
+Every circuit holds a register of classical bits, one per qubit unless the ``nbits`` argument says otherwise. Each
+measurement stores the outcome of every measured qubit in a bit, by default the bit with the same index as the qubit, or
+the bits given ``onto``, one per measured qubit:
 
 .. code-block:: python
 
@@ -81,13 +82,13 @@ that register when it is given the bits to store them ``onto``, one bit per meas
     from qilisdk.functionals import DigitalPropagation
     from qilisdk.readout import Readout
 
-    # Three qubits and a register of two classical bits
-    circuit = Circuit(nqubits=3, nbits=2)
+    # Three qubits and a register of four classical bits
+    circuit = Circuit(nqubits=3, nbits=4)
     circuit.add([H(0), CNOT(0, 1), X(2)])
 
-    # Measure qubits 0 and 1 as usual, and store the outcome of qubit 2 in bit 0
+    # Store qubits 0 and 1 in bits 0 and 1, and qubit 2 in bit 3
     circuit.add(M(0, 1))
-    circuit.add(M(2, onto=0))
+    circuit.add(M(2, onto=3))
 
     result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
     print(result.get_samples())
@@ -96,42 +97,38 @@ that register when it is given the bits to store them ``onto``, one bit per meas
 
 ::
 
-    {'001|10': 505, '111|10': 495}
+    {'00_1': 500, '11_1': 500}
 
-Once a measurement stores into the register, every sample shows the measured qubits, a ``|`` separator and then the
-classical bits, starting from bit 0. A qubit measured onto a bit still appears in the qubit part of the sample, and a bit
-that no measurement writes to reads ``0``. Circuits that never measure onto a bit return their samples exactly as before,
-even if they declare a register.
+The samples are the bits written by the final block of measurements, starting from bit 0. If several of them write to
+the same bit, the last one wins, and a bit that none of them writes to is shown as ``_``, like an unmeasured qubit, or
+left out with ``expand_samples=False``. A circuit with no final measurements reads every qubit into its own bit at the
+end. With the default register and measurements, the samples are therefore the same as the measured qubits.
 
 Measuring several qubits at once takes one bit per qubit, in the same order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0
 in bit 1 and qubit 2 in bit 0. A bit outside the register raises a :class:`~qilisdk.digital.exceptions.BitOutOfRangeError`.
 
-Measurements onto bits can also be made in the middle of a circuit, and every bit keeps the outcome of its own shot. Here
-the ``CNOT`` copies whatever the first measurement found, so the bit always agrees with both final qubits:
+Measurements in the middle of a circuit are reported as intermediate results, as usual, and do not appear in the final
+samples. Here only qubit 1 is measured at the end, so only bit 1 is read:
 
 .. code-block:: python
 
-    circuit = Circuit(nqubits=2, nbits=1)
-    circuit.add([H(0), M(0, onto=0), CNOT(0, 1), M(0, 1)])
+    circuit = Circuit(nqubits=2)
+    circuit.add([H(0), M(0), CNOT(0, 1), M(1)])
 
     result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
     print(result.get_samples())
+    print(result.intermediate_results[0].get_samples())
 
 **Output**
 
 ::
 
-    {'00|0': 522, '11|1': 478}
+    {'_0': 485, '_1': 515}
+    {'0_': 500, '1_': 500}
 
-.. note::
-
-    QiliSim simulates circuits that measure onto bits shot by shot, so every measurement in them, stored or not,
-    collapses each shot onto its own outcome. This works with every simulation method that can sample, but only with
-    sampling readouts, and no intermediate results are returned. The other backends only support measurements onto bits
-    at the end of the circuit, after every other gate, and raise a ``NotImplementedError`` otherwise.
-
-When drawn, each classical bit gets its own double-lined wire below the qubits, and every measurement onto a bit gets its
-own column with an arrow down to that bit.
+When a circuit has a different number of bits than qubits, or measures a qubit onto another bit, its drawing gives each
+classical bit its own double-lined wire below the qubits, and every measurement its own column with an arrow down to its
+bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.
 
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^

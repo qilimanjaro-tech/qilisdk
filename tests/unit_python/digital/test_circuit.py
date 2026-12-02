@@ -629,6 +629,13 @@ def test_circuit_draw_runs(monkeypatch):
     assert renderer.called
 
 
+def test_circuit_draw_passes_force_classical_registers(monkeypatch):
+    renderer = MagicMock()
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers, "MatplotlibCircuitRenderer", renderer)
+    Circuit(nqubits=2).draw(force_classical_registers=True)
+    assert renderer.call_args.kwargs["force_classical_registers"]
+
+
 def test_to_matrix_single_qubit_sequence():
     c = Circuit(nqubits=1)
     g1 = X(0)
@@ -982,8 +989,10 @@ def test_gate_minus_analog_hamiltonian_raises_helpful_error():
         _ = gate - hamiltonian
 
 
-def test_circuit_has_no_classical_bits_by_default():
-    assert Circuit(2).nbits == 0
+def test_circuit_has_one_classical_bit_per_qubit_by_default():
+    circuit = Circuit(2)
+    assert circuit.nbits == 2
+    assert repr(circuit) == "Circuit(nqubits=2, gates=[])"
 
 
 def test_circuit_classical_bits():
@@ -992,7 +1001,7 @@ def test_circuit_classical_bits():
     circuit.insert(M(1, onto=1), index=0)
     assert circuit.nbits == 3
     assert circuit.gates == [M(1, onto=1), M(0, 1, onto=[2, 0])]
-    assert repr(circuit) == "Circuit(nqubits=2, nbits=3, gates=[M(1, onto=1), M(0, 1, onto=[2, 0])])"
+    assert repr(circuit) == "Circuit(nqubits=2, nbits=3, gates=[M(1), M(0, 1, onto=[2, 0])])"
 
 
 def test_circuit_rejects_negative_classical_bits():
@@ -1010,9 +1019,9 @@ def test_circuit_rejects_measurement_into_missing_bit(bit):
         circuit.insert(measurement, index=0)
 
 
-def test_circuit_without_register_rejects_measurement_into_bit():
-    circuit = Circuit(1)
-    measurement = M(0, onto=0)
+def test_circuit_rejects_plain_measurement_of_a_qubit_without_its_bit():
+    circuit = Circuit(2, nbits=1)
+    measurement = M(1)
     with pytest.raises(BitOutOfRangeError):
         circuit.add(measurement)
 
@@ -1056,10 +1065,10 @@ def test_append_and_prepend_grow_the_classical_register(method):
     assert circuit.gates == [M(0, onto=1)]
 
 
-def test_circuit_serialized_without_a_classical_register_has_no_bits():
+def test_circuit_serialized_without_a_classical_register_has_one_bit_per_qubit():
     circuit = Circuit(2)
-    circuit.add(M(0))
+    circuit.add(M(1))
     del circuit._nbits
     del circuit.gates[0]._bits
-    assert circuit.nbits == 0
-    assert circuit.gates[0].bits == ()
+    assert circuit.nbits == 2
+    assert circuit.gates[0].bits == (1,)

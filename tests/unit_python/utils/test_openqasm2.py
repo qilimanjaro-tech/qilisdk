@@ -777,7 +777,7 @@ def test_from_qasm2_rejects_a_toffoli_on_the_wrong_number_of_qubits():
 
 
 def test_measurement_onto_bits_cannot_be_exported_to_qasm2():
-    circuit = Circuit(1, nbits=1)
-    circuit.add(M(0, onto=0))
-    with pytest.raises(UnsupportedGateError, match="classical bits"):
+    circuit = Circuit(1, nbits=2)
+    circuit.add(M(0, onto=1))
+    with pytest.raises(UnsupportedGateError, match="other than their own qubit"):
         to_qasm2(circuit)

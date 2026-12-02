@@ -65,14 +65,27 @@ class MatplotlibCircuitRenderer:
     # Construction
     # ------------------------------------------------------------------
 
-    def __init__(self, circuit: Circuit, ax: Axes | None = None, *, style: CircuitStyle = CircuitStyle()) -> None:
+    def __init__(
+        self,
+        circuit: Circuit,
+        ax: Axes | None = None,
+        *,
+        style: CircuitStyle = CircuitStyle(),
+        force_classical_registers: bool = False,
+    ) -> None:
         self.circuit = circuit
         self.style = style
         self._owns_figure = ax is None
         self._ax = ax or self._make_axes(style.dpi)
-        # The classical bits get their own wires, below the qubits
+        # The classical bits get their own wires below the qubits, unless every measurement uses its qubit's bit
         self._nqubits = circuit.nqubits
-        self._wires = circuit.nqubits + circuit.nbits
+        explicit_bits = (
+            force_classical_registers
+            or circuit.nbits != circuit.nqubits
+            or any(isinstance(gate, M) and gate.bits != gate.target_qubits for gate in circuit.gates)
+        )
+        self._nbits = circuit.nbits if explicit_bits else 0
+        self._wires = circuit.nqubits + self._nbits
         # Index of the row currently being drawn
         self._row = 0
         self._text_sizes: dict[str, tuple[float, float]] = {}
@@ -156,7 +169,7 @@ class MatplotlibCircuitRenderer:
         gates: list[Gate] = []
         spans: dict[int, tuple[int, ...]] = {}
         for gate in self.circuit.gates:
-            if isinstance(gate, M) and gate.bits:
+            if isinstance(gate, M) and self._nbits:
                 for q, bit in zip(gate.target_qubits, gate.bits):
                     gates.append(M(q, onto=bit))
                     spans[id(gates[-1])] = tuple(range(q, self.circuit.nqubits))
@@ -248,7 +261,7 @@ class MatplotlibCircuitRenderer:
         for layer in sorted(self._layer_gate_mapping):
             width = 0.0
             for gate in self._layer_gate_mapping[layer].values():
-                if isinstance(gate, M) and gate.bits:
+                if isinstance(gate, M) and self._nbits:
                     self._inline_measures.setdefault(layer, []).append((gate.target_qubits[0], gate.bits[0]))
                     width = max(width, self.style.min_gate_w)
                     continue
@@ -865,7 +878,7 @@ class MatplotlibCircuitRenderer:
         """
         labels = list(self.style.wire_label or [])
         labels += [rf"$q_{{{i}}}$" for i in range(len(labels), self._nqubits)]
-        return labels + [rf"$c_{{{i}}}$" for i in range(len(labels) - self._nqubits, self.circuit.nbits)]
+        return labels + [rf"$c_{{{i}}}$" for i in range(len(labels) - self._nqubits, self._nbits)]
 
     def _draw_wire_labels(self) -> None:
         """Draw wire labels to the left of every row."""
