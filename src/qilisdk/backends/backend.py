@@ -173,7 +173,7 @@ class Backend(ABC):
     def _execute_analog_evolution(self, functional: AnalogEvolution, readout: list[ReadoutMethod]) -> FunctionalResult:
         raise NotImplementedError(f"{type(self).__qualname__} has no AnalogEvolution implementation")
 
-    def readout_state(self, state: QTensor, readout: list[ReadoutMethod]) -> ReadoutCompositeResults:
+    def _readout_state(self, state: QTensor, readout: list[ReadoutMethod]) -> ReadoutCompositeResults:
         """Apply readout methods to a state, drawing any samples from this backend's random number generator.
 
         Args:

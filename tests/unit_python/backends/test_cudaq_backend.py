@@ -825,7 +825,7 @@ def test_execute_quantum_reservoir_raises_if_time_evolution_returns_invalid_stat
     invalid_state = QTensor(np.diag([1.0, -5.0]))
 
     def _mock_execute_analog_evolution(self, f, readout):
-        return FunctionalResult(readout_results=self.readout_state(invalid_state, readout))
+        return FunctionalResult(readout_results=self._readout_state(invalid_state, readout))
 
     monkeypatch.setattr(
         "qilisdk.backends.cudaq_backend.CudaqBackend._execute_analog_evolution",

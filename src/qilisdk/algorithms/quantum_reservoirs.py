@@ -119,6 +119,8 @@ class ReservoirLayer(Parameterizable):
         if output_encoding:
             self._validate_output_encoding(output_encoding)
 
+        self._qtensor_observables: list[QTensor] = []
+
     def _validate_input_encoding(self, pre_processing: Circuit) -> None:
         """Validate and normalize the optional pre-processing circuit.
 
@@ -208,6 +210,11 @@ class ReservoirLayer(Parameterizable):
         return self._output_encoding
 
     @property
+    def observables_as_qtensor(self) -> list[QTensor]:
+        """Measured observables converted to qubit-sized ``QTensor`` operators."""
+        return self._qtensor_observables
+
+    @property
     def qubits_to_reset(self) -> list[int] | None:
         """Qubit indices reset between layers, or ``None`` if not set."""
         return self._qubits_to_reset
@@ -294,7 +301,7 @@ class ReservoirLayer(Parameterizable):
 
 
 class QuantumReservoir(Parameterizable, Algorithm):
-    """Reservoir functional executed over a sequence of input layers.
+    """Reservoir algorithm executed over a sequence of input layers.
 
     Each element in ``input_per_layer`` is applied to the underlying
     :class:`ReservoirLayer` before executing one pass of dynamics and measurement.
@@ -462,7 +469,7 @@ class QuantumReservoir(Parameterizable, Algorithm):
                     "Try improving simulation precision (e.g., smaller dt, more integrator substeps, or higher precision)."
                 ) from exc
 
-            inter_results.append(backend.readout_state(state, readout_list))
+            inter_results.append(backend._readout_state(state, readout_list))  # ruff: ignore[private-member-access]
 
             if self._reservoir_layer.qubits_to_reset:
                 logger.trace("[QuantumReservoir] Resetting qubits {}", self._reservoir_layer.qubits_to_reset)

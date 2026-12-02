@@ -403,6 +403,7 @@ def test_reservoir_layer_evolution_dynamics_property():
     schedule, _ = _schedule_with_parameter(nqubits=2)
     layer = ReservoirLayer(evolution_dynamics=schedule)
     assert layer.evolution_dynamics is schedule
+    assert layer.observables_as_qtensor == []
 
 
 def test_quantum_reservoir_none_layer_raises():

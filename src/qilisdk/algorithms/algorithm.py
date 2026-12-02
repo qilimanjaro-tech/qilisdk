@@ -28,7 +28,8 @@ class Algorithm(Functional, ABC):
     """Base class for functionals that define their own execution on top of a backend.
 
     Unlike the primitive functionals in :mod:`qilisdk.functionals`, which each backend simulates natively, an
-    algorithm builds its result out of the operations a backend already provides, so any backend can run it.
+    algorithm drives its own execution, delegating to the backend whatever primitive functionals it needs and
+    computing any remaining steps itself, so it runs on any backend without a dedicated handler.
     """
 
     @abstractmethod
