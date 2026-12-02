@@ -43,8 +43,8 @@ Use these constructors to apply standard single- and two-qubit operations:
 - :class:`M(*qubits: int)<qilisdk.digital.gates.M>`
   Measures the listed qubits in the computational basis.
 - :class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>`
-  Draws a vertical line across the listed qubits, or across every qubit when none are given, to separate
-  sections of a circuit when it is drawn.
+  Separates sections of a circuit on the listed qubits, or on every qubit when none are given. It is drawn as
+  a vertical line, and the transpiler never cancels or fuses gates across it.
 
 Controlled Gates
 ^^^^^^^^^^^^^^^^

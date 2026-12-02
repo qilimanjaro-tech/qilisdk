@@ -190,14 +190,15 @@ msgstr ""
 
 #: ../../modules/digital/digital_gates.rst:45
 msgid ""
-":class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>` Draws a "
-"vertical line across the listed qubits, or across every qubit when none "
-"are given, to separate sections of a circuit when it is drawn."
+":class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>` Separates "
+"sections of a circuit on the listed qubits, or on every qubit when none "
+"are given. It is drawn as a vertical line, and the transpiler never "
+"cancels or fuses gates across it."
 msgstr ""
-":class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>` Dibuja una "
-"línea vertical a través de los qubits indicados, o de todos los qubits si"
-" no se indica ninguno, para separar secciones de un circuito al "
-"dibujarlo."
+":class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>` Separa "
+"secciones de un circuito en los qubits indicados, o en todos los qubits "
+"si no se indica ninguno. Se dibuja como una línea vertical, y el "
+"transpilador nunca cancela ni fusiona puertas a través de ella."
 
 #: ../../modules/digital/digital_gates.rst:50
 msgid "Controlled Gates"

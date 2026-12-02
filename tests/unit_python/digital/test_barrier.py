@@ -190,17 +190,42 @@ def test_barrier_does_not_stop_final_measurements_sharing_a_column(monkeypatch):
 # --- Transpilation ----------------------------------------------------------------------------------------------------
 
 
-def test_transpiler_removes_barriers():
-    result = CircuitTranspiler.default(topology=[(0, 1)]).transpile(bell_with_barriers())
-    assert not any(isinstance(gate, Barrier) for gate in result.circuit.gates)
+@pytest.mark.parametrize("topology", [None, [(0, 1)]], ids=["no_topology", "topology"])
+def test_transpiler_keeps_barriers(topology):
+    result = CircuitTranspiler.default(topology=topology).transpile(bell_with_barriers())
+    layout = result.layout or {0: 0, 1: 1}
+    assert [gate.qubits for gate in result.circuit.gates if isinstance(gate, Barrier)] == [
+        (layout[0], layout[1]),
+        (layout[0], layout[1]),
+        (layout[1],),
+        (layout[0], layout[1]),
+    ]
     assert all(
-        not any(isinstance(gate, Barrier) for gate in step.circuit.gates) for step in result.intermediate_results
+        sum(isinstance(gate, Barrier) for gate in step.circuit.gates) == 4 for step in result.intermediate_results
     )
 
 
-def test_transpiling_without_barriers_keeps_the_input_circuit():
-    circuit = bell()
-    assert CircuitTranspiler([]).transpile(circuit).circuit is circuit
+def test_transpiler_does_not_cancel_across_a_barrier():
+    circuit = Circuit(1)
+    circuit.add([X(0), Barrier(), X(0)])
+    output = CircuitTranspiler.default().transpile(circuit).circuit
+    assert [gate.name for gate in output.gates] == ["U3", "Barrier", "U3"]
+
+
+def test_transpiler_does_not_fuse_across_a_barrier():
+    circuit = Circuit(2)
+    circuit.add([H(0), RX(1, theta=0.3), Barrier(0), H(0), RX(1, theta=0.4)])
+    output = CircuitTranspiler.default().transpile(circuit).circuit
+    assert [gate.name for gate in output.gates if 0 in gate.qubits] == ["U3", "Barrier", "U3"]
+    assert [gate.name for gate in output.gates if 1 in gate.qubits] == ["U3"]
+
+
+def test_transpiled_circuit_with_barriers_samples_like_the_original():
+    circuit = bell_with_barriers()
+    transpiled = CircuitTranspiler.default().transpile(circuit).circuit
+    original = QiliSim().execute(DigitalPropagation(circuit), readout=Readout().with_sampling(nshots=1000))
+    result = QiliSim().execute(DigitalPropagation(transpiled), readout=Readout().with_sampling(nshots=1000))
+    assert set(result.sampling.samples) == set(original.sampling.samples) == {"00", "11"}
 
 
 @pytest.mark.parametrize(
