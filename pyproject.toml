@@ -64,7 +64,7 @@ cuda13 = [
     "nvidia-nvjitlink",
 ]
 speqtrum = [
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "keyring>=25.6.0",
     "keyrings-alt>=5.0.2",
 ]
@@ -146,6 +146,11 @@ docs = [
     "sphinx-tabs>=3.5.0",
 ]
 
+publish = [
+    "twine>=7.0.0",
+    "uv>=0.13.7",
+]
+
 [tool.uv]
 # openfermion 1.7.1 caps requests~=2.32.2; override until upstream loosens.
 override-dependencies = ["nbconvert >= 7.17.0", "requests>=2.33.0"]
@@ -179,7 +184,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-sphinx-multiversion = { git = "https://github.com/sphinx-contrib/multiversion", branch = "main"}
+sphinx-multiversion = { git = "https://github.com/sphinx-contrib/multiversion", rev = "cd4c0db66473f04d7e037188f5f13444574b4b0e" }
 
 [build-system]
 requires = ["scikit-build-core", "pybind11>=2.13,<4"]

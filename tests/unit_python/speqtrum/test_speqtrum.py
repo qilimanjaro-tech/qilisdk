@@ -56,6 +56,7 @@ from qilisdk.algorithms.variational_program_result import VariationalProgramResu
 from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.optimizers.optimizer_result import OptimizerResult
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
+from qilisdk.settings import QiliSDKSettings
 from qilisdk.speqtrum.speqtrum_models import ExecuteResult
 
 
@@ -1037,3 +1038,11 @@ def test_repr(monkeypatch):
     repr_str = repr(client)
     assert "SpeQtrum" in repr_str
     assert "username" in repr_str
+
+
+def test_default_endpoint_settings(monkeypatch):
+    monkeypatch.delenv("QILISDK_SPEQTRUM_API_URL", raising=False)
+    monkeypatch.delenv("QILISDK_SPEQTRUM_AUDIENCE", raising=False)
+    settings = QiliSDKSettings(_env_file=None)
+    assert settings.speqtrum_api_url == "https://backend-pro.qaas.qilimanjaro.tech/api/v1"
+    assert settings.speqtrum_audience == "urn:qilimanjaro.tech:public-api:pro"
