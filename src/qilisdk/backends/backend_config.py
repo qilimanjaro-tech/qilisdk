@@ -320,12 +320,6 @@ class ExecutionConfig(BaseSimulatorConfig):
             "Monte Carlo configuration. If `None`, Monte Carlo is disabled and deterministic evolution is used."
         ),
     )
-    measurement_collapse: bool = Field(
-        default=True,
-        description=(
-            "Whether to apply state collapse immediately after measurements. If `False`, measurements are recorded but the state is not collapsed."
-        ),
-    )
     normalize_state: bool = Field(
         default=True,
         description=("Whether to normalize the quantum state during simulation"),
@@ -343,7 +337,6 @@ class ExecutionConfig(BaseSimulatorConfig):
             "num_threads": self.num_threads,
             "seed": int(self.seed) if self.seed is not None else 0,  # defensive
             "monte_carlo": self.monte_carlo is not None,
-            "measurement_collapse": self.measurement_collapse,
             "normalize_state": self.normalize_state,
             "gpu": self.gpu,
         }
@@ -540,7 +533,7 @@ class DigitalMethod(BaseSimulatorConfig):
         discarded is reported as a warning when it exceeds 1%.
 
         Mid-circuit measurements are reported as intermediate results, but cannot collapse
-        the state, so ``measurement_collapse`` is ignored with a warning. Noise models are
+        the state, so a collapsing measurement there is ignored with a warning. Noise models are
         limited to readout error and parameter perturbations.
 
         Args:

@@ -126,6 +126,28 @@ samples. Here only qubit 1 is measured at the end, so only bit 1 is read:
     {'_0': 485, '_1': 515}
     {'0_': 500, '1_': 500}
 
+By default a measurement collapses the state of the qubits it measures, so the rest of the circuit acts on the
+post-measurement state. ``M(0, collapse=False)`` still records the outcome as an intermediate result, but leaves the
+state untouched, which is cheaper to simulate. Here the two Hadamards cancel because the measurement between them does
+not collapse:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=1)
+    circuit.add([H(0), M(0, collapse=False), H(0), M(0)])
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 1000}
+
+Only the statevector methods of QiliSim can collapse the state mid-circuit. The stabilizer and MPS methods ignore it
+with a warning, and the other backends do not support mid-circuit measurements.
+
 When a circuit has a different number of bits than qubits, or measures a qubit onto another bit, its drawing gives each
 classical bit its own double-lined wire below the qubits, and every measurement its own column with an arrow down to its
 bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.

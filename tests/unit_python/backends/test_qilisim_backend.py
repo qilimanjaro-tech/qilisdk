@@ -652,8 +652,8 @@ def test_samples_and_probabilities_of_qubit_outcomes_sharing_a_register_value_ar
 def test_mid_circuit_measurement_without_final_measurements_reads_every_qubit():
     # Without final measurements every qubit is read at the end, and the mid-circuit one is an intermediate result
     circuit = Circuit(1)
-    circuit.add([H(0), M(0), H(0)])
-    result = _execute(circuit, nshots=1000, measurement_collapse=False)
+    circuit.add([H(0), M(0, collapse=False), H(0)])
+    result = _execute(circuit, nshots=1000)
     assert result.get_samples() == {"0": 1000}
     assert len(result.intermediate_results) == 1
 
@@ -675,16 +675,38 @@ def test_bits_written_only_mid_circuit_are_not_in_the_samples():
     assert _sample(circuit) == {"0_": 100}
 
 
-def test_measurement_collapse_defaults_to_true():
-    assert ExecutionConfig().measurement_collapse
+@pytest.mark.parametrize("method", _SAMPLING_METHODS[:2])
+def test_measurements_collapse_by_default(method):
+    # H M H gives an even mixture when the measurement collapses, and |0> when it does not
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0), H(0), M(0)])
+    assert set(_execute(circuit, method=method, nshots=1000).get_samples()) == {"0", "1"}
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+def test_non_collapsing_measurement_leaves_the_state(method):
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0, collapse=False), H(0), M(0)])
+    result = _execute(circuit, method=method, nshots=1000)
+    assert result.get_samples() == {"0": 1000}
+    assert set(result.intermediate_results[0].get_samples()) == {"0", "1"}
+
+
+def test_collapse_is_chosen_per_measurement():
+    # Qubit 0 is collapsed and ends mixed, qubit 1 is not and returns to |0>
+    circuit = Circuit(2)
+    circuit.add([H(0), H(1), M(0), M(1, collapse=False), H(0), H(1), M(0, 1)])
+    assert set(_execute(circuit, nshots=1000).get_samples()) == {"00", "10"}
 
 
 @pytest.mark.parametrize("method", [DigitalMethod.stabilizer(), DigitalMethod.mps()])
-def test_default_collapse_only_warns_with_mid_circuit_measurements(caplog, method):  # ruff: ignore[redefined-while-unused]
-    circuit = Circuit(1)
-    circuit.add([H(0), M(0)])
-    _sample(circuit, method=method)
+def test_only_collapsing_mid_circuit_measurements_warn(caplog, method):  # ruff: ignore[redefined-while-unused]
+    final_only, peeking, collapsing = Circuit(1), Circuit(1), Circuit(1)
+    final_only.add([H(0), M(0)])
+    peeking.add([H(0), M(0, collapse=False), H(0), M(0)])
+    collapsing.add([H(0), M(0), H(0), M(0)])
+    _sample(final_only, method=method)
+    _sample(peeking, method=method)
     assert "Measurement collapse is not supported" not in caplog.text
-    circuit.add([H(0), M(0)])
-    _sample(circuit, method=method)
+    _sample(collapsing, method=method)
     assert "Measurement collapse is not supported" in caplog.text

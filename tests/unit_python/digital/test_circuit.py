@@ -1072,3 +1072,9 @@ def test_circuit_serialized_without_a_classical_register_has_one_bit_per_qubit()
     del circuit.gates[0]._bits
     assert circuit.nbits == 2
     assert circuit.gates[0].bits == (1,)
+
+
+def test_measurement_serialized_without_collapse_collapses():
+    measurement = M(0, collapse=False)
+    del measurement._collapse
+    assert measurement.collapse

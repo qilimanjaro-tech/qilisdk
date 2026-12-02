@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 11:20+0100\n"
+"POT-Creation-Date: 2026-12-02 13:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -85,7 +85,7 @@ msgstr ":class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`"
 #: ../../modules/backends/backends_qilisim.rst:64
 #: ../../modules/backends/backends_qilisim.rst:67
 #: ../../modules/backends/backends_qilisim.rst:70
-#: ../../modules/backends/backends_qilisim.rst:336
+#: ../../modules/backends/backends_qilisim.rst:333
 msgid "|y|"
 msgstr "|y|"
 
@@ -163,18 +163,16 @@ msgstr ""
 #: ../../modules/backends/backends_qilisim.rst:87
 msgid ""
 ":class:`~qilisdk.backends.backend_config.ExecutionConfig` — global "
-"execution controls (threads, random seed, Monte Carlo trajectories, "
-"measurement-collapse behaviour)."
+"execution controls (threads, random seed, Monte Carlo trajectories)."
 msgstr ""
 ":class:`~qilisdk.backends.backend_config.ExecutionConfig` — controls "
-"globals d'execució (fils, llavor aleatòria, trajectòries de Monte Carlo, "
-"comportament del col·lapse de mesura)."
+"globals d'execució (fils, llavor aleatòria, trajectòries de Monte Carlo)."
 
-#: ../../modules/backends/backends_qilisim.rst:115
+#: ../../modules/backends/backends_qilisim.rst:114
 msgid "If any argument is omitted, QiliSim falls back to:"
 msgstr "Si s'omet qualsevol argument, QiliSim recau en:"
 
-#: ../../modules/backends/backends_qilisim.rst:117
+#: ../../modules/backends/backends_qilisim.rst:116
 msgid ""
 ":meth:`AnalogMethod.integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>` (matrix-free "
@@ -184,7 +182,7 @@ msgstr ""
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>` (RK4 sense "
 "matriu),"
 
-#: ../../modules/backends/backends_qilisim.rst:119
+#: ../../modules/backends/backends_qilisim.rst:118
 msgid ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`,"
@@ -192,7 +190,7 @@ msgstr ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`,"
 
-#: ../../modules/backends/backends_qilisim.rst:120
+#: ../../modules/backends/backends_qilisim.rst:119
 msgid ""
 "a default :class:`~qilisdk.backends.backend_config.ExecutionConfig` (all "
 "cores, random seed, Monte Carlo disabled)."
@@ -200,11 +198,11 @@ msgstr ""
 "un :class:`~qilisdk.backends.backend_config.ExecutionConfig` per defecte "
 "(tots els nuclis, llavor aleatòria, Monte Carlo desactivat)."
 
-#: ../../modules/backends/backends_qilisim.rst:124
+#: ../../modules/backends/backends_qilisim.rst:123
 msgid "Analog simulation methods"
 msgstr "Mètodes de simulació analògica"
 
-#: ../../modules/backends/backends_qilisim.rst:126
+#: ../../modules/backends/backends_qilisim.rst:125
 msgid ""
 "Use the classmethods of "
 ":class:`~qilisdk.backends.backend_config.AnalogMethod` to choose how the "
@@ -214,19 +212,19 @@ msgstr ""
 ":class:`~qilisdk.backends.backend_config.AnalogMethod` per triar com "
 "s'integra el schedule:"
 
-#: ../../modules/backends/backends_qilisim.rst:133
+#: ../../modules/backends/backends_qilisim.rst:132
 msgid "Constructor"
 msgstr "Constructor"
 
-#: ../../modules/backends/backends_qilisim.rst:134
+#: ../../modules/backends/backends_qilisim.rst:133
 msgid "Underlying scheme"
 msgstr "Esquema subjacent"
 
-#: ../../modules/backends/backends_qilisim.rst:135
+#: ../../modules/backends/backends_qilisim.rst:134
 msgid "When to use it"
 msgstr "Quan utilitzar-lo"
 
-#: ../../modules/backends/backends_qilisim.rst:136
+#: ../../modules/backends/backends_qilisim.rst:135
 msgid ""
 ":meth:`AnalogMethod.integrator(matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
@@ -234,11 +232,11 @@ msgstr ""
 ":meth:`AnalogMethod.integrator(matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
 
-#: ../../modules/backends/backends_qilisim.rst:137
+#: ../../modules/backends/backends_qilisim.rst:136
 msgid "RK4"
 msgstr "RK4"
 
-#: ../../modules/backends/backends_qilisim.rst:138
+#: ../../modules/backends/backends_qilisim.rst:137
 msgid ""
 "Default. Fixed-step Runge-Kutta 4. matrix-free is faster for sparse "
 "Hamiltonians."
@@ -246,8 +244,8 @@ msgstr ""
 "Per defecte. Runge-Kutta 4 amb pas fix. Sense matriu és més ràpid per a "
 "Hamiltonians dispersos."
 
-#: ../../modules/backends/backends_qilisim.rst:139
-#: ../../modules/backends/backends_qilisim.rst:335
+#: ../../modules/backends/backends_qilisim.rst:138
+#: ../../modules/backends/backends_qilisim.rst:332
 msgid ""
 ":meth:`AnalogMethod.variational_annealing() "
 "<qilisdk.backends.backend_config.AnalogMethod.variational_annealing>`"
@@ -255,11 +253,11 @@ msgstr ""
 ":meth:`AnalogMethod.variational_annealing() "
 "<qilisdk.backends.backend_config.AnalogMethod.variational_annealing>`"
 
-#: ../../modules/backends/backends_qilisim.rst:140
+#: ../../modules/backends/backends_qilisim.rst:139
 msgid "Variational annealing"
 msgstr "Recuit variacional"
 
-#: ../../modules/backends/backends_qilisim.rst:141
+#: ../../modules/backends/backends_qilisim.rst:140
 msgid ""
 "Only available for X to Z annealing schedules. Can be used to simulate "
 "large (i.e. 60+ qubits) systems at the cost of accuracy. Set `order=1` "
@@ -272,7 +270,7 @@ msgstr ""
 "Augmentar els escalfaments també pot millorar la precisió a costa del "
 "temps."
 
-#: ../../modules/backends/backends_qilisim.rst:142
+#: ../../modules/backends/backends_qilisim.rst:141
 msgid ""
 ":meth:`AnalogMethod.adaptive_integrator(tol=1e-2) "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
@@ -280,11 +278,11 @@ msgstr ""
 ":meth:`AnalogMethod.adaptive_integrator(tol=1e-2) "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
 
-#: ../../modules/backends/backends_qilisim.rst:143
+#: ../../modules/backends/backends_qilisim.rst:142
 msgid "Dormand-Prince RK4/5"
 msgstr "Dormand-Prince RK4/5"
 
-#: ../../modules/backends/backends_qilisim.rst:144
+#: ../../modules/backends/backends_qilisim.rst:143
 msgid ""
 "Adaptive step size; ``tol`` bounds the fidelity error between the RK4 and"
 " RK5 estimates."
@@ -292,7 +290,7 @@ msgstr ""
 "Mida de pas adaptativa; ``tol`` limita l'error de fidelitat entre les "
 "estimacions RK4 i RK5."
 
-#: ../../modules/backends/backends_qilisim.rst:145
+#: ../../modules/backends/backends_qilisim.rst:144
 msgid ""
 ":meth:`AnalogMethod.arnoldi(dim=10, num_substeps=1, matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
@@ -300,11 +298,11 @@ msgstr ""
 ":meth:`AnalogMethod.arnoldi(dim=10, num_substeps=1, matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
 
-#: ../../modules/backends/backends_qilisim.rst:146
+#: ../../modules/backends/backends_qilisim.rst:145
 msgid "Krylov / Arnoldi"
 msgstr "Krylov / Arnoldi"
 
-#: ../../modules/backends/backends_qilisim.rst:147
+#: ../../modules/backends/backends_qilisim.rst:146
 msgid ""
 "Can offer decent scaling for large sparse Hamiltonians; tune ``dim`` for "
 "the Krylov subspace size."
@@ -312,8 +310,8 @@ msgstr ""
 "Pot oferir un escalat decent per a Hamiltonians dispersos grans; ajusteu "
 "``dim`` per a la mida del subespai de Krylov."
 
-#: ../../modules/backends/backends_qilisim.rst:148
-#: ../../modules/backends/backends_qilisim.rst:327
+#: ../../modules/backends/backends_qilisim.rst:147
+#: ../../modules/backends/backends_qilisim.rst:324
 msgid ""
 ":meth:`AnalogMethod.direct() "
 "<qilisdk.backends.backend_config.AnalogMethod.direct>`"
@@ -321,25 +319,25 @@ msgstr ""
 ":meth:`AnalogMethod.direct() "
 "<qilisdk.backends.backend_config.AnalogMethod.direct>`"
 
-#: ../../modules/backends/backends_qilisim.rst:149
+#: ../../modules/backends/backends_qilisim.rst:148
 msgid "Matrix exponential"
 msgstr "Exponencial de matriu"
 
-#: ../../modules/backends/backends_qilisim.rst:150
+#: ../../modules/backends/backends_qilisim.rst:149
 msgid "Reference scheme for small systems; cost grows quickly with qubit count."
 msgstr ""
 "Esquema de referència per a sistemes petits; el cost creix ràpidament amb"
 " el nombre de qubits."
 
-#: ../../modules/backends/backends_qilisim.rst:152
+#: ../../modules/backends/backends_qilisim.rst:151
 msgid "Example, using the adaptive integrator:"
 msgstr "Exemple, utilitzant l'integrador adaptatiu:"
 
-#: ../../modules/backends/backends_qilisim.rst:161
+#: ../../modules/backends/backends_qilisim.rst:160
 msgid "Digital simulation methods"
 msgstr "Mètodes de simulació digital"
 
-#: ../../modules/backends/backends_qilisim.rst:163
+#: ../../modules/backends/backends_qilisim.rst:162
 msgid ""
 "There are currently three digital simulation methods available. The first"
 " is a statevector simulator, which can be configured through the options:"
@@ -348,23 +346,23 @@ msgstr ""
 " és un simulador de vector d'estat, que es pot configurar mitjançant les "
 "opcions:"
 
-#: ../../modules/backends/backends_qilisim.rst:169
-#: ../../modules/backends/backends_qilisim.rst:198
-#: ../../modules/backends/backends_qilisim.rst:219
+#: ../../modules/backends/backends_qilisim.rst:168
+#: ../../modules/backends/backends_qilisim.rst:197
+#: ../../modules/backends/backends_qilisim.rst:218
 msgid "Option"
 msgstr "Opció"
 
-#: ../../modules/backends/backends_qilisim.rst:170
-#: ../../modules/backends/backends_qilisim.rst:199
-#: ../../modules/backends/backends_qilisim.rst:220
+#: ../../modules/backends/backends_qilisim.rst:169
+#: ../../modules/backends/backends_qilisim.rst:198
+#: ../../modules/backends/backends_qilisim.rst:219
 msgid "Meaning"
 msgstr "Significat"
 
-#: ../../modules/backends/backends_qilisim.rst:171
+#: ../../modules/backends/backends_qilisim.rst:170
 msgid "``matrix_free``"
 msgstr "``matrix_free``"
 
-#: ../../modules/backends/backends_qilisim.rst:172
+#: ../../modules/backends/backends_qilisim.rst:171
 msgid ""
 "Apply gates directly to the statevector instead of building dense "
 "matrices. Default ``True``."
@@ -372,22 +370,22 @@ msgstr ""
 "Aplica les portes directament al vector d'estat en lloc de construir "
 "matrius denses. Per defecte ``True``."
 
-#: ../../modules/backends/backends_qilisim.rst:173
+#: ../../modules/backends/backends_qilisim.rst:172
 msgid "``max_cache_size``"
 msgstr "``max_cache_size``"
 
-#: ../../modules/backends/backends_qilisim.rst:174
+#: ../../modules/backends/backends_qilisim.rst:173
 msgid "Maximum number of precomputed gate matrices cached between executions."
 msgstr ""
 "Nombre màxim de matrius de porta precomputades emmagatzemades en memòria "
 "cau entre execucions."
 
-#: ../../modules/backends/backends_qilisim.rst:175
-#: ../../modules/backends/backends_qilisim.rst:225
+#: ../../modules/backends/backends_qilisim.rst:174
+#: ../../modules/backends/backends_qilisim.rst:224
 msgid "``combine_single_qubit_gates``"
 msgstr "``combine_single_qubit_gates``"
 
-#: ../../modules/backends/backends_qilisim.rst:176
+#: ../../modules/backends/backends_qilisim.rst:175
 msgid ""
 "Merge adjacent single-qubit gates into a single operation before "
 "propagating. Disabled if gate-specific noise is used."
@@ -395,11 +393,11 @@ msgstr ""
 "Fusiona portes d'un sol qubit adjacents en una única operació abans de "
 "propagar. Desactivat si s'utilitza soroll específic de porta."
 
-#: ../../modules/backends/backends_qilisim.rst:177
+#: ../../modules/backends/backends_qilisim.rst:176
 msgid "``normalize_after_each_gate``"
 msgstr "``normalize_after_each_gate``"
 
-#: ../../modules/backends/backends_qilisim.rst:178
+#: ../../modules/backends/backends_qilisim.rst:177
 msgid ""
 "Renormalize the statevector after each gate to mitigate numerical drift, "
 "at a runtime cost."
@@ -407,7 +405,7 @@ msgstr ""
 "Renormalitza el vector d'estat després de cada porta per mitigar la "
 "deriva numèrica, amb un cost de temps d'execució."
 
-#: ../../modules/backends/backends_qilisim.rst:191
+#: ../../modules/backends/backends_qilisim.rst:190
 msgid ""
 "The second is a stabilizer simulator, which can efficiently simulate "
 "circuits composed of Clifford gates and Pauli measurements, at the cost "
@@ -419,11 +417,11 @@ msgstr ""
 "costa de ser més lent si el circuit conté moltes portes no-Clifford. Té "
 "les següents opcions:"
 
-#: ../../modules/backends/backends_qilisim.rst:200
+#: ../../modules/backends/backends_qilisim.rst:199
 msgid "``max_states``"
 msgstr "``max_states``"
 
-#: ../../modules/backends/backends_qilisim.rst:201
+#: ../../modules/backends/backends_qilisim.rst:200
 msgid ""
 "Maximum number of terms in the stabilizer sum. Increasing this can "
 "improve accuracy at the cost of memory and runtime."
@@ -431,7 +429,7 @@ msgstr ""
 "Nombre màxim de termes en la suma d'estabilitzadors. Augmentar-ho pot "
 "millorar la precisió a costa de memòria i temps d'execució."
 
-#: ../../modules/backends/backends_qilisim.rst:211
+#: ../../modules/backends/backends_qilisim.rst:210
 msgid ""
 "The third is a matrix product state simulator, which represents the state"
 " as a chain of tensors truncated after each two-qubit gate. Its cost "
@@ -446,11 +444,11 @@ msgstr ""
 "entrellaçants sobre molts qubits són barats. Admet portes d'un i dos "
 "qubits, i té les opcions següents:"
 
-#: ../../modules/backends/backends_qilisim.rst:221
+#: ../../modules/backends/backends_qilisim.rst:220
 msgid "``max_bond_dimension``"
 msgstr "``max_bond_dimension``"
 
-#: ../../modules/backends/backends_qilisim.rst:222
+#: ../../modules/backends/backends_qilisim.rst:221
 msgid ""
 "Largest bond dimension kept. Circuits whose entanglement stays below this"
 " are simulated exactly, otherwise the state is approximate."
@@ -459,15 +457,15 @@ msgstr ""
 "entrellaçament per sota d'aquest valor se simulen de manera exacta; "
 "altrament, l'estat és aproximat."
 
-#: ../../modules/backends/backends_qilisim.rst:223
+#: ../../modules/backends/backends_qilisim.rst:222
 msgid "``truncation_cutoff``"
 msgstr "``truncation_cutoff``"
 
-#: ../../modules/backends/backends_qilisim.rst:224
+#: ../../modules/backends/backends_qilisim.rst:223
 msgid "Singular values below this fraction of the largest are discarded."
 msgstr "Es descarten els valors singulars per sota d'aquesta fracció del més gran."
 
-#: ../../modules/backends/backends_qilisim.rst:226
+#: ../../modules/backends/backends_qilisim.rst:225
 msgid ""
 "Whether to combine consecutive single-qubit gates on the same qubit into "
 "one operation."
@@ -475,21 +473,21 @@ msgstr ""
 "Si es combinen en una única operació les portes d'un sol qubit "
 "consecutives sobre el mateix qubit."
 
-#: ../../modules/backends/backends_qilisim.rst:227
+#: ../../modules/backends/backends_qilisim.rst:226
 msgid "``fuse_gates``"
 msgstr "``fuse_gates``"
 
-#: ../../modules/backends/backends_qilisim.rst:228
+#: ../../modules/backends/backends_qilisim.rst:227
 msgid "Whether to fuse runs of adjacent two-qubit gates into one operation."
 msgstr ""
 "Si es fusionen en una única operació les seqüències de portes de dos "
 "qubits adjacents."
 
-#: ../../modules/backends/backends_qilisim.rst:239
+#: ../../modules/backends/backends_qilisim.rst:238
 msgid "Execution and Monte Carlo"
 msgstr "Execució i Monte Carlo"
 
-#: ../../modules/backends/backends_qilisim.rst:241
+#: ../../modules/backends/backends_qilisim.rst:240
 msgid ""
 ":class:`~qilisdk.backends.backend_config.ExecutionConfig` controls "
 "threading, randomness, and optional Monte Carlo trajectory sampling for "
@@ -499,7 +497,7 @@ msgstr ""
 "fils, l'aleatorietat i el mostreig opcional de trajectòries de Monte "
 "Carlo per a simulacions de sistemes oberts."
 
-#: ../../modules/backends/backends_qilisim.rst:244
+#: ../../modules/backends/backends_qilisim.rst:243
 msgid ""
 "``num_threads`` controls the number of threads used for parallelization, "
 "defaults to using all available cores."
@@ -507,7 +505,7 @@ msgstr ""
 "``num_threads`` controla el nombre de fils utilitzats per a la "
 "paral·lelització; per defecte utilitza tots els nuclis disponibles."
 
-#: ../../modules/backends/backends_qilisim.rst:245
+#: ../../modules/backends/backends_qilisim.rst:244
 msgid ""
 "``seed`` controls the random number generator seed, defaults to a random "
 "seed. Subsequent runs will increment the seed automatically."
@@ -516,7 +514,7 @@ msgstr ""
 "defecte s'utilitza una llavor aleatòria. Les execucions posteriors "
 "incrementen la llavor automàticament."
 
-#: ../../modules/backends/backends_qilisim.rst:246
+#: ../../modules/backends/backends_qilisim.rst:245
 msgid ""
 "``monte_carlo=MonteCarloConfig(trajectories=N)`` enables Monte Carlo "
 "sampling with ``N`` trajectories, if omitted, Monte Carlo is disabled."
@@ -524,7 +522,7 @@ msgstr ""
 "``monte_carlo=MonteCarloConfig(trajectories=N)`` activa el mostreig Monte"
 " Carlo amb ``N`` trajectòries; si s'omet, Monte Carlo queda desactivat."
 
-#: ../../modules/backends/backends_qilisim.rst:247
+#: ../../modules/backends/backends_qilisim.rst:246
 msgid ""
 "``monte_carlo=MonteCarloConfig(max_expected_jumps_per_step=X)`` sets how "
 "many quantum jumps an analog evolution step may expect - the adaptive "
@@ -539,17 +537,7 @@ msgstr ""
 "mentre que els mètodes de pas fix avisen quan el schedule és massa "
 "gruixut per a ell; per defecte ``0.5``."
 
-#: ../../modules/backends/backends_qilisim.rst:248
-msgid ""
-"``measurement_collapse`` controls whether measurements collapse the "
-"statevector in place (relevant for mid-circuit measurement and "
-"reservoirs) - defaults to ``True``."
-msgstr ""
-"``measurement_collapse`` controla si les mesures col·lapsen el vector "
-"d'estat in situ (rellevant per a mesures a mig circuit i reservoris); per"
-" defecte ``True``."
-
-#: ../../modules/backends/backends_qilisim.rst:249
+#: ../../modules/backends/backends_qilisim.rst:247
 msgid ""
 "``normalize_state`` controls whether the state should be renormalized - "
 "defaults to ``True``."
@@ -557,7 +545,7 @@ msgstr ""
 "``normalize_state`` controla si l'estat s'ha de renormalitzar; per "
 "defecte ``True``."
 
-#: ../../modules/backends/backends_qilisim.rst:250
+#: ../../modules/backends/backends_qilisim.rst:248
 msgid ""
 "``gpu`` controls whether to use GPU acceleration if available - defaults "
 "to ``False``."
@@ -565,13 +553,13 @@ msgstr ""
 "``gpu`` controla si s'utilitza l'acceleració per GPU si està disponible; "
 "per defecte ``False``."
 
-#: ../../modules/backends/backends_qilisim.rst:269
+#: ../../modules/backends/backends_qilisim.rst:266
 msgid "Monte Carlo results are statistical, so two things control their quality:"
 msgstr ""
 "Els resultats de Monte Carlo són estadístics, de manera que dos factors "
 "en controlen la qualitat:"
 
-#: ../../modules/backends/backends_qilisim.rst:271
+#: ../../modules/backends/backends_qilisim.rst:268
 #, python-brace-format
 msgid ""
 "**Number of trajectories.** The statistical error of any estimate falls "
@@ -581,7 +569,7 @@ msgstr ""
 "decreix com :math:`1/\\sqrt{N}`, així que una execució amb molt soroll "
 "estadístic necessita més trajectòries."
 
-#: ../../modules/backends/backends_qilisim.rst:273
+#: ../../modules/backends/backends_qilisim.rst:270
 msgid ""
 "**Schedule step size.** If using noise, quantum jumps are applied at the "
 "end of the schedule step, so a step must be short enough that at most one"
@@ -596,11 +584,11 @@ msgstr ""
 "mètodes de simulació, avançar en passos més petits millora la precisió "
 "global."
 
-#: ../../modules/backends/backends_qilisim.rst:279
+#: ../../modules/backends/backends_qilisim.rst:276
 msgid "Noise model support"
 msgstr "Suport del model de soroll"
 
-#: ../../modules/backends/backends_qilisim.rst:281
+#: ../../modules/backends/backends_qilisim.rst:278
 msgid ""
 "Any :class:`~qilisdk.noise.NoiseModel` accepted by the SDK can be passed "
 "directly to the constructor; QiliSim applies it inside the C++ solver, so"
@@ -611,11 +599,11 @@ msgstr ""
 "C++, de manera que les execucions digitals, analògiques i de reservori "
 "veuen totes els mateixos canals de soroll:"
 
-#: ../../modules/backends/backends_qilisim.rst:296
+#: ../../modules/backends/backends_qilisim.rst:293
 msgid "GPU acceleration"
 msgstr "Acceleració per GPU"
 
-#: ../../modules/backends/backends_qilisim.rst:298
+#: ../../modules/backends/backends_qilisim.rst:295
 msgid ""
 "Some simulation methods in QiliSim support GPU acceleration if a CUDA-"
 "capable device is available. These require the ``cuda`` extra to be "
@@ -625,37 +613,37 @@ msgstr ""
 "hi ha disponible un dispositiu compatible amb CUDA. Aquests requereixen "
 "la instal·lació de l'extra ``cuda``:"
 
-#: ../../modules/backends/backends_qilisim.rst:303
+#: ../../modules/backends/backends_qilisim.rst:300
 msgid "Linux"
 msgstr "Linux"
 
-#: ../../modules/backends/backends_qilisim.rst:309
+#: ../../modules/backends/backends_qilisim.rst:306
 msgid "Mac OSX"
 msgstr "Mac OSX"
 
-#: ../../modules/backends/backends_qilisim.rst:315
+#: ../../modules/backends/backends_qilisim.rst:312
 msgid "Windows"
 msgstr "Windows"
 
-#: ../../modules/backends/backends_qilisim.rst:325
+#: ../../modules/backends/backends_qilisim.rst:322
 msgid "Method"
 msgstr "Mètode"
 
-#: ../../modules/backends/backends_qilisim.rst:326
+#: ../../modules/backends/backends_qilisim.rst:323
 msgid "GPU support"
 msgstr "Suport de GPU"
 
-#: ../../modules/backends/backends_qilisim.rst:328
-#: ../../modules/backends/backends_qilisim.rst:330
-#: ../../modules/backends/backends_qilisim.rst:332
-#: ../../modules/backends/backends_qilisim.rst:334
-#: ../../modules/backends/backends_qilisim.rst:338
-#: ../../modules/backends/backends_qilisim.rst:340
-#: ../../modules/backends/backends_qilisim.rst:342
+#: ../../modules/backends/backends_qilisim.rst:325
+#: ../../modules/backends/backends_qilisim.rst:327
+#: ../../modules/backends/backends_qilisim.rst:329
+#: ../../modules/backends/backends_qilisim.rst:331
+#: ../../modules/backends/backends_qilisim.rst:335
+#: ../../modules/backends/backends_qilisim.rst:337
+#: ../../modules/backends/backends_qilisim.rst:339
 msgid "|n|"
 msgstr "|n|"
 
-#: ../../modules/backends/backends_qilisim.rst:329
+#: ../../modules/backends/backends_qilisim.rst:326
 msgid ""
 ":meth:`AnalogMethod.integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
@@ -663,7 +651,7 @@ msgstr ""
 ":meth:`AnalogMethod.integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
 
-#: ../../modules/backends/backends_qilisim.rst:331
+#: ../../modules/backends/backends_qilisim.rst:328
 msgid ""
 ":meth:`AnalogMethod.adaptive_integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
@@ -671,7 +659,7 @@ msgstr ""
 ":meth:`AnalogMethod.adaptive_integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
 
-#: ../../modules/backends/backends_qilisim.rst:333
+#: ../../modules/backends/backends_qilisim.rst:330
 msgid ""
 ":meth:`AnalogMethod.arnoldi() "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
@@ -679,7 +667,7 @@ msgstr ""
 ":meth:`AnalogMethod.arnoldi() "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
 
-#: ../../modules/backends/backends_qilisim.rst:337
+#: ../../modules/backends/backends_qilisim.rst:334
 msgid ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`"
@@ -687,7 +675,7 @@ msgstr ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`"
 
-#: ../../modules/backends/backends_qilisim.rst:339
+#: ../../modules/backends/backends_qilisim.rst:336
 msgid ""
 ":meth:`DigitalMethod.stabilizer() "
 "<qilisdk.backends.backend_config.DigitalMethod.stabilizer>`"
@@ -695,7 +683,7 @@ msgstr ""
 ":meth:`DigitalMethod.stabilizer() "
 "<qilisdk.backends.backend_config.DigitalMethod.stabilizer>`"
 
-#: ../../modules/backends/backends_qilisim.rst:341
+#: ../../modules/backends/backends_qilisim.rst:338
 msgid ""
 ":meth:`DigitalMethod.mps() "
 "<qilisdk.backends.backend_config.DigitalMethod.mps>`"
@@ -864,4 +852,17 @@ msgstr ""
 #~ " mostreig Monte Carlo amb ``N`` "
 #~ "trajectòries; si s'omet, Monte Carlo "
 #~ "queda desactivat."
+
+#~ msgid ""
+#~ "``measurement_collapse`` controls whether "
+#~ "measurements collapse the statevector in "
+#~ "place (relevant for mid-circuit "
+#~ "measurement and reservoirs) - defaults "
+#~ "to ``True``."
+#~ msgstr ""
+#~ "``measurement_collapse`` controla si les "
+#~ "mesures col·lapsen el vector d'estat in"
+#~ " situ (rellevant per a mesures a "
+#~ "mig circuit i reservoris); per defecte"
+#~ " ``True``."
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:14+0100\n"
+"POT-Creation-Date: 2026-12-02 13:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -86,7 +86,8 @@ msgstr ""
 
 #: ../../modules/digital/digital_circuits.rst:96
 #: ../../modules/digital/digital_circuits.rst:122
-#: ../../modules/digital/digital_circuits.rst:210
+#: ../../modules/digital/digital_circuits.rst:142
+#: ../../modules/digital/digital_circuits.rst:232
 msgid "**Output**"
 msgstr "**Salida**"
 
@@ -132,6 +133,33 @@ msgstr ""
 
 #: ../../modules/digital/digital_circuits.rst:129
 msgid ""
+"By default a measurement collapses the state of the qubits it measures, "
+"so the rest of the circuit acts on the post-measurement state. ``M(0, "
+"collapse=False)`` still records the outcome as an intermediate result, "
+"but leaves the state untouched, which is cheaper to simulate. Here the "
+"two Hadamards cancel because the measurement between them does not "
+"collapse:"
+msgstr ""
+"Por defecto, una medición colapsa el estado de los qubits que mide, de modo "
+"que el resto del circuito actúa sobre el estado posterior a la medición. "
+"``M(0, collapse=False)`` sigue registrando el resultado como un resultado "
+"intermedio, pero deja el estado intacto, lo que es más barato de simular. "
+"Aquí las dos puertas Hadamard se cancelan porque la medición entre ellas no "
+"colapsa:"
+
+#: ../../modules/digital/digital_circuits.rst:148
+msgid ""
+"Only the statevector methods of QiliSim can collapse the state mid-"
+"circuit. The stabilizer and MPS methods ignore it with a warning, and the"
+" other backends do not support mid-circuit measurements."
+msgstr ""
+"Solo los métodos de vector de estado de QiliSim pueden colapsar el estado a "
+"mitad del circuito. Los métodos de estabilizadores y MPS lo ignoran con una "
+"advertencia, y los demás backends no admiten mediciones a mitad del "
+"circuito."
+
+#: ../../modules/digital/digital_circuits.rst:151
+msgid ""
 "When a circuit has a different number of bits than qubits, or measures a "
 "qubit onto another bit, its drawing gives each classical bit its own "
 "double-lined wire below the qubits, and every measurement its own column "
@@ -146,11 +174,11 @@ msgstr ""
 "``circuit.draw(force_classical_registers=True)`` los dibuja para "
 "cualquier circuito."
 
-#: ../../modules/digital/digital_circuits.rst:134
+#: ../../modules/digital/digital_circuits.rst:156
 msgid "Parameterized Circuits"
 msgstr "Circuitos parametrizados"
 
-#: ../../modules/digital/digital_circuits.rst:136
+#: ../../modules/digital/digital_circuits.rst:158
 msgid ""
 "Circuits can include parameterized gates. Adding them is similar to "
 "regular gates:"
@@ -158,30 +186,30 @@ msgstr ""
 "Los circuitos pueden incluir puertas parametrizadas. Su adición es "
 "similar a la de las puertas regulares:"
 
-#: ../../modules/digital/digital_circuits.rst:146
+#: ../../modules/digital/digital_circuits.rst:168
 msgid "You can retrieve the current parameter using:"
 msgstr "Se puede obtener el parámetro actual usando:"
 
-#: ../../modules/digital/digital_circuits.rst:153
-#: ../../modules/digital/digital_circuits.rst:167
+#: ../../modules/digital/digital_circuits.rst:175
+#: ../../modules/digital/digital_circuits.rst:189
 msgid "**Output:**"
 msgstr "**Salida:**"
 
-#: ../../modules/digital/digital_circuits.rst:160
+#: ../../modules/digital/digital_circuits.rst:182
 msgid "You can also retrieve a list containing only the current parameter values:"
 msgstr ""
 "También se puede obtener una lista que contenga solo los valores actuales"
 " de los parámetros:"
 
-#: ../../modules/digital/digital_circuits.rst:174
+#: ../../modules/digital/digital_circuits.rst:196
 msgid "To update parameters by their keys:"
 msgstr "Para actualizar parámetros por sus claves:"
 
-#: ../../modules/digital/digital_circuits.rst:180
+#: ../../modules/digital/digital_circuits.rst:202
 msgid "To update all parameters with new values:"
 msgstr "Para actualizar todos los parámetros con nuevos valores:"
 
-#: ../../modules/digital/digital_circuits.rst:188
+#: ../../modules/digital/digital_circuits.rst:210
 msgid ""
 "The order of parameters in the list passed to ``set_parameter_values`` "
 "must match the order in which the gates were added to the circuit."
@@ -189,11 +217,11 @@ msgstr ""
 "El orden de los parámetros en la lista pasada a ``set_parameter_values`` "
 "debe coincidir con el orden en que se añadieron las puertas al circuito."
 
-#: ../../modules/digital/digital_circuits.rst:191
+#: ../../modules/digital/digital_circuits.rst:213
 msgid "Visualization"
 msgstr "Visualización"
 
-#: ../../modules/digital/digital_circuits.rst:193
+#: ../../modules/digital/digital_circuits.rst:215
 msgid ""
 "Use :meth:`~qilisdk.digital.circuit.Circuit.draw` to render a circuit "
 "with Matplotlib. By default, the renderer applies the library's built-in "
@@ -211,15 +239,15 @@ msgstr ""
 "personalizado, que limita el estilo a la llamada específica sin modificar"
 " la configuración global de Matplotlib."
 
-#: ../../modules/digital/digital_circuits.rst:212
+#: ../../modules/digital/digital_circuits.rst:234
 msgid "Example digital circuit rendered with Circuit.draw"
 msgstr "Ejemplo de circuito digital renderizado con Circuit.draw"
 
-#: ../../modules/digital/digital_circuits.rst:216
+#: ../../modules/digital/digital_circuits.rst:238
 msgid "Example circuit produced by ``circuit.draw()``."
 msgstr "Circuito de ejemplo producido por ``circuit.draw()``."
 
-#: ../../modules/digital/digital_circuits.rst:218
+#: ../../modules/digital/digital_circuits.rst:240
 msgid ""
 "The plot can also be saved to a file by providing a filepath to the draw "
 "method:"
@@ -227,7 +255,7 @@ msgstr ""
 "El gráfico también se puede guardar en un archivo proporcionando una ruta"
 " de archivo al método draw:"
 
-#: ../../modules/digital/digital_circuits.rst:225
+#: ../../modules/digital/digital_circuits.rst:247
 msgid ""
 "By default, long circuits are wrapped onto multiple rows, to customize "
 "this behavior you can use the ``fold`` parameter in the "
@@ -237,7 +265,7 @@ msgstr ""
 "personalizar este comportamiento se puede usar el parámetro ``fold`` de "
 "la :class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 
-#: ../../modules/digital/digital_circuits.rst:240
+#: ../../modules/digital/digital_circuits.rst:262
 msgid ""
 "Custom styling with "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
@@ -245,7 +273,7 @@ msgstr ""
 "Estilo personalizado con "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
 
-#: ../../modules/digital/digital_circuits.rst:242
+#: ../../modules/digital/digital_circuits.rst:264
 msgid ""
 "Create a style object to control theme, fonts, spacing, DPI, labels, and "
 "more. Passing this object to "
@@ -263,7 +291,7 @@ msgstr ""
 " al máximo cambiando el parámetro **layout** a *\"normal\"* "
 "(predeterminado) o *\"compact\"* respectivamente."
 
-#: ../../modules/digital/digital_circuits.rst:286
+#: ../../modules/digital/digital_circuits.rst:308
 msgid ""
 "``CircuitStyle`` fields map directly to the renderer's layout and font "
 "configuration. In particular, you can switch fonts in two ways: (1) "
@@ -280,11 +308,11 @@ msgstr ""
 "``fontfamily=[...]`` para usar fuentes del sistema. Ambos enfoques solo "
 "afectan a la llamada de dibujo actual."
 
-#: ../../modules/digital/digital_circuits.rst:292
+#: ../../modules/digital/digital_circuits.rst:314
 msgid "Parameter Utilities"
 msgstr "Utilidades de parámetros"
 
-#: ../../modules/digital/digital_circuits.rst:294
+#: ../../modules/digital/digital_circuits.rst:316
 msgid ""
 "Circuits collect the symbolic parameters contributed by each gate. Beyond"
 " the quick examples above, you can query names, current values, and "
@@ -294,7 +322,7 @@ msgstr ""
 "puerta. Más allá de los ejemplos rápidos anteriores, se pueden consultar "
 "nombres, valores actuales y límites, o actualizarlos de forma selectiva:"
 
-#: ../../modules/digital/digital_circuits.rst:319
+#: ../../modules/digital/digital_circuits.rst:341
 msgid ""
 "These helpers make it straightforward to plug the circuit into classical "
 "optimization loops while keeping parameter metadata synchronized."
@@ -303,7 +331,7 @@ msgstr ""
 "optimización clásica manteniendo sincronizados los metadatos de los "
 "parámetros."
 
-#: ../../modules/digital/digital_circuits.rst:324
+#: ../../modules/digital/digital_circuits.rst:346
 msgid ""
 "Parameterized gates and circuits expose parameter information through "
 "``get_parameter_names``, ``get_parameters``, ``get_parameter_values``, "

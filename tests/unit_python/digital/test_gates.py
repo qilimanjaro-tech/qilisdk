@@ -1196,3 +1196,12 @@ def test_measurement_repr_shows_bits():
 def test_measurement_accepts_numpy_bits():
     assert M(0, onto=np.int64(1)).bits == (1,)
     assert M(0, 1, onto=np.array([1, 0])).bits == (1, 0)
+
+
+def test_measurement_collapse():
+    assert M(0).collapse
+    assert not M(0, collapse=False).collapse
+    assert M(0) != M(0, collapse=False)
+    assert hash(M(0)) != hash(M(0, collapse=False))
+    assert repr(M(0, collapse=False)) == "M(0, collapse=False)"
+    assert repr(M(0, onto=1, collapse=False)) == "M(0, onto=1, collapse=False)"

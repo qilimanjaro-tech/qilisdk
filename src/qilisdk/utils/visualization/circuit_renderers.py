@@ -171,7 +171,7 @@ class MatplotlibCircuitRenderer:
         for gate in self.circuit.gates:
             if isinstance(gate, M) and self._nbits:
                 for q, bit in zip(gate.target_qubits, gate.bits):
-                    gates.append(M(q, onto=bit))
+                    gates.append(M(q, onto=bit, collapse=gate.collapse))
                     spans[id(gates[-1])] = tuple(range(q, self.circuit.nqubits))
                 continue
             gates.append(gate)
