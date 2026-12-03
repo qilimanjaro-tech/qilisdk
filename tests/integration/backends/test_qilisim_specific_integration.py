@@ -717,7 +717,7 @@ def test_mid_circuit_samples():
 
 
 def test_mid_circuit_measurement_collapse():
-    backend = QiliSim(execution_config=ExecutionConfig(seed=42, num_threads=1, measurement_collapse=True))
+    backend = QiliSim(execution_config=ExecutionConfig(seed=42, num_threads=1))
     c = Circuit(2)
     c.add(H(0))
     c.add(M(0))
@@ -1562,7 +1562,7 @@ def test_mps_ignores_measurement_collapse():
     readout = Readout().with_sampling(nshots=10)
     collapsing = QiliSim(
         digital_simulation_method=DigitalMethod.mps(),
-        execution_config=ExecutionConfig(seed=42, num_threads=1, measurement_collapse=True),
+        execution_config=ExecutionConfig(seed=42, num_threads=1),
     )
     result = collapsing.execute(DigitalPropagation(circuit=circuit), readout)
     assert len(result.intermediate_results) == 1

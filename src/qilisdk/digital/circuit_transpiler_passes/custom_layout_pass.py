@@ -168,7 +168,7 @@ class CustomLayoutPass(CircuitTranspilerPass):
         # Retarget gates, inserting SWAPs along shortest paths whenever a 2Q interaction
         # would otherwise violate the coupling constraints. SWAPs are added in pairs so
         # that the logical-to-physical mapping is restored after each routed 2Q gate.
-        output_circuit = Circuit(num_physical_qubits)
+        output_circuit = Circuit(num_physical_qubits, circuit.nbits)
         swap_count = 0
 
         for gate in circuit.gates:

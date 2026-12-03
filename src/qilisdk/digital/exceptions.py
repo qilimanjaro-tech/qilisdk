@@ -17,6 +17,10 @@ class QubitOutOfRangeError(Exception):
     """Raised when a qubit index is outside the defined circuit range."""
 
 
+class BitOutOfRangeError(Exception):
+    """Raised when a classical bit index is outside the circuit's classical register."""
+
+
 class GateHasNoMatrixError(Exception):
     """Raised when a gate lacks an associated matrix representation."""
 

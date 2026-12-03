@@ -1343,6 +1343,9 @@ std::vector<Gate> parse_gates(const py::object& circuit, double atol, const py::
 
         // Add the gate
         gates.emplace_back(gate_type_str, base_matrix, controls, targets, parameters);
+        if (gate_type_str == "M") {
+            gates.back().set_collapse(py_gate.attr("collapse").cast<bool>());
+        }
     }
 
     return gates;
@@ -1456,9 +1459,6 @@ QiliSimConfig parse_solver_params(const py::dict& solver_params) {
     }
     if (solver_params.contains("max_fused_qubits")) {
         config.set_max_fused_qubits(solver_params["max_fused_qubits"].cast<int>());
-    }
-    if (solver_params.contains("measurement_collapse")) {
-        config.set_measurement_collapse(solver_params["measurement_collapse"].cast<bool>());
     }
     if (solver_params.contains("variational_order")) {
         config.set_order(solver_params["variational_order"].cast<int>());

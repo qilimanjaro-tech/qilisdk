@@ -1130,3 +1130,13 @@ def test_cudaq_backend_rejects_per_qubit_time_dependent_lindblad_rate(monkeypatc
     readout = Readout().with_expectation([pauli_z(0)])
     with pytest.raises(NotImplementedError, match="time-dependent Lindblad rates"):
         backend.execute(functional, readout)
+
+
+@pytest.mark.parametrize("expand_samples", [True, False])
+def test_samples_show_the_classical_register(expand_samples):
+    circuit = Circuit(3, nbits=2)
+    circuit.add(X(0))
+    circuit.add(M(0, 1, onto=[1, 0]))
+    readout = Readout().with_sampling(nshots=100, expand_samples=expand_samples)
+    result = CudaqBackend().execute(DigitalPropagation(circuit), readout)
+    assert result.get_samples() == {"01": 100}

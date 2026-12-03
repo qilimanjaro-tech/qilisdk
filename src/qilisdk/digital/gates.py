@@ -15,12 +15,13 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from functools import cached_property
+from numbers import Integral
 from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 
 import numpy as np
 from loguru import logger
 from scipy.linalg import expm
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from qilisdk.core.expression import Expression
 from qilisdk.core.parameterizable import Parameterizable
@@ -39,7 +40,7 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from qilisdk.core.interpolator import ParameterizedNumber
 
@@ -643,18 +644,59 @@ class Exponential(Modified[TBasicGate]):
 @yaml.register_class
 class M(Gate):
     """
-    Measurement operation on a qubit. The measurement is performed in the computational basis and the
-    result is stored in a classical bit with the same label as the measured qubit.
+    Measurement operation on a qubit. The measurement is performed in the computational basis.
+
+    The outcome of each measured qubit is stored in a bit of the circuit's classical register, by default the bit
+    with the same index as the qubit. ``onto`` stores it in other bits instead. The samples of a circuit are the
+    bits written by its final block of measurements, while measurements in the middle of the circuit are reported
+    as intermediate results.
+
+    By default a measurement collapses the state of the qubits it measures, so later gates act on the post-measurement
+    (mixed) state. With ``collapse=False`` the outcome is still recorded, but the state is left untouched, which is
+    cheaper to simulate and useful for peeking at a state mid-circuit. Only simulators can honour this.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.digital import Circuit, M
+
+            circuit = Circuit(nqubits=3, nbits=4)
+            circuit.add(M(0, 1))
+            circuit.add(M(2, onto=3))
+            circuit.add(M(0, collapse=False))
     """
 
-    def __init__(self, *qubits: int) -> None:
+    # Default for measurements serialized before they stored their bits, which are then the measured qubits
+    _bits: tuple[int, ...] = ()
+    # Default for measurements serialized before they chose whether to collapse
+    _collapse: bool = True
+
+    def __init__(self, *qubits: int, onto: int | Sequence[int] | None = None, collapse: bool = True) -> None:
         """
         Initialize a measurement operation.
 
         Args:
             qubits (int): One or more qubit indices to measure.
+            onto (int | Sequence[int] | None): Classical bit(s) in which to store the outcome of each measured
+                qubit, one per qubit and in the same order. Defaults to None, which stores each outcome in the
+                bit with the same index as its qubit.
+            collapse (bool): Whether the measurement collapses the state of the measured qubits. Defaults to True.
+
+        Raises:
+            ValueError: If ``onto`` is given and does not contain exactly one bit per measured qubit.
         """
         self._target_qubits = qubits
+        self._bits: tuple[int, ...] = qubits
+        self._collapse = collapse
+        if isinstance(onto, (int, Integral)):
+            self._bits = (int(onto),)
+        elif onto is not None:
+            self._bits = tuple(int(bit) for bit in onto)
+        if len(self._bits) != len(qubits):
+            raise ValueError(
+                f"A measurement needs exactly one classical bit per measured qubit, got {len(self._bits)} bits "
+                f"for {len(qubits)} qubits."
+            )
         super().__init__()
 
     @property
@@ -668,6 +710,45 @@ class M(Gate):
     @property
     def target_qubits(self) -> tuple[int, ...]:
         return self._target_qubits
+
+    @property
+    def bits(self) -> tuple[int, ...]:
+        """
+        Retrieve the classical bits in which the measurement outcomes are stored.
+
+        Returns:
+            tuple[int, ...]: One bit index per target qubit.
+        """
+        return self._bits or self._target_qubits
+
+    @property
+    def collapse(self) -> bool:
+        """
+        Whether the measurement collapses the state of the measured qubits.
+
+        Returns:
+            bool: True if the state collapses, False if the outcome is only recorded.
+        """
+        return self._collapse
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, M):
+            return super().__eq__(other)
+        return self.qubits == other.qubits and self.bits == other.bits and self.collapse == other.collapse
+
+    @override
+    def __hash__(self) -> int:
+        return qili_hash((self.name, self.qubits, self.bits, self.collapse))
+
+    @override
+    def __repr__(self) -> str:
+        extras = ""
+        if self.bits != self.target_qubits:
+            extras += f", onto={self.bits[0] if len(self.bits) == 1 else list(self.bits)}"
+        if not self.collapse:
+            extras += ", collapse=False"
+        return f"{super().__repr__()[:-1]}{extras})"
 
 
 @yaml.register_class
