@@ -75,6 +75,37 @@ def _first_nonzero_phase(unitary: np.ndarray) -> float:
     return 0.0
 
 
+def _wrap_angle_4pi(angle: float) -> float:
+    """Wrap an angle to the (-2*pi, 2*pi] range to preserve spinor sign.
+
+    Args:
+        angle (float): Angle value in radians.
+
+    Returns:
+        float: Angle mapped into the open-closed interval (-2*pi, 2*pi].
+    """
+    two_pi = 2.0 * math.pi
+    wrapped = (angle + two_pi) % (4.0 * math.pi) - two_pi
+    if wrapped <= -two_pi:
+        wrapped = two_pi
+    return wrapped
+
+
+def _matrix_signature(unitary: np.ndarray) -> tuple[tuple[float, float], ...]:
+    """Return a rounded hashable signature preserving the exact matrix phase.
+
+    Args:
+        unitary (np.ndarray): Matrix to convert into a hashable signature.
+
+    Returns:
+        tuple[tuple[float, float], ...]: Flattened sequence of rounded
+            `(real, imag)` entries. Returns an empty tuple for empty input matrices.
+    """
+    if unitary.size == 0:
+        return ()
+    return tuple((_round_float(z.real), _round_float(z.imag)) for z in unitary.reshape(-1))
+
+
 def _dephased_signature(unitary: np.ndarray) -> tuple[tuple[float, float], ...]:
     """Return a rounded signature that is invariant to global phase.
 
@@ -89,12 +120,7 @@ def _dephased_signature(unitary: np.ndarray) -> tuple[tuple[float, float], ...]:
     if unitary.size == 0:
         return ()
     phi = _first_nonzero_phase(unitary)
-    F = unitary * np.exp(-1j * phi)
-    flat = F.reshape(-1)
-    sig: list[tuple[float, float]] = []
-    for z in flat:
-        sig.append((_round_float(z.real), _round_float(z.imag)))
-    return tuple(sig)
+    return _matrix_signature(unitary * np.exp(-1j * phi))
 
 
 def _try_matrix(g: Gate) -> np.ndarray | None:
@@ -252,66 +278,94 @@ class CancelIdentityPairsPass(CircuitTranspilerPass):
                 Returns `(None, None)` when no key can be derived and the gate
                 should be treated as a barrier.
         """
-        # Self-inverse classes (no parameters)
+        return self._forward_inverse_keys_with_phase(g, exact_phase=False)
+
+    def _forward_inverse_keys_with_phase(self, g: Gate, *, exact_phase: bool) -> tuple[Any | None, Any | None]:
+        """Compute forward and inverse matching keys, optionally preserving global phase.
+
+        Args:
+            g (Gate): Gate to encode.
+            exact_phase (bool): When True, distinguish gates differing by a global phase.
+
+        Returns:
+            tuple[Any | None, Any | None]: Pair `(forward_key, inverse_key)`, or
+                `(None, None)` when no key can be derived.
+        """
+        wrap_rot = _wrap_angle_4pi if exact_phase else _wrap_angle
+
+        # Self-inverse classes (no parameters): all square to +I exactly
         if isinstance(g, self._INVOLUTION_TYPES):
             # CZ/SWAP handled by unordered qubit key; CNOT is directional and self-inverse
             tag = type(g).__name__
             return (("INV", tag), ("INV", tag))
 
-        # Parameterized rotations
+        # Parameterized rotations (RX, RY, RZ have period 4*pi; 2*pi flips global sign)
         if isinstance(g, RX):
-            a = _wrap_angle(g.theta)
-            return (("RX", _round_float(a)), ("RX", _round_float(-a)))
+            a = wrap_rot(g.theta)
+            inv_a = wrap_rot(-g.theta) if exact_phase else -a
+            return (("RX", _round_float(a)), ("RX", _round_float(inv_a)))
         if isinstance(g, RY):
-            a = _wrap_angle(g.theta)
-            return (("RY", _round_float(a)), ("RY", _round_float(-a)))
+            a = wrap_rot(g.theta)
+            inv_a = wrap_rot(-g.theta) if exact_phase else -a
+            return (("RY", _round_float(a)), ("RY", _round_float(inv_a)))
         if isinstance(g, RZ):
-            a = _wrap_angle(g.phi)
-            return (("RZ", _round_float(a)), ("RZ", _round_float(-a)))
+            a = wrap_rot(g.phi)
+            inv_a = wrap_rot(-g.phi) if exact_phase else -a
+            return (("RZ", _round_float(a)), ("RZ", _round_float(inv_a)))
         if isinstance(g, U1):
             a = _wrap_angle(g.phi)
-            return (("U1", _round_float(a)), ("U1", _round_float(-a)))
+            inv_a = _wrap_angle(-g.phi) if exact_phase else -a
+            return (("U1", _round_float(a)), ("U1", _round_float(inv_a)))
         if isinstance(g, U2):
             # Treat via U3 equivalence: U2(phi,gamma) == U3(pi/2, phi, gamma)
             theta, phi, gamma = (math.pi / 2.0, _wrap_angle(g.phi), _wrap_angle(g.gamma))
+            inv_phi = _wrap_angle(-g.gamma) if exact_phase else -gamma
+            inv_gamma = _wrap_angle(-g.phi) if exact_phase else -phi
             return (
                 ("U3", _round_float(theta), _round_float(phi), _round_float(gamma)),
-                ("U3", _round_float(-theta), _round_float(-gamma), _round_float(-phi)),
+                ("U3", _round_float(-theta), _round_float(inv_phi), _round_float(inv_gamma)),
             )
         if isinstance(g, U3):
-            theta = _wrap_angle(g.theta)
+            theta = wrap_rot(g.theta)
+            inv_theta = wrap_rot(-g.theta) if exact_phase else -theta
             phi = _wrap_angle(g.phi)
             gamma = _wrap_angle(g.gamma)
+            inv_phi = _wrap_angle(-g.gamma) if exact_phase else -gamma
+            inv_gamma = _wrap_angle(-g.phi) if exact_phase else -phi
             # U3(θ,φ,λ)† = U3(-θ, -λ, -φ)
             return (
                 ("U3", _round_float(theta), _round_float(phi), _round_float(gamma)),
-                ("U3", _round_float(-theta), _round_float(-gamma), _round_float(-phi)),
+                ("U3", _round_float(inv_theta), _round_float(inv_phi), _round_float(inv_gamma)),
             )
 
         # Adjoint wrapper: swap forward/inverse of the base
         if _is_adjoint(g):
-            f, inv = self._forward_inverse_keys(g.basic_gate)
+            f, inv = self._forward_inverse_keys_with_phase(g.basic_gate, exact_phase=exact_phase)
             return (inv, f)
 
-        # Controlled: propagate keys with control count; direction matters
+        # Controlled: global phase of the target becomes a relative phase on the controls
         if _is_controlled(g):
             k = len(g.control_qubits)
-            f_base, inv_base = self._forward_inverse_keys(g.basic_gate)
+            if type(self) is not CancelIdentityPairsPass:
+                base_f, _ = self._forward_inverse_keys(g.basic_gate)
+                if base_f is None:
+                    return self._matrix_keys(g, exact_phase=exact_phase)
+            f_base, inv_base = self._forward_inverse_keys_with_phase(g.basic_gate, exact_phase=True)
             if f_base is None:
                 # Fallback to matrix signature
-                return self._matrix_keys(g)
+                return self._matrix_keys(g, exact_phase=exact_phase)
             return (("C", k, f_base), ("C", k, inv_base))
 
         # Generic w/ matrix fallback (includes Exponential, unknown 1Q BasicGate, etc.)
-        f_inv = self._matrix_keys(g)
-        return f_inv
+        return self._matrix_keys(g, exact_phase=exact_phase)
 
     @staticmethod
-    def _matrix_keys(g: Gate) -> tuple[Any | None, Any | None]:
+    def _matrix_keys(g: Gate, *, exact_phase: bool = False) -> tuple[Any | None, Any | None]:
         """Build matrix-derived fallback keys for generic gates.
 
         Args:
             g (Gate): Gate to encode from matrix data.
+            exact_phase (bool): When True, preserve the global phase of the unitary.
 
         Returns:
             tuple[Any | None, Any | None]: Pair of keys for `U` and `U^\u2020`,
@@ -320,8 +374,9 @@ class CancelIdentityPairsPass(CircuitTranspilerPass):
         U = _try_matrix(g)
         if U is None:
             return (None, None)
-        sig = _dephased_signature(U)
-        sig_inv = _dephased_signature(U.conj().T)
+        sig_fn = _matrix_signature if exact_phase else _dephased_signature
+        sig = sig_fn(U)
+        sig_inv = sig_fn(U.conj().T)
         return (("U", sig), ("U", sig_inv))
 
     # ----------------- blocking policy -----------------
