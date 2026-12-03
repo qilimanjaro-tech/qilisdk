@@ -161,6 +161,8 @@ constraint-dependencies = [
     "pydantic-settings>=2.14.2",  # W-26
     "tornado>=6.5.7",             # W-26
 ]
+# Only resolve for platforms qilisdk can run on: PyPy and emscripten cannot load the compiled extensions or pyqir's wheels.
+environments = ["platform_python_implementation == 'CPython' and sys_platform != 'emscripten'"]
 required-environments = [
     "sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
