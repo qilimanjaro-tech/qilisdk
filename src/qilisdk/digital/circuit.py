@@ -30,7 +30,7 @@ from qilisdk.utils.visualization import CircuitStyle
 from qilisdk.yaml import yaml
 
 from .exceptions import QubitOutOfRangeError
-from .gates import SWAP, U1, BasicGate, Gate, H, X, _reject_analog_object, Modified
+from .gates import SWAP, U1, BasicGate, Gate, H, Modified, X, _reject_analog_object
 
 if TYPE_CHECKING:
     from qilisdk.core.types import RealNumber
