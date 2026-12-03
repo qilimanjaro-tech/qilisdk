@@ -42,6 +42,9 @@ Use these constructors to apply standard single- and two-qubit operations:
   Controlled-Z: applies Z on target if control is 1.
 - :class:`M(*qubits: int)<qilisdk.digital.gates.M>`
   Measures the listed qubits in the computational basis.
+- :class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>`
+  Separates sections of a circuit on the listed qubits, or on every qubit when none are given. It is drawn as
+  a vertical line, and the transpiler never cancels or fuses gates across it.
 
 Controlled Gates
 ^^^^^^^^^^^^^^^^
