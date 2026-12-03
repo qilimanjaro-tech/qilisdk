@@ -114,7 +114,7 @@ all-cu13 = [
 backends = [
     "cuda-quantum-cu13>=0.14.0; python_version < '3.14'",
     # 0.16.0 is the first CUDA-Q release with 3.14 wheels.
-    "cuda-quantum-cu13>=0.16.0; python_version >= '3.14'",
+    "cuda-quantum-cu13>=0.16.0; python_version >= '3.14' and python_version < '3.15'",
     "qutip>=5.2.2",
     "qutip-qip>=0.4.0",
 ]
