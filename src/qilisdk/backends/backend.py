@@ -42,6 +42,12 @@ from qilisdk.readout import (
 from qilisdk.readout.readout_result import ReadoutCompositeResults
 
 if TYPE_CHECKING:
+    from qilisdk.algorithms.error_mitigation import (
+        ProbabilisticErrorCancellation,
+        ReadoutMitigation,
+        ZeroNoiseExtrapolation,
+    )
+    from qilisdk.algorithms.error_mitigation_result import MitigatedResult
     from qilisdk.algorithms.variational_program_result import VariationalProgramResult
     from qilisdk.core import QTensor
     from qilisdk.functionals.functional import Functional, PrimitiveFunctional
@@ -110,6 +116,14 @@ class Backend(ABC):
 
     @overload
     def execute(self, functional: PrimitiveFunctional, readout: Readout[S, E, T]) -> FunctionalResult[S, E, T]: ...
+
+    @overload
+    def execute(
+        self, functional: ZeroNoiseExtrapolation | ProbabilisticErrorCancellation, readout: Readout[S, E, Any]
+    ) -> MitigatedResult[S, E, None]: ...
+
+    @overload
+    def execute(self, functional: ReadoutMitigation, readout: Readout[S, E, T]) -> MitigatedResult[S, E, T]: ...
 
     @overload
     def execute(self, functional: Algorithm, readout: Readout[Any, Any, Any]) -> Result: ...

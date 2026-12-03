@@ -6,6 +6,7 @@ The :mod:`~qilisdk.algorithms` module provides higher-level procedures built on 
 
 - :doc:`algorithms_variational`: Builds a parameterized program to be optimized in a hybrid quantum-classical environment.
 - :doc:`algorithms_reservoirs`: Runs a quantum reservoir pipeline (pre-processing, reservoir dynamics, post-processing) across multiple input layers.
+- :doc:`algorithms_error_mitigation`: Mitigates the effect of noise with zero-noise extrapolation, probabilistic error cancellation and readout mitigation.
 
 Architecture Overview
 ---------------------
@@ -26,3 +27,7 @@ Result Objects
 * :class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`
     bundles the optimizer trajectory (optimal cost, parameters, intermediate steps) together with the functional result
     obtained at convergence.
+* :class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`
+    Returned by every error-mitigation algorithm. It is used like a
+    :class:`~qilisdk.functionals.functional_result.FunctionalResult` of the mitigated values, and also gives the
+    unmitigated executions they were computed from.

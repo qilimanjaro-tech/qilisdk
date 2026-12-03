@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 11:06+0100\n"
+"POT-Creation-Date: 2026-12-03 18:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -51,11 +51,21 @@ msgstr ""
 "(preprocesamiento, dinámica del reservoir, postprocesamiento) a través de"
 " múltiples capas de entrada."
 
-#: ../../modules/algorithms/algorithms_overview.rst:11
+#: ../../modules/algorithms/algorithms_overview.rst:9
+msgid ""
+":doc:`algorithms_error_mitigation`: Mitigates the effect of noise with "
+"zero-noise extrapolation, probabilistic error cancellation and readout "
+"mitigation."
+msgstr ""
+":doc:`algorithms_error_mitigation`: Mitiga el efecto del ruido con "
+"extrapolación a ruido cero, cancelación probabilística de errores y "
+"mitigación del readout."
+
+#: ../../modules/algorithms/algorithms_overview.rst:12
 msgid "Architecture Overview"
 msgstr "Descripción general de la arquitectura"
 
-#: ../../modules/algorithms/algorithms_overview.rst:13
+#: ../../modules/algorithms/algorithms_overview.rst:14
 msgid ""
 "Every algorithm inherits from "
 ":class:`~qilisdk.algorithms.algorithm.Algorithm`, which is itself a "
@@ -81,15 +91,15 @@ msgstr ""
 "propia implementación nativa de un algoritmo, como hace "
 ":class:`~qilisdk.backends.qilisim.QiliSim` para los quantum reservoirs."
 
-#: ../../modules/algorithms/algorithms_overview.rst:21
+#: ../../modules/algorithms/algorithms_overview.rst:22
 msgid "Result Objects"
 msgstr "Objetos de resultado"
 
-#: ../../modules/algorithms/algorithms_overview.rst:23
+#: ../../modules/algorithms/algorithms_overview.rst:24
 msgid ":class:`~qilisdk.functionals.functional_result.FunctionalResult`"
 msgstr ":class:`~qilisdk.functionals.functional_result.FunctionalResult`"
 
-#: ../../modules/algorithms/algorithms_overview.rst:24
+#: ../../modules/algorithms/algorithms_overview.rst:25
 msgid ""
 "Returned by "
 ":class:`~qilisdk.algorithms.quantum_reservoirs.QuantumReservoir`, holding"
@@ -101,11 +111,11 @@ msgstr ""
 "contiene el readout tras la última capa, con los readouts de las capas "
 "anteriores como resultados intermedios."
 
-#: ../../modules/algorithms/algorithms_overview.rst:26
+#: ../../modules/algorithms/algorithms_overview.rst:27
 msgid ":class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`"
 msgstr ":class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`"
 
-#: ../../modules/algorithms/algorithms_overview.rst:27
+#: ../../modules/algorithms/algorithms_overview.rst:28
 msgid ""
 "bundles the optimizer trajectory (optimal cost, parameters, intermediate "
 "steps) together with the functional result obtained at convergence."
@@ -113,4 +123,20 @@ msgstr ""
 "agrupa la trayectoria del optimizador (costo óptimo, parámetros, pasos "
 "intermedios) junto con el resultado funcional obtenido en la "
 "convergencia."
+
+#: ../../modules/algorithms/algorithms_overview.rst:30
+msgid ":class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`"
+msgstr ":class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`"
+
+#: ../../modules/algorithms/algorithms_overview.rst:31
+msgid ""
+"Returned by every error-mitigation algorithm. It is used like a "
+":class:`~qilisdk.functionals.functional_result.FunctionalResult` of the "
+"mitigated values, and also gives the unmitigated executions they were "
+"computed from."
+msgstr ""
+"Devuelto por todos los algoritmos de mitigación de errores. Se usa como "
+"un :class:`~qilisdk.functionals.functional_result.FunctionalResult` de "
+"los valores mitigados, y además proporciona las ejecuciones sin mitigar a"
+" partir de las cuales se calcularon."
 
