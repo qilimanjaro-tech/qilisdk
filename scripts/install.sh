@@ -15,6 +15,6 @@ cd "$(dirname "$(dirname "$(realpath "$0")")")"
 
 # Install everything, rebuilding the C++ in release mode
 echo "Installing qilisdk with all optional dependencies..."
-uv sync --all-groups --extra all-cu13 -Ccmake.build-type=Release --reinstall-package qilisdk 2>&1
+uv sync --locked --no-build --no-binary-package sphinx-multiversion --all-groups --extra all-cu13 -Ccmake.build-type=Release --reinstall-package qilisdk 2>&1
 
 echo "qilisdk version $(.venv/bin/python -c 'import qilisdk; print(qilisdk.__version__)') installed successfully!"
