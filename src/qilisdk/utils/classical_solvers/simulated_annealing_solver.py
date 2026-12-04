@@ -16,7 +16,7 @@ from solvers_module import solve_with_simulated_annealing  # ty:ignore[import-no
 
 from qilisdk.core import QUBO, Model
 
-from .base_solver import ClassicalSolver, ClassicalSolverResult
+from .base_solver import ClassicalSolver, SolverResult
 
 
 class SimulatedAnnealingSolver(ClassicalSolver):
@@ -63,8 +63,8 @@ class SimulatedAnnealingSolver(ClassicalSolver):
         self.seed = seed
         self.num_threads = num_threads
 
-    def solve(self, model: Model) -> ClassicalSolverResult:
-        """Solve the given model by annealing its QUBO form in C++.
+    def solve(self, model: Model) -> SolverResult:
+        """Solve the given QUBO by annealing it in C++.
 
         Args:
             model: The model to solve. A model that is not already a ``QUBO`` is converted with
@@ -72,7 +72,7 @@ class SimulatedAnnealingSolver(ClassicalSolver):
                 the penalization or Lagrange multipliers.
 
         Returns:
-            ClassicalSolverResult: the results of the optimization, including the objective value and best solution.
+            SolverResult: the results of the optimization, including the objective value and best solution.
 
         Raises:
             ValueError: if the given model cannot be converted to a QUBO, or if the annealing settings are invalid.
@@ -89,4 +89,4 @@ class SimulatedAnnealingSolver(ClassicalSolver):
             seed=self.seed,
             num_threads=self.num_threads,
         )
-        return ClassicalSolverResult(results, sample, model.objective.label)
+        return SolverResult(results, sample, model.objective.label)
