@@ -26,8 +26,9 @@ from qilisdk.analog.hamiltonian import Z as pauli_z
 from qilisdk.backends.backend_config import AnalogMethod, DigitalMethod, ExecutionConfig, MonteCarloConfig
 from qilisdk.backends.qilisim import QiliSim
 from qilisdk.core import QTensor, ket
-from qilisdk.digital import CNOT, Circuit, H, X
-from qilisdk.functionals import AnalogEvolution, DigitalPropagation, QuantumReservoir, ReservoirLayer
+from qilisdk.digital import CNOT, RX, RY, Circuit, H, M, S, X
+from qilisdk.digital.gates import Adjoint, Controlled, Exponential
+from qilisdk.functionals import AnalogEvolution, DigitalPropagation, QuantumReservoir, ReservoirInput, ReservoirLayer
 from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.noise import Dephasing, LindbladGenerator, NoiseModel
 from qilisdk.readout import Readout
@@ -58,7 +59,11 @@ def test_qilisim_config_builders_and_validation():
         num_substeps=3,
     )
     digital = DigitalMethod.statevector(max_cache_size=2048)
-    execution = ExecutionConfig(seed=42, num_threads=2, monte_carlo=MonteCarloConfig(trajectories=250))
+    execution = ExecutionConfig(
+        seed=42,
+        num_threads=2,
+        monte_carlo=MonteCarloConfig(trajectories=250, max_expected_jumps_per_step=0.25),
+    )
 
     backend = QiliSim(
         analog_simulation_method=analog,
@@ -72,6 +77,7 @@ def test_qilisim_config_builders_and_validation():
     assert config["num_arnoldi_substeps"] == 3
     assert config["monte_carlo"] is True
     assert config["num_monte_carlo_trajectories"] == 250
+    assert config["max_expected_jumps_per_step"] == 0.25
     assert config["max_cache_size"] == 2048
     assert config["num_threads"] == 2
     assert config["seed"] == 42
@@ -82,6 +88,8 @@ def test_qilisim_config_builders_and_validation():
         AnalogMethod(arnoldi_dim=0)
     with pytest.raises(ValidationError):
         MonteCarloConfig(trajectories=0)
+    with pytest.raises(ValidationError):
+        MonteCarloConfig(max_expected_jumps_per_step=0.0)
     with pytest.raises(ValidationError):
         DigitalMethod(max_cache_size=-5)
     with pytest.raises(ValidationError):
@@ -150,6 +158,26 @@ def test_stabilizer_method_creates_okay():
     method = DigitalMethod.stabilizer(max_states=50)
     assert method.digital_method == "stabilizer"
     assert method.stabilizer_max_states == 50
+
+
+def test_stabilizer_measurements_are_not_applied_as_gates():
+    # Applying M as a gate would branch into 16 terms and get truncated to 4 outcomes
+    backend = QiliSim(
+        digital_simulation_method=DigitalMethod.stabilizer(max_states=4), execution_config=ExecutionConfig(seed=1234)
+    )
+    circuit = Circuit(nqubits=4)
+    circuit.add([H(q) for q in range(4)])
+    circuit.add(M(0, 1, 2, 3))
+    samples = backend.execute(DigitalPropagation(circuit=circuit), Readout().with_sampling(nshots=2000)).get_samples()
+    assert len(samples) == 16
+
+
+def test_stabilizer_masks_unmeasured_qubits():
+    backend = QiliSim(digital_simulation_method=DigitalMethod.stabilizer(), execution_config=ExecutionConfig(seed=1234))
+    circuit = Circuit(nqubits=2)
+    circuit.add([X(0), X(1), M(1)])
+    samples = backend.execute(DigitalPropagation(circuit=circuit), Readout().with_sampling(nshots=100)).get_samples()
+    assert samples == {"_1": 100}
 
 
 def test_mps_method_creates_okay():
@@ -262,6 +290,21 @@ def test_qilisim_time_evolution_dummy(monkeypatch):
     func = AnalogEvolution(schedule=schedule, initial_state=initial_state)
     backend = QiliSim()
     assert backend.execute(func, Readout().with_expectation(observables=[pauli_z(0)])) == "mocked_time_evolution_result"
+
+
+@pytest.mark.parametrize("gate", [Adjoint(Controlled(2, basic_gate=S(0))), Exponential(CNOT(2, 0))])
+def test_modified_controlled_gate_matches_circuit_matrix(gate):
+    circuit = Circuit(3)
+    circuit.add(X(0))
+    circuit.add(H(2))
+    circuit.add(gate)
+    expected_state = circuit.to_matrix()[:, 0]
+    expected_state /= np.linalg.norm(expected_state)
+
+    backend = QiliSim(execution_config=ExecutionConfig(seed=42, num_threads=1))
+    result = backend.execute(DigitalPropagation(circuit), Readout().with_state_tomography())
+
+    np.testing.assert_allclose(result.state_tomography.state.dense().flatten(), expected_state, atol=1e-6)
 
 
 def test_time_dependent_hamiltonian_bad_observable():
@@ -446,6 +489,38 @@ def test_execute_quantum_reservoir_resets_requested_qubit(qubit_to_reset, expect
     result = backend.execute(functional, Readout().with_expectation(observables=[pauli_z(0), pauli_z(1)]))
 
     assert result.get_expectation_values() == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("matrix_free", [True, False])
+def test_execute_quantum_reservoir_with_circuit_dynamics(matrix_free):
+    dynamics = Circuit(2)
+    dynamics.add(RX(0, theta=ReservoirInput("x", 0.0)))
+    dynamics.add(CNOT(0, 1))
+    dynamics.add(RY(1, theta=0.7))
+    layer = ReservoirLayer(evolution_dynamics=dynamics, qubits_to_reset=[0])
+    inputs = [{"x": 0.3}, {"x": 1.1}, {"x": -0.6}]
+    observables = [pauli_z(0), pauli_z(1)]
+
+    # Reference: apply the circuit unitary to the density matrix, then reset qubit 0 (the leftmost one)
+    z_matrices = [np.kron(np.diag([1, -1]), np.eye(2)), np.kron(np.eye(2), np.diag([1, -1]))]
+    rho = ket(0, 0).to_density_matrix().dense()
+    expected = []
+    for layer_inputs in inputs:
+        dynamics.set_parameters(layer_inputs)
+        unitary = dynamics.to_qtensor().dense()
+        rho = unitary @ rho @ unitary.conj().T
+        expected.append([np.real(np.trace(z @ rho)) for z in z_matrices])
+        rho = np.kron(np.diag([1.0, 0.0]), np.einsum("aiaj->ij", rho.reshape(2, 2, 2, 2)))
+
+    functional = QuantumReservoir(initial_state=ket(0, 0), reservoir_layer=layer, input_per_layer=inputs)
+    backend = QiliSim(
+        digital_simulation_method=DigitalMethod.statevector(matrix_free=matrix_free),
+        execution_config=ExecutionConfig(seed=1, num_threads=1),
+    )
+    result = backend.execute(functional, Readout().with_expectation(observables=observables))
+
+    actual = [*result.get_intermediate_expectation_values(), result.get_expectation_values()]
+    assert np.allclose(actual, expected, atol=1e-10)
 
 
 def test_qilisim_repr():

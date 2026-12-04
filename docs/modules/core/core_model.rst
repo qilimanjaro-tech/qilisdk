@@ -135,7 +135,7 @@ Each of these (except factoring) also has a random counterpart,
 useful for generating problems for testing and benchmarking:
 
  - :func:`Model.random_ising(num_variables, edge_probability, coefficient_range, label, seed)<qilisdk.core.model.Model.random_ising>` - Constructs a random Ising model, fully connected by default.
- - :func:`Model.random_knapsack(num_items, value_range, weight_range, capacity_ratio, label, seed, lagrange_multiplier)<qilisdk.core.model.Model.random_knapsack>` - Constructs a knapsack problem with random values and weights.
+ - :func:`Model.random_knapsack(num_items, value_range, weight_range, capacity_ratio, label, seed, lagrange_multiplier, integer)<qilisdk.core.model.Model.random_knapsack>` - Constructs a knapsack problem with random values and weights, optionally integer.
  - :func:`Model.random_max_cut(num_nodes, edge_probability, weight_range, label, seed)<qilisdk.core.model.Model.random_max_cut>` - Constructs a max cut problem on a random connected graph.
  - :func:`Model.random_graph_coloring(num_nodes, num_colors, edge_probability, label, seed, lagrange_multiplier)<qilisdk.core.model.Model.random_graph_coloring>` - Constructs a graph coloring problem on a random connected graph.
  - :func:`Model.random_travelling_salesman(num_cities, edge_probability, distance_range, label, seed, lagrange_multiplier)<qilisdk.core.model.Model.random_travelling_salesman>` - Constructs a travelling salesman problem with random distances, on a complete graph by default.
@@ -194,7 +194,7 @@ To help demonstrate the limits of classical solvers, a variety of wrappers to di
 
 - :class:`~qilisdk.utils.classical_solvers.brute_force_solver.BruteForceSolver` - A brute-force solver that evaluates all possible solutions.
 - :class:`~qilisdk.utils.classical_solvers.scipy_solver.ScipySolver` - A solver that uses one of SciPy's `optimize` routines to find a solution.
-- :class:`~qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver` - A simulated annealing solver, implemented entirely in C++. It requires a QUBO, so a general model must be converted with :meth:`~qilisdk.core.model.Model.to_qubo` first.
+- :class:`~qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver` - A simulated annealing solver, implemented entirely in C++. It anneals a QUBO, so any other model is first converted with :meth:`~qilisdk.core.model.Model.to_qubo` using its default settings.
 - :class:`~qilisdk.utils.classical_solvers.scip_solver.ScipSolver` - A wrapper to SCIP, a mixed-integer programming solver. This requires the SCIP extra (i.e. ``pip install "qilisdk[scip]"``).
 
 These can be used as follows:

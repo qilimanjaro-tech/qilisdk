@@ -612,6 +612,24 @@ def test_expect_qtensor_sampled():
     assert len(observable.eigenvalues) == 4
 
 
+def test_expect_sampled_seed():
+    """Test that a fixed seed makes sampled expectation values reproducible."""
+    state = QTensor.uniform(2)
+    for observable in [Z(0) + X(1) * Z(0), (Z(0) + 0.5 * Z(1)).to_qtensor(2)]:
+        first = state.expectation_value(observable, nshots=100, seed=42)
+        second = state.expectation_value(observable, nshots=100, seed=42)
+        other = [state.expectation_value(observable, nshots=100, seed=seed) for seed in range(10)]
+        unseeded = [state.expectation_value(observable, nshots=100) for _ in range(10)]
+        assert first == second
+        assert len(set(other)) > 1
+        assert len(set(unseeded)) > 1
+
+        # Seeds outside the 32-bit range are reduced into it rather than rejected
+        assert state.expectation_value(observable, nshots=100, seed=2**32 + 42) == first
+        negative = state.expectation_value(observable, nshots=100, seed=-1)
+        assert negative == state.expectation_value(observable, nshots=100, seed=2**32 - 1)
+
+
 def test_expect_hamiltonian_sampled_shapes():
     """Test that sampling a Hamiltonian observable works for kets, bras and density matrices."""
     for state in [ket(0, 1), bra(0, 1), ket(0, 1).to_density_matrix()]:
@@ -675,6 +693,25 @@ def test_reset_qubits_preserves_rest_qubits_coherence_and_order():
     reset_state = reset_qubits(state, [1])
     expected = ((ket(0, 0, 0) + ket(1, 0, 1)) * (1 / np.sqrt(2))).to_density_matrix()
 
+    np.testing.assert_allclose(reset_state.dense(), expected.dense(), atol=1e-8)
+
+
+@pytest.mark.parametrize("nqubits", [3, 4])
+def test_reset_qubits_clears_only_the_requested_bits(nqubits: int):
+    for to_reset in [{0}, {nqubits - 1}, {0, 1}, {1, nqubits - 1}]:
+        mask = sum(1 << (nqubits - 1 - q) for q in to_reset)
+        for basis in range(2**nqubits):
+            bits = [(basis >> (nqubits - 1 - q)) & 1 for q in range(nqubits)]
+            reset_state = reset_qubits(ket(*bits).to_density_matrix(), sorted(to_reset))
+            expected = np.zeros((2**nqubits, 2**nqubits))
+            expected[basis & ~mask, basis & ~mask] = 1
+            np.testing.assert_allclose(reset_state.dense(), expected, atol=1e-8)
+
+
+def test_reset_qubits_preserves_coherence_of_outer_qubits():
+    state = ((ket(1, 1, 0) + ket(1, 0, 1)) * (1 / np.sqrt(2))).to_density_matrix()
+    reset_state = reset_qubits(state, [0])
+    expected = ((ket(0, 1, 0) + ket(0, 0, 1)) * (1 / np.sqrt(2))).to_density_matrix()
     np.testing.assert_allclose(reset_state.dense(), expected.dense(), atol=1e-8)
 
 
@@ -1010,6 +1047,67 @@ def test_qtensor_uniform():
     qunif = QTensor.uniform(2)
     expected = (ket(0, 0) + ket(0, 1) + ket(1, 0) + ket(1, 1)) * (0.5)
     np.testing.assert_allclose(qunif.dense(), expected.dense(), atol=1e-8)
+
+
+def test_qtensor_w():
+    qw = QTensor.w(3)
+    expected = (ket(0, 0, 1) + ket(0, 1, 0) + ket(1, 0, 0)) * (1 / np.sqrt(3))
+    np.testing.assert_allclose(qw.dense(), expected.dense(), atol=1e-8)
+    np.testing.assert_allclose(QTensor.w(1).dense(), ket(1).dense(), atol=1e-8)
+
+
+def test_qtensor_w_no_qubits():
+    with pytest.raises(ValueError, match="at least one"):
+        QTensor.w(0)
+
+
+def test_qtensor_w_too_many_qubits():
+    with pytest.raises(ValueError, match="at most 30"):
+        QTensor.w(31)
+
+
+@pytest.mark.parametrize("nqubits", [1, 3])
+def test_qtensor_random(nqubits):
+    state = QTensor.random(nqubits, seed=42)
+    assert state.is_ket()
+    assert state.nqubits == nqubits
+    assert np.isclose(state.norm(), 1.0)
+
+
+def test_qtensor_random_seed():
+    state = QTensor.random(3, seed=7)
+    same_seed = QTensor.random(3, seed=7)
+    other_seed = QTensor.random(3, seed=8)
+    unseeded = QTensor.random(3)
+    np.testing.assert_array_equal(state.dense(), same_seed.dense())
+    assert not np.allclose(state.dense(), other_seed.dense())
+    assert np.isclose(unseeded.norm(), 1.0)
+
+
+def test_qtensor_random_is_haar():
+    # For Haar random states the overlap with any fixed state has mean 1/d and second moment 2/(d(d+1))
+    nqubits = 2
+    dim = 2**nqubits
+    overlaps = np.array([abs(QTensor.random(nqubits, seed=seed).dense()[0, 0]) ** 2 for seed in range(4000)])
+    assert np.isclose(overlaps.mean(), 1 / dim, atol=0.01)
+    assert np.isclose((overlaps**2).mean(), 2 / (dim * (dim + 1)), atol=0.01)
+
+
+def test_qtensor_random_negative_qubits():
+    with pytest.raises(ValueError, match="non-negative"):
+        QTensor.random(-1)
+
+
+def test_qtensor_random_too_many_qubits():
+    with pytest.raises(ValueError, match="at most 30"):
+        QTensor.random(31)
+
+
+def test_qtensor_random_same_on_every_platform():
+    # The amplitudes come from raw Mersenne Twister output, so they must not depend on the standard library
+    state = QTensor.random(1, seed=42)
+    expected = np.array([[0.28114396 - 0.9338158j], [0.08985663 + 0.20216802j]])
+    np.testing.assert_allclose(state.dense(), expected, atol=1e-7)
 
 
 def test_qtensor_entropies():
@@ -1378,6 +1476,19 @@ def test_uniform_is_dense_ket():
     u = QTensor.uniform(3)
     assert u._qtensor_cpp.storage_format() == "dense"
     assert u.is_ket()
+
+
+@pytest.mark.parametrize("index", [(2, 0), (0, 2), (-1, 0), (0, -1), (2**31 - 1, 0)])
+def test_getitem_out_of_range_raises(index):
+    dense = QTensor(np.array([[1, 2], [3, 4]]))
+    sparse = QTensor(np.array([[1, 0], [0, 0]]))
+    assert dense._qtensor_cpp.storage_format() == "dense"
+    assert sparse._qtensor_cpp.storage_format() == "row_sparse"
+
+    with pytest.raises(IndexError):
+        dense[index]
+    with pytest.raises(IndexError):
+        sparse[index]
 
 
 def test_large_zero_ket_is_representable():

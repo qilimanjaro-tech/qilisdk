@@ -1,6 +1,6 @@
 [project]
 name = "qilisdk"
-version = "0.3.1"
+version = "0.3.3.dev0"
 description = "QiliSDK is a Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends. Its modular design streamlines the development process and enables easy integration with a variety of quantum platforms."
 readme = "README.md"
 authors = [{name = "Qilimanjaro Quantum Tech", email = "info@qilimanjaro.tech"}]
@@ -64,7 +64,7 @@ cuda13 = [
     "nvidia-nvjitlink",
 ]
 speqtrum = [
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "keyring>=25.6.0",
     "keyrings-alt>=5.0.2",
 ]
@@ -141,9 +141,14 @@ docs = [
     "sphinx-design>=0.7.0",
     "sphinx-mdinclude>=0.6.2",
     "sphinx-multiversion==0.2.4",
-    "sphinxawesome-theme==6.0.5",
+    "sphinxawesome-theme==6.0.6",
     "sphinx-intl",
     "sphinx-tabs>=3.5.0",
+]
+
+publish = [
+    "twine>=7.0.0",
+    "uv>=0.13.7",
 ]
 
 [tool.uv]
@@ -156,6 +161,8 @@ constraint-dependencies = [
     "pydantic-settings>=2.14.2",  # W-26
     "tornado>=6.5.7",             # W-26
 ]
+# Only resolve for platforms qilisdk can run on: PyPy and emscripten cannot load the compiled extensions or pyqir's wheels.
+environments = ["platform_python_implementation == 'CPython' and sys_platform != 'emscripten'"]
 required-environments = [
     "sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
@@ -179,7 +186,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-sphinx-multiversion = { git = "https://github.com/sphinx-contrib/multiversion", branch = "main"}
+sphinx-multiversion = { git = "https://github.com/sphinx-contrib/multiversion", rev = "cd4c0db66473f04d7e037188f5f13444574b4b0e" }
 
 [build-system]
 requires = ["scikit-build-core", "pybind11>=2.13,<4"]

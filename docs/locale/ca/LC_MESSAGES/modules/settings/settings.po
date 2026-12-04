@@ -220,8 +220,8 @@ msgid "``QILISDK_SPEQTRUM_API_URL``"
 msgstr "``QILISDK_SPEQTRUM_API_URL``"
 
 #: ../../modules/settings/settings.rst:94
-msgid "``https://qilimanjaro.ddns.net/public-api/api/v1``"
-msgstr "``https://qilimanjaro.ddns.net/public-api/api/v1``"
+msgid "``https://backend-pro.qaas.qilimanjaro.tech/api/v1``"
+msgstr "``https://backend-pro.qaas.qilimanjaro.tech/api/v1``"
 
 #: ../../modules/settings/settings.rst:95
 msgid "Base URL of the SpeQtrum API."
@@ -236,8 +236,8 @@ msgid "``QILISDK_SPEQTRUM_AUDIENCE``"
 msgstr "``QILISDK_SPEQTRUM_AUDIENCE``"
 
 #: ../../modules/settings/settings.rst:98
-msgid "``urn:qilimanjaro.tech:public-api:beren``"
-msgstr "``urn:qilimanjaro.tech:public-api:beren``"
+msgid "``urn:qilimanjaro.tech:public-api:pro``"
+msgstr "``urn:qilimanjaro.tech:public-api:pro``"
 
 #: ../../modules/settings/settings.rst:99
 msgid "Audience claim expected in the authentication token."

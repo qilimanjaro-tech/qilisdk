@@ -375,7 +375,7 @@ def test_time_dependent_hamiltonian_pauli_observable(backend):
     assert np.isclose(expect_z, -1.0, rtol=1e-2)
 
 
-@pytest.mark.parametrize("backend", backends_no_cuda)
+@pytest.mark.parametrize("backend", backends)
 def test_time_dependent_hamiltonian_imaginary(backend):
     o = 1.0
     dt = 0.5
@@ -403,6 +403,23 @@ def test_time_dependent_hamiltonian_imaginary(backend):
     # check that it's hermitian
     final_rho = res.get_state().dense()
     assert np.allclose(final_rho, final_rho.conj().T, rtol=1e-6)
+
+
+@pytest.mark.parametrize("backend", backends)
+def test_analog_evolution_preserves_qubit_order(backend):
+    # Neither the Hamiltonian nor the initial state is symmetric under qubit reversal
+    h_problem = pauli_z(0) - 0.5 * pauli_z(1)
+    schedule = Schedule.linear(-pauli_x(0) - pauli_x(1), h_problem, total_time=20, dt=0.01)
+    readout = Readout().with_expectation(observables=[h_problem, pauli_z(0), pauli_z(1)])
+
+    res = backend.execute(AnalogEvolution(schedule=schedule, initial_state=InitialState.UNIFORM), readout)
+    assert np.isclose(res.get_expectation_values()[0], -1.5, atol=1e-2)
+
+    res = backend.execute(
+        AnalogEvolution(schedule=Schedule.linear(h_problem, h_problem, total_time=1, dt=0.1), initial_state=ket(0, 1)),
+        readout,
+    )
+    assert np.allclose(res.get_expectation_values(), [1.5, 1.0, -1.0], atol=1e-6)
 
 
 @pytest.mark.parametrize("backend", backends_no_cuda)
@@ -510,6 +527,23 @@ def test_execute_quantum_reservoir_qutip():
 
     assert result.get_state() is not None
     assert len(result) >= 2
+
+
+@pytest.mark.parametrize("qubit_to_reset", [0, 1, 2])
+@pytest.mark.parametrize("backend", backends)
+def test_execute_quantum_reservoir_resets_requested_qubit(backend, qubit_to_reset):
+    # |110> is an eigenstate of the Hamiltonian, so only the reset can change <Z>
+    layer = ReservoirLayer(
+        evolution_dynamics=Schedule(hamiltonians={"h": pauli_z(0) + pauli_z(1) + pauli_z(2)}, total_time=0.1, dt=0.05),
+        qubits_to_reset=[qubit_to_reset],
+    )
+    functional = QuantumReservoir(initial_state=ket(1, 1, 0), reservoir_layer=layer, input_per_layer=[{}, {}])
+    expected = [-1.0, -1.0, 1.0]
+    expected[qubit_to_reset] = 1.0
+
+    result = backend.execute(functional, Readout().with_expectation(observables=[pauli_z(q) for q in range(3)]))
+
+    assert result.get_expectation_values() == pytest.approx(expected, abs=1e-6)
 
 
 @pytest.mark.parametrize("backend", backends)

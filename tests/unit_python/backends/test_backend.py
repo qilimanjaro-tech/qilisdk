@@ -22,7 +22,7 @@ from qilisdk.backends.backend import Backend
 from qilisdk.backends.backend_config import AnalogMethod
 from qilisdk.core import LT, InitialState, Parameter, ket
 from qilisdk.digital import Circuit
-from qilisdk.digital.gates import RZ, H
+from qilisdk.digital.gates import CNOT, RX, RY, RZ, H
 from qilisdk.functionals import (
     AnalogEvolution,
     DigitalPropagation,
@@ -33,7 +33,7 @@ from qilisdk.functionals import (
 )
 from qilisdk.functionals.variational_program import VariationalProgram
 from qilisdk.noise import NoiseModel
-from qilisdk.readout import Readout, SamplingReadout, StateTomographyReadout
+from qilisdk.readout import ExpectationReadout, Readout, SamplingReadout, StateTomographyReadout
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult, StateTomographyReadoutResult
 
 
@@ -83,9 +83,10 @@ class MockCostFunction:
 
 
 class MockOptimizerResult:
-    def __init__(self, optimal_parameters, optimal_value):
+    def __init__(self, optimal_parameters, optimal_cost):
         self.optimal_parameters = optimal_parameters
-        self.optimal_value = optimal_value
+        self.optimal_cost = optimal_cost
+        self.intermediate_results = []
 
 
 class MockOptimizer:
@@ -98,7 +99,7 @@ class MockOptimizer:
         else:
             assert np.isclose(cost_function([0.5]), 0.5)
             assert np.isclose(cost_function([0.7]), 0.7)
-        return MockOptimizerResult(optimal_parameters=[0.5], optimal_value=0.1)
+        return MockOptimizerResult(optimal_parameters=[0.5], optimal_cost=0.1)
 
 
 def test_backend_variational_program(monkeypatch):
@@ -119,6 +120,36 @@ def test_backend_variational_program(monkeypatch):
 
     res = backend._execute_variational_program(functional=var_prog, readout=readout)
     assert np.isclose(res.optimal_parameters[0], 0.5)
+
+
+def test_variational_program_clamps_out_of_bounds_parameters(monkeypatch):
+    backend = Backend()
+
+    circ = Circuit(1)
+    param = Parameter("phi", 0.5, bounds=(0.0, 1.0))
+    circ.add(RZ(0, phi=param))
+    func = DigitalPropagation(circuit=circ)
+    readout = [SamplingReadout(nshots=100)]
+
+    class OutOfBoundsOptimizer:
+        def optimize(self, cost_function, bounds, init_parameters, store_intermediate_results=False):
+            assert np.isclose(cost_function([2.9]), 1.0)
+            assert np.isclose(param.value, 1.0)
+            cost_function([-0.3])
+            assert np.isclose(param.value, 0.0)
+            return MockOptimizerResult(optimal_parameters=[2.9], optimal_cost=1.0)
+
+    var_prog = VariationalProgram(functional=func, optimizer=OutOfBoundsOptimizer(), cost_function=MockCostFunction())
+
+    monkeypatch.setattr(
+        backend,
+        "_execute_digital_propagation",
+        lambda f, ro: _make_mock_result(f),
+    )
+
+    result = backend._execute_variational_program(functional=var_prog, readout=readout)
+    assert np.isclose(param.value, 1.0)
+    assert np.allclose(result.optimal_parameters, [1.0])
 
 
 def test_non_parameterized_functional():
@@ -350,7 +381,7 @@ def test_variational_program_unsupported_result_type(monkeypatch):
 
         def optimize(self, cost_function, bounds, init_parameters, store_intermediate_results=False):
             cost_function(init_parameters)
-            return MockOptimizerResult(optimal_parameters=init_parameters, optimal_value=0.0)
+            return MockOptimizerResult(optimal_parameters=init_parameters, optimal_cost=0.0)
 
     var_prog = VariationalProgram(functional=func, optimizer=_SingleCallOptimizer(), cost_function=_BadCostFunction())
 
@@ -363,3 +394,34 @@ def test_variational_program_unsupported_result_type(monkeypatch):
 def test_backend_config_analog_method_direct():
     method = AnalogMethod.direct()
     assert method.evolution_method == "direct"
+
+
+def test_quantum_reservoir_with_circuit_dynamics():
+    class _DigitalOnlyBackend(Backend):
+        pass
+
+    dynamics = Circuit(2)
+    dynamics.add(RX(0, theta=ReservoirInput("x", 0.0)))
+    dynamics.add(CNOT(0, 1))
+    dynamics.add(RY(1, theta=0.7))
+    encoding = Circuit(2)
+    encoding.add(RY(1, theta=ReservoirInput("y", 0.0)))
+    layer = ReservoirLayer(evolution_dynamics=dynamics, input_encoding=encoding)
+    inputs = [{"x": 0.3, "y": 0.2}, {"x": 1.1, "y": -0.4}]
+    observables = [Z(0), Z(1)]
+
+    z_matrices = [np.kron(np.diag([1, -1]), np.eye(2)), np.kron(np.eye(2), np.diag([1, -1]))]
+    rho = ket(0, 0).to_density_matrix().dense()
+    expected = []
+    for layer_inputs in inputs:
+        layer.set_parameters(layer_inputs)
+        for step in layer:
+            unitary = step.to_qtensor().dense()
+            rho = unitary @ rho @ unitary.conj().T
+        expected.append([np.real(np.trace(z @ rho)) for z in z_matrices])
+
+    functional = QuantumReservoir(initial_state=ket(0, 0), reservoir_layer=layer, input_per_layer=inputs)
+    result = _DigitalOnlyBackend()._execute_quantum_reservoir(functional, [ExpectationReadout(observables=observables)])
+
+    actual = [*result.get_intermediate_expectation_values(), result.get_expectation_values()]
+    assert np.allclose(actual, expected, atol=1e-10)
