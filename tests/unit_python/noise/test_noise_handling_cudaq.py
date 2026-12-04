@@ -68,6 +68,16 @@ def test_handle_readout_errors():
     assert adjusted_results["10"] == 100
 
 
+def test_handle_readout_errors_takes_the_larger_of_global_and_per_qubit_rates():
+    cudaq_results = {"00": 100}
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=1.0, p10=0.0))
+    # Smaller than the global rate, so like on QiliSim it does not lower the error of qubit 1
+    noise_model.add(ReadoutAssignment(p01=0.0, p10=0.0), qubits=[1])
+    adjusted_results = CudaqBackend._handle_readout_errors(cudaq_results, noise_model, nqubits=2)
+    assert adjusted_results == {"11": 100}
+
+
 def test_no_readout_errors():
     cudaq_results = {"01": 100}
     noise_model = NoiseModel()

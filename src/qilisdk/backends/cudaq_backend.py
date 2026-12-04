@@ -667,17 +667,18 @@ class CudaqBackend(Backend):
                 configured.
         """
         # Determine which qubits have readout assignment errors
-        readout_error_per_qubits = [(0.0, 0.0) for _ in range(nqubits)]
+        global_error = (0.0, 0.0)
         has_readout_error = False
         for noise in noise_model.global_noise:
             if isinstance(noise, ReadoutAssignment):
-                for qubit in range(nqubits):
-                    readout_error_per_qubits[qubit] = (noise.p01, noise.p10)
-                    has_readout_error = True
+                global_error = (noise.p01, noise.p10)
+                has_readout_error = True
+        readout_error_per_qubits = [global_error for _ in range(nqubits)]
+        # Like QiliSim, the larger of the global and per-qubit error rates applies, the last one added of each
         for qubit, noises in noise_model.per_qubit_noise.items():
             for noise in noises:
                 if isinstance(noise, ReadoutAssignment):
-                    readout_error_per_qubits[qubit] = (noise.p01, noise.p10)
+                    readout_error_per_qubits[qubit] = (max(global_error[0], noise.p01), max(global_error[1], noise.p10))
                     has_readout_error = True
 
         if not has_readout_error:

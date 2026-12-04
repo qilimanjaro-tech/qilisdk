@@ -33,7 +33,8 @@ class MitigatedResult(FunctionalResult[S, E, T]):
 
     - zero-noise extrapolation: ``scale_factors``, the noise scale factor realised by each original result.
     - probabilistic error cancellation: ``standard_errors`` of the mitigated expectation values,
-      ``sampling_overhead``, ``num_samples`` and the ``noise_model`` cancelled.
+      ``probability_standard_errors`` of each mitigated bitstring probability, ``sampling_overhead``, ``num_samples``
+      and the ``noise_model`` cancelled.
     - readout mitigation: ``assignment_matrices`` and the ``noise_model`` they were built from.
     """
 

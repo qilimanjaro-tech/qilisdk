@@ -43,7 +43,7 @@ from qilisdk.digital import (
     Z,
 )
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation, FunctionalResult
-from qilisdk.noise import AmplitudeDamping, Depolarizing, NoiseModel, PauliChannel, ReadoutAssignment
+from qilisdk.noise import AmplitudeDamping, BitFlip, Depolarizing, NoiseModel, PauliChannel, ReadoutAssignment
 from qilisdk.readout import Readout
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
 
@@ -74,15 +74,25 @@ def _expectations(circuit: Circuit, noise_model: NoiseModel | None, observables:
 class _StubSamplesBackend(Backend):
     """Backend returning chosen samples for each digital propagation, recording the circuits it was given."""
 
-    def __init__(self, samples_for: Callable[[Circuit], dict[str, int]]) -> None:
+    def __init__(
+        self,
+        samples_for: Callable[[Circuit], dict[str, int]],
+        probabilities: dict[str, float] | None = None,
+    ) -> None:
         super().__init__()
         self.samples_for = samples_for
+        self.probabilities = probabilities
         self.circuits: list[Circuit] = []
 
     def _execute_digital_propagation(self, functional, readout):
         self.circuits.append(functional.circuit)
         samples = self.samples_for(functional.circuit)
-        return FunctionalResult(ReadoutCompositeResults(sampling=SamplingReadoutResult.from_samples(samples)))
+        sampling = (
+            SamplingReadoutResult.from_samples(samples)
+            if self.probabilities is None
+            else SamplingReadoutResult(samples, self.probabilities)
+        )
+        return FunctionalResult(ReadoutCompositeResults(sampling=sampling))
 
 
 # -- gate inversion -----------------------------------------------------------------------------------------------
@@ -238,11 +248,13 @@ def test_zne_exponential_falls_back_to_linear_for_vanishing_values(warnings_logg
 def test_zne_rejects_scale_factors_folding_to_the_same_circuit():
     circuit = Circuit(1)
     circuit.add(X(0))
-    zne = ZeroNoiseExtrapolation(DigitalPropagation(circuit), scale_factors=[1, 1.5])
-    backend = QiliSim()
-    readout = Readout().with_expectation([PauliZ(0)])
+    zne = ZeroNoiseExtrapolation(DigitalPropagation(circuit), scale_factors=[1, 1.5, 3])
+    backend = _StubSamplesBackend(lambda _: {"1": 10})
+    readout = Readout().with_sampling(nshots=10)
     with pytest.raises(ValueError, match="non-distinct"):
         backend.execute(zne, readout)
+    # Rejected before any circuit is executed
+    assert backend.circuits == []
 
 
 def test_zne_needs_an_expectation_or_sampling_readout():
@@ -437,6 +449,57 @@ def test_pec_is_reproducible_with_a_seed():
     assert np.allclose(first.get_expectation_values(), second.get_expectation_values())
 
 
+def test_pec_cancels_noise_with_negative_pauli_fidelities():
+    circuit = Circuit(1)
+    circuit.add(RY(0, theta=0.5))
+    noise_model = NoiseModel()
+    # Its Z and Y fidelities are 1 - 2 * 0.7 = -0.4, which is invertible
+    noise_model.add(BitFlip(probability=0.7), gate=RY)
+    observables = [PauliX(0), PauliZ(0)]
+    ideal = _expectations(circuit, None, observables)
+    noisy = _expectations(circuit, noise_model, observables)
+
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_samples=4000, seed=5)
+    result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation(observables))
+
+    errors = np.array(result.get_metadata()["standard_errors"])
+    assert np.all(np.abs(np.array(result.get_expectation_values()) - ideal) < 4 * errors + 1e-9)
+    assert np.abs(noisy - ideal).max() > 4 * errors.max()
+
+
+@pytest.mark.parametrize("entangler", [CNOT(0, 1), Controlled(0, basic_gate=X(1))])
+def test_pec_matches_noise_to_gates_like_qilisim(entangler):
+    circuit = Circuit(2)
+    circuit.add([H(0), entangler])
+    noise_model = NoiseModel()
+    # QiliSim applies noise added for CNOT to a controlled X too, so PEC must cancel it there
+    noise_model.add(Depolarizing(probability=0.2), gate=CNOT)
+    noise_model.add(Depolarizing(probability=0.1), gate=CNOT, qubits=[1])
+    observables = [PauliZ(0) * PauliZ(1)]
+    noisy = _expectations(circuit, noise_model, observables)
+
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_samples=4000, seed=9)
+    result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation(observables))
+
+    error = result.get_metadata()["standard_errors"][0]
+    assert result.get_metadata()["sampling_overhead"] > 1
+    assert abs(result.get_expectation_values()[0] - 1) < 4 * error
+    assert 4 * error < 1 - noisy[0]
+
+
+def test_pec_uses_sample_frequencies_rather_than_exact_probabilities():
+    circuit = Circuit(1)
+    circuit.add(H(0))
+    backend = _StubSamplesBackend(lambda _: {"0": 3, "1": 1}, probabilities={"0": 0.5, "1": 0.5})
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_samples=1)
+    result = backend.execute(pec, Readout().with_sampling(nshots=4))
+    assert result.get_probabilities() == pytest.approx({"0": 0.75, "1": 0.25})
+    # The shot noise of the frequencies, sqrt(p (1 - p) / nshots)
+    assert result.get_metadata()["probability_standard_errors"] == pytest.approx(
+        {"0": np.sqrt(3 / 64), "1": np.sqrt(3 / 64)}
+    )
+
+
 def test_pec_rejects_non_invertible_noise():
     noise_model = NoiseModel()
     noise_model.add(Depolarizing(probability=0.75), gate=CNOT)
@@ -583,6 +646,18 @@ def test_readout_mitigation_omits_samples_rounded_to_zero():
     # "0" keeps a probability of about 1e-4, a tenth of a shot
     assert 0 < result.get_probabilities()["0"] < 5e-4
     assert result.get_samples() == {"1": 1000}
+
+
+def test_readout_mitigation_rejects_non_invertible_readout_noise():
+    circuit = Circuit(1)
+    circuit.add(I(0))
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=0.5, p10=0.5), qubits=[0])
+    mitigation = ReadoutMitigation(DigitalPropagation(circuit), noise_model)
+    backend = _StubSamplesBackend(lambda _: {"0": 5, "1": 5})
+    readout = Readout().with_sampling(nshots=10)
+    with pytest.raises(ValueError, match="cannot be inverted"):
+        backend.execute(mitigation, readout)
 
 
 def test_readout_mitigation_rejects_unmatched_bitstrings():

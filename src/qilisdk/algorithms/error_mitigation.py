@@ -65,6 +65,10 @@ _PAULI_SIGNS = np.array([[1, 1, 1, 1], [1, 1, -1, -1], [1, -1, 1, -1], [1, -1, -
 
 _PAULI_GATES = (I, X, Y, Z)
 
+# Gates QiliSim names by their base gate prefixed with one "C" per control, and the aliases it reads as controlled X
+_BASIC_GATE_NAMES = frozenset({"I", "X", "Y", "Z", "H", "S", "T", "RX", "RY", "RZ", "U1", "U2", "U3", "SWAP"})
+_CONTROLLED_X_ALIASES = {"CNOT": 1, "Toffoli": 2}
+
 # Fewest points a line can be fitted through
 _MIN_FIT_POINTS = 2
 
@@ -104,7 +108,10 @@ def _mitigable_readout(readout: Readout[Any, Any, Any], algorithm: str) -> Reado
 def _readout_values(
     results: list[FunctionalResult[Any, Any, Any]], readout: Readout[Any, Any, Any]
 ) -> tuple[np.ndarray, list[str]]:
-    """Stack the expectation values, then the probability of every bitstring sampled by any result, of each result.
+    """Stack the expectation values, then the frequency of every bitstring sampled by any result, of each result.
+
+    Frequencies of the samples are used rather than ``get_probabilities()``, which some backends compute exactly from
+    the state, so that the values always carry the shot noise the mitigations account for.
 
     Args:
         results (list[FunctionalResult]): Results of executing ``readout``.
@@ -113,7 +120,11 @@ def _readout_values(
     Returns:
         tuple[np.ndarray, list[str]]: One row of values per result, and the bitstring of each probability column.
     """
-    probabilities = [result.get_probabilities() if readout.sampling is not None else {} for result in results]
+    probabilities: list[dict[str, float]] = []
+    for result in results:
+        samples = result.get_samples() if readout.sampling is not None else {}
+        nshots = sum(samples.values())
+        probabilities.append({bitstring: count / nshots for bitstring, count in samples.items()})
     bitstrings = sorted({bitstring for distribution in probabilities for bitstring in distribution})
     rows = []
     for result, distribution in zip(results, probabilities, strict=True):
@@ -220,24 +231,56 @@ def _inverse_gate(gate: Gate) -> Gate:
     return Adjoint(cast("BasicGate", gate))
 
 
-def _pauli_fidelities(noise_model: NoiseModel, gate_type: type[Gate], qubit: int) -> np.ndarray:
-    """Pauli transfer eigenvalues of the Pauli-channel noise a gate of ``gate_type`` leaves on ``qubit``.
+def _gate_key(name: str) -> tuple[str, int]:
+    """Base gate and number of controls of a gate name, as QiliSim matches per-gate noise to the gates of a circuit.
+
+    A name is read as a controlled gate when it is a basic gate name prefixed with one "C" per control, such as
+    ``CCZ`` or ``CX``, or one of the aliases ``CNOT`` and ``Toffoli``, so that noise added for ``CNOT`` also applies to
+    ``Controlled(0, basic_gate=X(1))``. Any other name is its own base gate, with no controls.
+
+    Args:
+        name (str): The name of a gate, or of a gate type.
+
+    Returns:
+        tuple[str, int]: The base gate name and the number of controls.
+    """
+    if name in _CONTROLLED_X_ALIASES:
+        return "X", _CONTROLLED_X_ALIASES[name]
+    base = name.lstrip("C")
+    if base != name and base in _BASIC_GATE_NAMES:
+        return base, len(name) - len(base)
+    return name, 0
+
+
+def _pauli_fidelities(noise_model: NoiseModel, gate_key: tuple[str, int], qubit: int) -> np.ndarray:
+    """Pauli transfer eigenvalues of the Pauli-channel noise a gate leaves on ``qubit``.
 
     Args:
         noise_model (NoiseModel): The noise model to read.
-        gate_type (type[Gate]): The type of the noisy gate.
+        gate_key (tuple[str, int]): The base gate name and number of controls of the noisy gate, as ``_gate_key``
+            gives them.
         qubit (int): One of the qubits the gate acts on.
 
     Returns:
         np.ndarray: The eigenvalues for the Paulis I, X, Y and Z, all ones for a noiseless gate.
     """
     fidelities = np.ones(4)
-    # Read with .get, since indexing these defaultdicts would add keys to the user's noise model
+    # Iterate rather than index, since indexing these defaultdicts would add keys to the user's noise model
     for noise in (
         *noise_model.global_noise,
-        *noise_model.per_gate_noise.get(gate_type, []),
+        *(
+            noise
+            for gate_type, noises in noise_model.per_gate_noise.items()
+            if _gate_key(gate_type.__name__) == gate_key
+            for noise in noises
+        ),
         *noise_model.per_qubit_noise.get(qubit, []),
-        *noise_model.per_gate_per_qubit_noise.get((gate_type, qubit), []),
+        *(
+            noise
+            for (gate_type, noise_qubit), noises in noise_model.per_gate_per_qubit_noise.items()
+            if noise_qubit == qubit and _gate_key(gate_type.__name__) == gate_key
+            for noise in noises
+        ),
     ):
         if isinstance(noise, PauliChannel):
             probabilities = np.array([1 - noise.pX - noise.pY - noise.pZ, noise.pX, noise.pY, noise.pZ])
@@ -412,23 +455,23 @@ class ZeroNoiseExtrapolation(Algorithm):
         logger.info("[ZeroNoiseExtrapolation] Executing at {} scale factors", len(self._scale_factors))
         mitigable = _mitigable_readout(readout, "ZeroNoiseExtrapolation")
 
+        folds = [self.fold_circuit(scale_factor) for scale_factor in self._scale_factors]
+        realised = [realised_scale for _, realised_scale in folds]
+        if len(set(realised)) < len(realised):
+            raise ValueError(
+                f"Scale factors {self._scale_factors} fold to the non-distinct factors {realised} on a circuit this "
+                "short; choose scale factors further apart."
+            )
+
         noisy_results: list[FunctionalResult[Any, Any, Any]] = []
-        realised: list[float] = []
-        for scale_factor in self._scale_factors:
-            folded, realised_scale = self.fold_circuit(scale_factor)
+        for scale_factor, (folded, realised_scale) in zip(self._scale_factors, folds, strict=True):
             logger.debug(
                 "[ZeroNoiseExtrapolation] Scale factor {} realised as {:.6g} ({} gates)",
                 scale_factor,
                 realised_scale,
                 len(folded.gates),
             )
-            realised.append(realised_scale)
             noisy_results.append(backend.execute(DigitalPropagation(folded, self._functional.initial_state), mitigable))
-        if len(set(realised)) < len(realised):
-            raise ValueError(
-                f"Scale factors {self._scale_factors} fold to the non-distinct factors {realised} on a circuit this "
-                "short; choose scale factors further apart."
-            )
 
         scales = np.array(realised)
         values, bitstrings = _readout_values(noisy_results, mitigable)
@@ -601,18 +644,21 @@ class ProbabilisticErrorCancellation(Algorithm):
         for index, gate in enumerate(circuit.gates):
             if isinstance(gate, M):
                 continue
+            gate_key = (_gate_key(gate.name)[0], len(gate.control_qubits))
             for qubit in gate.qubits:
-                gate_fidelities = _pauli_fidelities(noise_model, type(gate), qubit)
+                gate_fidelities = _pauli_fidelities(noise_model, gate_key, qubit)
                 if np.allclose(gate_fidelities, 1):
                     continue
-                if np.any(gate_fidelities <= 0):
+                if np.any(np.isclose(gate_fidelities, 0)):
                     raise ValueError(
                         f"The noise after {gate.name} on qubit {qubit} erases a Pauli component, so it cannot be inverted."
                     )
                 # Column P holds the transfer eigenvalues of correction P followed by its own noise
                 correction_channels = np.column_stack(
                     [
-                        _PAULI_SIGNS[p] * _pauli_fidelities(noise_model, _PAULI_GATES[p], qubit) if p else np.ones(4)
+                        _PAULI_SIGNS[p] * _pauli_fidelities(noise_model, (_PAULI_GATES[p].__name__, 0), qubit)
+                        if p
+                        else np.ones(4)
                         for p in range(4)
                     ]
                 )
@@ -758,8 +804,8 @@ class ReadoutMitigation(Algorithm):
                 the metadata.
 
         Raises:
-            ValueError: If the readout has no sampling, there is no noise model, or the sampled bitstrings do not
-                match the measured qubits.
+            ValueError: If the readout has no sampling, there is no noise model, the readout errors of a measured
+                qubit cannot be inverted, or the sampled bitstrings do not match the measured qubits.
         """
         if readout.sampling is None:
             raise ValueError(
@@ -786,7 +832,7 @@ class ReadoutMitigation(Algorithm):
                 "cannot be matched to the readout noise of each qubit."
             )
 
-        # Like QiliSim, the larger of the global and per-qubit error rates applies, the last one added of each
+        # As on every backend, the larger of the global and per-qubit error rates applies, the last one added of each
         global_assignment = next(
             (noise for noise in reversed(noise_model.global_noise) if isinstance(noise, ReadoutAssignment)), None
         )
@@ -803,6 +849,11 @@ class ReadoutMitigation(Algorithm):
             assignments = [a for a in (global_assignment, qubit_assignment) if a is not None]
             p01 = max((assignment.p01 for assignment in assignments), default=0.0)
             p10 = max((assignment.p10 for assignment in assignments), default=0.0)
+            if np.isclose(p01 + p10, 1):
+                raise ValueError(
+                    f"The readout of qubit {qubit} has p01 + p10 = 1, so its outcome does not depend on the state and "
+                    "its readout errors cannot be inverted."
+                )
             assignment_matrices.append(np.array([[1 - p01, p10], [p01, 1 - p10]]))
 
         quasi = np.zeros(1 << nmeasured)
