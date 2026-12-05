@@ -13,7 +13,7 @@ from qilisdk.algorithms import (
     ZeroNoiseExtrapolation,
 )
 from qilisdk.algorithms.error_mitigation import _inverse_gate
-from qilisdk.analog import Schedule
+from qilisdk.analog import PauliI, Schedule
 from qilisdk.analog import X as PauliX
 from qilisdk.analog import Z as PauliZ
 from qilisdk.backends import QiliSim
@@ -498,6 +498,29 @@ def test_pec_uses_sample_frequencies_rather_than_exact_probabilities():
     assert result.get_metadata()["probability_standard_errors"] == pytest.approx(
         {"0": np.sqrt(3 / 64), "1": np.sqrt(3 / 64)}
     )
+
+
+def test_pec_includes_the_shot_noise_of_expectation_values():
+    circuit = Circuit(2)
+    circuit.add([H(0), RY(1, theta=0.4)])
+    nshots = 100
+    observables = [
+        PauliZ(0),
+        0.5 + PauliZ(0) + 2 * PauliX(1),
+        (PauliZ(0) * PauliZ(1)).to_qtensor(),
+        3 * PauliI(0),
+    ]
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_samples=1)
+    result = QiliSim().execute(pec, Readout().with_expectation(observables, nshots=nshots))
+    values = result.get_original_results()[0].get_expectation_values()
+    # Exact for a single Pauli string, the Cauchy-Schwarz bound for several terms, and zero for a constant
+    expected = [
+        np.sqrt((1 - values[0] ** 2) / nshots),
+        np.sqrt((5 - (values[1] - 0.5) ** 2 / 2) / nshots),
+        np.sqrt((1 - values[2] ** 2) / nshots),
+        0.0,
+    ]
+    assert result.get_metadata()["standard_errors"] == pytest.approx(expected)
 
 
 def test_pec_rejects_non_invertible_noise():

@@ -23,6 +23,7 @@ from loguru import logger
 
 from qilisdk.algorithms.algorithm import Algorithm
 from qilisdk.algorithms.error_mitigation_result import MitigatedResult
+from qilisdk.analog import Hamiltonian, PauliI
 from qilisdk.digital import (
     CNOT,
     CZ,
@@ -607,9 +608,12 @@ class ProbabilisticErrorCancellation(Algorithm):
 
         Returns:
             MitigatedResult: The mitigated expectation values and samples, with the execution of each distinct
-                sampled circuit as the original results and the ``standard_errors`` of the expectation values, the
-                ``probability_standard_errors`` of each bitstring including shot noise, the ``sampling_overhead``, ``num_samples`` and
-                ``noise_model`` in the metadata.
+                sampled circuit as the original results and the ``standard_errors`` of the expectation values and
+                ``probability_standard_errors`` of each bitstring, both including shot noise, the
+                ``sampling_overhead``, ``num_samples`` and ``noise_model`` in the metadata. The shot noise of an
+                observable ``c_I + sum_k c_k P_k`` assumes each Pauli term is measured ``nshots`` times, giving the
+                variance ``sum_k c_k^2 (1 - <P_k>^2) / nshots``; as only the observable's value is known, this is
+                bounded by Cauchy-Schwarz, which is exact for a single Pauli string and conservative otherwise.
 
         Raises:
             ValueError: If the readout has neither expectation values nor sampling, there is no noise model, or the
@@ -708,9 +712,32 @@ class ProbabilisticErrorCancellation(Algorithm):
             else np.zeros_like(means)
         )
         nexpectations = values.shape[1] - len(bitstrings)
+        # Samples drawing the same circuit share its shots, so their shot noise does not average out
+        weights = np.bincount(sample_rows, weights=signs) * sampling_overhead / self._num_samples
+        if mitigable.expectation is not None and mitigable.expectation.nshots > 0:
+            # Shot variance sum_k c_k^2 (1 - <P_k>^2) / nshots of each observable, bounded via Cauchy-Schwarz
+            shot_variances = np.zeros(nexpectations)
+            for k, observable in enumerate(mitigable.expectation.observables):
+                hamiltonian = (
+                    observable if isinstance(observable, Hamiltonian) else Hamiltonian.from_qtensor(observable)
+                )
+                identity = sum(
+                    coefficient.real
+                    for coefficient, operators in hamiltonian
+                    if all(isinstance(op, PauliI) for op in operators)
+                )
+                squared = [
+                    abs(coefficient) ** 2
+                    for coefficient, operators in hamiltonian
+                    if not all(isinstance(op, PauliI) for op in operators)
+                ]
+                if squared:
+                    term_variances = (sum(squared) - (values[:, k] - identity) ** 2 / len(squared)) / (
+                        mitigable.expectation.nshots
+                    )
+                    shot_variances[k] = weights**2 @ np.maximum(term_variances, 0.0)
+            errors[:nexpectations] = np.sqrt(errors[:nexpectations] ** 2 + shot_variances)
         if mitigable.sampling is not None:
-            # Samples drawing the same circuit share its shots, so their shot noise does not average out
-            weights = np.bincount(sample_rows, weights=signs) * sampling_overhead / self._num_samples
             probabilities = values[:, nexpectations:]
             shot_variances = weights**2 @ (probabilities * (1 - probabilities)) / mitigable.sampling.nshots
             errors[nexpectations:] = np.sqrt(errors[nexpectations:] ** 2 + shot_variances)
