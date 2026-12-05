@@ -388,7 +388,9 @@ class CudaqBackend(Backend):
                 shots_count=readout[0].nshots,  # ty:ignore[missing-attribute]
                 noise_model=cuda_noise_model,
             )
-            cudaq_result = self._handle_readout_errors(cudaq_result, self._noise_model, circuit.nqubits, rng=self._rng)
+            cudaq_result = self._handle_readout_errors(
+                cudaq_result, self._noise_model, circuit.nqubits, rng=self._rng, measured_qubits=qubits_to_measure
+            )
             if og_param:
                 functional.set_parameters(og_param)
             logger.info("[CudaqBackend] Sampling finished, {} distinct bitstrings", len(cudaq_result))
@@ -643,13 +645,19 @@ class CudaqBackend(Backend):
 
     @staticmethod
     def _handle_readout_errors(
-        cudaq_result: dict[str, int], noise_model: NoiseModel, nqubits: int, rng: np.random.Generator | None = None
+        cudaq_result: dict[str, int],
+        noise_model: NoiseModel,
+        nqubits: int,
+        rng: np.random.Generator | None = None,
+        measured_qubits: list[int] | None = None,
     ) -> dict[str, int]:
         """Apply readout-assignment errors to raw measurement counts.
 
         For each shot the method probabilistically flips measured bits
         according to the ``p01`` and ``p10`` error rates configured in
-        the noise model.
+        the noise model. CUDA-Q orders the bits of a bitstring by qubit
+        index, so bit ``j`` is the readout of the ``j``-th measured qubit
+        in ascending order.
 
         Args:
             cudaq_result (dict[str, int]): Raw bitstring counts from the
@@ -660,6 +668,9 @@ class CudaqBackend(Backend):
             rng (np.random.Generator | None): Random number generator used to
                 draw the bit flips. If ``None``, a fresh unseeded generator is
                 used. Defaults to ``None``.
+            measured_qubits (list[int] | None): The measured qubits, whose
+                readouts the bits of each bitstring are. If ``None``, every
+                qubit is measured. Defaults to ``None``.
 
         Returns:
             dict[str, int]: Adjusted bitstring counts with readout errors
@@ -667,18 +678,23 @@ class CudaqBackend(Backend):
                 configured.
         """
         # Determine which qubits have readout assignment errors
-        readout_error_per_qubits = [(0.0, 0.0) for _ in range(nqubits)]
+        global_error = (0.0, 0.0)
         has_readout_error = False
         for noise in noise_model.global_noise:
             if isinstance(noise, ReadoutAssignment):
-                for qubit in range(nqubits):
-                    readout_error_per_qubits[qubit] = (noise.p01, noise.p10)
-                    has_readout_error = True
+                global_error = (noise.p01, noise.p10)
+                has_readout_error = True
+        readout_error_per_qubits = dict.fromkeys(range(nqubits), global_error)
+        # Like QiliSim, the larger of the global and per-qubit error rates applies, the last one added of each
         for qubit, noises in noise_model.per_qubit_noise.items():
             for noise in noises:
                 if isinstance(noise, ReadoutAssignment):
-                    readout_error_per_qubits[qubit] = (noise.p01, noise.p10)
+                    readout_error_per_qubits[qubit] = (max(global_error[0], noise.p01), max(global_error[1], noise.p10))
                     has_readout_error = True
+        bit_errors = [
+            readout_error_per_qubits.get(qubit, global_error)
+            for qubit in (sorted(measured_qubits) if measured_qubits else range(nqubits))
+        ]
 
         if not has_readout_error:
             return cudaq_result
@@ -695,12 +711,9 @@ class CudaqBackend(Backend):
         adjusted_counts: dict[str, int] = {}
         for shot in shots:
             adjusted_shot = list(shot)
-            for qubit_index in range(nqubits):
-                p01, p10 = readout_error_per_qubits[qubit_index]
-                if shot[nqubits - 1 - qubit_index] == "0" and gen.random() < p01:
-                    adjusted_shot[nqubits - 1 - qubit_index] = "1"
-                elif gen.random() < p10:
-                    adjusted_shot[nqubits - 1 - qubit_index] = "0"
+            for position, (p01, p10) in enumerate(bit_errors):
+                if gen.random() < (p01 if shot[position] == "0" else p10):
+                    adjusted_shot[position] = "1" if shot[position] == "0" else "0"
             adjusted_bitstring = "".join(adjusted_shot)
             adjusted_counts[adjusted_bitstring] = adjusted_counts.get(adjusted_bitstring, 0) + 1
 
