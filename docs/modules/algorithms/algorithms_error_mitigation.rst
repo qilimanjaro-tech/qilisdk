@@ -6,11 +6,11 @@ correction, by executing extra circuits and post-processing their results classi
 mitigation algorithms, each wrapping a primitive functional. As with any algorithm, they run on any backend supporting
 that functional, and they are executed with :meth:`~qilisdk.backends.backend.Backend.execute`.
 
-All three return a :class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`, which is used exactly like the
+All three return a :class:`~qilisdk.algorithms.modified_result.ModifiedResult`, which is used exactly like the
 :class:`~qilisdk.functionals.functional_result.FunctionalResult` of executing the wrapped functional, but holds the
 mitigated values: ``get_expectation_values()``, ``get_samples()`` and ``get_probabilities()`` return them. It has two
-extra getters: :meth:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult.get_original_results` returns the unmitigated result of every circuit executed on the backend,
-and :meth:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult.get_metadata` the details specific to each algorithm.
+extra getters: :meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_original_results` returns the unmitigated result of every circuit executed on the backend,
+and :meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_metadata` the details specific to each algorithm.
 
 - :class:`~qilisdk.algorithms.error_mitigation.ZeroNoiseExtrapolation` mitigates expectation values and samples by
   amplifying the noise and extrapolating back to zero noise.
@@ -43,7 +43,7 @@ mitigating samples needs more shots than the unmitigated circuit would.
 
 **Returns**
 
-- :class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`, with the extrapolated expectation values and
+- :class:`~qilisdk.algorithms.modified_result.ModifiedResult`, with the extrapolated expectation values and
   samples. Its
   original results are the executions at each scale factor, and its metadata holds the ``scale_factors`` they
   realised.
@@ -102,7 +102,7 @@ the backend they are executed on. If neither has one, executing them raises an e
 
 **Returns**
 
-- :class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`, with the mitigated expectation values and
+- :class:`~qilisdk.algorithms.modified_result.ModifiedResult`, with the mitigated expectation values and
   samples. Its original results are the executions of each distinct sampled circuit, and its metadata holds the
   ``standard_errors`` of the expectation values, the ``probability_standard_errors`` of each bitstring (including
   shot noise), the
@@ -142,7 +142,7 @@ the noise model, global or per qubit.
 
 **Returns**
 
-- :class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`, with the corrected probabilities, and the
+- :class:`~qilisdk.algorithms.modified_result.ModifiedResult`, with the corrected probabilities, and the
   corrected samples as those probabilities rounded to the same number of shots. Any other readout is returned
   unchanged. Its original result is the uncorrected execution, and its metadata holds the ``assignment_matrices`` of
   the measured qubits and the ``noise_model`` they were built from.

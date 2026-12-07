@@ -1,4 +1,4 @@
-from qilisdk.algorithms import MitigatedResult
+from qilisdk.algorithms import ModifiedResult
 from qilisdk.functionals import FunctionalResult
 from qilisdk.noise import NoiseModel
 from qilisdk.readout.readout_result import ExpectationReadoutResult, ReadoutCompositeResults, SamplingReadoutResult
@@ -8,10 +8,10 @@ def _expectation_readout(values: list[float]) -> ReadoutCompositeResults:
     return ReadoutCompositeResults(expectation_values=ExpectationReadoutResult.from_expectations(values))
 
 
-def test_mitigated_result_behaves_like_a_functional_result_of_the_mitigated_values():
+def test_modified_result_behaves_like_a_functional_result_of_the_modified_values():
     original = [FunctionalResult(_expectation_readout([0.8, 0.1])), FunctionalResult(_expectation_readout([0.6, 0.05]))]
     noise_model = NoiseModel()
-    result = MitigatedResult(
+    result = ModifiedResult(
         _expectation_readout([1.0, 0.15]),
         original_results=original,
         metadata={"sampling_overhead": 1.25, "noise_model": noise_model},
@@ -29,10 +29,10 @@ def test_mitigated_result_behaves_like_a_functional_result_of_the_mitigated_valu
     assert "noise_model" not in as_str
 
 
-def test_mitigated_result_of_samples_without_metadata():
+def test_modified_result_of_samples_without_metadata():
     samples = SamplingReadoutResult(samples={"00": 70, "11": 30}, probabilities={"00": 0.7, "11": 0.3})
     original = FunctionalResult(ReadoutCompositeResults(sampling=SamplingReadoutResult(samples={"00": 60, "11": 40})))
-    result = MitigatedResult(ReadoutCompositeResults(sampling=samples), original_results=[original])
+    result = ModifiedResult(ReadoutCompositeResults(sampling=samples), original_results=[original])
     assert result.get_samples() == {"00": 70, "11": 30}
     assert result.get_probabilities() == {"00": 0.7, "11": 0.3}
     assert result.get_metadata() == {}

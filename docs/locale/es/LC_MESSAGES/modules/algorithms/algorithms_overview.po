@@ -125,8 +125,8 @@ msgstr ""
 "convergencia."
 
 #: ../../modules/algorithms/algorithms_overview.rst:30
-msgid ":class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`"
-msgstr ":class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`"
+msgid ":class:`~qilisdk.algorithms.modified_result.ModifiedResult`"
+msgstr ":class:`~qilisdk.algorithms.modified_result.ModifiedResult`"
 
 #: ../../modules/algorithms/algorithms_overview.rst:31
 msgid ""

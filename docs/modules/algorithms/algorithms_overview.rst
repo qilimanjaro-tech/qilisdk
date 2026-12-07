@@ -27,7 +27,7 @@ Result Objects
 * :class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`
     bundles the optimizer trajectory (optimal cost, parameters, intermediate steps) together with the functional result
     obtained at convergence.
-* :class:`~qilisdk.algorithms.error_mitigation_result.MitigatedResult`
+* :class:`~qilisdk.algorithms.modified_result.ModifiedResult`
     Returned by every error-mitigation algorithm. It is used like a
     :class:`~qilisdk.functionals.functional_result.FunctionalResult` of the mitigated values, and also gives the
     unmitigated executions they were computed from.

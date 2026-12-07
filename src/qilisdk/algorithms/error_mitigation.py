@@ -22,7 +22,7 @@ import numpy as np
 from loguru import logger
 
 from qilisdk.algorithms.algorithm import Algorithm
-from qilisdk.algorithms.error_mitigation_result import MitigatedResult
+from qilisdk.algorithms.modified_result import ModifiedResult
 from qilisdk.analog import Hamiltonian, PauliI
 from qilisdk.digital import (
     CNOT,
@@ -438,7 +438,7 @@ class ZeroNoiseExtrapolation(Algorithm):
                     folded.add([inverse, gate])
         return folded, (ngates + 2 * total_folds) / ngates
 
-    def _execute(self, backend: Backend, readout: Readout[Any, Any, Any]) -> MitigatedResult:
+    def _execute(self, backend: Backend, readout: Readout[Any, Any, Any]) -> ModifiedResult:
         """Execute the folded circuits on ``backend`` and extrapolate their results to zero noise.
 
         Args:
@@ -446,7 +446,7 @@ class ZeroNoiseExtrapolation(Algorithm):
             readout (Readout): The readout, whose expectation values and sampling are mitigated.
 
         Returns:
-            MitigatedResult: The extrapolated expectation values and samples, with the execution at each scale
+            ModifiedResult: The extrapolated expectation values and samples, with the execution at each scale
                 factor as the original results and the scale factor each realised as ``scale_factors`` in the metadata.
 
         Raises:
@@ -503,7 +503,7 @@ class ZeroNoiseExtrapolation(Algorithm):
                     )
 
         logger.info("[ZeroNoiseExtrapolation] Finished")
-        return MitigatedResult(
+        return ModifiedResult(
             _mitigated_readout(mitigated, bitstrings, mitigable),
             original_results=noisy_results,
             metadata={"scale_factors": realised},
@@ -599,7 +599,7 @@ class ProbabilisticErrorCancellation(Algorithm):
         """Seed used to sample the circuits."""
         return self._seed
 
-    def _execute(self, backend: Backend, readout: Readout[Any, Any, Any]) -> MitigatedResult:
+    def _execute(self, backend: Backend, readout: Readout[Any, Any, Any]) -> ModifiedResult:
         """Sample circuits from the quasi-probability decomposition, execute them and recombine their results.
 
         Args:
@@ -607,7 +607,7 @@ class ProbabilisticErrorCancellation(Algorithm):
             readout (Readout): The readout, whose expectation values and sampling are mitigated.
 
         Returns:
-            MitigatedResult: The mitigated expectation values and samples, with the execution of each distinct
+            ModifiedResult: The mitigated expectation values and samples, with the execution of each distinct
                 sampled circuit as the original results and the ``standard_errors`` of the expectation values and
                 ``probability_standard_errors`` of each bitstring, both including shot noise, the
                 ``sampling_overhead``, ``num_samples`` and ``noise_model`` in the metadata. The shot noise of an
@@ -743,7 +743,7 @@ class ProbabilisticErrorCancellation(Algorithm):
             errors[nexpectations:] = np.sqrt(errors[nexpectations:] ** 2 + shot_variances)
 
         logger.info("[ProbabilisticErrorCancellation] Finished, {} distinct circuits executed", len(distinct_rows))
-        return MitigatedResult(
+        return ModifiedResult(
             _mitigated_readout(means, bitstrings, mitigable),
             original_results=raw_results,
             metadata={
@@ -818,7 +818,7 @@ class ReadoutMitigation(Algorithm):
         """The readout noise to correct, or ``None`` to correct the noise model of the backend."""
         return self._noise_model
 
-    def _execute(self, backend: Backend, readout: Readout[Any, Any, Any]) -> MitigatedResult:
+    def _execute(self, backend: Backend, readout: Readout[Any, Any, Any]) -> ModifiedResult:
         """Execute the functional on ``backend`` and correct its sampled probabilities.
 
         Args:
@@ -826,7 +826,7 @@ class ReadoutMitigation(Algorithm):
             readout (Readout): The readout, whose sampling is corrected.
 
         Returns:
-            MitigatedResult: The corrected samples and probabilities, with any other readout unchanged, the
+            ModifiedResult: The corrected samples and probabilities, with any other readout unchanged, the
                 uncorrected execution as the original result and the ``assignment_matrices`` and ``noise_model`` in
                 the metadata.
 
@@ -899,7 +899,7 @@ class ReadoutMitigation(Algorithm):
             quasi_probabilities["".join(chars)] = float(quasi[state])
 
         logger.info("[ReadoutMitigation] Finished")
-        return MitigatedResult(
+        return ModifiedResult(
             replace(
                 raw_result.readout_results,
                 sampling=_nearest_sampling(quasi_probabilities, sum(samples.values())),

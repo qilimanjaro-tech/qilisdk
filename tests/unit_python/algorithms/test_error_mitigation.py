@@ -7,7 +7,7 @@ import pytest
 from loguru import logger
 
 from qilisdk.algorithms import (
-    MitigatedResult,
+    ModifiedResult,
     ProbabilisticErrorCancellation,
     ReadoutMitigation,
     ZeroNoiseExtrapolation,
@@ -211,7 +211,7 @@ def test_zne_is_exact_for_depolarizing_noise_on_a_single_gate_type():
     noise_model.add(Depolarizing(probability=0.1), gate=X)
     zne = ZeroNoiseExtrapolation(DigitalPropagation(circuit), scale_factors=[1, 3, 5], extrapolation="exponential")
     result = QiliSim(noise_model=noise_model).execute(zne, Readout().with_expectation([PauliZ(0)]))
-    assert isinstance(result, MitigatedResult)
+    assert isinstance(result, ModifiedResult)
     assert np.isclose(result.get_expectation_values()[0], -1)
     assert result.get_metadata() == {"scale_factors": [1, 3, 5]}
     assert len(result.get_original_results()) == 3
@@ -365,7 +365,7 @@ def test_pec_without_noise_runs_the_circuit_once():
     observables = [PauliZ(0) * PauliZ(1), PauliX(2)]
     pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_samples=1)
     result = QiliSim().execute(pec, Readout().with_expectation(observables))
-    assert isinstance(result, MitigatedResult)
+    assert isinstance(result, ModifiedResult)
     assert np.allclose(result.get_expectation_values(), _expectations(circuit, None, observables))
     assert result.get_metadata()["standard_errors"] == [0.0, 0.0]
     assert result.get_metadata()["sampling_overhead"] == 1
@@ -581,7 +581,7 @@ def test_readout_mitigation_corrects_assignment_errors(from_backend, expand_samp
 
     result = QiliSim(noise_model=noise_model).execute(mitigation, readout)
 
-    assert isinstance(result, MitigatedResult)
+    assert isinstance(result, ModifiedResult)
     assert len(result.get_original_results()) == 1
     assert not result.has_expectation_values()
     assert result.get_metadata()["noise_model"] is noise_model

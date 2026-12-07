@@ -23,13 +23,14 @@ from qilisdk.yaml import yaml
 
 
 @yaml.register_class
-class MitigatedResult(FunctionalResult[S, E, T]):
-    """Result of an error-mitigation algorithm, used exactly like the result of executing the functional itself.
+class ModifiedResult(FunctionalResult[S, E, T]):
+    """Result of an algorithm that post-processes the results of the circuits it executes, such as error mitigation.
 
-    Every :class:`~qilisdk.functionals.functional_result.FunctionalResult` accessor, such as ``get_samples()``,
-    ``get_probabilities()`` or ``get_expectation_values()``, returns the mitigated values. The unmitigated executions
+    It is used exactly like the result of executing the functional itself: every
+    :class:`~qilisdk.functionals.functional_result.FunctionalResult` accessor, such as ``get_samples()``,
+    ``get_probabilities()`` or ``get_expectation_values()``, returns the modified values. The unmodified executions
     they were computed from are returned by :meth:`get_original_results`, and the details specific to the algorithm by
-    :meth:`get_metadata`:
+    :meth:`get_metadata`. Error-mitigation algorithms set the following metadata:
 
     - zero-noise extrapolation: ``scale_factors``, the noise scale factor realised by each original result.
     - probabilistic error cancellation: ``standard_errors`` of the mitigated expectation values,
@@ -46,18 +47,18 @@ class MitigatedResult(FunctionalResult[S, E, T]):
     ) -> None:
         """
         Args:
-            readout_results (ReadoutCompositeResults): The mitigated readout results.
-            original_results (list[FunctionalResult]): The unmitigated result of every circuit executed on the
+            readout_results (ReadoutCompositeResults): The modified readout results.
+            original_results (list[FunctionalResult]): The unmodified result of every circuit executed on the
                 backend.
             metadata (dict[str, Any] | None): Details specific to the algorithm. Defaults to an empty dict.
         """
         super().__init__(readout_results)
         self._original_results = original_results
         self._metadata = metadata or {}
-        logger.debug("[MitigatedResult] Created result from {} executed circuits", len(original_results))
+        logger.debug("[ModifiedResult] Created result from {} executed circuits", len(original_results))
 
     def get_original_results(self) -> list[FunctionalResult[Any, Any, Any]]:
-        """Unmitigated result of every circuit executed on the backend.
+        """Unmodified result of every circuit executed on the backend.
 
         Returns:
             list[FunctionalResult]: One result per executed circuit.
