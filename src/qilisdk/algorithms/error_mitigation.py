@@ -463,7 +463,7 @@ class ZeroNoiseExtrapolation(Algorithm):
                 f"Scale factors {self._scale_factors} fold to the non-distinct factors {realised} on a circuit this "
                 "short; choose scale factors further apart."
             )
-        partial = [scale for scale in realised if not (scale.is_integer() and scale % 2 == 1)]
+        partial = [scale for scale in realised if scale % 2 != 1]
         if partial:
             logger.warning(
                 "[ZeroNoiseExtrapolation] Avoid non-odd scale factors {} when gates have very different noise levels.",
@@ -628,16 +628,22 @@ class ProbabilisticErrorCancellation(Algorithm):
         logger.info("[ProbabilisticErrorCancellation] Executing with {} sampled circuits", self._num_circuits)
         mitigable = _mitigable_readout(readout, "ProbabilisticErrorCancellation")
         noise_model = _resolve_noise_model(self._noise_model, backend, "ProbabilisticErrorCancellation")
-        noises: list[object] = [*noise_model.global_noise, *noise_model.non_markovian_noise]
-        for noise_lists in (
-            noise_model.per_qubit_noise,
-            noise_model.per_gate_noise,
-            noise_model.per_gate_per_qubit_noise,
-            noise_model.global_perturbations,
-            noise_model.per_gate_perturbations,
-        ):
-            for noise_list in noise_lists.values():
-                noises.extend(noise_list)
+        noises: list[object] = [
+            *noise_model.global_noise,
+            *noise_model.non_markovian_noise,
+            *(
+                noise
+                for noise_lists in (
+                    noise_model.per_qubit_noise,
+                    noise_model.per_gate_noise,
+                    noise_model.per_gate_per_qubit_noise,
+                    noise_model.global_perturbations,
+                    noise_model.per_gate_perturbations,
+                )
+                for noise_list in noise_lists.values()
+                for noise in noise_list
+            ),
+        ]
         unsupported = sorted(
             {type(noise).__name__ for noise in noises if not isinstance(noise, (PauliChannel, ReadoutAssignment))}
         )
@@ -651,29 +657,27 @@ class ProbabilisticErrorCancellation(Algorithm):
         # One location per noisy (gate, qubit) pair, with the quasi-probabilities of its I, X, Y, Z corrections
         locations: list[tuple[int, int]] = []
         quasi_probabilities: list[np.ndarray] = []
-        for index, gate in enumerate(circuit.gates):
-            if isinstance(gate, M):
+        unitary_gates = ((index, gate) for index, gate in enumerate(circuit.gates) if not isinstance(gate, M))
+        for index, gate, qubit in ((index, gate, qubit) for index, gate in unitary_gates for qubit in gate.qubits):
+            gate_fidelities = _pauli_fidelities(noise_model, (_gate_key(gate.name)[0], len(gate.control_qubits)), qubit)
+            if np.allclose(gate_fidelities, 1):
                 continue
-            gate_key = (_gate_key(gate.name)[0], len(gate.control_qubits))
-            for qubit in gate.qubits:
-                gate_fidelities = _pauli_fidelities(noise_model, gate_key, qubit)
-                if np.allclose(gate_fidelities, 1):
-                    continue
-                if np.any(np.isclose(gate_fidelities, 0)):
-                    raise ValueError(
-                        f"The noise after {gate.name} on qubit {qubit} erases a Pauli component, so it cannot be inverted."
-                    )
-                # Column P holds the transfer eigenvalues of correction P followed by its own noise
-                correction_channels = np.column_stack(
-                    [
-                        _PAULI_SIGNS[p] * _pauli_fidelities(noise_model, (_PAULI_GATES[p].__name__, 0), qubit)
-                        if p
-                        else np.ones(4)
-                        for p in range(4)
-                    ]
+            if np.any(np.isclose(gate_fidelities, 0)):
+                raise ValueError(
+                    f"The noise after {gate.name} on qubit {qubit} erases a Pauli component, so it cannot be inverted."
                 )
-                locations.append((index, qubit))
-                quasi_probabilities.append(np.linalg.solve(correction_channels, 1 / gate_fidelities))
+            # Column P holds the transfer eigenvalues of correction P followed by its own noise (none for I)
+            correction_channels = np.column_stack(
+                [
+                    np.ones(4),
+                    *(
+                        _PAULI_SIGNS[p] * _pauli_fidelities(noise_model, (_PAULI_GATES[p].__name__, 0), qubit)
+                        for p in range(1, 4)
+                    ),
+                ]
+            )
+            locations.append((index, qubit))
+            quasi_probabilities.append(np.linalg.solve(correction_channels, 1 / gate_fidelities))
 
         rng = np.random.default_rng(self._seed)
         norms = np.array([np.abs(q).sum() for q in quasi_probabilities])
@@ -693,19 +697,13 @@ class ProbabilisticErrorCancellation(Algorithm):
         corrections_after: dict[int, list[tuple[int, int]]] = {}
         for k, (index, qubit) in enumerate(locations):
             corrections_after.setdefault(index, []).append((k, qubit))
-        distinct_rows: dict[tuple[int, ...], int] = {}
+        distinct_rows = {key: row for row, key in enumerate(dict.fromkeys(map(tuple, choices.tolist())))}
         raw_results: list[FunctionalResult[Any, Any, Any]] = []
-        for row in choices.tolist():
-            key = tuple(row)
-            if key in distinct_rows:
-                continue
+        for key in distinct_rows:
             sampled = Circuit(circuit.nqubits)
             for index, gate in enumerate(circuit.gates):
                 sampled.add(gate)
-                for k, qubit in corrections_after.get(index, []):
-                    if key[k]:
-                        sampled.add(_PAULI_GATES[key[k]](qubit))
-            distinct_rows[key] = len(raw_results)
+                sampled.add([_PAULI_GATES[key[k]](qubit) for k, qubit in corrections_after.get(index, []) if key[k]])
             raw_results.append(backend.execute(DigitalPropagation(sampled, self._functional.initial_state), mitigable))
 
         values, bitstrings = _readout_values(raw_results, mitigable)
