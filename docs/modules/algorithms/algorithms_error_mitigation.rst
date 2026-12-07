@@ -7,8 +7,8 @@ mitigation algorithms, each wrapping a primitive functional. As with any algorit
 that functional, and they are executed with :meth:`~qilisdk.backends.backend.Backend.execute`.
 
 All three return a :class:`~qilisdk.algorithms.modified_result.ModifiedResult`, which is used exactly like the
-:class:`~qilisdk.functionals.functional_result.FunctionalResult` of executing the wrapped functional, but holds the
-mitigated values: ``get_expectation_values()``, ``get_samples()`` and ``get_probabilities()`` return them. It has two
+:class:`~qilisdk.functionals.functional_result.FunctionalResult` of the wrapped functional, but holds the
+mitigated values. It has two
 extra getters: :meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_original_results` returns the unmitigated result of every circuit executed on the backend,
 and :meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_metadata` the details specific to each algorithm.
 
@@ -58,20 +58,19 @@ mitigating samples needs more shots than the unmitigated circuit would.
     from qilisdk.noise import Depolarizing, NoiseModel
     from qilisdk.readout import Readout
 
-    # A Bell state, whose ideal <Z0 Z1> is 1, on a backend with noisy CNOTs
+    # A Bell state, whose ideal <Z0 Z1> is 1, on a backend with noise
     circuit = Circuit(2)
     circuit.add([H(0), CNOT(0, 1)])
     noise_model = NoiseModel()
-    noise_model.add(Depolarizing(probability=0.02), gate=CNOT)
+    noise_model.add(Depolarizing(probability=0.02))
     backend = QiliSim(noise_model=noise_model)
     functional = DigitalPropagation(circuit)
     readout = Readout().with_expectation([Z(0) * Z(1)])
 
-    unmitigated = backend.execute(functional, readout)
     mitigated = backend.execute(ZeroNoiseExtrapolation(functional, scale_factors=[1, 3, 5]), readout)
 
-    print(unmitigated.get_expectation_values())  # about [0.947]
-    print(mitigated.get_expectation_values())  # about [0.986]
+    print(mitigated.get_original_results()[0].get_expectation_values())  # about [0.95]
+    print(mitigated.get_expectation_values())                            # about [0.98]
 
 Probabilistic Error Cancellation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -97,7 +96,7 @@ the backend they are executed on. If neither has one, executing them raises an e
 - **functional** (:class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`): The circuit to mitigate.
 - **noise_model** (:class:`~qilisdk.noise.noise_model.NoiseModel`, optional): The noise to cancel. Defaults to the
   noise model of the backend.
-- **num_samples** (int, optional): Number of circuits sampled. Defaults to 1000.
+- **num_circuits** (int, optional): Number of circuits sampled. Defaults to 1000.
 - **seed** (int, optional): Seed for sampling the circuits.
 
 **Returns**
@@ -106,24 +105,33 @@ the backend they are executed on. If neither has one, executing them raises an e
   samples. Its original results are the executions of each distinct sampled circuit, and its metadata holds the
   ``standard_errors`` of the expectation values, the ``probability_standard_errors`` of each bitstring (including
   shot noise), the
-  ``sampling_overhead``, the ``num_samples`` and the ``noise_model`` that was cancelled.
+  ``sampling_overhead``, the ``num_circuits`` and the ``noise_model`` that was cancelled.
 
 .. code-block:: python
 
     from qilisdk.algorithms import ProbabilisticErrorCancellation
+    from qilisdk.analog import Z
+    from qilisdk.backends import QiliSim
+    from qilisdk.digital import CNOT, Circuit, H
+    from qilisdk.functionals import DigitalPropagation
+    from qilisdk.noise import Depolarizing, NoiseModel
+    from qilisdk.readout import Readout
 
-    # The same noisy Bell state, ideally <Z0 Z1> = 1 with "00" and "11" each at probability 0.5
-    readout = Readout().with_expectation([Z(0) * Z(1)]).with_sampling(nshots=10_000)
+    # A Bell state, whose ideal <Z0 Z1> is 1, on a backend with noise
+    circuit = Circuit(2)
+    circuit.add([H(0), CNOT(0, 1)])
+    noise_model = NoiseModel()
+    noise_model.add(Depolarizing(probability=0.02))
+    backend = QiliSim(noise_model=noise_model)
+    functional = DigitalPropagation(circuit)
+    readout = Readout().with_expectation([Z(0) * Z(1)])
 
-    unmitigated = backend.execute(functional, readout)
     # Cancel the noise model of the backend, or pass one as the second argument
-    pec = ProbabilisticErrorCancellation(functional, num_samples=1000, seed=7)
-    mitigated = backend.execute(pec, readout)
+    mitigated = backend.execute(ProbabilisticErrorCancellation(functional, num_circuits=1000, seed=7), readout)
 
-    print(unmitigated.get_expectation_values())  # about [0.947]
-    print(mitigated.get_expectation_values(), mitigated.get_metadata()["standard_errors"])  # about [1.0] ± 0.006
-    print(unmitigated.get_probabilities())  # "01" and "10" each about 0.013
-    print(mitigated.get_probabilities())  # "01" and "10" about 0, within the probability standard errors
+    print(mitigated.get_original_results()[0].get_expectation_values())  # about [0.95]
+    print(mitigated.get_expectation_values())                            # about [1.0]
+    print(mitigated.get_metadata()["standard_errors"])                   # about [0.01]
 
 Readout Mitigation
 ^^^^^^^^^^^^^^^^^^
@@ -150,16 +158,22 @@ the noise model, global or per qubit.
 .. code-block:: python
 
     from qilisdk.algorithms import ReadoutMitigation
-    from qilisdk.noise import ReadoutAssignment
+    from qilisdk.backends import QiliSim
+    from qilisdk.digital import CNOT, Circuit, H
+    from qilisdk.functionals import DigitalPropagation
+    from qilisdk.noise import NoiseModel, ReadoutAssignment
+    from qilisdk.readout import Readout
 
-    # The noiseless Bell state, read out with assignment errors
-    readout_noise = NoiseModel()
-    readout_noise.add(ReadoutAssignment(p01=0.05, p10=0.1))
-    backend = QiliSim(noise_model=readout_noise)
+    # A Bell state, whose ideal samples are half "00" and half "11", read out with assignment errors
+    circuit = Circuit(2)
+    circuit.add([H(0), CNOT(0, 1)])
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=0.05, p10=0.1))
+    backend = QiliSim(noise_model=noise_model)
+    functional = DigitalPropagation(circuit)
     readout = Readout().with_sampling(nshots=10_000)
 
-    unmitigated = backend.execute(functional, readout)
     mitigated = backend.execute(ReadoutMitigation(functional), readout)
 
-    print(unmitigated.get_samples())  # about {"00": 4560, "01": 690, "10": 690, "11": 4060}
-    print(mitigated.get_samples())  # about {"00": 5000, "11": 5000}
+    print(mitigated.get_original_results()[0].get_samples())  # about {"00": 4500, "01": 680, "10": 680, "11": 4140}
+    print(mitigated.get_samples())                            # about {"00": 5000, "11": 5000}

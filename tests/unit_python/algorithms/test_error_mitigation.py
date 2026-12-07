@@ -245,6 +245,18 @@ def test_zne_exponential_falls_back_to_linear_for_vanishing_values(warnings_logg
     assert any("cannot be fitted by an exponential" in message for message in warnings_logged)
 
 
+def test_zne_warns_about_scale_factors_folding_only_some_gates(warnings_logged):
+    circuit = Circuit(2)
+    circuit.add([H(0), CNOT(0, 1)])
+    readout = Readout().with_expectation([PauliZ(0) * PauliZ(1)])
+    QiliSim().execute(ZeroNoiseExtrapolation(DigitalPropagation(circuit), scale_factors=[1, 3, 5]), readout)
+    assert not any("Avoid non-odd scale factors" in message for message in warnings_logged)
+    QiliSim().execute(ZeroNoiseExtrapolation(DigitalPropagation(circuit), scale_factors=[1, 2, 3, 4]), readout)
+    warnings = [message for message in warnings_logged if "Avoid non-odd scale factors" in message]
+    assert len(warnings) == 1
+    assert "[2.0, 4.0]" in warnings[0]
+
+
 def test_zne_rejects_scale_factors_folding_to_the_same_circuit():
     circuit = Circuit(1)
     circuit.add(X(0))
@@ -313,17 +325,17 @@ def test_zne_mitigates_expectation_values_and_samples_together():
 
 def test_pec_validates_arguments():
     functional = DigitalPropagation(_bell_like_circuit())
-    with pytest.raises(ValueError, match="num_samples"):
-        ProbabilisticErrorCancellation(functional, num_samples=0)
+    with pytest.raises(ValueError, match="num_circuits"):
+        ProbabilisticErrorCancellation(functional, num_circuits=0)
 
 
 def test_pec_properties():
     functional = DigitalPropagation(_bell_like_circuit())
     noise_model = NoiseModel()
-    pec = ProbabilisticErrorCancellation(functional, noise_model, num_samples=10, seed=4)
+    pec = ProbabilisticErrorCancellation(functional, noise_model, num_circuits=10, seed=4)
     assert pec.functional is functional
     assert pec.noise_model is noise_model
-    assert pec.num_samples == 10
+    assert pec.num_circuits == 10
     assert pec.seed == 4
     assert ProbabilisticErrorCancellation(functional).noise_model is None
 
@@ -340,7 +352,7 @@ def test_pec_warns_about_noise_it_cannot_cancel(warnings_logged):
     noise_model = NoiseModel()
     noise_model.add(AmplitudeDamping(t1=10.0), qubits=[0])
     noise_model.add(ReadoutAssignment(p01=0.1, p10=0.1))
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), noise_model, num_samples=3)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), noise_model, num_circuits=3)
     result = QiliSim().execute(pec, Readout().with_expectation([PauliZ(0)]))
     warnings = [message for message in warnings_logged if "Only Pauli-channel noise" in message]
     assert len(warnings) == 1
@@ -353,7 +365,7 @@ def test_pec_warns_about_noise_it_cannot_cancel(warnings_logged):
 def test_pec_does_not_modify_the_noise_model():
     noise_model = NoiseModel()
     noise_model.add(Depolarizing(probability=0.05), gate=CNOT)
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), noise_model, num_samples=5, seed=0)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), noise_model, num_circuits=5, seed=0)
     QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation([PauliZ(0)]))
     assert set(noise_model.per_gate_noise) == {CNOT}
     assert not noise_model.per_qubit_noise
@@ -363,13 +375,13 @@ def test_pec_does_not_modify_the_noise_model():
 def test_pec_without_noise_runs_the_circuit_once():
     circuit = _bell_like_circuit()
     observables = [PauliZ(0) * PauliZ(1), PauliX(2)]
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_samples=1)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_circuits=1)
     result = QiliSim().execute(pec, Readout().with_expectation(observables))
     assert isinstance(result, ModifiedResult)
     assert np.allclose(result.get_expectation_values(), _expectations(circuit, None, observables))
     assert result.get_metadata()["standard_errors"] == [0.0, 0.0]
     assert result.get_metadata()["sampling_overhead"] == 1
-    assert result.get_metadata()["num_samples"] == 1
+    assert result.get_metadata()["num_circuits"] == 1
     assert len(result.get_original_results()) == 1
     assert not result.has_samples()
 
@@ -393,14 +405,14 @@ def test_pec_cancels_pauli_noise(from_backend):
     noisy = _expectations(circuit, noise_model, observables)
 
     given = None if from_backend else noise_model
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), given, num_samples=4000, seed=11)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), given, num_circuits=4000, seed=11)
     result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation(observables))
 
     errors = np.array(result.get_metadata()["standard_errors"])
     assert np.all(np.abs(np.array(result.get_expectation_values()) - ideal) < 4 * errors)
     assert np.all(4 * errors < np.abs(noisy - ideal))
     assert result.get_metadata()["sampling_overhead"] > 1
-    assert 1 < len(result.get_original_results()) < result.get_metadata()["num_samples"]
+    assert 1 < len(result.get_original_results()) < result.get_metadata()["num_circuits"]
     assert result.get_metadata()["noise_model"] is noise_model
 
 
@@ -415,7 +427,7 @@ def test_pec_cancels_pauli_noise_in_probabilities():
         .get_probabilities()
     )
 
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_samples=2000, seed=3)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_circuits=2000, seed=3)
     result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_sampling(nshots=20_000))
 
     errors = result.get_metadata()["probability_standard_errors"]
@@ -433,7 +445,7 @@ def test_pec_cancels_pauli_noise_in_probabilities():
 def test_pec_prefers_the_given_noise_model_to_the_backend_one():
     backend_noise = NoiseModel()
     backend_noise.add(Depolarizing(probability=0.05), gate=CNOT)
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), NoiseModel(), num_samples=5)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), NoiseModel(), num_circuits=5)
     result = QiliSim(noise_model=backend_noise).execute(pec, Readout().with_expectation([PauliZ(0)]))
     assert result.get_metadata()["sampling_overhead"] == 1
     assert result.get_metadata()["noise_model"] is not backend_noise
@@ -442,7 +454,7 @@ def test_pec_prefers_the_given_noise_model_to_the_backend_one():
 def test_pec_is_reproducible_with_a_seed():
     noise_model = NoiseModel()
     noise_model.add(Depolarizing(probability=0.05), gate=CNOT)
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), num_samples=50, seed=2)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(_bell_like_circuit()), num_circuits=50, seed=2)
     readout = Readout().with_expectation([PauliZ(0) * PauliZ(1)])
     first = QiliSim(noise_model=noise_model).execute(pec, readout)
     second = QiliSim(noise_model=noise_model).execute(pec, readout)
@@ -459,7 +471,7 @@ def test_pec_cancels_noise_with_negative_pauli_fidelities():
     ideal = _expectations(circuit, None, observables)
     noisy = _expectations(circuit, noise_model, observables)
 
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_samples=4000, seed=5)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_circuits=4000, seed=5)
     result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation(observables))
 
     errors = np.array(result.get_metadata()["standard_errors"])
@@ -478,7 +490,7 @@ def test_pec_matches_noise_to_gates_like_qilisim(entangler):
     observables = [PauliZ(0) * PauliZ(1)]
     noisy = _expectations(circuit, noise_model, observables)
 
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_samples=4000, seed=9)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_circuits=4000, seed=9)
     result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation(observables))
 
     error = result.get_metadata()["standard_errors"][0]
@@ -491,7 +503,7 @@ def test_pec_uses_sample_frequencies_rather_than_exact_probabilities():
     circuit = Circuit(1)
     circuit.add(H(0))
     backend = _StubSamplesBackend(lambda _: {"0": 3, "1": 1}, probabilities={"0": 0.5, "1": 0.5})
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_samples=1)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_circuits=1)
     result = backend.execute(pec, Readout().with_sampling(nshots=4))
     assert result.get_probabilities() == pytest.approx({"0": 0.75, "1": 0.25})
     # The shot noise of the frequencies, sqrt(p (1 - p) / nshots)
@@ -510,7 +522,7 @@ def test_pec_includes_the_shot_noise_of_expectation_values():
         (PauliZ(0) * PauliZ(1)).to_qtensor(),
         3 * PauliI(0),
     ]
-    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_samples=1)
+    pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), NoiseModel(), num_circuits=1)
     result = QiliSim().execute(pec, Readout().with_expectation(observables, nshots=nshots))
     values = result.get_original_results()[0].get_expectation_values()
     # Exact for a single Pauli string, the Cauchy-Schwarz bound for several terms, and zero for a constant

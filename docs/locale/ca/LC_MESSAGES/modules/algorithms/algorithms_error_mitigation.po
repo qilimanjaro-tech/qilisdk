@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:18+0100\n"
+"POT-Creation-Date: 2026-12-07 15:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -44,30 +44,27 @@ msgstr ""
 #: ../../modules/algorithms/algorithms_error_mitigation.rst:9
 msgid ""
 "All three return a "
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, "
-"which is used exactly like the "
-":class:`~qilisdk.functionals.functional_result.FunctionalResult` of "
-"executing the wrapped functional, but holds the mitigated values: "
-"``get_expectation_values()``, ``get_samples()`` and "
-"``get_probabilities()`` return them. It has two extra getters: "
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, which is "
+"used exactly like the "
+":class:`~qilisdk.functionals.functional_result.FunctionalResult` of the "
+"wrapped functional, but holds the mitigated values. It has two extra "
+"getters: "
 ":meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_original_results`"
 " returns the unmitigated result of every circuit executed on the backend,"
 " and "
-":meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_metadata`"
-" the details specific to each algorithm."
+":meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_metadata` "
+"the details specific to each algorithm."
 msgstr ""
 "Tots tres retornen un "
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, que"
-" s'utilitza exactament igual que el "
-":class:`~qilisdk.functionals.functional_result.FunctionalResult` "
-"d'executar el funcional embolcallat, però conté els valors mitigats: "
-"``get_expectation_values()``, ``get_samples()`` i ``get_probabilities()``"
-" els retornen. Té dos getters addicionals: "
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, que "
+"s'utilitza exactament igual que el "
+":class:`~qilisdk.functionals.functional_result.FunctionalResult` del "
+"funcional embolcallat, però conté els valors mitigats. Té dos getters "
+"addicionals: "
 ":meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_original_results`"
 " retorna el resultat sense mitigar de cada circuit executat al backend, i"
-" "
-":meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_metadata`"
-" els detalls específics de cada algorisme."
+" :meth:`~qilisdk.algorithms.modified_result.ModifiedResult.get_metadata` "
+"els detalls específics de cada algorisme."
 
 #: ../../modules/algorithms/algorithms_error_mitigation.rst:15
 msgid ""
@@ -141,13 +138,13 @@ msgstr ""
 "circuit sense mitigar."
 
 #: ../../modules/algorithms/algorithms_error_mitigation.rst:35
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:89
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:130
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:94
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:144
 msgid "**Parameters**"
 msgstr "**Paràmetres**"
 
 #: ../../modules/algorithms/algorithms_error_mitigation.rst:37
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:91
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:96
 msgid ""
 "**functional** "
 "(:class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`): "
@@ -181,28 +178,28 @@ msgstr ""
 "``\"exponential\"`` les extrapola linealment."
 
 #: ../../modules/algorithms/algorithms_error_mitigation.rst:44
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:97
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:137
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:102
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:151
 msgid "**Returns**"
 msgstr "**Retorna**"
 
 #: ../../modules/algorithms/algorithms_error_mitigation.rst:46
 msgid ""
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, "
-"with the extrapolated expectation values and samples. Its original "
-"results are the executions at each scale factor, and its metadata holds "
-"the ``scale_factors`` they realised."
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, with the "
+"extrapolated expectation values and samples. Its original results are the"
+" executions at each scale factor, and its metadata holds the "
+"``scale_factors`` they realised."
 msgstr ""
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, amb"
-" els valors esperats i les mostres extrapolats. Els seus resultats "
-"originals són les execucions a cada factor d'escala, i les seves "
-"metadades contenen els ``scale_factors`` que van realitzar."
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, amb els "
+"valors esperats i les mostres extrapolats. Els seus resultats originals "
+"són les execucions a cada factor d'escala, i les seves metadades contenen"
+" els ``scale_factors`` que van realitzar."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:71
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:76
 msgid "Probabilistic Error Cancellation"
 msgstr "Cancel·lació probabilística d'errors"
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:73
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:78
 msgid ""
 ":class:`~qilisdk.algorithms.error_mitigation.ProbabilisticErrorCancellation`"
 " inverts the noise of a :class:`~qilisdk.noise.noise_model.NoiseModel`. "
@@ -232,7 +229,7 @@ msgstr ""
 "distribució de probabilitat més propera. Cada circuit mostrejat diferent "
 "s'executa amb el nombre complet de shots del readout."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:82
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:87
 msgid ""
 "Only :class:`~qilisdk.noise.pauli_channel.PauliChannel` noise (including "
 "depolarizing, bit-flip and phase-flip noise) can be cancelled; other "
@@ -245,7 +242,7 @@ msgstr ""
 " de soroll s'ignoren amb un avís. L'estimació només és no esbiaixada si "
 "el model de soroll coincideix amb el soroll del backend."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:86
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:91
 msgid ""
 "Both this algorithm and readout mitigation use the noise model they are "
 "given or, if none is given, the noise model of the backend they are "
@@ -256,7 +253,7 @@ msgstr ""
 "soroll del backend en què s'executen. Si cap dels dos en té, executar-los"
 " llança un error."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:92
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:97
 msgid ""
 "**noise_model** (:class:`~qilisdk.noise.noise_model.NoiseModel`, "
 "optional): The noise to cancel. Defaults to the noise model of the "
@@ -266,41 +263,41 @@ msgstr ""
 "opcional): El soroll a cancel·lar. Per defecte, el model de soroll del "
 "backend."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:94
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:99
 msgid ""
-"**num_samples** (int, optional): Number of circuits sampled. Defaults to "
-"1000."
+"**num_circuits** (int, optional): Number of circuits sampled. Defaults to"
+" 1000."
 msgstr ""
-"**num_samples** (int, opcional): Nombre de circuits mostrejats. Per "
+"**num_circuits** (int, opcional): Nombre de circuits mostrejats. Per "
 "defecte 1000."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:95
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:100
 msgid "**seed** (int, optional): Seed for sampling the circuits."
 msgstr "**seed** (int, opcional): Llavor per mostrejar els circuits."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:99
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:104
 msgid ""
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, "
-"with the mitigated expectation values and samples. Its original results "
-"are the executions of each distinct sampled circuit, and its metadata "
-"holds the ``standard_errors`` of the expectation values, the "
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, with the "
+"mitigated expectation values and samples. Its original results are the "
+"executions of each distinct sampled circuit, and its metadata holds the "
+"``standard_errors`` of the expectation values, the "
 "``probability_standard_errors`` of each bitstring (including shot noise),"
-" the ``sampling_overhead``, the ``num_samples`` and the ``noise_model`` "
+" the ``sampling_overhead``, the ``num_circuits`` and the ``noise_model`` "
 "that was cancelled."
 msgstr ""
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, amb"
-" els valors esperats i les mostres mitigats. Els seus resultats originals"
-" són les execucions de cada circuit mostrejat diferent, i les seves "
-"metadades contenen els ``standard_errors`` dels valors esperats, els "
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, amb els "
+"valors esperats i les mostres mitigats. Els seus resultats originals són "
+"les execucions de cada circuit mostrejat diferent, i les seves metadades "
+"contenen els ``standard_errors`` dels valors esperats, els "
 "``probability_standard_errors`` de cada bitstring (inclòs el soroll de "
-"shots), el ``sampling_overhead``, el ``num_samples`` i el ``noise_model``"
-" que es va cancel·lar."
+"shots), el ``sampling_overhead``, el ``num_circuits`` i el "
+"``noise_model`` que es va cancel·lar."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:123
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:137
 msgid "Readout Mitigation"
 msgstr "Mitigació del readout"
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:125
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:139
 msgid ""
 ":class:`~qilisdk.algorithms.error_mitigation.ReadoutMitigation` inverts "
 "the readout assignment errors in the sampled probabilities of the wrapped"
@@ -316,7 +313,7 @@ msgstr ""
 "soroll :class:`~qilisdk.noise.readout_assignment.ReadoutAssignment` del "
 "model de soroll, global o per qubit."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:132
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:146
 msgid ""
 "**functional** "
 "(:class:`~qilisdk.functionals.digital_propagation.DigitalPropagation` or "
@@ -328,7 +325,7 @@ msgstr ""
 ":class:`~qilisdk.functionals.analog_evolution.AnalogEvolution`): El "
 "funcional a mitigar."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:134
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:148
 msgid ""
 "**noise_model** (:class:`~qilisdk.noise.noise_model.NoiseModel`, "
 "optional): The readout noise to correct. Defaults to the noise model of "
@@ -338,17 +335,17 @@ msgstr ""
 "opcional): El soroll de readout a corregir. Per defecte, el model de "
 "soroll del backend."
 
-#: ../../modules/algorithms/algorithms_error_mitigation.rst:139
+#: ../../modules/algorithms/algorithms_error_mitigation.rst:153
 msgid ""
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, "
-"with the corrected probabilities, and the corrected samples as those "
-"probabilities rounded to the same number of shots. Any other readout is "
-"returned unchanged. Its original result is the uncorrected execution, and"
-" its metadata holds the ``assignment_matrices`` of the measured qubits "
-"and the ``noise_model`` they were built from."
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, with the "
+"corrected probabilities, and the corrected samples as those probabilities"
+" rounded to the same number of shots. Any other readout is returned "
+"unchanged. Its original result is the uncorrected execution, and its "
+"metadata holds the ``assignment_matrices`` of the measured qubits and the"
+" ``noise_model`` they were built from."
 msgstr ""
-":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, amb"
-" les probabilitats corregides, i les mostres corregides com aquestes "
+":class:`~qilisdk.algorithms.modified_result.ModifiedResult`, amb les "
+"probabilitats corregides, i les mostres corregides com aquestes "
 "probabilitats arrodonides al mateix nombre de shots. Qualsevol altre "
 "readout es retorna sense canvis. El seu resultat original és l'execució "
 "sense corregir, i les seves metadades contenen les "

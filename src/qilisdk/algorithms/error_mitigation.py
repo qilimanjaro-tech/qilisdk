@@ -463,6 +463,12 @@ class ZeroNoiseExtrapolation(Algorithm):
                 f"Scale factors {self._scale_factors} fold to the non-distinct factors {realised} on a circuit this "
                 "short; choose scale factors further apart."
             )
+        partial = [scale for scale in realised if not (scale.is_integer() and scale % 2 == 1)]
+        if partial:
+            logger.warning(
+                "[ZeroNoiseExtrapolation] Avoid non-odd scale factors {} when gates have very different noise levels.",
+                partial,
+            )
 
         noisy_results: list[FunctionalResult[Any, Any, Any]] = []
         for scale_factor, (folded, realised_scale) in zip(self._scale_factors, folds, strict=True):
@@ -547,7 +553,7 @@ class ProbabilisticErrorCancellation(Algorithm):
             noise_model.add(Depolarizing(probability=0.02), gate=CNOT)
 
             # Cancel the noise model of the backend, or pass one as the second argument
-            pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_samples=1000, seed=7)
+            pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_circuits=1000, seed=7)
             result = QiliSim(noise_model=noise_model).execute(pec, Readout().with_expectation([Z(0) * Z(1)]))
             result.get_expectation_values(), result.get_metadata()["standard_errors"]
     """
@@ -556,7 +562,7 @@ class ProbabilisticErrorCancellation(Algorithm):
         self,
         functional: DigitalPropagation,
         noise_model: NoiseModel | None = None,
-        num_samples: int = 1000,
+        num_circuits: int = 1000,
         seed: int | None = None,
     ) -> None:
         """
@@ -564,20 +570,20 @@ class ProbabilisticErrorCancellation(Algorithm):
             functional (DigitalPropagation): The circuit whose expectation values and probabilities are mitigated.
             noise_model (NoiseModel | None): The noise to cancel, assumed to be the noise of the backend. If ``None``,
                 the noise model of the backend is used. Defaults to ``None``.
-            num_samples (int): Number of circuits sampled from the quasi-probability distribution. Defaults to 1000.
+            num_circuits (int): Number of circuits sampled from the quasi-probability distribution. Defaults to 1000.
             seed (int | None): Seed for sampling the circuits, so that each execution samples the same ones. If
                 ``None``, the circuits differ between executions. Defaults to ``None``.
 
         Raises:
-            ValueError: If ``num_samples`` is not positive.
+            ValueError: If ``num_circuits`` is not positive.
         """
-        if num_samples < 1:
-            raise ValueError("num_samples must be at least 1.")
+        if num_circuits < 1:
+            raise ValueError("num_circuits must be at least 1.")
         self._functional = functional
         self._noise_model = noise_model
-        self._num_samples = num_samples
+        self._num_circuits = num_circuits
         self._seed = seed
-        logger.debug("[ProbabilisticErrorCancellation] Created with {} samples", num_samples)
+        logger.debug("[ProbabilisticErrorCancellation] Created with {} circuits", num_circuits)
 
     @property
     def functional(self) -> DigitalPropagation:
@@ -590,9 +596,9 @@ class ProbabilisticErrorCancellation(Algorithm):
         return self._noise_model
 
     @property
-    def num_samples(self) -> int:
+    def num_circuits(self) -> int:
         """Number of circuits sampled from the quasi-probability distribution."""
-        return self._num_samples
+        return self._num_circuits
 
     @property
     def seed(self) -> int | None:
@@ -610,7 +616,7 @@ class ProbabilisticErrorCancellation(Algorithm):
             ModifiedResult: The mitigated expectation values and samples, with the execution of each distinct
                 sampled circuit as the original results and the ``standard_errors`` of the expectation values and
                 ``probability_standard_errors`` of each bitstring, both including shot noise, the
-                ``sampling_overhead``, ``num_samples`` and ``noise_model`` in the metadata. The shot noise of an
+                ``sampling_overhead``, ``num_circuits`` and ``noise_model`` in the metadata. The shot noise of an
                 observable ``c_I + sum_k c_k P_k`` assumes each Pauli term is measured ``nshots`` times, giving the
                 variance ``sum_k c_k^2 (1 - <P_k>^2) / nshots``; as only the observable's value is known, this is
                 bounded by Cauchy-Schwarz, which is exact for a single Pauli string and conservative otherwise.
@@ -619,7 +625,7 @@ class ProbabilisticErrorCancellation(Algorithm):
             ValueError: If the readout has neither expectation values nor sampling, there is no noise model, or the
                 noise after a gate is not invertible.
         """
-        logger.info("[ProbabilisticErrorCancellation] Executing with {} samples", self._num_samples)
+        logger.info("[ProbabilisticErrorCancellation] Executing with {} sampled circuits", self._num_circuits)
         mitigable = _mitigable_readout(readout, "ProbabilisticErrorCancellation")
         noise_model = _resolve_noise_model(self._noise_model, backend, "ProbabilisticErrorCancellation")
         noises: list[object] = [*noise_model.global_noise, *noise_model.non_markovian_noise]
@@ -672,10 +678,10 @@ class ProbabilisticErrorCancellation(Algorithm):
         rng = np.random.default_rng(self._seed)
         norms = np.array([np.abs(q).sum() for q in quasi_probabilities])
         sampling_overhead = float(np.prod(norms))
-        choices = np.zeros((self._num_samples, len(locations)), dtype=int)
-        signs = np.ones(self._num_samples)
+        choices = np.zeros((self._num_circuits, len(locations)), dtype=int)
+        signs = np.ones(self._num_circuits)
         for k, (q, norm) in enumerate(zip(quasi_probabilities, norms, strict=True)):
-            choices[:, k] = rng.choice(4, size=self._num_samples, p=np.abs(q) / norm)
+            choices[:, k] = rng.choice(4, size=self._num_circuits, p=np.abs(q) / norm)
             signs *= np.sign(q[choices[:, k]])
         logger.debug(
             "[ProbabilisticErrorCancellation] {} noisy locations, sampling overhead {:.6g}",
@@ -707,13 +713,13 @@ class ProbabilisticErrorCancellation(Algorithm):
         estimates = sampling_overhead * signs[:, None] * values[sample_rows]
         means = estimates.mean(axis=0)
         errors = (
-            estimates.std(axis=0, ddof=1) / np.sqrt(self._num_samples)
-            if self._num_samples > 1
+            estimates.std(axis=0, ddof=1) / np.sqrt(self._num_circuits)
+            if self._num_circuits > 1
             else np.zeros_like(means)
         )
         nexpectations = values.shape[1] - len(bitstrings)
         # Samples drawing the same circuit share its shots, so their shot noise does not average out
-        weights = np.bincount(sample_rows, weights=signs) * sampling_overhead / self._num_samples
+        weights = np.bincount(sample_rows, weights=signs) * sampling_overhead / self._num_circuits
         if mitigable.expectation is not None and mitigable.expectation.nshots > 0:
             # Shot variance sum_k c_k^2 (1 - <P_k>^2) / nshots of each observable, bounded via Cauchy-Schwarz
             shot_variances = np.zeros(nexpectations)
@@ -752,7 +758,7 @@ class ProbabilisticErrorCancellation(Algorithm):
                     zip(bitstrings, (float(value) for value in errors[nexpectations:]), strict=True)
                 ),
                 "sampling_overhead": sampling_overhead,
-                "num_samples": self._num_samples,
+                "num_circuits": self._num_circuits,
                 "noise_model": noise_model,
             },
         )
