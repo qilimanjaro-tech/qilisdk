@@ -132,7 +132,7 @@ dev = [
     "diff-cover>=10.2.1",
 ]
 docs = [
-    "astroid<4.4",
+    "astroid<4.5",
     "nbsphinx>=0.9.7",
     "pypandoc-binary>=1.15",
     "sphinx==8.2.3",
