@@ -562,9 +562,10 @@ class Schedule(Parameterizable):
         interpolation: Interpolation = Interpolation.LINEAR,
     ) -> None:
         if new_coefficients is not None:
+            # TODO (ameer): allow for partial updates of the coefficients
             self._coefficients[label] = Interpolator(
                 new_coefficients, interpolation, nsamples=int(1 / self.dt), extrapolate=self._extrapolate
-            )  # TODO (ameer): allow for partial updates of the coefficients
+            )
 
     def _update_hamiltonian_from_interpolator(self, label: str, new_coefficients: Interpolator | None = None) -> None:
         if new_coefficients is not None:

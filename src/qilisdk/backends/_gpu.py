@@ -98,7 +98,8 @@ def preload_cuda_libraries() -> bool:
                 still_pending.append(path)
         pending = still_pending
         if not progressed:
-            break  # remaining libraries have unmet dependencies; leave them
+            # remaining libraries have unmet dependencies; leave them
+            break
 
     if pending:
         logger.debug("Some CUDA libraries could not be preloaded (unmet dependencies): {}", pending)

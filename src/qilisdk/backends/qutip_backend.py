@@ -165,7 +165,8 @@ class QutipBackend(Backend):
         try:
             first_m = next(i for i, g in enumerate(gates) if isinstance(g, M))
         except StopIteration:
-            first_m = None  # No measurements at all
+            # No measurements at all
+            first_m = None
 
         # If there's a measurement, check that nothing after it is a non-measurement
         if first_m is not None and any(not isinstance(g, M) for g in gates[first_m + 1 :]):
@@ -405,7 +406,8 @@ class QutipBackend(Backend):
                 if rate is None:
                     jump_ops.append(op)
                 elif callable(rate):
-                    rate_fn = cast("Callable[[float], float]", rate)  # needed for type safety
+                    # needed for type safety
+                    rate_fn = cast("Callable[[float], float]", rate)
                     coeff = np.array([np.sqrt(rate_fn(t)) for t in steps], dtype=_complex_dtype())
                     jump_ops.append([op, coeff])
                 else:
