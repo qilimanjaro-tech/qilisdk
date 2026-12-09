@@ -43,6 +43,9 @@ Use these constructors to apply standard single- and two-qubit operations:
 - :class:`M(*qubits: int, onto: int | list[int] | None = None)<qilisdk.digital.gates.M>`
   Measures the listed qubits in the computational basis, storing each outcome in a bit of the circuit's classical
   register, by default the bit with the same index as its qubit (see :ref:`classical_registers`).
+- :class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>`
+  Separates sections of a circuit on the listed qubits, or on every qubit when none are given. It is drawn as
+  a vertical line, and the transpiler never cancels or fuses gates across it.
 
 Controlled Gates
 ^^^^^^^^^^^^^^^^

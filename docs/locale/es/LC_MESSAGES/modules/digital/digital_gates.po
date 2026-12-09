@@ -194,11 +194,23 @@ msgstr ""
 "circuito, por defecto el bit con el mismo índice que su qubit (véase "
 ":ref:`classical_registers`)."
 
-#: ../../modules/digital/digital_gates.rst:48
+#: ../../modules/digital/digital_gates.rst:46
+msgid ""
+":class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>` Separates "
+"sections of a circuit on the listed qubits, or on every qubit when none "
+"are given. It is drawn as a vertical line, and the transpiler never "
+"cancels or fuses gates across it."
+msgstr ""
+":class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>` Separa "
+"secciones de un circuito en los qubits indicados, o en todos los qubits "
+"si no se indica ninguno. Se dibuja como una línea vertical, y el "
+"transpilador nunca cancela ni fusiona puertas a través de ella."
+
+#: ../../modules/digital/digital_gates.rst:50
 msgid "Controlled Gates"
 msgstr "Puertas controladas"
 
-#: ../../modules/digital/digital_gates.rst:50
+#: ../../modules/digital/digital_gates.rst:52
 msgid ""
 "Any basic gate can be turned into a controlled gate using the "
 ":class:`~qilisdk.digital.gates.Controlled` class:"
@@ -206,7 +218,7 @@ msgstr ""
 "Cualquier puerta básica puede convertirse en una puerta controlada usando"
 " la clase :class:`~qilisdk.digital.gates.Controlled`:"
 
-#: ../../modules/digital/digital_gates.rst:59
+#: ../../modules/digital/digital_gates.rst:61
 msgid ""
 "Or alternatively, you can use the "
 ":meth:`.controlled()<qilisdk.digital.gates.BasicGate.controlled>` method "
@@ -216,11 +228,11 @@ msgstr ""
 ":meth:`.controlled()<qilisdk.digital.gates.BasicGate.controlled>` sobre "
 "cualquier instancia de puerta:"
 
-#: ../../modules/digital/digital_gates.rst:70
+#: ../../modules/digital/digital_gates.rst:72
 msgid "Adjoint Gates"
 msgstr "Puertas adjuntas"
 
-#: ../../modules/digital/digital_gates.rst:72
+#: ../../modules/digital/digital_gates.rst:74
 msgid ""
 "You can create the Hermitian conjugate (dagger) of a gate either using "
 "the :class:`~qilisdk.digital.gates.Adjoint` class or using the "
@@ -232,11 +244,11 @@ msgstr ""
 ":meth:`.adjoint()<qilisdk.digital.gates.BasicGate.adjoint>` sobre "
 "cualquier instancia de puerta:"
 
-#: ../../modules/digital/digital_gates.rst:83
+#: ../../modules/digital/digital_gates.rst:85
 msgid "Exponential Gates"
 msgstr "Puertas exponenciales"
 
-#: ../../modules/digital/digital_gates.rst:85
+#: ../../modules/digital/digital_gates.rst:87
 msgid ""
 "To apply a gate as an exponential operator, use either the "
 ":class:`~qilisdk.digital.gates.Exponential` class or the "

@@ -26,6 +26,8 @@ pytest.importorskip(
     exc_type=ImportError,
 )
 
+from qilisdk.algorithms.quantum_reservoirs import QuantumReservoir, ReservoirLayer
+from qilisdk.algorithms.variational_program import VariationalProgram
 from qilisdk.analog import I as pauli_i
 from qilisdk.analog import Schedule
 from qilisdk.analog import X as pauli_x
@@ -48,12 +50,31 @@ from qilisdk.digital.ansatz import HardwareEfficientAnsatz
 from qilisdk.digital.circuit import Circuit
 from qilisdk.digital.circuit_transpiler_passes import DecomposeMultiControlledGatesPass
 from qilisdk.digital.exceptions import UnsupportedGateError
-from qilisdk.digital.gates import RX, RY, RZ, SWAP, U1, U2, U3, Adjoint, BasicGate, Controlled, H, I, M, S, T, X, Y, Z
+from qilisdk.digital.gates import (
+    CNOT,
+    RX,
+    RY,
+    RZ,
+    SWAP,
+    U1,
+    U2,
+    U3,
+    Adjoint,
+    Barrier,
+    BasicGate,
+    Controlled,
+    H,
+    I,
+    M,
+    S,
+    T,
+    X,
+    Y,
+    Z,
+)
 from qilisdk.functionals.analog_evolution import AnalogEvolution
 from qilisdk.functionals.digital_propagation import DigitalPropagation
 from qilisdk.functionals.functional_result import FunctionalResult
-from qilisdk.functionals.quantum_reservoirs import QuantumReservoir, ReservoirLayer
-from qilisdk.functionals.variational_program import VariationalProgram
 from qilisdk.noise import AmplitudeDamping, BitFlip, Dephasing, LindbladGenerator, NoiseModel
 from qilisdk.noise.offset_perturbation import OffsetPerturbation
 from qilisdk.optimizers.optimizer_result import OptimizerResult
@@ -819,21 +840,22 @@ def test_get_cuda_hamiltonian_raises_with_empty_schedule():
         backend._get_cuda_hamiltonian(schedule)
 
 
-def test_execute_quantum_reservoir_raises_if_time_evolution_returns_no_state(monkeypatch):
+def test_execute_quantum_reservoir_raises_if_time_evolution_returns_invalid_state(monkeypatch):
     backend = CudaqBackend()
     functional = _build_quantum_reservoir_functional()
+    invalid_state = QTensor(np.diag([1.0, -5.0]))
 
     def _mock_execute_analog_evolution(self, f, readout):
-        raise ValueError("Reservoir Runtime Error: state repair failed before expectation value computation.")
+        return FunctionalResult(readout_results=self._readout_state(invalid_state, readout))
 
     monkeypatch.setattr(
         "qilisdk.backends.cudaq_backend.CudaqBackend._execute_analog_evolution",
         _mock_execute_analog_evolution,
     )
 
-    read = SamplingReadout(nshots=10)
-    with pytest.raises(ValueError, match="Reservoir Runtime Error"):
-        backend._execute_quantum_reservoir(functional, [read])
+    readout = Readout().with_sampling(nshots=10)
+    with pytest.raises(ValueError, match="Reservoir Runtime Error: state repair failed"):
+        backend.execute(functional, readout)
 
 
 def test_cudaq_to_standard_reorders_statevector():
@@ -1053,6 +1075,13 @@ def test_tomography_for_methods_raises(monkeypatch, method):
     backend = CudaqBackend(sampling_method=method)
     with pytest.raises(ValueError, match="Only Sampling"):
         backend.execute(f, r)
+
+
+def test_cudaq_digital_propagation_ignores_barriers():
+    c = Circuit(2)
+    c.add([Barrier(), H(0), Barrier(0, 1), CNOT(0, 1), M(0, 1), Barrier()])
+    results = CudaqBackend().execute(DigitalPropagation(circuit=c), Readout().with_sampling(100))
+    assert set(results.get_samples()) <= {"00", "11"}
 
 
 def test_cudaq_digital_propagation_initial_state_one():
