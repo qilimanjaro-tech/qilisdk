@@ -16,11 +16,11 @@ from copy import copy
 import numpy as np
 import pytest
 
+from qilisdk.algorithms.quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
 from qilisdk.analog import Schedule, Z
 from qilisdk.core import Parameter, QTensor, ket
 from qilisdk.digital import CNOT, RX, RY, Barrier, Circuit, M
 from qilisdk.functionals import FunctionalResult
-from qilisdk.functionals.quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
 from qilisdk.settings import get_settings
 
@@ -412,6 +412,7 @@ def test_reservoir_layer_evolution_dynamics_property():
     schedule, _ = _schedule_with_parameter(nqubits=2)
     layer = ReservoirLayer(evolution_dynamics=schedule)
     assert layer.evolution_dynamics is schedule
+    assert layer.observables_as_qtensor == []
 
 
 def test_quantum_reservoir_none_layer_raises():
