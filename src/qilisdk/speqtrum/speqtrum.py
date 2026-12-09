@@ -25,17 +25,11 @@ import httpx
 from loguru import logger
 from pydantic import TypeAdapter, ValidationError
 
+from qilisdk.algorithms import QuantumReservoir, VariationalProgram, VariationalProgramResult
 from qilisdk.core import Model
 from qilisdk.core.result import Result
 from qilisdk.experiments import ExperimentFunctional
-from qilisdk.functionals import (
-    AnalogEvolution,
-    DigitalPropagation,
-    FunctionalResult,
-    QuantumReservoir,
-    VariationalProgram,
-    VariationalProgramResult,
-)
+from qilisdk.functionals import AnalogEvolution, DigitalPropagation, FunctionalResult
 from qilisdk.settings import get_settings
 
 from .keyring import delete_credentials, load_credentials, store_credentials
@@ -375,8 +369,8 @@ class SpeQtrum:
     Supported functional types for submission include
     :class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`,
     :class:`~qilisdk.functionals.analog_evolution.AnalogEvolution`,
-    :class:`~qilisdk.functionals.variational_program.VariationalProgram`,
-    :class:`~qilisdk.functionals.quantum_reservoir.QuantumReservoir`,
+    :class:`~qilisdk.algorithms.variational_program.VariationalProgram`,
+    :class:`~qilisdk.algorithms.quantum_reservoirs.QuantumReservoir`,
     various experiment types, and optimization :class:`~qilisdk.core.model.Model` instances.
     """
 
@@ -654,7 +648,7 @@ class SpeQtrum:
     @overload
     def submit(
         self,
-        task: PrimitiveFunctional,
+        task: PrimitiveFunctional | QuantumReservoir,
         device: str,
         readout: Readout[S, E, T],
         job_name: str | None = None,
@@ -691,7 +685,8 @@ class SpeQtrum:
 
         * :class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`
         * :class:`~qilisdk.functionals.analog_evolution.AnalogEvolution`
-        * :class:`~qilisdk.functionals.variational_program.VariationalProgram`
+        * :class:`~qilisdk.algorithms.variational_program.VariationalProgram`
+        * :class:`~qilisdk.algorithms.quantum_reservoirs.QuantumReservoir`
         * :class:`~qilisdk.experiments.experiment_functional.ExperimentFunctional`
             (e.g. those provided by the ``qili-experiments`` plugin library)
         * :class:`~qilisdk.core.model.Model`, returning a :class:`~qilisdk.utils.classical_solvers.SolverResult`
@@ -700,7 +695,8 @@ class SpeQtrum:
             task: The workload to run: a fully configured functional or experiment, or a model to solve.
             device: Device code returned by :py:meth:`list_devices`.
             readout: Readout method(s) specifying how results should be measured.
-                Required for ``DigitalPropagation``, ``AnalogEvolution``, and ``VariationalProgram``.
+                Required for ``DigitalPropagation``, ``AnalogEvolution``, ``VariationalProgram``, and
+                ``QuantumReservoir``.
             job_name (optional): The name of the job. Default: None.
 
         Returns:
