@@ -247,8 +247,10 @@ def test_submit_unknown_functional_raises(monkeypatch):
     class SomethingElse:
         pass
 
+    functional = SomethingElse()
+    readout = Readout()
     with pytest.raises(NotImplementedError):
-        client.submit(SomethingElse(), device="some_device", readout=Readout())
+        client.submit(functional, device="some_device", readout=readout)
 
 
 def test_submit_functional_without_readout_raises(monkeypatch):

@@ -116,30 +116,34 @@ def test_noise_model_rejects_invalid_arguments():
 
 def test_noise_model_scope_validation():
     noise_model = NoiseModel()
+    dephasing = Dephasing(t_phi=1.0)
+    global_only_perturbation = GlobalOnlyPerturbation()
+    no_scope_perturbation = NoScopePerturbation()
+    no_scope_pauli_channel = NoScopePauliChannel()
 
     with pytest.raises(ValueError, match="per_gate_type"):
-        noise_model.add(Dephasing(t_phi=1.0), gate=X)
+        noise_model.add(dephasing, gate=X)
 
     with pytest.raises(ValueError, match="per_gate_type"):
-        noise_model.add(GlobalOnlyPerturbation(), gate=X, parameter="theta")
+        noise_model.add(global_only_perturbation, gate=X, parameter="theta")
 
     with pytest.raises(ValueError, match="global"):
-        noise_model.add(NoScopePerturbation(), parameter="theta")
+        noise_model.add(no_scope_perturbation, parameter="theta")
 
     with pytest.raises(ValueError, match="per_gate_type"):
-        noise_model.add(NoScopePerturbation(), gate=X, parameter="theta")
+        noise_model.add(no_scope_perturbation, gate=X, parameter="theta")
 
     with pytest.raises(ValueError, match="global"):
-        noise_model.add(NoScopePauliChannel())
+        noise_model.add(no_scope_pauli_channel)
 
     with pytest.raises(ValueError, match="per_qubit"):
-        noise_model.add(NoScopePauliChannel(), qubits=[0])
+        noise_model.add(no_scope_pauli_channel, qubits=[0])
 
     with pytest.raises(ValueError, match="per_gate_type"):
-        noise_model.add(NoScopePauliChannel(), gate=X)
+        noise_model.add(no_scope_pauli_channel, gate=X)
 
     with pytest.raises(ValueError, match="per_gate_type_per_qubit"):
-        noise_model.add(NoScopePauliChannel(), gate=X, qubits=[0])
+        noise_model.add(no_scope_pauli_channel, gate=X, qubits=[0])
 
 
 def test_repr():

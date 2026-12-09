@@ -309,26 +309,13 @@ def test_modified_controlled_gate_matches_circuit_matrix(gate):
 
 
 def test_time_dependent_hamiltonian_bad_observable():
-    backend = QiliSim(execution_config=ExecutionConfig(seed=42, num_threads=1))
-    o = 1.0
-    dt = 0.5
-    T = 100
-
-    schedule = Schedule(
-        dt=dt,
-        hamiltonians={"h1": o * pauli_x(0), "h2": o * pauli_z(0)},
-        coefficients={"h1": {(0, T): lambda t: 1 - t / T}, "h2": {(0, T): lambda t: t / T}},
-    )
-
-    psi0 = (ket(0) - ket(1)).unit()
     obs = [
         3.5,  # invalid observable
     ]
 
+    readout = Readout()
     with pytest.raises(ValueError, match="Invalid Observable"):
-        backend.execute(
-            AnalogEvolution(schedule=schedule, initial_state=psi0), Readout().with_expectation(observables=obs)
-        )
+        readout.with_expectation(observables=obs)
 
 
 def test_qilisim_dephasing_strength_changes_dynamics():

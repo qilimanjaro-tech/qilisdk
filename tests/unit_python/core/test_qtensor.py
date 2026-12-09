@@ -1443,8 +1443,9 @@ def test_initial_state_unknown_raises():
         def __hash__(self):
             return hash(self.name)
 
+    fake_state = FakeState()
     with pytest.raises(ValueError, match="Unknown symbolic QTensor"):
-        InitialState.as_qtensor(FakeState(), 2)
+        InitialState.as_qtensor(fake_state, 2)
 
 
 # --- Storage backend selection tests ---

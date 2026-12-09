@@ -97,8 +97,9 @@ def test_backend_execute_empty_readout():
 
 
 def test_backend_execute_duplicate_readout():
+    readout = Readout().with_sampling(nshots=10)
     with pytest.raises(ValueError, match="Sampling readout already set"):
-        Readout().with_sampling(nshots=10).with_sampling(nshots=20)
+        readout.with_sampling(nshots=20)
 
 
 def _make_mock_result(functional):
@@ -289,16 +290,19 @@ def test_backend_execute_unsupported_functional():
     class UnknownFunctional:
         pass
 
+    functional = UnknownFunctional()
+    readout = Readout().with_sampling(nshots=10)
     with pytest.raises(NotImplementedError, match="does not support"):
-        backend.execute(UnknownFunctional(), Readout().with_sampling(nshots=10))
+        backend.execute(functional, readout)
 
 
 def test_backend_analog_evolution_not_implemented():
     backend = Backend()
     schedule = Schedule(dt=1, hamiltonians={"h": Z(0)}, coefficients={"h": {(0, 1): 1.0}})
     functional = AnalogEvolution(schedule=schedule, initial_state=ket(0))
+    readout = Readout().with_state_tomography()
     with pytest.raises(NotImplementedError, match="has no AnalogEvolution"):
-        backend.execute(functional, Readout().with_state_tomography())
+        backend.execute(functional, readout)
 
 
 def test_quantum_reservoir_with_noise_model_warns(monkeypatch):
