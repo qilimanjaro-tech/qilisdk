@@ -116,38 +116,9 @@ void MatrixFreeHamiltonian::apply(const DenseMatrix& input_state, MatrixFreeAppl
         application_type: The type of application (Left, Right, or LeftAndRight).
         output_state: The state where the result will be stored.
     */
-    struct Term {
-        Complex base_phase;      // coefficient * (-i)^n_Y, precomputed
-        Complex base_phase_neg;  // -coefficient * (-i)^n_Y, precomputed
-        long flip_mask;          // XOR of all X and Y qubit masks
-        long sign_mask;          // OR of all Y and Z qubit masks (popcount parity = sign flip)
-    };
-
     // Precompute things
-    std::vector<Term> terms;
-    terms.reserve(operators.size());
     const int num_qubits = static_cast<int>(std::log2(input_state.rows()));
-    for (const auto& [pauli, coefficient] : operators) {
-        long flip_mask = 0;
-        long sign_mask = 0;
-        int n_y = 0;
-        for (int i = 0; i < num_qubits; ++i) {
-            long mask = 1LL << (num_qubits - 1 - i);
-            if (pauli.x_mask[i] && !pauli.z_mask[i]) {  // X
-                flip_mask ^= mask;
-            } else if (!pauli.x_mask[i] && pauli.z_mask[i]) {  // Z
-                sign_mask |= mask;
-            } else if (pauli.x_mask[i] && pauli.z_mask[i]) {  // Y
-                flip_mask ^= mask;
-                sign_mask |= mask;
-                ++n_y;
-            }
-        }
-        static const Complex neg_i_powers[4] = {{1, 0}, {0, -1}, {-1, 0}, {0, 1}};
-        Complex base_phase = coefficient * neg_i_powers[n_y & 3];
-        Complex base_phase_neg = -base_phase;
-        terms.push_back({base_phase, base_phase_neg, flip_mask, sign_mask});
-    }
+    std::vector<Term> terms = precompute_terms(num_qubits);
 
     // Move all diagonal terms to the front of the vector, preserving relative order
     auto diag_mid = std::stable_partition(terms.begin(), terms.end(), [](const Term& t) { return t.flip_mask == 0; });
@@ -280,6 +251,75 @@ void MatrixFreeHamiltonian::apply(const DenseMatrix& input_state, MatrixFreeAppl
             }
         }
     }
+}
+
+std::vector<MatrixFreeHamiltonian::Term> MatrixFreeHamiltonian::precompute_terms(int num_qubits) const {
+    /*
+    Precompute how each Pauli term acts on a basis index of a register of `num_qubits` qubits.
+
+    Args:
+        num_qubits (int): The number of qubits of the state the Hamiltonian is applied to.
+
+    Returns:
+        std::vector<Term>: One term per Pauli string, with its phase and its flip and sign masks.
+    */
+    std::vector<Term> terms;
+    terms.reserve(operators.size());
+    for (const auto& [pauli, coefficient] : operators) {
+        long flip_mask = 0;
+        long sign_mask = 0;
+        int n_y = 0;
+        for (int i = 0; i < num_qubits; ++i) {
+            long mask = 1LL << (num_qubits - 1 - i);
+            if (pauli.x_mask[i] && !pauli.z_mask[i]) {  // X
+                flip_mask ^= mask;
+            } else if (!pauli.x_mask[i] && pauli.z_mask[i]) {  // Z
+                sign_mask |= mask;
+            } else if (pauli.x_mask[i] && pauli.z_mask[i]) {  // Y
+                flip_mask ^= mask;
+                sign_mask |= mask;
+                ++n_y;
+            }
+        }
+        static const Complex neg_i_powers[4] = {{1, 0}, {0, -1}, {-1, 0}, {0, 1}};
+        Complex base_phase = coefficient * neg_i_powers[n_y & 3];
+        terms.push_back({base_phase, -base_phase, flip_mask, sign_mask});
+    }
+    return terms;
+}
+
+Complex MatrixFreeHamiltonian::trace_product(const DenseMatrix& rho) const {
+    /*
+    Compute Tr(H rho) for a square matrix rho, reading only the entries the trace needs.
+
+    The diagonal entry (H rho)(i, i) only involves rho(i ^ flip_mask, i) for each Pauli term, so this
+    costs one pass over the diagonal per term rather than applying H to the whole of rho.
+
+    Args:
+        rho (DenseMatrix): The square matrix, usually a density matrix.
+
+    Returns:
+        Complex: The trace of H rho.
+    */
+    const int num_qubits = static_cast<int>(std::log2(rho.rows()));
+    const std::vector<Term> terms = precompute_terms(num_qubits);
+    const long dim = rho.rows();
+    double total_re = 0.0;
+    double total_im = 0.0;
+#if defined(_OPENMP)
+#pragma omp parallel for reduction(+ : total_re, total_im) schedule(static) if (dim >= 4096)
+#endif
+    for (long i = 0; i < dim; ++i) {
+        const unsigned long long ii = static_cast<unsigned long long>(i);
+        for (const Term& t : terms) {
+            const bool neg = popcount_u64(ii & static_cast<unsigned long long>(t.sign_mask)) & 1;
+            const Complex& phase = neg ? t.base_phase_neg : t.base_phase;
+            const Complex value = rho(i ^ t.flip_mask, i);
+            total_re += phase.real() * value.real() - phase.imag() * value.imag();
+            total_im += phase.real() * value.imag() + phase.imag() * value.real();
+        }
+    }
+    return Complex(total_re, total_im);
 }
 
 double MatrixFreeHamiltonian::expectation_value(const DenseMatrix& state) const {

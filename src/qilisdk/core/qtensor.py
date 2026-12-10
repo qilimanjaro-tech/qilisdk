@@ -110,7 +110,7 @@ class QTensor:
         if isinstance(other, QTensorCpp):
             self._qtensor_cpp = other
         elif isinstance(other, np.ndarray):
-            self._qtensor_cpp = QTensorCpp(np.array(other, dtype=np.complex128))
+            self._qtensor_cpp = QTensorCpp(np.asarray(other, dtype=np.complex128))
         else:
             self._qtensor_cpp = QTensorCpp(other)
 

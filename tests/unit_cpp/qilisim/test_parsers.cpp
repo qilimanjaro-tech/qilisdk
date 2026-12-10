@@ -2120,6 +2120,39 @@ _parse_is_qtensor = QTensor(sp.csr_matrix(np.array([[1.+0j], [0.]], dtype=comple
     EXPECT_EQ(result.cols(), 1);
 }
 
+TEST(ParseInitialStateAsDense, QTensorIsReadDirectlyAndNormalized) {
+    py::gil_scoped_acquire gil;
+    py::exec(R"(
+from qilisdk.core.qtensor import QTensor
+import numpy as np
+_dense_rho = QTensor(np.array([[1.5, 0.2j, 0.0, 1e-20], [-0.2j, 0.5, 0.1, 0.0], [0.0, 0.1, 0.0, 0.0], [1e-20, 0.0, 0.0, 0.0]], dtype=complex))
+_dense_ket = QTensor(np.array([[0.0], [2.0], [0.0], [0.0]], dtype=complex))
+_dense_zero = QTensor(np.zeros((4, 4), dtype=complex))
+    )");
+    QiliSimConfig config;
+    config.set_atol(1e-12);
+
+    // A density matrix is divided by its trace, and entries below atol are dropped
+    DenseMatrix rho = parse_initial_state_as_dense(py::globals()["_dense_rho"], 2, config);
+    ASSERT_EQ(rho.rows(), 4);
+    ASSERT_EQ(rho.cols(), 4);
+    EXPECT_NEAR(rho(0, 0).real(), 0.75, 1e-12);
+    EXPECT_NEAR(rho(0, 1).imag(), 0.1, 1e-12);
+    EXPECT_EQ(rho(0, 3), Complex(0.0, 0.0));
+
+    // A ket is divided by its norm
+    DenseMatrix ket = parse_initial_state_as_dense(py::globals()["_dense_ket"], 2, config);
+    ASSERT_EQ(ket.cols(), 1);
+    EXPECT_NEAR(ket(1, 0).real(), 1.0, 1e-12);
+
+    // A zero trace leaves the state alone, as does turning normalization off
+    DenseMatrix zero = parse_initial_state_as_dense(py::globals()["_dense_zero"], 2, config);
+    EXPECT_EQ(zero.cwiseAbs().maxCoeff(), 0.0);
+    config.set_normalize_state(false);
+    DenseMatrix unnormalized = parse_initial_state_as_dense(py::globals()["_dense_rho"], 2, config);
+    EXPECT_NEAR(unnormalized(0, 0).real(), 1.5, 1e-12);
+}
+
 TEST(ParseInitialState, WithInitialStateEnum_Succeeds) {
     py::gil_scoped_acquire gil;
     py::exec(R"(

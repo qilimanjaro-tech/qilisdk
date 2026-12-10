@@ -803,4 +803,23 @@ TEST(MatrixFreeHamiltonian, ApplyExercisesUnrolledTermLoops) {
     EXPECT_GT(out.norm(), 0.0);
 }
 
+TEST(MatrixFreeHamiltonian, TraceProductMatchesTraceOfAppliedHamiltonian) {
+    // X, Y and Z factors, products of them and complex coefficients, on a register big enough to run in parallel
+    const int n = 6;
+    MatrixFreeHamiltonian h(n);
+    h.add({0.7, 0.0}, MatrixFreeOperator("Z", 1));
+    h.add({0.0, 0.4}, {MatrixFreeOperator("X", 0), MatrixFreeOperator("Y", 3)});
+    h.add({-1.3, 0.2}, {MatrixFreeOperator("Y", 2), MatrixFreeOperator("Z", 4), MatrixFreeOperator("X", 5)});
+    h.add({0.5, 0.0}, MatrixFreeOperator("Y", 5));
+
+    const long dim = 1L << n;
+    DenseMatrix rho = DenseMatrix::Random(dim, dim);
+    DenseMatrix applied;
+    h.apply(rho, MatrixFreeApplicationType::Left, applied);
+    const Complex expected = applied.trace();
+    const Complex result = h.trace_product(rho);
+    EXPECT_NEAR(result.real(), expected.real(), 1e-10);
+    EXPECT_NEAR(result.imag(), expected.imag(), 1e-10);
+}
+
 // GCOV_EXCL_BR_STOP

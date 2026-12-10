@@ -597,4 +597,50 @@ TEST(NormalizeStateTest, SparseZeroStateLeftAlone) {
     EXPECT_NEAR(rho.coeff(1, 1).real(), -1.0, kTol);
 }
 
+TEST(ApplyKrausChannelTest, SingleQubitChannelMatchesExpandedOperators) {
+    // A non-unital channel with complex entries, so every entry of the superoperator matters
+    const double gamma = 0.3;
+    DenseMatrix K0(2, 2);
+    K0 << 1, 0, 0, std::polar(std::sqrt(1 - gamma), 0.4);
+    DenseMatrix K1(2, 2);
+    K1 << 0, std::complex<double>(0, std::sqrt(gamma)), 0, 0;
+    const std::vector<SparseMatrix> kraus = {K0.sparseView(), K1.sparseView()};
+
+    // Small registers run serially, the 6-qubit one in parallel
+    for (int nqubits : {1, 3, 6}) {
+        const long dim = 1L << nqubits;
+        DenseMatrix A = DenseMatrix::Random(dim, dim);
+        DenseMatrix rho = A * A.adjoint();
+        rho /= rho.trace();
+        for (int qubit = 0; qubit < nqubits; ++qubit) {
+            DenseMatrix expected = DenseMatrix::Zero(dim, dim);
+            for (const auto& K : kraus) {
+                const SparseMatrix K_full = expand_operator(qubit, nqubits, K);
+                expected += K_full * rho * K_full.adjoint();
+            }
+            DenseMatrix result = rho;
+            apply_kraus_channel(result, kraus, qubit, nqubits);
+            EXPECT_LT((result - expected).cwiseAbs().maxCoeff(), kTol) << "nqubits=" << nqubits << " qubit=" << qubit;
+        }
+    }
+}
+
+TEST(ApplyKrausChannelTest, FullRegisterChannelIsAppliedDirectly) {
+    // Swap the two qubits with probability p
+    const double p = 0.25;
+    DenseMatrix swap = DenseMatrix::Zero(4, 4);
+    swap(0, 0) = swap(3, 3) = 1;
+    swap(1, 2) = swap(2, 1) = 1;
+    const SparseMatrix K0 = (std::sqrt(1 - p) * DenseMatrix::Identity(4, 4)).sparseView();
+    const SparseMatrix K1 = (std::sqrt(p) * swap).sparseView();
+
+    DenseMatrix A = DenseMatrix::Random(4, 4);
+    DenseMatrix rho = A * A.adjoint();
+    rho /= rho.trace();
+    const DenseMatrix expected = (1 - p) * rho + p * swap * rho * swap;
+
+    apply_kraus_channel(rho, {K0, K1}, -1, 2);
+    EXPECT_LT((rho - expected).cwiseAbs().maxCoeff(), kTol);
+}
+
 // GCOV_EXCL_BR_STOP

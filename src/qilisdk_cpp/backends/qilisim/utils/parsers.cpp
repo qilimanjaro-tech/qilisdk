@@ -213,7 +213,7 @@ inline SparseMatrix from_qtensor(py::handle qtensor, double atol) {
     const auto& tensor = qtensor.attr("_qtensor_cpp").cast<const QTensorCpp&>();
     Triplets entries;
     tensor.for_each_nonzero([&](int row, int col, Complex val) {
-        if (std::abs(val) > atol || !std::isfinite(val.real()) || !std::isfinite(val.imag())) {
+        if (is_significant(val, atol)) {
             entries.emplace_back(row, col, val);
         }
     });
@@ -496,15 +496,13 @@ py::object construct_result_object(const DenseMatrix& state_dense, const py::obj
         return state_is_trajectories ? ensemble_rho : state_dense;
     };
 
-    // Only compute this once and only if we actually use it
-    py::array final_state_numpy;
-    bool final_state_numpy_ready = false;
-    auto state_numpy = [&]() -> py::array& {
-        if (!final_state_numpy_ready) {
-            final_state_numpy = to_numpy(readout_state());
-            final_state_numpy_ready = true;
+    // The state as a QTensor, computed once and shared by every readout that needs it
+    py::object final_state_qtensor;
+    auto state_qtensor = [&]() -> py::object& {
+        if (!final_state_qtensor) {
+            final_state_qtensor = QTensor(to_numpy(readout_state()));
         }
-        return final_state_numpy;
+        return final_state_qtensor;
     };
 
     // For each reachout method
@@ -517,7 +515,7 @@ py::object construct_result_object(const DenseMatrix& state_dense, const py::obj
             if (method != "exact") {
                 throw py::value_error("State Tomography methods that are not exact are not supported yet.");
             }
-            results.append(StateTomographyReadoutResult("state"_a = QTensor(state_numpy())));
+            results.append(StateTomographyReadoutResult("state"_a = state_qtensor()));
 
             // If we have an expectation readout, average over the trajectories if we have them,
             // otherwise use the code on the Python side
@@ -536,7 +534,7 @@ py::object construct_result_object(const DenseMatrix& state_dense, const py::obj
                 py::list expectations_py = trajectory_expectation_values(state_dense, ro, n_qubits, config, nshots);
                 results.append(ExpectationReadoutResult.attr("from_expectations")("expectation_values"_a = expectations_py, "nshots"_a = nshots));
             } else {
-                results.append(ExpectationReadoutResult.attr("from_state")("expectation_readout"_a = py::module_::import("copy").attr("copy")(ro), "state"_a = QTensor(state_numpy()), "seed"_a = config.next_seed()));
+                results.append(ExpectationReadoutResult.attr("from_state")("expectation_readout"_a = py::module_::import("copy").attr("copy")(ro), "state"_a = state_qtensor(), "seed"_a = config.next_seed()));
             }
 
             // If we have a sampling readout, sample from the state and return the counts directly
@@ -1122,6 +1120,27 @@ DenseMatrix parse_initial_state_as_dense(const py::object& initial_state, int n_
         } else {
             fill_state(state, dim, 1, Complex(0.0, 0.0));
             state(state_name == "ONE" ? dim - 1 : 0, 0) = 1.0;
+        }
+        return state;
+    }
+
+    // A QTensor is read straight from its C++ storage, with the same filtering and normalization as the sparse path below
+    if (py::hasattr(initial_state, "_qtensor_cpp")) {
+        const auto& tensor = initial_state.attr("_qtensor_cpp").cast<const QTensorCpp&>();
+        const double atol = config.get_atol();
+        fill_state(state, tensor.rows(), tensor.cols(), Complex(0.0, 0.0));
+        tensor.for_each_nonzero([&](int row, int col, Complex val) {
+            if (is_significant(val, atol)) {
+                state(row, col) = val;
+            }
+        });
+
+        // A column vector is divided by its norm and anything else by its trace, unless that is zero or not finite
+        if (config.get_normalize_state()) {
+            const double divisor = state.cols() == 1 ? state.norm() : state.diagonal().real().sum();
+            if (std::isfinite(divisor) && std::abs(divisor) >= 1e-15) {
+                state *= 1.0 / divisor;
+            }
         }
         return state;
     }
