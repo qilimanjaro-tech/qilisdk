@@ -25,6 +25,7 @@ from .gates import (
     U2,
     U3,
     Adjoint,
+    Barrier,
     BasicGate,
     Controlled,
     Exponential,
@@ -39,6 +40,10 @@ from .gates import (
     Z,
 )
 
+# isort: split
+from .circuit_transpiler import CircuitTranspiler
+from .topology import TopologyPreset
+
 __all__ = [
     "CNOT",
     "CZ",
@@ -51,8 +56,10 @@ __all__ = [
     "U2",
     "U3",
     "Adjoint",
+    "Barrier",
     "BasicGate",
     "Circuit",
+    "CircuitTranspiler",
     "Controlled",
     "Exponential",
     "Gate",
@@ -62,6 +69,7 @@ __all__ = [
     "M",
     "S",
     "T",
+    "TopologyPreset",
     "TrotterizedSchedule",
     "X",
     "Y",

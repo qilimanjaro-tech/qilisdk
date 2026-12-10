@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Iterable
 
 from loguru import logger
 
-from qilisdk.digital import Circuit, M
+from qilisdk.digital import Barrier, Circuit, M
 from qilisdk.digital.topology import build_topology_graph
 
 from .circuit_transpiler_pass import CircuitTranspilerPass
@@ -29,7 +29,7 @@ from .circuit_transpiler_pass import CircuitTranspilerPass
 if TYPE_CHECKING:
     from rustworkx import PyGraph
 
-    from qilisdk.digital.types import Topology
+    from qilisdk.digital.types import TopologyLike
 
 
 class SabreLayoutPass(CircuitTranspilerPass):
@@ -52,7 +52,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
 
     Parameters
     ----------
-    topology : Topology
+    topology : TopologyLike
         Coupling map provided either as an edge list or as an undirected
         ``PyGraph`` whose node indices represent *physical* qubits.
     num_trials : int
@@ -100,7 +100,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
 
     def __init__(
         self,
-        topology: Topology,
+        topology: TopologyLike,
         *,
         num_trials: int = 8,
         seed: int | None = None,
@@ -114,7 +114,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
         """Initialize a SABRE layout pass.
 
         Args:
-            topology (Topology): Coupling map as an edge list or ``PyGraph``.
+            topology (TopologyLike): Coupling map as a ``TopologyPreset``, edge list or ``PyGraph``.
             num_trials (int): Number of randomized layout trials.
             seed (int | None): RNG seed for reproducible trials.
             lookahead_size (int): Maximum number of gates in the look-ahead set.
@@ -692,7 +692,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
         two_qubit_pairs: list[tuple[int, int]] = []
         for gate_idx, gate in enumerate(circuit.gates):
             gate_qubits = gate.qubits
-            if len(gate_qubits) == SabreLayoutPass._TWO_QUBIT_ARITY and not isinstance(gate, M):
+            if len(gate_qubits) == SabreLayoutPass._TWO_QUBIT_ARITY and not isinstance(gate, (M, Barrier)):
                 two_qubit_gate_indices.append(gate_idx)
                 two_qubit_pairs.append((gate_qubits[0], gate_qubits[1]))
         gate_indices_per_qubit: list[list[int]] = [[] for _ in range(num_logical_qubits)]

@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Iterable
 
 from loguru import logger
 
-from qilisdk.digital import SWAP, Circuit, M
+from qilisdk.digital import SWAP, Barrier, Circuit, M
 from qilisdk.digital.topology import build_topology_graph
 
 from .circuit_transpiler_pass import CircuitTranspilerPass
@@ -29,7 +29,7 @@ from .circuit_transpiler_pass import CircuitTranspilerPass
 if TYPE_CHECKING:
     from rustworkx import PyGraph
 
-    from qilisdk.digital.types import LayoutMap, Topology
+    from qilisdk.digital.types import LayoutMap, TopologyLike
 
 
 class SabreSwapPass(CircuitTranspilerPass):
@@ -38,7 +38,7 @@ class SabreSwapPass(CircuitTranspilerPass):
 
     Inputs
     ------
-    topology : Topology
+    topology : TopologyLike
         Coupling map provided either as an edge list or as an undirected
         ``PyGraph`` whose node indices are physical qubits.
     initial_layout : list[int] | None
@@ -77,7 +77,7 @@ class SabreSwapPass(CircuitTranspilerPass):
 
     def __init__(
         self,
-        topology: Topology,
+        topology: TopologyLike,
         *,
         initial_layout: list[int] | None = None,
         seed: int | None = None,
@@ -91,7 +91,7 @@ class SabreSwapPass(CircuitTranspilerPass):
         """Configure SABRE swap routing behavior.
 
         Args:
-            topology (Topology): Coupling map as an edge list or ``PyGraph``.
+            topology (TopologyLike): Coupling map as a ``TopologyPreset``, edge list or ``PyGraph``.
             initial_layout (list[int] | None): Optional initial logical-to-physical mapping; uses identity-style mapping when omitted.
             seed (int | None): Base seed for stochastic swap scoring and retry attempts.
             lookahead_size (int): Number of future two-qubit gates used in the extended SABRE cost.
@@ -281,7 +281,7 @@ class SabreSwapPass(CircuitTranspilerPass):
             gate_qubits = gate.qubits
 
             # 1Q (or measurement / any non-2Q) -> just map and emit
-            if len(gate_qubits) <= 1 or isinstance(gate, M):
+            if len(gate_qubits) <= 1 or isinstance(gate, (M, Barrier)):
                 mapped_qubits = tuple(layout[logical_qubit] for logical_qubit in gate_qubits)
                 routed_circuit.add(self._retarget_gate(gate, mapped_qubits))
                 continue
@@ -480,7 +480,7 @@ class SabreSwapPass(CircuitTranspilerPass):
         """
         for gate in circuit.gates:
             gate_qubits = gate.qubits
-            if len(gate_qubits) != SabreSwapPass._TWO_QUBIT_ARITY or isinstance(gate, M):
+            if len(gate_qubits) != SabreSwapPass._TWO_QUBIT_ARITY or isinstance(gate, (M, Barrier)):
                 continue
             if not self.topology.has_edge(layout[gate_qubits[0]], layout[gate_qubits[1]]):
                 return False
@@ -594,7 +594,7 @@ class SabreSwapPass(CircuitTranspilerPass):
         two_qubit_pairs: list[tuple[int, int]] = []
         for operation_index, gate in enumerate(circuit.gates):
             gate_qubits = gate.qubits
-            if len(gate_qubits) == SabreSwapPass._TWO_QUBIT_ARITY and not isinstance(gate, M):
+            if len(gate_qubits) == SabreSwapPass._TWO_QUBIT_ARITY and not isinstance(gate, (M, Barrier)):
                 two_qubit_operation_indices.append(operation_index)
                 two_qubit_pairs.append((gate_qubits[0], gate_qubits[1]))
         gate_indices_per_qubit: list[list[int]] = [[] for _ in range(num_logical_qubits)]

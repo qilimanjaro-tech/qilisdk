@@ -28,6 +28,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from qilisdk.algorithms import QuantumReservoir, ReservoirLayer
+from qilisdk.algorithms.variational_program import VariationalProgram
 from qilisdk.analog.hamiltonian import Hamiltonian, PauliX, PauliZ
 from qilisdk.analog.hamiltonian import X as pauli_x
 from qilisdk.analog.hamiltonian import Y as pauli_y
@@ -43,12 +45,11 @@ from qilisdk.cost_functions.model_cost_function import ModelCostFunction
 from qilisdk.digital import RX, RY, RZ, SWAP, U1, U2, U3, Circuit, H, I, M, S, T, X, Y, Z
 from qilisdk.digital.ansatz import HardwareEfficientAnsatz, TrotterizedSchedule
 from qilisdk.digital.gates import CNOT, Controlled
-from qilisdk.functionals import AnalogEvolution, DigitalPropagation, FunctionalResult, QuantumReservoir, ReservoirLayer
-from qilisdk.functionals.variational_program import VariationalProgram
+from qilisdk.functionals import AnalogEvolution, DigitalPropagation, FunctionalResult
 from qilisdk.noise import LindbladGenerator, NoiseModel
 from qilisdk.optimizers.optimizer_result import OptimizerResult
 from qilisdk.optimizers.scipy_optimizer import SciPyOptimizer
-from qilisdk.readout import Readout, StateTomographyReadout
+from qilisdk.readout import Readout
 
 pytest.importorskip(
     "cudaq",
@@ -521,12 +522,27 @@ def test_time_dependent_hamiltonian_density_mat(backend):
 def test_execute_quantum_reservoir_qutip():
     backend = QutipBackend()
     functional = _build_quantum_reservoir_functional()
-    readout = [StateTomographyReadout()]
-
-    result = backend._execute_quantum_reservoir(functional, readout)
+    result = backend.execute(functional, Readout().with_state_tomography())
 
     assert result.get_state() is not None
     assert len(result) >= 2
+
+
+@pytest.mark.parametrize("qubit_to_reset", [0, 1, 2])
+@pytest.mark.parametrize("backend", backends)
+def test_execute_quantum_reservoir_resets_requested_qubit(backend, qubit_to_reset):
+    # |110> is an eigenstate of the Hamiltonian, so only the reset can change <Z>
+    layer = ReservoirLayer(
+        evolution_dynamics=Schedule(hamiltonians={"h": pauli_z(0) + pauli_z(1) + pauli_z(2)}, total_time=0.1, dt=0.05),
+        qubits_to_reset=[qubit_to_reset],
+    )
+    functional = QuantumReservoir(initial_state=ket(1, 1, 0), reservoir_layer=layer, input_per_layer=[{}, {}])
+    expected = [-1.0, -1.0, 1.0]
+    expected[qubit_to_reset] = 1.0
+
+    result = backend.execute(functional, Readout().with_expectation(observables=[pauli_z(q) for q in range(3)]))
+
+    assert result.get_expectation_values() == pytest.approx(expected, abs=1e-6)
 
 
 @pytest.mark.parametrize("backend", backends)
