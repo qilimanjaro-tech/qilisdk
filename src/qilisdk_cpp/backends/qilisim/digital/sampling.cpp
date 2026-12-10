@@ -160,8 +160,7 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
 
     // If it's a density matrix, check if it's pure
     if (!is_statevector && !input_is_trajectories) {
-        DenseMatrix state_squared = state.adjoint().cwiseProduct(state);
-        double trace_squared = state_squared.trace().real();
+        const double trace_squared = state.diagonal().squaredNorm();
         if (std::abs(trace_squared - 1.0) < config.get_atol()) {
             state = get_vector_from_density_matrix(state);
             is_statevector = true;
@@ -318,17 +317,15 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
 
         // Apply any relevant Kraus operators
         if (has_noise) {
-            for (const auto* operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), static_cast<int>(gate.get_control_qubits().size()), gate.get_qubits(), n_qubits, config.get_max_cache_size())) {
-                if (state_is_trajectories) {
+            const int num_controls = static_cast<int>(gate.get_control_qubits().size());
+            if (state_is_trajectories) {
+                for (const auto* operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), num_controls, gate.get_qubits(), n_qubits, config.get_max_cache_size())) {
                     unraveling.apply_kraus(state, *operator_set);
-                    continue;
                 }
-                DenseMatrix new_state(state.rows(), state.cols());
-                new_state.setZero();
-                for (const auto& K : *operator_set) {
-                    new_state += K * state * K.adjoint();
+            } else {
+                for (const auto& [qubit, operator_set] : noise_model_cpp.get_relevant_local_kraus_operators(gate.get_name(), num_controls, gate.get_qubits(), n_qubits)) {
+                    apply_kraus_channel(state, *operator_set, qubit, n_qubits);
                 }
-                state = new_state;
             }
         }
 
@@ -402,8 +399,7 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
     // If it's a density matrix, check if it's pure
     if (!is_statevector && !input_is_trajectories) {
-        DenseMatrix state_squared = state.adjoint().cwiseProduct(state);
-        double trace_squared = state_squared.trace().real();
+        const double trace_squared = state.diagonal().squaredNorm();
         if (std::abs(trace_squared - 1.0) < config.get_atol()) {
             state = get_vector_from_density_matrix(state);
             is_statevector = true;
@@ -505,32 +501,43 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
         qilisdk::log_trace("[Sampling, C++] Applying gate " + gate.get_id() + " (matrix-free)");
 
-        // Apply the gate
+        // Apply the gate, followed by any noise attached to it
+        const int num_controls = static_cast<int>(gate.get_control_qubits().size());
         if (state_is_trajectories) {
             for (int col = 0; col < state.cols(); ++col) {
                 DenseMatrix traj = state.col(col);
                 op.apply(traj, MatrixFreeApplicationType::Left);
                 state.col(col) = traj;
             }
+            if (!noise_model_cpp.is_empty()) {
+                for (const auto* operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), num_controls, gate.get_qubits(), n_qubits, config.get_max_cache_size())) {
+                    unraveling.apply_kraus(state, *operator_set);
+                }
+            }
         } else if (is_statevector) {
             op.apply(state, MatrixFreeApplicationType::Left);
         } else {
-            op.apply(state, MatrixFreeApplicationType::LeftAndRight);
-        }
+            std::vector<std::pair<int, const std::vector<SparseMatrix>*>> noise_sets;
+            if (!noise_model_cpp.is_empty()) {
+                noise_sets = noise_model_cpp.get_relevant_local_kraus_operators(gate.get_name(), num_controls, gate.get_qubits(), n_qubits);
+            }
 
-        // Apply noise if we have it
-        if (!noise_model_cpp.is_empty()) {
-            for (const auto* operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), static_cast<int>(gate.get_control_qubits().size()), gate.get_qubits(), n_qubits, config.get_max_cache_size())) {
-                if (state_is_trajectories) {
-                    unraveling.apply_kraus(state, *operator_set);
-                    continue;
+            // The channels directly following an uncontrolled single-qubit gate on its own qubit are folded into its superoperator, so they all take one pass
+            std::size_t num_fused = 0;
+            const DenseMatrix base_matrix(gate.get_base_matrix());
+            if (!noise_sets.empty() && num_controls == 0 && gate.get_target_qubits().size() == 1 && base_matrix.rows() == 2 && base_matrix.cols() == 2) {
+                const int target = gate.get_target_qubits()[0];
+                DenseMatrix superoperator = Eigen::kroneckerProduct(base_matrix, base_matrix.conjugate()).eval();
+                while (num_fused < noise_sets.size() && noise_sets[num_fused].first == target) {
+                    superoperator = kraus_superoperator(*noise_sets[num_fused].second) * superoperator;
+                    ++num_fused;
                 }
-                DenseMatrix new_state(state.rows(), state.cols());
-                new_state.setZero();
-                for (const auto& K : *operator_set) {
-                    new_state += K * state * K.adjoint();
-                }
-                state = new_state;
+                apply_superoperator(state, superoperator, target, n_qubits);
+            } else {
+                op.apply(state, MatrixFreeApplicationType::LeftAndRight);
+            }
+            for (std::size_t k = num_fused; k < noise_sets.size(); ++k) {
+                apply_kraus_channel(state, *noise_sets[k].second, noise_sets[k].first, n_qubits);
             }
         }
 

@@ -43,6 +43,28 @@ TEST(NoiseModel, GetRelevantKrausOperators) {
     EXPECT_EQ(result.size(), 1);
 }
 
+TEST(NoiseModel, GetRelevantLocalKrausOperators) {
+    NoiseModelCpp model;
+    model.add_kraus_operators_global({SparseMatrix(4, 4)});
+    model.add_kraus_operators_per_gate("H", {SparseMatrix(2, 2)});
+    model.add_kraus_operators_per_qubit(1, {SparseMatrix(2, 2), SparseMatrix(2, 2)});
+
+    // The whole-register set comes once with qubit -1, the per-gate set once per gate qubit, the per-qubit set only on its qubit
+    auto result = model.get_relevant_local_kraus_operators("H", 0, {0, 1}, 2);
+    ASSERT_EQ(result.size(), 4u);
+    EXPECT_EQ(result[0].first, -1);
+    EXPECT_EQ(result[0].second, &model.get_kraus_operators_global()[0]);
+    EXPECT_EQ(result[1].first, 0);
+    EXPECT_EQ(result[2].first, 1);
+    EXPECT_EQ(result[1].second, &model.get_kraus_operators_per_gate().at("H")[0]);
+    EXPECT_EQ(result[2].second, result[1].second);
+    EXPECT_EQ(result[3].first, 1);
+    EXPECT_EQ(result[3].second->size(), 2u);
+
+    // The sets are left unexpanded
+    EXPECT_EQ(result[1].second->front().rows(), 2);
+}
+
 TEST(NoiseModel, PerQubitNoiseStaysOnItsOwnQubit) {
     // X as a (trivial) single-qubit Kraus operator attached to qubit 0 only.
     SparseMatrix X(2, 2);

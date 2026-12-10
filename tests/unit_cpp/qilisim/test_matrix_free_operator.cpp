@@ -1385,4 +1385,43 @@ TEST(MatrixFreeOperator, ControlledNamesUseBaseGate) {
     EXPECT_EQ(cswap.get_name(), "SWAP");
 }
 
+TEST(MatrixFreeOperator, SingleQubitGateLeftAndRightMatchesFullConjugation) {
+    // A complex, non-Hermitian gate so every entry of the superoperator matters
+    DenseMatrix U(2, 2);
+    U << std::polar(0.6, 0.3), std::polar(0.8, -1.1), std::polar(0.8, 0.7), std::polar(-0.6, 0.2);
+    DenseMatrix eye2 = DenseMatrix::Identity(2, 2);
+
+    // Small registers run serially, the 6-qubit one in parallel
+    for (int nqubits : {1, 3, 6}) {
+        const long dim = 1L << nqubits;
+        DenseMatrix A = DenseMatrix::Random(dim, dim);
+        DenseMatrix rho = A * A.adjoint();
+        for (int qubit = 0; qubit < nqubits; ++qubit) {
+            DenseMatrix full = DenseMatrix::Identity(1, 1);
+            for (int q = 0; q < nqubits; ++q) {
+                full = Eigen::kroneckerProduct(full, q == qubit ? U : eye2).eval();
+            }
+            DenseMatrix result = rho;
+            MatrixFreeOperator("U", {}, {qubit}, U).apply(result, MatrixFreeApplicationType::LeftAndRight);
+            EXPECT_LT((result - full * rho * full.adjoint()).cwiseAbs().maxCoeff(), 1e-10) << "nqubits=" << nqubits << " qubit=" << qubit;
+        }
+    }
+}
+
+TEST(MatrixFreeOperator, ControlledZLeftAndRightMatchesFullConjugation) {
+    // Z on qubit 1 controlled by qubits 0 and 2, so only basis state 111 picks up a sign
+    const int nqubits = 3;
+    DenseMatrix A = DenseMatrix::Random(8, 8);
+    DenseMatrix rho = A * A.adjoint();
+    DenseMatrix full = DenseMatrix::Identity(8, 8);
+    full(7, 7) = -1.0;
+
+    DenseMatrix Z(2, 2);
+    Z << 1, 0, 0, -1;
+    DenseMatrix result = rho;
+    MatrixFreeOperator("Z", {0, 2}, {1}, Z).apply(result, MatrixFreeApplicationType::LeftAndRight);
+    EXPECT_EQ(int(std::log2(result.rows())), nqubits);
+    EXPECT_LT((result - full * rho * full.adjoint()).cwiseAbs().maxCoeff(), 1e-12);
+}
+
 // GCOV_EXCL_BR_STOP

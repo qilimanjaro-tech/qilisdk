@@ -16,6 +16,7 @@
 #include <deque>
 #include <map>
 #include <tuple>
+#include <utility>
 #include <vector>
 #include "../../../libs/eigen.h"
 
@@ -47,7 +48,7 @@ class NoiseModelCpp {
     std::pair<double, double> readout_error_global = {0.0, 0.0};
     std::map<int, std::pair<double, double>> readout_error_per_qubit;
 
-    void append_expanded_sets(std::vector<const std::vector<SparseMatrix>*>& out, const std::vector<std::vector<SparseMatrix>>& sets, const std::vector<int>& qubits, int nqubits, bool allow_full_register, int max_cache_size);
+    void append_local_sets(std::vector<std::pair<int, const std::vector<SparseMatrix>*>>& out, const std::vector<std::vector<SparseMatrix>>& sets, const std::vector<int>& qubits, int nqubits, bool allow_full_register) const;
 
    public:
     bool is_empty() const;
@@ -70,6 +71,7 @@ class NoiseModelCpp {
     const std::map<std::string, std::vector<std::vector<SparseMatrix>>>& get_kraus_operators_per_gate() const;
     const std::map<std::pair<std::string, int>, std::vector<std::vector<SparseMatrix>>>& get_kraus_operators_per_gate_qubit() const;
     std::pair<double, double> get_relevant_readout_error(int qubit) const;
+    std::vector<std::pair<int, const std::vector<SparseMatrix>*>> get_relevant_local_kraus_operators(const std::string& gate_name, int num_controls, const std::vector<int>& gate_qubits, int nqubits) const;
     std::vector<const std::vector<SparseMatrix>*> get_relevant_kraus_operators(const std::string& gate_name, int num_controls, const std::vector<int>& gate_qubits, int nqubits, int max_cache_size);
     static std::string make_gate_key(const std::string& base_name, int num_controls);
 };

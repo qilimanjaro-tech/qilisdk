@@ -46,6 +46,33 @@ typedef std::vector<Triplet> Triplets;
 // Largest qubit count that can be expanded into a dense statevector, since shapes and sparse indices are ints
 const int MAX_QUBITS_DENSE = 30;
 
+template <typename T>
+inline bool is_significant(const std::complex<T>& value, double atol) {
+    /*
+    Whether a value is kept as a non-zero entry, i.e. |value| > atol or it is not finite.
+
+    std::abs is slow, so it is only evaluated when the squared magnitude is close to atol^2.
+
+    Args:
+        value (std::complex<T>): The value to check.
+        atol (double): The absolute tolerance below which a value counts as zero.
+
+    Returns:
+        bool: True if the value is significant or not finite, False otherwise.
+    */
+    const double re = static_cast<double>(value.real());
+    const double im = static_cast<double>(value.imag());
+    const double norm_squared = re * re + im * im;
+    const double atol_squared = atol * atol;
+    if (!std::isfinite(norm_squared) || norm_squared > 4.0 * atol_squared) {
+        return true;
+    }
+    if (norm_squared < 0.25 * atol_squared) {
+        return false;
+    }
+    return std::abs(value) > atol;
+}
+
 inline void nan_error() {
     /*
     Raise an error indicating that the state has become invalid (NaN or Inf).

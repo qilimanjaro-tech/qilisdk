@@ -17,9 +17,11 @@
 #include <gtest/gtest.h>
 #include <pybind11/embed.h>
 #include "../../../src/qilisdk_cpp/core/qtensor.h"
+#include "../../../src/qilisdk_cpp/libs/numpy.h"
 #if defined(_OPENMP)
 #include <omp.h>
 #endif
+#include <limits>
 #include <set>
 
 namespace py = pybind11;
@@ -244,6 +246,55 @@ _nparr = np.eye(2, dtype=complex)
     EXPECT_NO_THROW(QTensorCpp q(py::globals()["_nparr"]));
 }
 
+TEST(ConstructorTest, FromPyObject_NumpyDenseKeepsTheSameEntries) {
+    // Entries around the atol threshold, tiny ones, non-finite ones, and a float64 array that needs casting
+    py::gil_scoped_acquire gil;
+    py::globals()["_atol"] = default_atol;
+    py::exec(R"(
+import numpy as np
+_dense = np.arange(1, 17, dtype=complex).reshape(4, 4) * (0.3 - 0.2j)
+_dense[0, 1] = _atol * (1 + 1e-12)
+_dense[0, 2] = _atol * (1 - 1e-12)
+_dense[1, 0] = 1e-30j
+_dense[2, 3] = np.nan
+_dense[3, 2] = np.inf
+_dense[3, 1] = 1e300
+_real = np.arange(16, dtype=float).reshape(4, 4)
+    )");
+    for (const char* name : {"_dense", "_real"}) {
+        py::object array = py::globals()[name];
+        QTensorCpp q(array);
+        ASSERT_EQ(q.get_format(), StorageFormat::Dense);
+        const DenseMatrix expected(from_numpy(array.cast<py::buffer>(), default_atol));
+        const DenseMatrix actual = q.to_dense();
+        for (long r = 0; r < 4; ++r) {
+            for (long c = 0; c < 4; ++c) {
+                const Complex a = actual(r, c);
+                const Complex e = expected(r, c);
+                const bool same = (a == e) || (std::isnan(a.real()) && std::isnan(e.real()));
+                EXPECT_TRUE(same) << name << " entry (" << r << ", " << c << ")";
+            }
+        }
+    }
+
+    // The same values come back out through as_numpy
+    py::object round_trip = QTensorCpp(py::globals()["_real"]).as_numpy();
+    EXPECT_TRUE(py::module_::import("numpy").attr("array_equal")(round_trip, py::globals()["_real"]).cast<bool>());
+}
+
+TEST(ConstructorTest, FromPyObject_NumpySparseAndInvalidArraysTakeTheSparsePath) {
+    py::gil_scoped_acquire gil;
+    py::exec(R"(
+import numpy as np
+_sparse = np.eye(8, dtype=complex)
+_flat = np.ones(4, dtype=complex)
+_bad_shape = np.ones((3, 3), dtype=complex)
+    )");
+    EXPECT_EQ(QTensorCpp(py::globals()["_sparse"]).get_format(), StorageFormat::RowSparse);
+    EXPECT_THROW(QTensorCpp(py::globals()["_flat"]), py::value_error);
+    EXPECT_THROW(QTensorCpp(py::globals()["_bad_shape"]), py::value_error);
+}
+
 TEST(ConstructorTest, FromPyObject_InvalidType_Throws) {
     py::gil_scoped_acquire gil;
     py::exec(R"(_invalid_obj = 42)");
@@ -419,6 +470,34 @@ TEST(IsPSDTest, EigenvaluesCachedNegative_False) {
     QTensorCpp q(m);
     q.compute_eigendecomposition();
     EXPECT_FALSE(q.is_positive_semidefinite());
+}
+
+TEST(IsPSDTest, DenseStorage) {
+    // A dense mixed state is positive semidefinite
+    DenseMatrix A = DenseMatrix::Random(8, 8);
+    DenseMatrix rho = A * A.adjoint();
+    rho /= rho.trace();
+    QTensorCpp psd(SparseMatrix(rho.sparseView()), StorageFormat::Dense);
+    ASSERT_EQ(psd.get_format(), StorageFormat::Dense);
+    EXPECT_TRUE(psd.is_positive_semidefinite());
+
+    // A pure state has zero eigenvalues, which the atol shift accepts
+    const DenseVector ket = A.col(0).normalized();
+    const DenseMatrix pure = ket * ket.adjoint();
+    QTensorCpp rank_one(SparseMatrix(pure.sparseView()), StorageFormat::Dense);
+    EXPECT_TRUE(rank_one.is_positive_semidefinite());
+
+    // Hermitian but with a negative eigenvalue
+    DenseMatrix indefinite = rho;
+    indefinite(0, 0) -= 2.0;
+    QTensorCpp negative(SparseMatrix(indefinite.sparseView()), StorageFormat::Dense);
+    EXPECT_FALSE(negative.is_positive_semidefinite());
+
+    // A NaN must not pass as positive
+    DenseMatrix with_nan = rho;
+    with_nan(3, 3) = std::numeric_limits<double>::quiet_NaN();
+    QTensorCpp nan_tensor(SparseMatrix(with_nan.sparseView()), StorageFormat::Dense);
+    EXPECT_FALSE(nan_tensor.is_positive_semidefinite());
 }
 
 TEST(EigendecompTest, AlreadyCached_EarlyReturn) {
@@ -2074,6 +2153,18 @@ static MatrixFreeHamiltonian make_mf_x() {
     MatrixFreeHamiltonian h(1);
     h.add({1.0, 0.0}, MatrixFreeOperator("X", 0));
     return h;
+}
+
+TEST(ExpectationValueMatrixFree, DensityMatrixInEitherStorage) {
+    // rho = 0.75 |0><0| + 0.25 |1><1| + 0.1 (|0><1| + |1><0|), so <Z> = 0.5 and <X> = 0.2
+    DenseMatrix rho(2, 2);
+    rho << 0.75, 0.1, 0.1, 0.25;
+    for (StorageFormat format : {StorageFormat::RowSparse, StorageFormat::Dense}) {
+        QTensorCpp q(SparseMatrix(rho.sparseView()), format);
+        ASSERT_EQ(q.get_format(), format);
+        EXPECT_NEAR(q.expectation_value(make_mf_z()).real(), 0.5, 1e-12);
+        EXPECT_NEAR(q.expectation_value(make_mf_x()).real(), 0.2, 1e-12);
+    }
 }
 
 TEST(ExpectationValueMatrixFree, KetZeroWithZ_GivesOne) {

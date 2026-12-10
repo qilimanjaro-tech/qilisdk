@@ -382,7 +382,7 @@ QTensorCpp::QTensorCpp(const py::object& data) {
             }
             for (int j = 0; j < cols; ++j) {
                 Complex val = row[j].cast<Complex>();
-                if (std::abs(val) > default_atol || !std::isfinite(val.real()) || !std::isfinite(val.imag())) {
+                if (is_significant(val, default_atol)) {
                     row_major.insert(i, j) = val;
                 }
             }
@@ -391,6 +391,45 @@ QTensorCpp::QTensorCpp(const py::object& data) {
     } else if (py::isinstance(data, csrmatrix) || py::isinstance(data, cscmatrix) || py::isinstance(data, coomatrix) || py::isinstance(data, sparray)) {
         row_major = from_spmatrix(data, default_atol);
     } else if (py::isinstance(data, numpy_array_type)) {
+        // A dense array is copied straight into dense storage, keeping the same entries from_numpy would
+        auto array = py::array_t<std::complex<double>, py::array::c_style | py::array::forcecast>::ensure(data);
+        if (array && array.ndim() == 2) {
+            const long rows = static_cast<long>(array.shape(0));
+            const long cols = static_cast<long>(array.shape(1));
+            const std::complex<double>* values = array.data();
+
+            const long size = rows * cols;
+            const long min_parallel_size = 1L << 16;
+            long kept = 0;
+#if defined(_OPENMP)
+#pragma omp parallel for reduction(+ : kept) schedule(static) if (size >= min_parallel_size)
+#endif
+            for (long k = 0; k < size; ++k) {
+                kept += is_significant(values[k], default_atol) ? 1 : 0;
+            }
+            if (_choose_format(rows, cols, kept, StorageFormat::Auto) == StorageFormat::Dense) {
+                _validate_shape(rows, cols);
+                // Copied in tiles, so that both the row-major source and the column-major destination stay in cache
+                DenseMatrix dense(rows, cols);
+                const long tile = 64;
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) if (size >= min_parallel_size)
+#endif
+                for (long c0 = 0; c0 < cols; c0 += tile) {
+                    for (long r0 = 0; r0 < rows; r0 += tile) {
+                        for (long c = c0; c < std::min(c0 + tile, cols); ++c) {
+                            for (long r = r0; r < std::min(r0 + tile, rows); ++r) {
+                                const std::complex<double>& v = values[r * cols + c];
+                                dense(r, c) = is_significant(v, default_atol) ? Complex(v) : Complex(0.0, 0.0);
+                            }
+                        }
+                    }
+                }
+                _data = std::move(dense);
+                _format = StorageFormat::Dense;
+                return;
+            }
+        }
         row_major = from_numpy(data.cast<py::buffer>(), default_atol);
     } else {
         throw py::value_error("Data object must be a QTensor, a list of lists, a scipy sparse matrix, or a numpy array, got: " + std::string(py::str(data)));
@@ -411,12 +450,12 @@ py::object QTensorCpp::as_scipy() const {
 
 py::object QTensorCpp::as_numpy() const {
     /*
-    Convert the internal Eigen::SparseMatrix representation of the QTensor to a numpy array in Python.
+    Convert the QTensor to a numpy array in Python.
 
     Returns:
         py::object: A numpy array representing the same data as the QTensor.
     */
-    return to_numpy(to_row_sparse());
+    return to_numpy(to_dense());
 }
 
 int QTensorCpp::get_nqubits() const {
@@ -561,6 +600,17 @@ bool QTensorCpp::is_positive_semidefinite(double atol) {
                 }
             }
             _is_positive = true;
+            _is_positive_computed = true;
+            _atol_used_for_positive = atol;
+            return _is_positive;
+        }
+
+        // A dense matrix is positive semidefinite within atol if a Cholesky decomposition of it shifted by atol succeeds
+        if (_format == StorageFormat::Dense) {
+            DenseMatrix shifted = to_dense();
+            shifted.diagonal().array() += atol;
+            Eigen::LLT<DenseMatrix> llt(shifted);
+            _is_positive = (llt.info() == Eigen::Success) && llt.matrixLLT().diagonal().allFinite();
             _is_positive_computed = true;
             _atol_used_for_positive = atol;
             return _is_positive;
@@ -1721,17 +1771,11 @@ Complex QTensorCpp::expectation_value(const MatrixFreeHamiltonian& other, int ns
             expectation += std::conj(psi_dense(i, 0)) * H_psi_dense(i, 0);
         }
     } else {
-        // need to do trace(H * rho) for a general operator and density matrix
-        DenseMatrix rho_dense = to_dense();
-        DenseMatrix H_rho_dense;
-        other.apply(rho_dense, MatrixFreeApplicationType::Left, H_rho_dense);
-#ifndef _WIN32
-#if defined(_OPENMP)
-#pragma omp parallel for reduction(complex_double_reduction : expectation) schedule(static)
-#endif
-#endif
-        for (int i = 0; i < H_rho_dense.rows(); ++i) {
-            expectation += H_rho_dense(i, i);
+        // Tr(H rho) for a density matrix, reading dense storage in place
+        if (const auto* rho_dense = std::get_if<DenseMatrix>(&_data)) {
+            expectation = other.trace_product(*rho_dense);
+        } else {
+            expectation = other.trace_product(to_dense());
         }
     }
 
