@@ -95,9 +95,8 @@ autoapi_options = [
 ]
 autoapi_python_class_content = "both"
 autoapi_python_use_implicit_namespaces = False
-suppress_warnings = [
-    "ref.python"
-]  # I tested, this doesn't supress the actual useful errors (i.e. errors with our docs/docstrings)
+# I tested, this doesn't supress the actual useful errors (i.e. errors with our docs/docstrings)
+suppress_warnings = ["ref.python"]
 
 add_module_names = False
 autoapi_keep_files = False

@@ -299,12 +299,13 @@ class ExecutionConfig(BaseSimulatorConfig):
     """
 
     model_config = PydanticConfigDict(validate_default=True)
+    # 0 means "use all cores"
     num_threads: int = Field(
         default=0,
         ge=0,
         le=INT32_MAX,
         description=("Number of CPU threads used for simulation. If set to 0, all available cores are selected."),
-    )  # 0 means "use all cores"
+    )
     seed: int | None = Field(
         default=None,
         ge=0,

@@ -232,7 +232,8 @@ def _summarize_error_payload(response: httpx.Response) -> str:
         body_text = response.text or ""
     except httpx.ResponseNotRead:
         try:
-            response.read()  # ensure body is buffered so we can reuse it later
+            # ensure body is buffered so we can reuse it later
+            response.read()
             body_text = response.text or ""
         except Exception as exc:  # ruff: ignore[blind-except]
             logger.debug("[SpeQtrum] Failed to read response body for {}: {}", context, exc)

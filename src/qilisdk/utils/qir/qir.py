@@ -134,7 +134,8 @@ def _produce_gate(
     """
     cls = type(gate)
     if cls is I:
-        return  # identity is a no-op in QIR
+        # identity is a no-op in QIR
+        return
     if cls in _SIMPLE_GATE_EMITTERS:
         getattr(qis, _SIMPLE_GATE_EMITTERS[cls])(qubits[_qubit_index(gate)])
         return
