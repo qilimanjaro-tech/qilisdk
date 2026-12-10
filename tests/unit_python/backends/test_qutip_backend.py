@@ -90,8 +90,10 @@ def test_unsupported_gate_raises(backend):
 
     circuit = Circuit(nqubits=1)
     circuit.gates.append(DummyGate(0))
+    functional = DigitalPropagation(circuit=circuit)
+    readout = Readout().with_sampling(nshots=100)
     with pytest.raises(UnsupportedGateError):
-        backend.execute(DigitalPropagation(circuit=circuit), Readout().with_sampling(nshots=100))
+        backend.execute(functional, readout)
 
 
 basic_gate_test_cases = [
@@ -314,8 +316,10 @@ def test_measurement_gates_mid_circuit():
     circuit = Circuit(nqubits=2)
     circuit.add(M(0))
     circuit.add(X(0))  # Add a gate after the measurement to trigger the error
+    functional = DigitalPropagation(circuit=circuit)
+    readout = Readout().with_sampling(nshots=10)
     with pytest.raises(ValueError, match="Mid-circuit measurements are not supported"):
-        backend.execute(DigitalPropagation(circuit=circuit), Readout().with_sampling(nshots=10))
+        backend.execute(functional, readout)
 
 
 def test_bad_probability(monkeypatch):
@@ -420,19 +424,16 @@ def test_time_evolution_bad_initial(monkeypatch):
     schedule = Schedule(hamiltonians={"h": hamiltonian}, dt=0.1, total_time=1.0)
     bad_state = QTensor(-np.eye(2))
     func = AnalogEvolution(schedule=schedule, initial_state=bad_state)
+    readout = Readout().with_state_tomography()
     with pytest.raises(ValueError, match="initial state"):
-        backend.execute(func, Readout().with_state_tomography())
+        backend.execute(func, readout)
 
 
 def test_time_evolution_bad_observable():
-    backend = QutipBackend()
-    hamiltonian = Hamiltonian({(PauliZ(0),): 1.0})
-    schedule = Schedule(hamiltonians={"h": hamiltonian}, dt=0.1, total_time=1.0)
-    initial_state = ket(0)
     ob = "bad"
-    func = AnalogEvolution(schedule=schedule, initial_state=initial_state)
+    readout = Readout()
     with pytest.raises(ValueError, match="observable"):
-        backend.execute(func, Readout().with_expectation(observables=[ob]))
+        readout.with_expectation(observables=[ob])
 
 
 def test_execute_quantum_reservoir_raises_if_time_evolution_returns_invalid_state(monkeypatch):

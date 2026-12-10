@@ -436,8 +436,9 @@ def test_sabre_layout_remap_gate_qubits_rejects_unsupported_type() -> None:
         def target_qubits(self) -> tuple[int, ...]:
             return (0,)
 
+    gate = UnsupportedGate()
     with pytest.raises(NotImplementedError, match="UnsupportedGate"):
-        SabreLayoutPass._remap_gate_qubits_inplace(UnsupportedGate(), {0: 1})
+        SabreLayoutPass._remap_gate_qubits_inplace(gate, {0: 1})
 
 
 def test_sabre_layout_multi_qubit_measurement_needs_no_connectivity() -> None:

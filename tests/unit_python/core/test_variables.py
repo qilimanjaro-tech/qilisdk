@@ -1072,8 +1072,9 @@ def test_inv_is_a_power_of_minus_one():
     with pytest.raises(TypeError, match=r"Inv expects an Expression or number"):
         Inv("not a number")
 
+    inv_q = Inv(q)
     with pytest.raises(ValueError, match=r"Division by zero is not allowed"):
-        Inv(q).evaluate({q: 0})
+        inv_q.evaluate({q: 0})
 
 
 def test_negative_powers_of_a_binary_variable():
@@ -1235,8 +1236,9 @@ def test_tan_map():
 
     assert isinstance(copy(tan_map), Tan)
 
+    tan_p = Tan(p)
     with pytest.raises(ValueError, match=r"Tangent is not defined for values where cosine is zero."):
-        Tan(p).evaluate({p: np.pi / 2})
+        tan_p.evaluate({p: np.pi / 2})
 
 
 @pytest.mark.parametrize("domain", list(Domain))
@@ -1472,10 +1474,12 @@ def test_complex_comparison_term_evaluate():
     rhs_imag = v + 3j
     rhs_almost_imag = v + complex(3, 0)
     lhs_almost_imag = v * complex(2, 0)
+    eq_imag_lhs = EQ(lhs_imag, rhs_real)
+    eq_imag_rhs = EQ(lhs_real, rhs_imag)
     with pytest.raises(ValueError, match="evaluating inequality constraints"):
-        EQ(lhs_imag, rhs_real).evaluate({v: 1})
+        eq_imag_lhs.evaluate({v: 1})
     with pytest.raises(ValueError, match="evaluating inequality constraints"):
-        EQ(lhs_real, rhs_imag).evaluate({v: 1})
+        eq_imag_rhs.evaluate({v: 1})
     # complex operands whose imaginary parts are negligible collapse to reals and compare cleanly
     assert not EQ(lhs_almost_imag, rhs_almost_imag).evaluate({v: 1})
 

@@ -823,11 +823,10 @@ def test_variational_annealing_wrong_initial_state_raises():
         analog_simulation_method=AnalogMethod.variational_annealing(order=1, shots=50, warmups=0),
         execution_config=ExecutionConfig(seed=42, num_threads=1),
     )
+    evolution = AnalogEvolution(schedule=_make_annealing_schedule(), initial_state=ket(0))
+    readout = Readout().with_expectation(observables=[pauli_z(0)])
     with pytest.raises(ValueError, match="Initial state must be"):
-        backend.execute(
-            AnalogEvolution(schedule=_make_annealing_schedule(), initial_state=ket(0)),
-            readout=Readout().with_expectation(observables=[pauli_z(0)]),
-        )
+        backend.execute(evolution, readout=readout)
 
 
 def test_variational_annealing_non_x_first_hamiltonian_raises():
@@ -840,11 +839,10 @@ def test_variational_annealing_non_x_first_hamiltonian_raises():
         analog_simulation_method=AnalogMethod.variational_annealing(order=1, shots=50, warmups=0),
         execution_config=ExecutionConfig(seed=42, num_threads=1),
     )
+    evolution = AnalogEvolution(schedule=bad_schedule, initial_state=InitialState.UNIFORM)
+    readout = Readout().with_expectation(observables=[pauli_z(0)])
     with pytest.raises(ValueError, match="The first Hamiltonian"):
-        backend.execute(
-            AnalogEvolution(schedule=bad_schedule, initial_state=InitialState.UNIFORM),
-            readout=Readout().with_expectation(observables=[pauli_z(0)]),
-        )
+        backend.execute(evolution, readout=readout)
 
 
 def test_variational_annealing_non_z_final_hamiltonian_raises():
@@ -857,11 +855,10 @@ def test_variational_annealing_non_z_final_hamiltonian_raises():
         analog_simulation_method=AnalogMethod.variational_annealing(order=1, shots=50, warmups=0),
         execution_config=ExecutionConfig(seed=42, num_threads=1),
     )
+    evolution = AnalogEvolution(schedule=bad_schedule, initial_state=InitialState.UNIFORM)
+    readout = Readout().with_expectation(observables=[pauli_z(0)])
     with pytest.raises(ValueError, match="The last Hamiltonian"):
-        backend.execute(
-            AnalogEvolution(schedule=bad_schedule, initial_state=InitialState.UNIFORM),
-            readout=Readout().with_expectation(observables=[pauli_z(0)]),
-        )
+        backend.execute(evolution, readout=readout)
 
 
 def test_variational_annealing_config_validation_raises():
@@ -873,11 +870,10 @@ def test_variational_annealing_config_validation_raises():
     )
     # Override internal solver config to trigger validation failure
     backend._solver_config["variational_warmups"] = -1
+    evolution = AnalogEvolution(schedule=_make_annealing_schedule(), initial_state=InitialState.UNIFORM)
+    readout = Readout().with_expectation(observables=[pauli_z(0)])
     with pytest.raises(ValueError, match="Warmups cannot be negative"):
-        backend.execute(
-            AnalogEvolution(schedule=_make_annealing_schedule(), initial_state=InitialState.UNIFORM),
-            readout=Readout().with_expectation(observables=[pauli_z(0)]),
-        )
+        backend.execute(evolution, readout=readout)
 
 
 def test_variational_annealing_single_qubit_correct():
