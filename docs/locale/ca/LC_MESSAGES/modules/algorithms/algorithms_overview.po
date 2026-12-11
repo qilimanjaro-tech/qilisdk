@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 11:06+0100\n"
+"POT-Creation-Date: 2026-12-03 18:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -51,11 +51,21 @@ msgstr ""
 "(preprocessament, dinàmica del reservoir, postprocessament) a través de "
 "múltiples capes d'entrada."
 
-#: ../../modules/algorithms/algorithms_overview.rst:11
+#: ../../modules/algorithms/algorithms_overview.rst:9
+msgid ""
+":doc:`algorithms_error_mitigation`: Mitigates the effect of noise with "
+"zero-noise extrapolation, probabilistic error cancellation and readout "
+"mitigation."
+msgstr ""
+":doc:`algorithms_error_mitigation`: Mitiga l'efecte del soroll amb "
+"extrapolació a soroll zero, cancel·lació probabilística d'errors i "
+"mitigació del readout."
+
+#: ../../modules/algorithms/algorithms_overview.rst:12
 msgid "Architecture Overview"
 msgstr "Visió general de l'arquitectura"
 
-#: ../../modules/algorithms/algorithms_overview.rst:13
+#: ../../modules/algorithms/algorithms_overview.rst:14
 msgid ""
 "Every algorithm inherits from "
 ":class:`~qilisdk.algorithms.algorithm.Algorithm`, which is itself a "
@@ -81,15 +91,15 @@ msgstr ""
 "pròpia implementació nativa d'un algorisme, com fa "
 ":class:`~qilisdk.backends.qilisim.QiliSim` per als reservoris quàntics."
 
-#: ../../modules/algorithms/algorithms_overview.rst:21
+#: ../../modules/algorithms/algorithms_overview.rst:22
 msgid "Result Objects"
 msgstr "Objectes de resultat"
 
-#: ../../modules/algorithms/algorithms_overview.rst:23
+#: ../../modules/algorithms/algorithms_overview.rst:24
 msgid ":class:`~qilisdk.functionals.functional_result.FunctionalResult`"
 msgstr ":class:`~qilisdk.functionals.functional_result.FunctionalResult`"
 
-#: ../../modules/algorithms/algorithms_overview.rst:24
+#: ../../modules/algorithms/algorithms_overview.rst:25
 msgid ""
 "Returned by "
 ":class:`~qilisdk.algorithms.quantum_reservoirs.QuantumReservoir`, holding"
@@ -101,11 +111,11 @@ msgstr ""
 "el readout després de l'última capa, amb els readouts de les capes "
 "anteriors com a resultats intermedis."
 
-#: ../../modules/algorithms/algorithms_overview.rst:26
+#: ../../modules/algorithms/algorithms_overview.rst:27
 msgid ":class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`"
 msgstr ":class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`"
 
-#: ../../modules/algorithms/algorithms_overview.rst:27
+#: ../../modules/algorithms/algorithms_overview.rst:28
 msgid ""
 "bundles the optimizer trajectory (optimal cost, parameters, intermediate "
 "steps) together with the functional result obtained at convergence."
@@ -113,4 +123,20 @@ msgstr ""
 "agrupa la trajectòria de l'optimitzador (cost òptim, paràmetres, passos "
 "intermedis) juntament amb el resultat funcional obtingut en la "
 "convergència."
+
+#: ../../modules/algorithms/algorithms_overview.rst:30
+msgid ":class:`~qilisdk.algorithms.modified_result.ModifiedResult`"
+msgstr ":class:`~qilisdk.algorithms.modified_result.ModifiedResult`"
+
+#: ../../modules/algorithms/algorithms_overview.rst:31
+msgid ""
+"Returned by every error-mitigation algorithm. It is used like a "
+":class:`~qilisdk.functionals.functional_result.FunctionalResult` of the "
+"mitigated values, and also gives the unmitigated executions they were "
+"computed from."
+msgstr ""
+"Retornat per tots els algorismes de mitigació d'errors. S'utilitza com un"
+" :class:`~qilisdk.functionals.functional_result.FunctionalResult` dels "
+"valors mitigats, i a més proporciona les execucions sense mitigar a "
+"partir de les quals es van calcular."
 
