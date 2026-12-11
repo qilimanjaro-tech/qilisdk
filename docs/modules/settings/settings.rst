@@ -77,6 +77,10 @@ The full list of settings, with the environment variable each one is read from:
      - ``QILISDK_RTOL``
      - ``1e-5``
      - Relative counterpart of ``atol``.
+   * - ``theme``
+     - ``QILISDK_THEME``
+     - ``light``
+     - Colour theme (``light``, ``dark`` or ``christmas``) of every plot whose style does not choose one itself.
    * - ``logging_config_path``
      - ``QILISDK_LOGGING_CONFIG_PATH``
      - the packaged ``logging_config.yaml``

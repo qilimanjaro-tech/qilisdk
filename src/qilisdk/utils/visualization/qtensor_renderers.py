@@ -14,16 +14,19 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 from loguru import logger
+from matplotlib import patheffects
+from matplotlib.colors import to_rgb
 from matplotlib.figure import Figure
 from mpl_toolkits import mplot3d
 
 from qilisdk.utils.visualization.style import QTensorStyle
+from qilisdk.utils.visualization.themes import decorate_title
 
 if TYPE_CHECKING:
     from qilisdk.core import QTensor
@@ -40,14 +43,21 @@ AXIS_TYPE = mplot3d.axes3d.Axes3D
 class MatplotlibQTensorRenderer:
     """Render a :class:`~qilisdk.core.QTensor` using *matplotlib*."""
 
+    # Colour of a bauble's cap and bands
+    _GOLD: Final = "#D4AF37"
+    # Where a bauble is lit from, roughly over the viewer's left shoulder
+    _LIGHT: Final = (-0.2, -0.75, 0.65)
+    # Height (in Bloch sphere radii) the string of a bauble rises to
+    _STRING_TOP: Final = 1.6
+
     # ------------------------------------------------------------------
     # Construction
     # ------------------------------------------------------------------
 
-    def __init__(self, qtensor: QTensor, ax: AXIS_TYPE | None = None, *, style: QTensorStyle = QTensorStyle()) -> None:
+    def __init__(self, qtensor: QTensor, ax: AXIS_TYPE | None = None, *, style: QTensorStyle | None = None) -> None:
         self.qtensor = qtensor
-        self.style = style
-        self._ax = ax or self._make_axes(style.dpi)
+        self.style = style or QTensorStyle()
+        self._ax = ax or self._make_axes(self.style.dpi)
 
     @property
     def axes(self) -> AXIS_TYPE:
@@ -81,8 +91,9 @@ class MatplotlibQTensorRenderer:
 
         # Get the values from the style
         sphere_points = self.style.sphere_points
-        sphere_color = self.style.sphere_color
-        arrow_color = self.style.arrow_color
+        bauble = self.style.theme.bauble
+        sphere_color = self.style.sphere_color or (self.style.theme.primary if bauble else self.style.theme.accent)
+        arrow_color = self.style.arrow_color or (self.style.theme.accent if bauble else self.style.theme.primary)
         arrow_length_ratio = self.style.arrow_length_ratio
         reference_point_distance = self.style.reference_point_distance
         draw_reference_points = self.style.draw_reference_points
@@ -90,7 +101,7 @@ class MatplotlibQTensorRenderer:
         rotation_style = self.style.rotation_style
         figure_title = self.style.title or "Bloch Sphere Visualization"
         draw_center_circle = self.style.draw_center_circle
-        centre_circle_color = self.style.centre_circle_color
+        centre_circle_color = self.style.centre_circle_color or (self._GOLD if bauble else self.style.theme.accent)
         theme = self.style.theme
         font = self.style.font
 
@@ -105,37 +116,68 @@ class MatplotlibQTensorRenderer:
         if isinstance(ax.figure, Figure):
             ax.figure.set_facecolor(theme.background)
 
+        if bauble:
+            # A finer mesh, so its highlight is smooth
+            sphere_points = max(sphere_points, 120)
+            # Its surface is drawn under the bands, arrow and labels rather than over them
+            ax.computed_zorder = False
         u = np.linspace(0, 2 * np.pi, sphere_points)
         v = np.linspace(0, np.pi, sphere_points)
         x = np.outer(np.cos(u), np.sin(v))
         y = np.outer(np.sin(u), np.sin(v))
         z = np.outer(np.ones(np.size(u)), np.cos(v))
-        ax.plot_surface(x, y, z, color=sphere_color, alpha=0.1)
+        if bauble:
+            # Lit like glass: shaded by the light falling on it, with a white highlight where it reflects to the viewer
+            light = np.array(self._LIGHT) / np.linalg.norm(self._LIGHT)
+            elev, azim = np.radians(ax.elev), np.radians(ax.azim)
+            viewer = np.array([np.cos(elev) * np.cos(azim), np.cos(elev) * np.sin(azim), np.sin(elev)])
+            halfway = (light + viewer) / np.linalg.norm(light + viewer)
+            normals = np.stack([x, y, z], axis=-1)
+            diffuse = np.clip(normals @ light, 0, 1)[..., None]
+            highlight = np.clip(normals @ halfway, 0, 1)[..., None] ** 40
+            rgb = np.clip(np.array(to_rgb(sphere_color)) * (0.35 + 0.65 * diffuse) + highlight, 0, 1)
+            # Opaque, as the bands, arrow and labels are drawn over it
+            colors = np.concatenate([rgb, np.ones_like(diffuse)], axis=-1)
+            # Without antialiasing, no seams show between its patches
+            ax.plot_surface(
+                x, y, z, facecolors=colors, shade=False, rstride=1, cstride=1, linewidth=0, antialiased=False, zorder=0
+            )
+            self._draw_bauble_cap(ax)
+        else:
+            ax.plot_surface(x, y, z, color=sphere_color, alpha=0.1)
         ax.set_xlim([-1, 1])
         ax.set_ylim([-1, 1])
-        ax.set_zlim([-1, 1])
+        # A bauble's string rises above the sphere
+        ax.set_zlim([-1, self._STRING_TOP if bauble else 1])
         ax.set_xlabel("X", color=theme.on_background, fontproperties=font)
         ax.set_ylabel("Y", color=theme.on_background, fontproperties=font)
         ax.set_zlabel("Z", color=theme.on_background, fontproperties=font)
-        ax.set_title(figure_title, color=theme.on_background, fontproperties=font)
+        decorate_title(ax, ax.set_title(figure_title, color=theme.on_background, fontproperties=font), theme)
         ax.xaxis.set_major_locator(plt.MaxNLocator(5))
         ax.yaxis.set_major_locator(plt.MaxNLocator(5))
         ax.zaxis.set_major_locator(plt.MaxNLocator(5))
 
         # Fix the aspect ratio to be equal
-        ax.set_box_aspect([1, 1, 1])
+        ax.set_box_aspect([2, 2, 1 + self._STRING_TOP] if bauble else [1, 1, 1])
 
         # Draw the arrow, the Bloch vector being (tr(rho X), tr(rho Y), tr(rho Z))
         x = 2 * np.real(rho[0, 1])
         y = 2 * np.imag(rho[1, 0])
         z = np.real(rho[0, 0] - rho[1, 1])
-        ax.quiver(0, 0, 0, x, y, z, color=arrow_color, arrow_length_ratio=arrow_length_ratio)
+        if bauble:
+            # A star tops the arrow in place of its head
+            # Over the bands and labels, to stand out against them and the ball
+            ax.quiver(0, 0, 0, x, y, z, color=arrow_color, arrow_length_ratio=0, linewidth=2, zorder=10)
+            ax.scatter([x], [y], [z], marker="*", s=450, color=arrow_color, depthshade=False, zorder=11)
+        else:
+            ax.quiver(0, 0, 0, x, y, z, color=arrow_color, arrow_length_ratio=arrow_length_ratio)
 
         # Draw some key points for reference
         if draw_reference_points:
             d = reference_point_distance
             for x_ref, y_ref, z_ref, label in (
-                (0, 0, d, "|0⟩"),
+                # A bauble's cap stands where |0⟩ would, so the label moves beside it
+                (0.35, 0, 1.0, "|0⟩") if bauble else (0, 0, d, "|0⟩"),
                 (0, 0, -d, "|1⟩"),
                 (d, 0, 0, "|+⟩"),
                 (-d, 0, 0, "|-⟩"),
@@ -150,6 +192,8 @@ class MatplotlibQTensorRenderer:
                     fontsize=font_size,
                     ha="center",
                     color=theme.on_background,
+                    # Outlined, so they read over a bauble as well as the background
+                    path_effects=[patheffects.withStroke(linewidth=3, foreground=theme.background)] if bauble else None,
                 )
 
         # Draw a circle around the centre
@@ -159,13 +203,42 @@ class MatplotlibQTensorRenderer:
             x = radius * np.cos(u)
             y = radius * np.sin(u)
             z = np.zeros_like(x)
-            ax.plot(x, y, z, color=centre_circle_color, linestyle="--", alpha=0.5)
+            if bauble:
+                # A solid gold band, with a thinner one at 30 degrees either side of it
+                ax.plot(x, y, z, color=centre_circle_color, linewidth=3)
+                for height in (-0.5, 0.5):
+                    ring = np.sqrt(1 - height**2)
+                    ax.plot(ring * x, ring * y, np.full_like(x, height), color=centre_circle_color, linewidth=1.5)
+            else:
+                ax.plot(x, y, z, color=centre_circle_color, linestyle="--", alpha=0.5)
 
         # Hide the axes
         ax.set_axis_off()
 
         # Draw the plot
         plt.draw()
+
+    def _draw_bauble_cap(self, ax: AXIS_TYPE) -> None:
+        """
+        Draw a bauble's gold cap on the top of the sphere, with the loop and string it hangs from.
+
+        Args:
+            ax: The axes to draw on.
+        """
+        around = np.linspace(0, 2 * np.pi, 30)
+        heights = np.array([0.96, 1.1])
+        ax.plot_surface(
+            0.15 * np.outer(np.cos(around), np.ones_like(heights)),
+            0.15 * np.outer(np.sin(around), np.ones_like(heights)),
+            np.outer(np.ones_like(around), heights),
+            color=self._GOLD,
+            shade=False,
+            zorder=1,
+        )
+        ax.plot(
+            0.06 * np.cos(around), np.zeros_like(around), 1.16 + 0.06 * np.sin(around), color=self._GOLD, linewidth=2
+        )
+        ax.plot([0, 0], [0, 0], [1.22, self._STRING_TOP], color=self.style.theme.on_background, linewidth=1)
 
     def save(self, filename: str) -> None:
         """Save current figure to disk.

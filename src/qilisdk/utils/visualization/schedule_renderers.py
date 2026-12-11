@@ -18,8 +18,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, cast
 
 import matplotlib.pyplot as plt
+import numpy as np
 from loguru import logger
 from matplotlib.figure import Figure
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.transforms import offset_copy
 
 from qilisdk.analog.hamiltonian import Hamiltonian
 
@@ -28,7 +31,9 @@ if TYPE_CHECKING:
     from qilisdk.core import QTensor
     from qilisdk.core.types import Number
 
+from qilisdk.utils.visualization.emoji import emoji_image
 from qilisdk.utils.visualization.style import ScheduleStyle
+from qilisdk.utils.visualization.themes import decorate_title
 
 
 class MatplotlibScheduleRenderer:
@@ -66,24 +71,31 @@ class MatplotlibScheduleRenderer:
             if "color" not in grid_style:
                 grid_style["color"] = theme.surface_muted
             self.ax.grid(**grid_style)
-        leg = self.ax.legend(
-            loc=cast("Any", style.legend_loc),
-            fontsize=style.legend_fontsize,
-            frameon=style.legend_frame,
-            facecolor=legend_facecolor,
-            edgecolor=legend_edgecolor,
+        # Only lines with a label are listed, and with none there is no legend to draw
+        handles, _ = self.ax.get_legend_handles_labels()
+        leg = (
+            self.ax.legend(
+                loc=cast("Any", style.legend_loc),
+                fontsize=style.legend_fontsize,
+                frameon=style.legend_frame,
+                facecolor=legend_facecolor,
+                edgecolor=legend_edgecolor,
+            )
+            if handles
+            else None
         )
         # Set legend text color to match theme text color
         if leg:
             for text in leg.get_texts():
                 text.set_color(legend_text_color)
-        self.ax.set_title(
+        title = self.ax.set_title(
             self.style.title or "Schedule",
             fontsize=style.title_fontsize,
             color=title_color,
             fontweight=style.fontweight,
             family=style.fontfamily,
         )
+        decorate_title(self.ax, title, theme)
         self.ax.set_xlabel(
             style.xlabel,
             fontsize=style.label_fontsize,
@@ -162,9 +174,72 @@ class MatplotlibScheduleRenderer:
                 **line_style,  # ty:ignore[invalid-argument-type]
             )
 
+        lines = [np.real(np.asarray(plots[h], dtype=complex)) for h in hamiltonians]
+        times = np.asarray(times, dtype=float)
+        if theme.santa and len(lines) > 1:
+            self._draw_sleigh(times, lines[1])
+
         self.setup_axes()
 
         plt.draw()
+
+    def _draw_sleigh(self, times: np.ndarray, values: np.ndarray) -> None:
+        """
+        Ride Santa's sleigh along a line, pulled by a team of reindeer.
+
+        Args:
+            times: The times the line is drawn at.
+            values: The values of the line.
+        """
+        span = times[-1] - times[0]
+        sleigh = times[0] + 0.2 * span
+        team = [sleigh + span * gap for gap in (0.1, 0.17, 0.24)]
+        self._place("🛷", sleigh, np.interp(sleigh, times, values), height=20, mirror=True)
+        self._place("🎅", sleigh, np.interp(sleigh, times, values), height=28, lift=11)
+        for t in team:
+            self._place("🦌", t, np.interp(t, times, values), height=26, mirror=True)
+        # The reins run from Santa to the lead reindeer, at the reindeer's chest
+        reins = np.linspace(sleigh, team[-1], 50)
+        self.ax.plot(
+            reins,
+            np.interp(reins, times, values),
+            color=self.style.theme.on_background,
+            lw=0.8,
+            transform=offset_copy(self.ax.transData, fig=self.ax.get_figure(root=True), y=14, units="points"),
+            zorder=3,
+        )
+
+    def _place(
+        self, emoji: str, t: float, value: float, *, height: float, lift: float = 0.0, mirror: bool = False
+    ) -> None:
+        """
+        Stand an emoji on a point of a line.
+
+        Args:
+            emoji: The emoji to draw.
+            t: The time of the point.
+            value: The value of the point.
+            height: Height (points) of the emoji.
+            lift: How far (points) above the point the emoji stands.
+            mirror: Whether to turn the emoji to face the other way.
+        """
+        image = emoji_image(emoji)
+        if image is None:
+            return
+        if mirror:
+            image = image[:, ::-1]
+        self.ax.add_artist(
+            AnnotationBbox(
+                OffsetImage(image, zoom=height / image.shape[0]),
+                (t, value),
+                xybox=(0, lift),
+                boxcoords="offset points",
+                box_alignment=(0.5, 0.0),
+                frameon=False,
+                pad=0,
+                zorder=5,
+            )
+        )
 
     def save(self, filename: str) -> None:  # thin wrapper
         """Save current figure to disk.
@@ -295,9 +370,6 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
             coef = self.schedule.coefficients[h]
             plots[h] = [coef[float(t)] for t in times]
 
-        n_hams = len(hamiltonians)
-        grad_colors = self.gradient_colors(theme.primary, theme.accent, n_hams)
-
         # Plot the eigenvalues of the full Hamiltonian as solid lines
         full_eigenvalues, full_eigenstates = self.schedule.eig(self.levels)
         actual_expectation_values = self._calculate_expectation_values()
@@ -306,7 +378,7 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
         max_eigenvalue = max(max(evs) for evs in full_eigenvalues)
         eigen_range = max_eigenvalue - min_eigenvalue
 
-        color = grad_colors[-1] if grad_colors else theme.accent
+        color = theme.primary
 
         # We have the eigenvalues as a list of lists (one list per time step),
         # but we want to plot each eigenvalue trajectory over time, so we need to transpose the list of lists

@@ -1056,7 +1056,7 @@ class QTensor:
         """
         self.__init__(state["data"])
 
-    def draw(self, style: QTensorStyle = QTensorStyle(), filepath: str | None = None) -> None:
+    def draw(self, style: QTensorStyle | None = None, filepath: str | None = None) -> None:
         """
         Render the QTensor on the Bloch sphere with Matplotlib and optionally save it to a file.
 
@@ -1069,7 +1069,7 @@ class QTensor:
         from the file extension, e.g. ``.png``, ``.pdf``, ``.svg``).
 
         Args:
-            style (QTensorStyle): Visual style configuration applied to the plot.
+            style (QTensorStyle | None): Visual style configuration applied to the plot.
                 If not provided, the default :class:`QTensorStyle` is used.
             filepath (str | None): Destination file path for the rendered figure.
                 If ``None``, the figure is not saved.
@@ -1078,7 +1078,7 @@ class QTensor:
             MatplotlibQTensorRenderer,
         )
 
-        renderer = MatplotlibQTensorRenderer(self, style=style)
+        renderer = MatplotlibQTensorRenderer(self, style=style or QTensorStyle())
         renderer.plot()
         if filepath:
             renderer.save(filepath)

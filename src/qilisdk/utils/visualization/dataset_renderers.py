@@ -24,6 +24,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
 from qilisdk.utils.visualization.style import DatasetStyle
+from qilisdk.utils.visualization.themes import decorate_title
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -416,12 +417,13 @@ class MatplotlibDatasetRenderer:
                 grid_style["color"] = theme.surface_muted
             self.ax.grid(**grid_style)
 
-        self.ax.set_title(
+        title = self.ax.set_title(
             style.title or self.title or "Dataset",
             fontsize=style.title_fontsize,
             color=text_color,
             fontproperties=style.font,
         )
+        decorate_title(self.ax, title, theme)
         self.ax.set_xlabel(self._xlabel, fontsize=style.label_fontsize, color=text_color, fontproperties=style.font)
         self.ax.set_ylabel(self._ylabel, fontsize=style.label_fontsize, color=text_color, fontproperties=style.font)
         self.ax.tick_params(axis="x", labelsize=style.xtick_fontsize, colors=text_color)

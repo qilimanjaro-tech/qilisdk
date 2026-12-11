@@ -407,7 +407,7 @@ class Circuit(Parameterizable):
         logger.trace("[Circuit] Hashing circuit: {}", h)
         return h
 
-    def draw(self, style: CircuitStyle = CircuitStyle(), filepath: str | None = None) -> None:
+    def draw(self, style: CircuitStyle | None = None, filepath: str | None = None) -> None:
         """
         Render this circuit with Matplotlib and optionally save it to a file.
 
@@ -416,7 +416,7 @@ class Circuit(Parameterizable):
         from the file extension, e.g. ``.png``, ``.pdf``, ``.svg``).
 
         Args:
-            style (CircuitStyle): Visual style configuration applied to the plot.
+            style (CircuitStyle | None): Visual style configuration applied to the plot.
                 If not provided, the default :class:`CircuitStyle` is used.
             filepath (str | None): Destination file path for the rendered figure.
                 If ``None``, the figure is not saved.
@@ -426,7 +426,7 @@ class Circuit(Parameterizable):
             MatplotlibCircuitRenderer,
         )
 
-        renderer = MatplotlibCircuitRenderer(self, style=style)
+        renderer = MatplotlibCircuitRenderer(self, style=style or CircuitStyle())
         renderer.plot()
         if filepath:
             renderer.save(filepath)

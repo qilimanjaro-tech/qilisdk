@@ -24,9 +24,10 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, Wedge
+from matplotlib.patches import FancyArrowPatch, Polygon, Wedge
 
 from qilisdk.utils.visualization.style import HamiltonianStyle
+from qilisdk.utils.visualization.themes import decorate_title
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -70,7 +71,10 @@ class MatplotlibHamiltonianRenderer:
             renderer.plot()
     """
 
-    _Z: Final = {"edge": 1, "hyperedge": 1, "node": 3, "label": 4}
+    _Z: Final = {"edge": 1, "hyperedge": 1, "node": 3, "node_outline": 3.5, "label": 4}
+    # A star node's points reach this far past the radius of a round one, its inner corners this fraction of the way
+    _STAR_OUTER: Final = 1.25
+    _STAR_INNER: Final = 0.45
 
     def __init__(
         self,
@@ -122,13 +126,18 @@ class MatplotlibHamiltonianRenderer:
         field_norm, coupling_norm = self._make_norms()
         cmap = self._make_colormap()
 
-        self._draw_couplings(positions, radius, cmap, coupling_norm)
-        self._draw_multi_body(positions, radius, cmap, coupling_norm)
+        # The couplings meet a star at its inner corners
+        edge_radius = radius * self._STAR_OUTER * self._STAR_INNER if self.style.theme.star_nodes else radius
+        self._draw_couplings(positions, edge_radius, cmap, coupling_norm)
+        self._draw_multi_body(positions, edge_radius, cmap, coupling_norm)
         self._draw_nodes(positions, radius, cmap, field_norm)
 
         self._setup_axes(positions, radius)
         self._draw_colorbars(cmap, field_norm, coupling_norm)
         self._draw_legend()
+        # Laid out once the colour bars are in, so that their labels fit in the figure too
+        if self.style.tight_layout and isinstance(self.ax.figure, Figure):
+            self.ax.figure.tight_layout()
 
         plt.draw()
 
@@ -406,7 +415,7 @@ class MatplotlibHamiltonianRenderer:
         cmap: Colormap,
         norm: Normalize,
     ) -> None:
-        """Draw one disc per qubit, split into a slice per local field.
+        """Draw one disc per qubit, or one star if the theme asks for them, split into a slice per local field.
 
         Args:
             positions (dict[int, tuple[float, float]]): Normalized qubit positions.
@@ -417,12 +426,33 @@ class MatplotlibHamiltonianRenderer:
         style = self.style
         theme = style.theme
         for qubit, (x, y) in positions.items():
+            # A star is drawn as the disc's slices cut to the star's outline
+            star = None
+            slice_radius = radius
+            if theme.star_nodes:
+                slice_radius = radius * self._STAR_OUTER
+                corners = [
+                    (
+                        x
+                        + slice_radius
+                        * (1 if i % 2 == 0 else self._STAR_INNER)
+                        * math.cos(math.pi / 2 + i * math.pi / 5),
+                        y
+                        + slice_radius
+                        * (1 if i % 2 == 0 else self._STAR_INNER)
+                        * math.sin(math.pi / 2 + i * math.pi / 5),
+                    )
+                    for i in range(10)
+                ]
+                star = self.ax.add_patch(
+                    Polygon(corners, facecolor="none", edgecolor=theme.border, zorder=self._Z["node_outline"])
+                )
             types = sorted(self._fields.get(qubit, {}).items(), key=lambda kv: (_PAULI_ORDER.get(kv[0], 3), kv[0]))
             if not types:
-                self.ax.add_patch(
+                wedge = self.ax.add_patch(
                     Wedge(
                         (x, y),
-                        radius,
+                        slice_radius,
                         0,
                         360,
                         facecolor=theme.surface_muted,
@@ -430,15 +460,17 @@ class MatplotlibHamiltonianRenderer:
                         zorder=self._Z["node"],
                     )
                 )
+                if star is not None:
+                    wedge.set_clip_path(star)
             else:
                 sweep = 360.0 / len(types)
                 for index, (label, value) in enumerate(types):
                     start = 90.0 - (index + 1) * sweep
                     facecolor = cmap(norm(value))
-                    self.ax.add_patch(
+                    wedge = self.ax.add_patch(
                         Wedge(
                             (x, y),
-                            radius,
+                            slice_radius,
                             start,
                             start + sweep,
                             facecolor=facecolor,
@@ -446,6 +478,8 @@ class MatplotlibHamiltonianRenderer:
                             zorder=self._Z["node"],
                         )
                     )
+                    if star is not None:
+                        wedge.set_clip_path(star)
                     if style.show_field_labels:
                         mid = math.radians(start + sweep / 2)
                         distance = 0.0 if len(types) == 1 else radius * 0.55
@@ -780,12 +814,13 @@ class MatplotlibHamiltonianRenderer:
         self.ax.set_ylim(min(ys) - margin, max(ys) + margin)
         self.ax.set_aspect("equal")
         self.ax.set_axis_off()
-        self.ax.set_title(
+        title = self.ax.set_title(
             style.title or "Hamiltonian",
             fontsize=style.title_fontsize,
             color=theme.on_background,
             fontproperties=style.font,
         )
+        decorate_title(self.ax, title, theme)
 
         if style.show_identity_offset and abs(self._offset) > _FLAT_SCALE_TOL:
             self.ax.text(
@@ -799,9 +834,6 @@ class MatplotlibHamiltonianRenderer:
                 color=theme.on_background,
                 fontproperties=style.font,
             )
-
-        if style.tight_layout and isinstance(self.ax.figure, Figure):
-            self.ax.figure.tight_layout()
 
     def _draw_colorbars(self, cmap: Colormap, field_norm: Normalize, coupling_norm: Normalize) -> None:
         """Add the colour bar(s) describing the coefficient strengths.

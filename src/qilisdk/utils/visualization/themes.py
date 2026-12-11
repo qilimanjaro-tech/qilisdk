@@ -14,6 +14,9 @@
 
 from typing import Final
 
+from matplotlib.axes import Axes
+from matplotlib.font_manager import FontProperties
+from matplotlib.text import Text
 from pydantic import BaseModel, ConfigDict, Field
 
 WHITE: Final[str] = "#FFFFFF"
@@ -31,6 +34,11 @@ NEUTRAL_900: Final[str] = "#1F1F1F"
 VIOLET: Final[str] = "#5E56A1"
 MAGENTA: Final[str] = "#AC115F"
 
+# Festive colours
+HOLLY_RED: Final[str] = "#C0392B"
+PINE_GREEN: Final[str] = "#1E7B45"
+SNOW: Final[str] = "#FFFAFA"
+
 
 class Theme(BaseModel):
     """Colour Theme."""
@@ -47,6 +55,21 @@ class Theme(BaseModel):
     on_primary: str = Field(description="Text/icons over primary.")
     accent: str = Field(description="Accent/highlight color.")
     on_accent: str = Field(description="Text/icons over accent.")
+    decorations: tuple[str, ...] = Field(
+        default=(), description="Symbols scattered around the edge of a drawing, in turn primary and accent coloured."
+    )
+    control_symbol: str | None = Field(
+        default=None, description="Symbol drawn for the controls of a controlled gate. None draws a filled dot."
+    )
+    star_nodes: bool = Field(default=False, description="Whether the qubits of a Hamiltonian are drawn as stars.")
+    bauble: bool = Field(
+        default=False, description="Whether the Bloch sphere is drawn as a shiny bauble, hanging from a gold cap."
+    )
+    reindeer: bool = Field(default=False, description="Whether reindeer pull the wires of a circuit along.")
+    santa: bool = Field(
+        default=False,
+        description="Whether Santa stands before the wires of a circuit, and rides his sleigh along the second line of a schedule.",
+    )
 
 
 light = Theme(
@@ -74,3 +97,53 @@ dark = Theme(
     accent=VIOLET,
     on_accent=WHITE,
 )
+
+christmas = Theme(
+    background=SNOW,
+    on_background=PINE_GREEN,
+    surface=NEUTRAL_100,
+    on_surface=PINE_GREEN,
+    surface_muted=NEUTRAL_050,
+    border=PINE_GREEN,
+    primary=HOLLY_RED,
+    on_primary=WHITE,
+    accent=PINE_GREEN,
+    on_accent=WHITE,
+    decorations=("❄", "☃", "★", "❅", "☃", "❆"),
+    control_symbol="❆",
+    star_nodes=True,
+    bauble=True,
+    reindeer=True,
+    santa=True,
+)
+
+# The themes that the `theme` setting can name
+THEMES: Final = {"light": light, "dark": dark, "christmas": christmas}
+
+
+def decorate_title(ax: Axes, title: Text, theme: Theme) -> None:
+    """
+    Flank a plot's title with a few of the theme's decorations, in turn primary and accent coloured.
+
+    Args:
+        ax: The axes the title is drawn on.
+        title: The title.
+        theme: The theme whose decorations to draw. A theme without any leaves the title as it is.
+    """
+    colors = (theme.primary, theme.accent)
+    font = FontProperties(family="DejaVu Sans", size=title.get_fontsize())
+    for side, (x, align) in enumerate(((0.0, "right"), (1.0, "left"))):
+        # Each placed against the last, so they follow the title wherever it is drawn
+        anchor = title
+        for i, symbol in enumerate(theme.decorations[:3]):
+            anchor = ax.annotate(
+                symbol,
+                xy=(x, 0.5),
+                xycoords=anchor,
+                xytext=((1 if side else -1) * 6, 0),
+                textcoords="offset points",
+                ha=align,
+                va="center",
+                fontproperties=font,
+                color=colors[i % len(colors)],
+            )

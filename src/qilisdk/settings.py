@@ -15,6 +15,7 @@
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 from loguru import logger
@@ -78,6 +79,10 @@ class QiliSDKSettings(BaseSettings):
     speqtrum_audience: str = Field(
         default="urn:qilimanjaro.tech:public-api:pro",
         description="Audience claim expected in the JWT used for authentication. [env: QILISDK_SPEQTRUM_AUDIENCE]",
+    )
+    theme: Literal["light", "dark", "christmas"] = Field(
+        default="light",
+        description="Colour theme of every plot whose style does not choose one itself. [env: QILISDK_THEME]",
     )
     atol: float = Field(
         default=1e-10,

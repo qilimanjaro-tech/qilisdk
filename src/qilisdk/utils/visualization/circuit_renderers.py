@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from itertools import pairwise
 from math import inf, isclose
 from typing import TYPE_CHECKING, Final
 
@@ -22,10 +23,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from loguru import logger
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Arc, Circle, FancyArrow, FancyBboxPatch
 from matplotlib.text import Text
 
 from qilisdk.digital.gates import Barrier, Controlled, Gate, M, X
+from qilisdk.utils.visualization.emoji import emoji_image
 from qilisdk.utils.visualization.style import CircuitStyle
 
 if TYPE_CHECKING:
@@ -53,21 +56,29 @@ class MatplotlibCircuitRenderer:
         "wire_label": 1,
         "gate": 3,
         "node": 3,
+        "control_disc": 1.5,
         "bridge": 2,
         "barrier": 2,
         "connector": 4,
         "gate_label": 4,
     }
 
+    # Length (inches) of the reins between the end of a wire and its reindeer
+    _REIN_LENGTH: Final = 0.4
+
+    # Least alpha of an opaque pixel, and most summed RGB of a dark one, out of 255
+    _OPAQUE: Final = 128
+    _DARK: Final = 150
+
     # ------------------------------------------------------------------
     # Construction
     # ------------------------------------------------------------------
 
-    def __init__(self, circuit: Circuit, ax: Axes | None = None, *, style: CircuitStyle = CircuitStyle()) -> None:
+    def __init__(self, circuit: Circuit, ax: Axes | None = None, *, style: CircuitStyle | None = None) -> None:
         self.circuit = circuit
-        self.style = style
+        self.style = style or CircuitStyle()
         self._owns_figure = ax is None
-        self._ax = ax or self._make_axes(style.dpi)
+        self._ax = ax or self._make_axes(self.style.dpi)
         self._wires = circuit.nqubits
         # Index of the row currently being drawn
         self._row = 0
@@ -126,6 +137,9 @@ class MatplotlibCircuitRenderer:
             self._draw_concurrent_measures(sorted(self._deferred_qubits))
 
         self._draw_wires()
+        self._draw_reindeer()
+        self._draw_santa()
+        self._draw_decorations()
         self.axes.callbacks.connect("xlim_changed", self._on_view_changed)
         self.axes.callbacks.connect("ylim_changed", self._on_view_changed)
         self.axes.figure.canvas.mpl_connect("resize_event", self._on_view_changed)
@@ -275,6 +289,22 @@ class MatplotlibCircuitRenderer:
         self._row_shown = [True for _ in self._row_widths]
 
         self._title_band = self._text_size(self.style.title)[1] + self.style.padding if self.style.title else 0.0
+        # Room around the drawing for the theme's border of decorations
+        self._decoration_band = (
+            2 * self._decoration_font.get_size_in_points() / 72 if self.style.theme.decorations else 0.0
+        )
+        # Room after the last row for the reindeer and their reins
+        self._reindeer_width = (
+            self._REIN_LENGTH + self._reindeer_size[0]
+            if self.style.theme.reindeer and self._reindeer_image is not None
+            else 0.0
+        )
+        # Room before the wire labels for Santa, a label's gap on either side of him taking the place of the padding
+        self._santa_width = (
+            self._santa_size[0] + 2 * self.style.label_pad - self.style.padding
+            if self.style.theme.santa and emoji_image("🎅") is not None
+            else 0.0
+        )
 
     def _assign_rows(self, widths: list[float]) -> None:
         """
@@ -350,10 +380,9 @@ class MatplotlibCircuitRenderer:
         )
         if isclose(scale, self._view_scale, rel_tol=1e-3):
             return
-        self._view_scale = scale
-        fontsize = self.style.font.get_size_in_points() * scale
         for text in self._texts:
-            text.set_fontsize(fontsize)
+            text.set_fontsize(text.get_fontsize() * scale / self._view_scale)
+        self._view_scale = scale
 
     def _hide_offscreen_rows(self) -> None:
         """
@@ -551,13 +580,36 @@ class MatplotlibCircuitRenderer:
 
     def _draw_control_dot(self, wire: int, x: float) -> None:
         """
-        Draw a filled control dot at the given wire/x.
+        Draw a filled control dot at the given wire/x, or the theme's control symbol if it has one.
 
         Args:
             wire: Qubit index.
             x: Column anchor x coordinate.
         """
         y = self._ypos(wire, n_qubits=self._wires, sep=self.style.wire_sep)
+        if self.style.theme.control_symbol:
+            # Hide the wire behind it, but not the line to the gate it controls
+            self._record(
+                self.axes.add_patch(
+                    Circle(
+                        (x, y), self.style.target_r, color=self.style.theme.background, zorder=self._Z["control_disc"]
+                    )
+                )
+            )
+            self._record(
+                self.axes.text(
+                    x,
+                    y,
+                    self.style.theme.control_symbol,
+                    ha="center",
+                    va="center_baseline",
+                    # As wide as the target of a CNOT
+                    fontproperties=FontProperties(family="DejaVu Sans", size=2 * self.style.target_r * 72),
+                    color=self.style.theme.accent,
+                    zorder=self._Z["node"],
+                )
+            )
+            return
         self._record(
             self.axes.add_patch(
                 Circle((x, y), self.style.control_r, color=self.style.theme.accent, zorder=self._Z["node"])
@@ -886,6 +938,139 @@ class MatplotlibCircuitRenderer:
                     )
                 )
 
+    def _draw_decorations(self) -> None:
+        """Draw the theme's decorations as a border around the drawing, one in each corner."""
+        decorations = self.style.theme.decorations
+        if not decorations:
+            return
+        width, height = self._drawing_size()
+        inset = self._decoration_band / 2
+        left, right = self._x_left + inset, self._x_left + width - inset
+        top, bottom = self._y_top - inset, self._y_top - height + inset
+        colors = (self.style.theme.primary, self.style.theme.accent)
+        # Just over a symbol apart, so the border reads as one band
+        spacing = 1.25 * self._decoration_font.get_size_in_points() / 72
+        # Clockwise from the top-left corner
+        corners = [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)]
+        index = 0
+        for (x0, y0), (x1, y1) in pairwise(corners):
+            steps = max(round(np.hypot(x1 - x0, y1 - y0) / spacing), 1)
+            for step in range(steps):
+                self._texts.append(
+                    self.axes.text(
+                        x0 + (x1 - x0) * step / steps,
+                        y0 + (y1 - y0) * step / steps,
+                        decorations[index % len(decorations)],
+                        ha="center",
+                        va="center",
+                        fontproperties=self._decoration_font,
+                        color=colors[index % len(colors)],
+                        zorder=self._Z["wire_label"],
+                    )
+                )
+                index += 1
+
+    def _draw_reindeer(self) -> None:
+        """Harness a reindeer to the end of every wire of the last row, the top one leading with a red nose."""
+        image = self._reindeer_image
+        if not self._reindeer_width or image is None:
+            return
+        self._row = len(self._row_widths) - 1
+        x_end = self._row_widths[-1]
+        left = x_end + self._REIN_LENGTH
+        width, height = self._reindeer_size
+        for q in range(self._wires):
+            y = self._ypos(q, n_qubits=self._wires, sep=self.style.wire_sep)
+            # The wire meets the reindeer at its chest
+            top = y + 0.55 * height
+            self._record(
+                self.axes.imshow(
+                    image,
+                    extent=(left, left + width, top - height, top),
+                    interpolation="antialiased",
+                    zorder=self._Z["gate"],
+                )
+            )
+            rein = plt.Line2D(
+                [x_end, left + 0.7 * width], [y, y], lw=1, color=self.style.theme.border, zorder=self._Z["wire"]
+            )
+            self._record(self.axes.add_line(rein))
+
+        # The nose of the leading reindeer is the dark patch at the front of its head
+        rows, columns = image.shape[:2]
+        head = image[: rows // 2, columns * 3 // 4 :].astype(int)
+        opaque = head[..., 3] > self._OPAQUE
+        nose_rows, nose_columns = np.nonzero(opaque & (head[..., :3].sum(axis=-1) < self._DARK))
+        if not nose_rows.size:
+            return
+        top = self._ypos(0, n_qubits=self._wires, sep=self.style.wire_sep) + 0.55 * height
+        nose = Circle(
+            (
+                left + (columns * 3 // 4 + nose_columns.mean()) / columns * width,
+                top - nose_rows.mean() / rows * height,
+            ),
+            0.08 * width,
+            color=self.style.theme.primary,
+            zorder=self._Z["gate_label"],
+        )
+        self._record(self.axes.add_patch(nose))
+
+    @property
+    def _reindeer_image(self) -> np.ndarray | None:
+        """The reindeer emoji, turned to face right, or None if the system cannot draw it."""
+        image = emoji_image("🦌")
+        return None if image is None else image[:, ::-1]
+
+    @property
+    def _reindeer_size(self) -> tuple[float, float]:
+        """Size ``(width, height)`` (inches) of a reindeer, which fits between two wires."""
+        height = 0.85 * self.style.wire_sep
+        rows, columns = self._reindeer_image.shape[:2]  # ty:ignore[missing-union-attribute]
+        return height * columns / rows, height
+
+    def _draw_santa(self) -> None:
+        """Draw a large Santa before the wire labels, centred on the height of the drawing."""
+        image = emoji_image("🎅")
+        if not self._santa_width or image is None:
+            return
+        width, height = self._santa_size
+        right = -2 * self.style.label_pad - self._max_label_width
+        centre = self._y_top - self._drawing_size()[1] / 2
+        self.axes.imshow(
+            image,
+            extent=(right - width, right, centre - height / 2, centre + height / 2),
+            interpolation="antialiased",
+            zorder=self._Z["gate"],
+        )
+
+    @property
+    def _santa_size(self) -> tuple[float, float]:
+        """Size ``(width, height)`` (inches) of Santa."""
+        height = 1.0 * self.style.wire_sep
+        rows, columns = emoji_image("🎅").shape[:2]  # ty:ignore[missing-union-attribute]
+        return height * columns / rows, height
+
+    @property
+    def _decoration_font(self) -> FontProperties:
+        """The font of the theme's decorations: the style's font rarely has these symbols, but DejaVu Sans ships with matplotlib."""
+        return FontProperties(family="DejaVu Sans", size=1.6 * self.style.font.get_size_in_points())
+
+    @property
+    def _x_left(self) -> float:
+        """The left edge (inches) of the drawing."""
+        return (
+            -self.style.padding
+            - self._decoration_band
+            - self._santa_width
+            - self._max_label_width
+            - self.style.label_pad
+        )
+
+    @property
+    def _y_top(self) -> float:
+        """The top edge (inches) of the drawing."""
+        return self.style.padding + self._decoration_band + (self._wires - 1) * self.style.wire_sep
+
     def _drawing_size(self) -> tuple[float, float]:
         """
         Compute the extent of the whole drawing, every row included.
@@ -893,9 +1078,17 @@ class MatplotlibCircuitRenderer:
         Returns:
             The drawing ``(width, height)`` in inches.
         """
-        width = self.style.padding * 2 + self._max_label_width + self.style.label_pad + max(self._row_widths)
+        width = (
+            self.style.padding * 2
+            + self._decoration_band * 2
+            + self._santa_width
+            + self._max_label_width
+            + self.style.label_pad
+            + max([*self._row_widths[:-1], self._row_widths[-1] + self._reindeer_width])
+        )
         height = (
             self.style.padding * 2
+            + self._decoration_band * 2
             + (self._wires - 1) * self.style.wire_sep
             + (len(self._row_widths) - 1) * self._row_height
         )
@@ -913,10 +1106,8 @@ class MatplotlibCircuitRenderer:
             width: Width (inches) of the drawing to show.
             height: Height (inches) of the drawing to show.
         """
-        x_left = -self.style.padding - self._max_label_width - self.style.label_pad
-        y_top = self.style.padding + (self._wires - 1) * self.style.wire_sep
-        self.axes.set_xlim(x_left, x_left + width)
-        self.axes.set_ylim(y_top - height, y_top)
+        self.axes.set_xlim(self._x_left, self._x_left + width)
+        self.axes.set_ylim(self._y_top - height, self._y_top)
 
         # The axes fills the figure, bar the band left on top for the title
         figure = self.axes.figure
