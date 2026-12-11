@@ -17,6 +17,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
+from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 from pydantic import ValidationError
 
 import qilisdk
@@ -573,3 +574,140 @@ def test_simulator_rejects_out_of_range_qubit_from_unvalidated_gate():
     func = DigitalPropagation(circuit)
     with pytest.raises(ValueError, match="out of range"):
         backend.execute(func, readout)
+
+
+_SAMPLING_METHODS = [
+    DigitalMethod.statevector(),
+    DigitalMethod.statevector(matrix_free=True),
+    DigitalMethod.stabilizer(),
+    DigitalMethod.mps(),
+]
+
+
+def _execute(
+    circuit: Circuit,
+    expand_samples: bool = True,
+    method: DigitalMethod | None = None,
+    noise_model: NoiseModel | None = None,
+    nshots: int = 100,
+    **config,
+) -> FunctionalResult:
+    backend = QiliSim(
+        noise_model=noise_model,
+        digital_simulation_method=method or DigitalMethod.statevector(),
+        execution_config=ExecutionConfig(seed=1234, **config),
+    )
+    readout = Readout().with_sampling(nshots=nshots, expand_samples=expand_samples)
+    return backend.execute(DigitalPropagation(circuit), readout)
+
+
+def _sample(
+    circuit: Circuit, expand_samples: bool = True, method: DigitalMethod | None = None, **kwargs
+) -> dict[str, int]:
+    return _execute(circuit, expand_samples, method, **kwargs).get_samples()
+
+
+def test_samples_of_measurements_into_their_own_bits_are_unchanged():
+    circuit = Circuit(3)
+    circuit.add([X(0), X(2), M(0, 1, 2)])
+    assert _sample(circuit) == {"101": 100}
+
+
+def test_circuit_without_measurements_reads_every_qubit():
+    circuit = Circuit(2)
+    circuit.add(X(0))
+    assert _sample(circuit) == {"10": 100}
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"1_0": 100}), (False, {"10": 100})])
+def test_unwritten_bits_are_shown_like_unmeasured_qubits(method, expand_samples, expected):
+    circuit = Circuit(3)
+    circuit.add([X(0), M(0, 2)])
+    assert _sample(circuit, expand_samples, method) == expected
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"00_1": 100}), (False, {"001": 100})])
+def test_samples_are_the_classical_register(method, expand_samples, expected):
+    circuit = Circuit(3, nbits=4)
+    circuit.add([X(2), M(0, 1), M(2, onto=3)])
+    assert _sample(circuit, expand_samples, method) == expected
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+def test_the_last_write_to_a_bit_wins(method):
+    circuit = Circuit(2, nbits=1)
+    circuit.add([X(1), M(0, onto=0), M(1, onto=0)])
+    assert _sample(circuit, method=method) == {"1": 100}
+
+
+def test_samples_and_probabilities_of_qubit_outcomes_sharing_a_register_value_are_summed():
+    circuit = Circuit(2, nbits=1)
+    circuit.add([H(0), X(1), M(0, onto=0), M(1, onto=0)])
+    result = _execute(circuit)
+    assert result.get_samples() == {"1": 100}
+    assert result.sampling.probabilities == {"1": pytest.approx(1.0)}
+
+
+def test_mid_circuit_measurement_without_final_measurements_reads_every_qubit():
+    # Without final measurements every qubit is read at the end, and the mid-circuit one is an intermediate result
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0, collapse=False), H(0)])
+    result = _execute(circuit, nshots=1000)
+    assert result.get_samples() == {"0": 1000}
+    assert len(result.intermediate_results) == 1
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"_0", "_1"}), (False, {"0", "1"})])
+def test_mid_circuit_measurements_are_only_intermediate_results(method, expand_samples, expected):
+    circuit = Circuit(2)
+    circuit.add([H(0), M(0), CNOT(0, 1), M(1)])
+    result = _execute(circuit, expand_samples, method, nshots=1000)
+    assert set(result.get_samples()) == expected
+    assert len(result.intermediate_results) == 1
+    assert set(result.intermediate_results[0].get_samples()) == ({"0_", "1_"} if expand_samples else {"0", "1"})
+
+
+def test_bits_written_only_mid_circuit_are_not_in_the_samples():
+    circuit = Circuit(1, nbits=2)
+    circuit.add([X(0), M(0, onto=1), X(0), M(0)])
+    assert _sample(circuit) == {"0_": 100}
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS[:2])
+def test_measurements_collapse_by_default(method):
+    # H M H gives an even mixture when the measurement collapses, and |0> when it does not
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0), H(0), M(0)])
+    assert set(_execute(circuit, method=method, nshots=1000).get_samples()) == {"0", "1"}
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+def test_non_collapsing_measurement_leaves_the_state(method):
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0, collapse=False), H(0), M(0)])
+    result = _execute(circuit, method=method, nshots=1000)
+    assert result.get_samples() == {"0": 1000}
+    assert set(result.intermediate_results[0].get_samples()) == {"0", "1"}
+
+
+def test_collapse_is_chosen_per_measurement():
+    # Qubit 0 is collapsed and ends mixed, qubit 1 is not and returns to |0>
+    circuit = Circuit(2)
+    circuit.add([H(0), H(1), M(0), M(1, collapse=False), H(0), H(1), M(0, 1)])
+    assert set(_execute(circuit, nshots=1000).get_samples()) == {"00", "10"}
+
+
+@pytest.mark.parametrize("method", [DigitalMethod.stabilizer(), DigitalMethod.mps()])
+def test_only_collapsing_mid_circuit_measurements_warn(caplog, method):  # ruff: ignore[redefined-while-unused]
+    final_only, peeking, collapsing = Circuit(1), Circuit(1), Circuit(1)
+    final_only.add([H(0), M(0)])
+    peeking.add([H(0), M(0, collapse=False), H(0), M(0)])
+    collapsing.add([H(0), M(0), H(0), M(0)])
+    _sample(final_only, method=method)
+    _sample(peeking, method=method)
+    assert "Measurement collapse is not supported" not in caplog.text
+    _sample(collapsing, method=method)
+    assert "Measurement collapse is not supported" in caplog.text

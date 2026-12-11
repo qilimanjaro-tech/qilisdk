@@ -211,7 +211,7 @@ class CancelIdentityPairsPass(CircuitTranspilerPass):
         )
 
         # Build new circuit (deepcopy to avoid Parameter sharing)
-        out = Circuit(circuit.nqubits)
+        out = Circuit(circuit.nqubits, circuit.nbits)
         for g in gates:
             out.add(deepcopy(g))
 

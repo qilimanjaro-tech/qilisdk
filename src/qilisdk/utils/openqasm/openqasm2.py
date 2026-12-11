@@ -301,6 +301,10 @@ def to_qasm2(circuit: Circuit) -> str:
                 qasm_lines.append(f"barrier {', '.join(f'q[{q}]' for q in gate.qubits)};")
         # Special conversion for measurement.
         elif isinstance(gate, M):
+            if gate.bits != gate.target_qubits:
+                raise UnsupportedGateError(
+                    "Measurements onto a bit other than their own qubit's cannot yet be exported to OpenQASM 2.0."
+                )
             if len(gate.target_qubits) == circuit.nqubits:
                 qasm_lines.append("measure q -> c;")
             else:

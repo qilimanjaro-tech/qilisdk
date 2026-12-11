@@ -215,16 +215,16 @@ def test_noise_without_lindblad_form_with_environment_raises():
         backend.execute(functional, readout=readout)
 
 
-@pytest.mark.parametrize("measurement_collapse", [False, True])
-def test_digital_mid_circuit_measurement_with_environment(measurement_collapse):
+@pytest.mark.parametrize("collapse", [False, True])
+def test_digital_mid_circuit_measurement_with_environment(collapse):
     # H M H: without collapse the two H cancel, with collapse the final state stays mixed
     noise_model = NoiseModel()
     noise_model.add(_zz_environment(0.0, environment_state=ket(0)))
     circuit = Circuit(nqubits=1)
     circuit.add(H(0))
-    circuit.add(M(0))
+    circuit.add(M(0, collapse=collapse))
     circuit.add(H(0))
-    config = ExecutionConfig(seed=42, num_threads=1, measurement_collapse=measurement_collapse)
+    config = ExecutionConfig(seed=42, num_threads=1)
 
     result = QiliSim(noise_model=noise_model, execution_config=config).execute(
         DigitalPropagation(circuit), readout=Readout().with_sampling(nshots=200)
@@ -232,7 +232,7 @@ def test_digital_mid_circuit_measurement_with_environment(measurement_collapse):
 
     assert len(result.intermediate_results) == 1
     assert set(result.intermediate_results[0].get_samples()) == {"0", "1"}
-    if measurement_collapse:
+    if collapse:
         assert set(result.get_samples()) == {"0", "1"}
     else:
         assert result.get_samples() == {"0": 200}

@@ -1482,6 +1482,7 @@ TEST(ParseGates, MeasurementGateIsNotSkipped) {
             target_qubits = [0]
             control_qubits = []
             is_parameterized = False
+            collapse = False
             @property
             def matrix(self): 
                 return QTensor(np.eye(2, dtype=complex))
@@ -1497,7 +1498,8 @@ TEST(ParseGates, MeasurementGateIsNotSkipped) {
     py::object fake_circuit = py::globals()["fake_circuit_m_gate"];
     auto result = parse_gates(fake_circuit, 1e-10, py::none());
 
-    EXPECT_FALSE(result.empty());
+    ASSERT_FALSE(result.empty());
+    EXPECT_FALSE(result[0].get_collapse());
 }
 
 TEST(ParseGates, ParameterizedGate) {
@@ -1798,7 +1800,6 @@ TEST(ParseSolverParams, AllFieldsParsedCorrectly) {
     params["combine_single_qubit_gates"] = py::bool_(false);
     params["fuse_gates"] = py::bool_(true);
     params["max_fused_qubits"] = py::int_(3);
-    params["measurement_collapse"] = py::bool_(true);
     params["gpu"] = py::bool_(true);
 
     auto config = parse_solver_params(params);
@@ -1820,7 +1821,6 @@ TEST(ParseSolverParams, AllFieldsParsedCorrectly) {
     EXPECT_FALSE(config.get_combine_single_qubit_gates());
     EXPECT_TRUE(config.get_fuse_gates());
     EXPECT_EQ(config.get_max_fused_qubits(), 3);
-    EXPECT_TRUE(config.get_measurement_collapse());
     EXPECT_NEAR(config.get_adaptive_tol(), 1e-2, 1e-15);
     EXPECT_TRUE(config.get_gpu());
 }

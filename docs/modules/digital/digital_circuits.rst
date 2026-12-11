@@ -66,6 +66,92 @@ You can also initialize a random circuit with a specified number of gates using 
     )
     circuit.draw()
 
+.. _classical_registers:
+
+Classical Registers
+^^^^^^^^^^^^^^^^^^^
+
+Every circuit holds a register of classical bits, one per qubit unless the ``nbits`` argument says otherwise. Each
+measurement stores the outcome of every measured qubit in a bit, by default the bit with the same index as the qubit, or
+the bits given ``onto``, one per measured qubit:
+
+.. code-block:: python
+
+    from qilisdk.backends import QiliSim
+    from qilisdk.digital import CNOT, Circuit, H, M, X
+    from qilisdk.functionals import DigitalPropagation
+    from qilisdk.readout import Readout
+
+    # Three qubits and a register of four classical bits
+    circuit = Circuit(nqubits=3, nbits=4)
+    circuit.add([H(0), CNOT(0, 1), X(2)])
+
+    # Store qubits 0 and 1 in bits 0 and 1, and qubit 2 in bit 3
+    circuit.add(M(0, 1))
+    circuit.add(M(2, onto=3))
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'00_1': 500, '11_1': 500}
+
+The samples are the bits written by the final block of measurements, starting from bit 0. If several of them write to
+the same bit, the last one wins, and a bit that none of them writes to is shown as ``_``, like an unmeasured qubit, or
+left out with ``expand_samples=False``. A circuit with no final measurements reads every qubit into its own bit at the
+end. With the default register and measurements, the samples are therefore the same as the measured qubits.
+
+Measuring several qubits at once takes one bit per qubit, in the same order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0
+in bit 1 and qubit 2 in bit 0. A bit outside the register raises a :class:`~qilisdk.digital.exceptions.BitOutOfRangeError`.
+
+Measurements in the middle of a circuit are reported as intermediate results, as usual, and do not appear in the final
+samples. Here only qubit 1 is measured at the end, so only bit 1 is read:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=2)
+    circuit.add([H(0), M(0), CNOT(0, 1), M(1)])
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+    print(result.intermediate_results[0].get_samples())
+
+**Output**
+
+::
+
+    {'_0': 485, '_1': 515}
+    {'0_': 500, '1_': 500}
+
+By default a measurement collapses the state of the qubits it measures, so the rest of the circuit acts on the
+post-measurement state. ``M(0, collapse=False)`` still records the outcome as an intermediate result, but leaves the
+state untouched, which is cheaper to simulate. Here the two Hadamards cancel because the measurement between them does
+not collapse:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=1)
+    circuit.add([H(0), M(0, collapse=False), H(0), M(0)])
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 1000}
+
+Only the statevector methods of QiliSim can collapse the state mid-circuit. The stabilizer and MPS methods ignore it
+with a warning, and the other backends do not support mid-circuit measurements.
+
+When a circuit has a different number of bits than qubits, or measures a qubit onto another bit, its drawing gives each
+classical bit its own double-lined wire below the qubits, and every measurement its own column with an arrow down to its
+bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.
+
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^
 

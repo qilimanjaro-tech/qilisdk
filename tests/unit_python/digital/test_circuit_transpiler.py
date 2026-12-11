@@ -16,7 +16,7 @@
 import pytest
 from rustworkx import PyGraph
 
-from qilisdk.digital import CNOT, Circuit, X
+from qilisdk.digital import CNOT, Circuit, M, X
 from qilisdk.digital.circuit_transpiler import (
     CircuitTranspiler,
     CircuitTranspilerResult,
@@ -232,3 +232,27 @@ def test_build_topology_graph_preserves_graph_input_and_prunes_sparse_labels() -
 def test_build_topology_graph_rejects_empty_edge_list() -> None:
     with pytest.raises(ValueError, match="Topology edge list cannot be empty"):
         build_topology_graph([])
+
+
+@pytest.mark.parametrize("routed", [True, False], ids=["needs-swaps", "already-routable"])
+@pytest.mark.parametrize(
+    "transpiler",
+    [
+        CircuitTranspiler.default(),
+        CircuitTranspiler.default(topology=[(0, 1), (1, 2)]),
+        CircuitTranspiler.default(topology=[(0, 1), (1, 2)], qubit_mapping={0: 0, 1: 1, 2: 2}),
+        CircuitTranspiler([SabreLayoutPass([(0, 1), (1, 2)])]),
+    ],
+    ids=["default", "sabre", "custom-layout", "sabre-layout-applied"],
+)
+def test_circuit_transpiler_keeps_classical_register(transpiler: CircuitTranspiler, routed: bool) -> None:
+    circuit = Circuit(3, nbits=2)
+    circuit.add(X(0))
+    circuit.add(CNOT(0, 2) if routed else CNOT(0, 1))
+    circuit.add(M(0, 2, onto=[1, 0]))
+
+    transpiled = transpiler.transpile(circuit).circuit
+
+    assert transpiled.nbits == 2
+    measurements = [gate for gate in transpiled.gates if isinstance(gate, M)]
+    assert [gate.bits for gate in measurements] == [(1, 0)]

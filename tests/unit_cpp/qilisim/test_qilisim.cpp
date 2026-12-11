@@ -264,7 +264,7 @@ _c_intermediate.add(M(0))
 _c_intermediate.add(H(0))
 _c_intermediate.add(M(0))
 _samp_intermediate = DigitalPropagation(circuit=_c_intermediate)
-_solver_params = {"measurement_collapse": True}
+_solver_params = {}
 _readout_intermediate = [SamplingReadout(nshots=1000)]
     )");
     py::object result;
@@ -293,7 +293,7 @@ _c_intermediate.add(M(0))
 _c_intermediate.add(H(0))
 _c_intermediate.add(M(0))
 _samp_intermediate = DigitalPropagation(circuit=_c_intermediate)
-_solver_params = {"measurement_collapse": True}
+_solver_params = {}
 _readout_intermediate = [SamplingReadout(nshots=1000)]
     )");
     py::object result;
@@ -1173,7 +1173,7 @@ _nm_circuit.add(M(0))
 _nm_functional = DigitalPropagation(circuit=_nm_circuit)
 _nm_noise_model = _nm_environment(0.0)
 _nm_readout = [SamplingReadout(nshots=20)]
-_nm_params = {"measurement_collapse": True, "normalize_state": True}
+_nm_params = {"normalize_state": True}
     )");
     py::object result;
     ASSERT_NO_THROW(result = sim.execute_digital_propagation(py::globals()["_nm_functional"], py::globals()["_nm_readout"], py::globals()["_nm_noise_model"], py::none(), py::globals()["_nm_params"]));

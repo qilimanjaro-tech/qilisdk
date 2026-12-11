@@ -27,7 +27,7 @@ from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
 from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, M, S, X, Y
 from qilisdk.digital.circuit import _apply_gate_left
-from qilisdk.digital.exceptions import GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
+from qilisdk.digital.exceptions import BitOutOfRangeError, GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
 from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
 
 
@@ -629,6 +629,13 @@ def test_circuit_draw_runs(monkeypatch):
     assert renderer.called
 
 
+def test_circuit_draw_passes_force_classical_registers(monkeypatch):
+    renderer = MagicMock()
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers, "MatplotlibCircuitRenderer", renderer)
+    Circuit(nqubits=2).draw(force_classical_registers=True)
+    assert renderer.call_args.kwargs["force_classical_registers"]
+
+
 def test_to_matrix_single_qubit_sequence():
     c = Circuit(nqubits=1)
     g1 = X(0)
@@ -980,3 +987,94 @@ def test_gate_minus_analog_hamiltonian_raises_helpful_error():
     hamiltonian = analog_Y(0)
     with pytest.raises(NotAGateError, match="did you mean to import X, Y, Z or I from qilisdk"):
         _ = gate - hamiltonian
+
+
+def test_circuit_has_one_classical_bit_per_qubit_by_default():
+    circuit = Circuit(2)
+    assert circuit.nbits == 2
+    assert repr(circuit) == "Circuit(nqubits=2, gates=[])"
+
+
+def test_circuit_classical_bits():
+    circuit = Circuit(2, nbits=3)
+    circuit.add(M(0, 1, onto=[2, 0]))
+    circuit.insert(M(1, onto=1), index=0)
+    assert circuit.nbits == 3
+    assert circuit.gates == [M(1, onto=1), M(0, 1, onto=[2, 0])]
+    assert repr(circuit) == "Circuit(nqubits=2, nbits=3, gates=[M(1), M(0, 1, onto=[2, 0])])"
+
+
+def test_circuit_rejects_negative_classical_bits():
+    with pytest.raises(ValueError, match="can't be negative"):
+        Circuit(2, nbits=-1)
+
+
+@pytest.mark.parametrize("bit", [-1, 1])
+def test_circuit_rejects_measurement_into_missing_bit(bit):
+    circuit = Circuit(2, nbits=1)
+    measurement = M(0, onto=bit)
+    with pytest.raises(BitOutOfRangeError):
+        circuit.add(measurement)
+    with pytest.raises(BitOutOfRangeError):
+        circuit.insert(measurement, index=0)
+
+
+def test_circuit_rejects_plain_measurement_of_a_qubit_without_its_bit():
+    circuit = Circuit(2, nbits=1)
+    measurement = M(1)
+    with pytest.raises(BitOutOfRangeError):
+        circuit.add(measurement)
+
+
+def test_circuit_equality_and_hash_include_classical_bits():
+    circuit, same_circuit, no_bits = Circuit(2, nbits=1), Circuit(2, nbits=1), Circuit(2)
+    assert circuit == same_circuit
+    assert hash(circuit) == hash(same_circuit)
+    assert circuit != no_bits
+    assert hash(circuit) != hash(no_bits)
+
+
+def test_circuit_composition_keeps_the_larger_register():
+    with_bits = Circuit(2, nbits=2)
+    with_bits.add(M(0, onto=1))
+    without_bits = Circuit(2)
+    without_bits.add(X(0))
+
+    assert (without_bits + with_bits).nbits == 2
+    assert (with_bits + without_bits).nbits == 2
+    assert (with_bits + X(1)).nbits == 2
+    assert (X(1) + with_bits).nbits == 2
+    assert (without_bits + with_bits).gates == [X(0), M(0, onto=1)]
+
+
+def test_circuit_copy_keeps_classical_bits():
+    circuit = Circuit(2, nbits=1)
+    circuit.add(M(1, onto=0))
+    copied = circuit.copy()
+    assert copied == circuit
+    assert copied.nbits == 1
+
+
+@pytest.mark.parametrize("method", ["append", "prepend"])
+def test_append_and_prepend_grow_the_classical_register(method):
+    circuit = Circuit(2)
+    other = Circuit(2, nbits=2)
+    other.add(M(0, onto=1))
+    getattr(circuit, method)(other)
+    assert circuit.nbits == 2
+    assert circuit.gates == [M(0, onto=1)]
+
+
+def test_circuit_serialized_without_a_classical_register_has_one_bit_per_qubit():
+    circuit = Circuit(2)
+    circuit.add(M(1))
+    del circuit._nbits
+    del circuit.gates[0]._bits
+    assert circuit.nbits == 2
+    assert circuit.gates[0].bits == (1,)
+
+
+def test_measurement_serialized_without_collapse_collapses():
+    measurement = M(0, collapse=False)
+    del measurement._collapse
+    assert measurement.collapse

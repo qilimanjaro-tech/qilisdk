@@ -168,6 +168,10 @@ def _produce_gate(
     if cls is Barrier:
         return
     if cls is M:
+        if isinstance(gate, M) and gate.bits != gate.target_qubits:
+            raise NotImplementedError(
+                "Measurements onto a bit other than their own qubit's cannot yet be exported to QIR."
+            )
         for q in gate.qubits:
             qis.mz(qubits[q], results[q])
         return
@@ -334,7 +338,8 @@ def to_qir(circuit: Circuit, *, name: str = "circuit") -> str:
 
     Raises:
         NotImplementedError: If the circuit contains a gate with no Base-Profile
-            mapping (e.g. ``U1`` / ``U2`` / ``U3``, three-qubit gates).
+            mapping (e.g. ``U1`` / ``U2`` / ``U3``, three-qubit gates), or a
+            measurement onto classical bits.
     """
     logger.info("[QIR] Exporting circuit to QIR")
     module = SimpleModule(name=name, num_qubits=circuit.nqubits, num_results=circuit.nqubits)

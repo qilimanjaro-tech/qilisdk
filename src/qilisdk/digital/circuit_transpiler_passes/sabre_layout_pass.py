@@ -757,7 +757,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
             (max(layout) + 1) if layout else circuit.nqubits,
             max_physical_label_plus_one,
         )
-        retargeted_circuit = Circuit(output_num_qubits)
+        retargeted_circuit = Circuit(output_num_qubits, circuit.nbits)
         for gate in circuit.gates:
             mapped_qubits = tuple(layout[logical_qubit] for logical_qubit in gate.qubits)
             retargeted_circuit.add(self._retarget_gate(gate, mapped_qubits))

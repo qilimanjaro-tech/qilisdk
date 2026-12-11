@@ -24,8 +24,10 @@ from qilisdk.algorithms.algorithm import Algorithm
 from qilisdk.algorithms.quantum_reservoirs import QuantumReservoir
 from qilisdk.algorithms.variational_program import VariationalProgram
 from qilisdk.core.result import Result
+from qilisdk.digital import M
 from qilisdk.functionals.analog_evolution import AnalogEvolution
 from qilisdk.functionals.digital_propagation import DigitalPropagation
+from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.readout import (
     E,
     ExpectationReadout,
@@ -45,7 +47,6 @@ if TYPE_CHECKING:
     from qilisdk.algorithms.variational_program_result import VariationalProgramResult
     from qilisdk.core import QTensor
     from qilisdk.functionals.functional import Functional, PrimitiveFunctional
-    from qilisdk.functionals.functional_result import FunctionalResult
     from qilisdk.noise import NoiseModel
 
 
@@ -156,6 +157,25 @@ class Backend(ABC):
             raise ValueError("At least one readout method must be provided in the Readout.")
         logger.opt(lazy=True).debug("[Backend] Readout methods: {}", lambda: [type(ro).__name__ for ro in readout_list])
 
+        # The samples are the classical bits written by the final block of measurements, the last write winning
+        bit_sources: dict[int, int] | None = None
+        measured_qubits: list[int] = []
+        nqubits = nbits = 0
+        if isinstance(functional, DigitalPropagation):
+            circuit = functional.circuit
+            nqubits, nbits = circuit.nqubits, circuit.nbits
+            gates = circuit.gates
+            final_block = len(gates)
+            while final_block > 0 and isinstance(gates[final_block - 1], M):
+                final_block -= 1
+            final_measures = cast("list[M]", gates[final_block:])
+            bit_sources = {bit: q for gate in final_measures for q, bit in zip(gate.target_qubits, gate.bits)}
+            measured_qubits = sorted({q for gate in final_measures for q in gate.target_qubits})
+            # Without final measurements, every qubit is read into its own bit at the end
+            if not final_measures:
+                bit_sources = {q: q for q in range(min(circuit.nqubits, circuit.nbits))}
+                measured_qubits = list(range(circuit.nqubits))
+
         start = perf_counter()
         if handler is not None:
             result = handler(functional, readout_list)
@@ -163,6 +183,27 @@ class Backend(ABC):
             result = cast("Algorithm", functional)._execute(self, readout)  # ruff: ignore[private-member-access]
         if isinstance(result, Result):
             result.execution_time = perf_counter() - start
+
+        if bit_sources is not None and isinstance(result, FunctionalResult) and result.sampling is not None:
+            sampling = result.sampling
+            expand_samples = next((ro.expand_samples for ro in readout_list if isinstance(ro, SamplingReadout)), True)
+            # Expanded bitstrings hold every qubit, the others only the measured ones in ascending order
+            expanded = len(next(iter(sampling.samples), "")) == nqubits
+            position = {q: q if expanded else i for i, q in enumerate(measured_qubits)}
+            # Unwritten bits read the "_" appended to each bitstring
+            positions = [
+                position.get(bit_sources.get(b), -1) for b in range(nbits) if expand_samples or b in bit_sources
+            ]
+            samples: dict[str, int] = {}
+            probabilities: dict[str, float] = {}
+            for bitstring, count in sampling.samples.items():
+                key = "".join((bitstring + "_")[i] for i in positions)
+                samples[key] = samples.get(key, 0) + count
+            for bitstring, probability in sampling.probabilities.items():
+                key = "".join((bitstring + "_")[i] for i in positions)
+                probabilities[key] = probabilities.get(key, 0.0) + probability
+            sampling._samples = samples  # ruff: ignore[private-member-access]
+            sampling._probabilities = probabilities  # ruff: ignore[private-member-access]
         return result
 
     def _execute_digital_propagation(
