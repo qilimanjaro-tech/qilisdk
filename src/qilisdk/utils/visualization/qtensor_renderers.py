@@ -25,8 +25,8 @@ from matplotlib.colors import to_rgb
 from matplotlib.figure import Figure
 from mpl_toolkits import mplot3d
 
+from qilisdk.utils.visualization.decorations import decorate_title
 from qilisdk.utils.visualization.style import QTensorStyle
-from qilisdk.utils.visualization.themes import decorate_title
 
 if TYPE_CHECKING:
     from qilisdk.core import QTensor
@@ -117,34 +117,17 @@ class MatplotlibQTensorRenderer:
             ax.figure.set_facecolor(theme.background)
 
         if bauble:
-            # A finer mesh, so its highlight is smooth
-            sphere_points = max(sphere_points, 120)
-            # Its surface is drawn under the bands, arrow and labels rather than over them
-            ax.computed_zorder = False
-        u = np.linspace(0, 2 * np.pi, sphere_points)
-        v = np.linspace(0, np.pi, sphere_points)
-        x = np.outer(np.cos(u), np.sin(v))
-        y = np.outer(np.sin(u), np.sin(v))
-        z = np.outer(np.ones(np.size(u)), np.cos(v))
-        if bauble:
-            # Lit like glass: shaded by the light falling on it, with a white highlight where it reflects to the viewer
-            light = np.array(self._LIGHT) / np.linalg.norm(self._LIGHT)
-            elev, azim = np.radians(ax.elev), np.radians(ax.azim)
-            viewer = np.array([np.cos(elev) * np.cos(azim), np.cos(elev) * np.sin(azim), np.sin(elev)])
-            halfway = (light + viewer) / np.linalg.norm(light + viewer)
-            normals = np.stack([x, y, z], axis=-1)
-            diffuse = np.clip(normals @ light, 0, 1)[..., None]
-            highlight = np.clip(normals @ halfway, 0, 1)[..., None] ** 40
-            rgb = np.clip(np.array(to_rgb(sphere_color)) * (0.35 + 0.65 * diffuse) + highlight, 0, 1)
-            # Opaque, as the bands, arrow and labels are drawn over it
-            colors = np.concatenate([rgb, np.ones_like(diffuse)], axis=-1)
-            # Without antialiasing, no seams show between its patches
-            ax.plot_surface(
-                x, y, z, facecolors=colors, shade=False, rstride=1, cstride=1, linewidth=0, antialiased=False, zorder=0
-            )
-            self._draw_bauble_cap(ax)
+            self._draw_bauble(ax, sphere_color, centre_circle_color if draw_center_circle else None)
         else:
+            u = np.linspace(0, 2 * np.pi, sphere_points)
+            v = np.linspace(0, np.pi, sphere_points)
+            x = np.outer(np.cos(u), np.sin(v))
+            y = np.outer(np.sin(u), np.sin(v))
+            z = np.outer(np.ones(np.size(u)), np.cos(v))
             ax.plot_surface(x, y, z, color=sphere_color, alpha=0.1)
+            # Draw a circle around the centre
+            if draw_center_circle:
+                ax.plot(np.cos(u), np.sin(u), np.zeros_like(u), color=centre_circle_color, linestyle="--", alpha=0.5)
         ax.set_xlim([-1, 1])
         ax.set_ylim([-1, 1])
         # A bauble's string rises above the sphere
@@ -175,9 +158,12 @@ class MatplotlibQTensorRenderer:
         # Draw some key points for reference
         if draw_reference_points:
             d = reference_point_distance
+            # A bauble's cap stands where |0⟩ would, so the label moves beside it
+            zero = (0.35, 0, 1.0) if bauble else (0, 0, d)
+            # Outlined, so they read over a bauble as well as the background
+            outline = [patheffects.withStroke(linewidth=3, foreground=theme.background)] if bauble else None
             for x_ref, y_ref, z_ref, label in (
-                # A bauble's cap stands where |0⟩ would, so the label moves beside it
-                (0.35, 0, 1.0, "|0⟩") if bauble else (0, 0, d, "|0⟩"),
+                (*zero, "|0⟩"),
                 (0, 0, -d, "|1⟩"),
                 (d, 0, 0, "|+⟩"),
                 (-d, 0, 0, "|-⟩"),
@@ -192,25 +178,8 @@ class MatplotlibQTensorRenderer:
                     fontsize=font_size,
                     ha="center",
                     color=theme.on_background,
-                    # Outlined, so they read over a bauble as well as the background
-                    path_effects=[patheffects.withStroke(linewidth=3, foreground=theme.background)] if bauble else None,
+                    path_effects=outline,
                 )
-
-        # Draw a circle around the centre
-        if draw_center_circle:
-            u = np.linspace(0, 2 * np.pi, sphere_points)
-            radius = 1.0
-            x = radius * np.cos(u)
-            y = radius * np.sin(u)
-            z = np.zeros_like(x)
-            if bauble:
-                # A solid gold band, with a thinner one at 30 degrees either side of it
-                ax.plot(x, y, z, color=centre_circle_color, linewidth=3)
-                for height in (-0.5, 0.5):
-                    ring = np.sqrt(1 - height**2)
-                    ax.plot(ring * x, ring * y, np.full_like(x, height), color=centre_circle_color, linewidth=1.5)
-            else:
-                ax.plot(x, y, z, color=centre_circle_color, linestyle="--", alpha=0.5)
 
         # Hide the axes
         ax.set_axis_off()
@@ -218,13 +187,46 @@ class MatplotlibQTensorRenderer:
         # Draw the plot
         plt.draw()
 
-    def _draw_bauble_cap(self, ax: AXIS_TYPE) -> None:
+    def _draw_bauble(self, ax: AXIS_TYPE, color: str, band_color: str | None) -> None:
         """
-        Draw a bauble's gold cap on the top of the sphere, with the loop and string it hangs from.
+        Draw the Bloch sphere as a shiny bauble, with bands around it and the gold cap, loop and string it hangs from.
 
         Args:
             ax: The axes to draw on.
+            color: Colour of the bauble.
+            band_color: Colour of the bands around its middle, or None to draw none.
         """
+        # Its surface is drawn under the bands, arrow and labels rather than over them
+        ax.computed_zorder = False
+        # A finer mesh than a plain sphere's, so its highlight is smooth
+        u = np.linspace(0, 2 * np.pi, max(self.style.sphere_points, 120))
+        v = np.linspace(0, np.pi, u.size)
+        x = np.outer(np.cos(u), np.sin(v))
+        y = np.outer(np.sin(u), np.sin(v))
+        z = np.outer(np.ones(u.size), np.cos(v))
+        # Lit like glass: shaded by the light falling on it, with a white highlight where it reflects to the viewer
+        light = np.array(self._LIGHT) / np.linalg.norm(self._LIGHT)
+        elev, azim = np.radians(ax.elev), np.radians(ax.azim)
+        viewer = np.array([np.cos(elev) * np.cos(azim), np.cos(elev) * np.sin(azim), np.sin(elev)])
+        halfway = (light + viewer) / np.linalg.norm(light + viewer)
+        normals = np.stack([x, y, z], axis=-1)
+        diffuse = np.clip(normals @ light, 0, 1)[..., None]
+        highlight = np.clip(normals @ halfway, 0, 1)[..., None] ** 40
+        rgb = np.clip(np.array(to_rgb(color)) * (0.35 + 0.65 * diffuse) + highlight, 0, 1)
+        # Opaque, as the bands, arrow and labels are drawn over it
+        colors = np.concatenate([rgb, np.ones_like(diffuse)], axis=-1)
+        # Without antialiasing, no seams show between its patches
+        ax.plot_surface(
+            x, y, z, facecolors=colors, shade=False, rstride=1, cstride=1, linewidth=0, antialiased=False, zorder=0
+        )
+
+        # A solid band around its middle, with a thinner one at 30 degrees either side of it
+        if band_color is not None:
+            ax.plot(np.cos(u), np.sin(u), np.zeros_like(u), color=band_color, linewidth=3)
+            for height in (-0.5, 0.5):
+                ring = np.sqrt(1 - height**2)
+                ax.plot(ring * np.cos(u), ring * np.sin(u), np.full_like(u, height), color=band_color, linewidth=1.5)
+
         around = np.linspace(0, 2 * np.pi, 30)
         heights = np.array([0.96, 1.1])
         ax.plot_surface(

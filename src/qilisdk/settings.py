@@ -56,7 +56,12 @@ class QiliSDKSettings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="qilisdk_", env_file=".env", env_file_encoding="utf-8", dotenv_filtering="match_prefix"
+        env_prefix="qilisdk_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        dotenv_filtering="match_prefix",
+        # So that a value set in code is checked as one read from the environment is
+        validate_assignment=True,
     )
 
     complex_precision: Precision = Field(default=Precision.COMPLEX_128, description="[env: QILISDK_COMPLEX_PRECISION]")

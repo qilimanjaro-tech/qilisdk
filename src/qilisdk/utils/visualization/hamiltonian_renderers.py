@@ -21,17 +21,18 @@ import matplotlib.pyplot as plt
 import rustworkx as rx
 from loguru import logger
 from matplotlib.cm import ScalarMappable
-from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgba
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, Polygon, Wedge
 
+from qilisdk.utils.visualization.decorations import decorate_title
 from qilisdk.utils.visualization.style import HamiltonianStyle
-from qilisdk.utils.visualization.themes import decorate_title
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
+    from matplotlib.patches import Patch
 
     from qilisdk.analog.hamiltonian import Hamiltonian
 
@@ -127,7 +128,7 @@ class MatplotlibHamiltonianRenderer:
         cmap = self._make_colormap()
 
         # The couplings meet a star at its inner corners
-        edge_radius = radius * self._STAR_OUTER * self._STAR_INNER if self.style.theme.star_nodes else radius
+        edge_radius = radius * self._STAR_OUTER * self._STAR_INNER if self.style.theme.node_shape == "star" else radius
         self._draw_couplings(positions, edge_radius, cmap, coupling_norm)
         self._draw_multi_body(positions, edge_radius, cmap, coupling_norm)
         self._draw_nodes(positions, radius, cmap, field_norm)
@@ -415,7 +416,7 @@ class MatplotlibHamiltonianRenderer:
         cmap: Colormap,
         norm: Normalize,
     ) -> None:
-        """Draw one disc per qubit, or one star if the theme asks for them, split into a slice per local field.
+        """Draw one disc per qubit, or one star if the theme's node shape is a star, split into a slice per local field.
 
         Args:
             positions (dict[int, tuple[float, float]]): Normalized qubit positions.
@@ -427,73 +428,41 @@ class MatplotlibHamiltonianRenderer:
         theme = style.theme
         for qubit, (x, y) in positions.items():
             # A star is drawn as the disc's slices cut to the star's outline
-            star = None
-            slice_radius = radius
-            if theme.star_nodes:
-                slice_radius = radius * self._STAR_OUTER
-                corners = [
-                    (
-                        x
-                        + slice_radius
-                        * (1 if i % 2 == 0 else self._STAR_INNER)
-                        * math.cos(math.pi / 2 + i * math.pi / 5),
-                        y
-                        + slice_radius
-                        * (1 if i % 2 == 0 else self._STAR_INNER)
-                        * math.sin(math.pi / 2 + i * math.pi / 5),
-                    )
-                    for i in range(10)
-                ]
-                star = self.ax.add_patch(
-                    Polygon(corners, facecolor="none", edgecolor=theme.border, zorder=self._Z["node_outline"])
-                )
+            star = self._draw_star_outline(x, y, radius) if theme.node_shape == "star" else None
+            slice_radius = radius if star is None else radius * self._STAR_OUTER
             types = sorted(self._fields.get(qubit, {}).items(), key=lambda kv: (_PAULI_ORDER.get(kv[0], 3), kv[0]))
-            if not types:
+            # A qubit without a local field is one unlabelled, muted slice
+            slices = [(label, cmap(norm(value))) for label, value in types] or [(None, to_rgba(theme.surface_muted))]
+            sweep = 360.0 / len(slices)
+            for index, (label, facecolor) in enumerate(slices):
+                start = 90.0 - (index + 1) * sweep
                 wedge = self.ax.add_patch(
                     Wedge(
                         (x, y),
                         slice_radius,
-                        0,
-                        360,
-                        facecolor=theme.surface_muted,
+                        start,
+                        start + sweep,
+                        facecolor=facecolor,
                         edgecolor=theme.border,
                         zorder=self._Z["node"],
                     )
                 )
                 if star is not None:
                     wedge.set_clip_path(star)
-            else:
-                sweep = 360.0 / len(types)
-                for index, (label, value) in enumerate(types):
-                    start = 90.0 - (index + 1) * sweep
-                    facecolor = cmap(norm(value))
-                    wedge = self.ax.add_patch(
-                        Wedge(
-                            (x, y),
-                            slice_radius,
-                            start,
-                            start + sweep,
-                            facecolor=facecolor,
-                            edgecolor=theme.border,
-                            zorder=self._Z["node"],
-                        )
+                if label is not None and style.show_field_labels:
+                    mid = math.radians(start + sweep / 2)
+                    distance = 0.0 if len(slices) == 1 else radius * 0.55
+                    self.ax.text(
+                        x + distance * math.cos(mid),
+                        y + distance * math.sin(mid),
+                        label,
+                        ha="center",
+                        va="center",
+                        fontsize=style.field_label_fontsize,
+                        color=self._contrast_color(facecolor),
+                        fontproperties=style.font,
+                        zorder=self._Z["label"],
                     )
-                    if star is not None:
-                        wedge.set_clip_path(star)
-                    if style.show_field_labels:
-                        mid = math.radians(start + sweep / 2)
-                        distance = 0.0 if len(types) == 1 else radius * 0.55
-                        self.ax.text(
-                            x + distance * math.cos(mid),
-                            y + distance * math.sin(mid),
-                            label,
-                            ha="center",
-                            va="center",
-                            fontsize=style.field_label_fontsize,
-                            color=self._contrast_color(facecolor),
-                            fontproperties=style.font,
-                            zorder=self._Z["label"],
-                        )
 
             if style.show_qubit_labels:
                 angle = self._label_angle(qubit, positions)
@@ -508,6 +477,27 @@ class MatplotlibHamiltonianRenderer:
                     fontproperties=style.font,
                     zorder=self._Z["label"],
                 )
+
+    def _draw_star_outline(self, x: float, y: float, radius: float) -> Patch:
+        """Outline a five-pointed star around a qubit.
+
+        Args:
+            x (float): Horizontal position of the qubit.
+            y (float): Vertical position of the qubit.
+            radius (float): Radius of a round node, which the star's points reach past.
+
+        Returns:
+            Patch: The star's outline, which its slices are clipped to.
+        """
+        corners = []
+        for i in range(10):
+            # Its points and inner corners alternate
+            distance = radius * self._STAR_OUTER * (1 if i % 2 == 0 else self._STAR_INNER)
+            angle = math.pi / 2 + i * math.pi / 5
+            corners.append((x + distance * math.cos(angle), y + distance * math.sin(angle)))
+        return self.ax.add_patch(
+            Polygon(corners, facecolor="none", edgecolor=self.style.theme.border, zorder=self._Z["node_outline"])
+        )
 
     def _label_angle(self, qubit: int, positions: dict[int, tuple[float, float]]) -> float:
         """Pick the direction around a node that is furthest from every edge leaving it.

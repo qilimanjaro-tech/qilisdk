@@ -18,8 +18,12 @@ from typing import Final
 
 import numpy as np
 from loguru import logger
-from matplotlib.font_manager import findSystemFonts
+from matplotlib.axes import Axes
+from matplotlib.font_manager import FontProperties, findSystemFonts
+from matplotlib.text import Text
 from PIL import Image, ImageDraw, ImageFont
+
+from qilisdk.utils.visualization.themes import Theme
 
 # Colour emoji fonts of Linux, macOS and Windows, and the sizes (px) they can be drawn at
 _EMOJI_FONTS: Final = ("notocoloremoji.ttf", "apple color emoji.ttc", "seguiemj.ttf")
@@ -41,12 +45,41 @@ def emoji_image(emoji: str) -> np.ndarray | None:
         if Path(fname).name.lower() not in _EMOJI_FONTS:
             continue
         for size in _EMOJI_SIZES:
+            # A bitmap font has no glyphs at most sizes, and fails to load at them
             try:
                 font = ImageFont.truetype(fname, size)
-            except OSError:  # A bitmap font that has no glyphs of this size
+            except OSError:
                 continue
             image = Image.new("RGBA", (2 * size, 2 * size))
             ImageDraw.Draw(image).text((0, 0), emoji, font=font, embedded_color=True)
             return np.asarray(image.crop(image.getbbox()))
     logger.warning("[Visualization] No colour emoji font found, so the plot is drawn without {}.", emoji)
     return None
+
+
+def decorate_title(ax: Axes, title: Text, theme: Theme) -> None:
+    """
+    Flank a plot's title with a few of the theme's decorations, in turn primary and accent coloured.
+
+    Args:
+        ax: The axes the title is drawn on.
+        title: The title.
+        theme: The theme whose decorations to draw. A theme without any leaves the title as it is.
+    """
+    colors = (theme.primary, theme.accent)
+    font = FontProperties(family="DejaVu Sans", size=title.get_fontsize())
+    for side, (x, align) in enumerate(((0.0, "right"), (1.0, "left"))):
+        # Each placed against the last, so they follow the title wherever it is drawn
+        anchor = title
+        for i, symbol in enumerate(theme.decorations[:3]):
+            anchor = ax.annotate(
+                symbol,
+                xy=(x, 0.5),
+                xycoords=anchor,
+                xytext=((1 if side else -1) * 6, 0),
+                textcoords="offset points",
+                ha=align,
+                va="center",
+                fontproperties=font,
+                color=colors[i % len(colors)],
+            )

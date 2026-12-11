@@ -23,8 +23,8 @@ from loguru import logger
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
+from qilisdk.utils.visualization.decorations import decorate_title
 from qilisdk.utils.visualization.style import DatasetStyle
-from qilisdk.utils.visualization.themes import decorate_title
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence

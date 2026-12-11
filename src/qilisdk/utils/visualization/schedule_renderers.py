@@ -15,7 +15,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Final, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -31,13 +31,15 @@ if TYPE_CHECKING:
     from qilisdk.core import QTensor
     from qilisdk.core.types import Number
 
-from qilisdk.utils.visualization.emoji import emoji_image
+from qilisdk.utils.visualization.decorations import decorate_title, emoji_image
 from qilisdk.utils.visualization.style import ScheduleStyle
-from qilisdk.utils.visualization.themes import decorate_title
 
 
 class MatplotlibScheduleRenderer:
     """Render a Schedule using matplotlib, with theme support."""
+
+    # Height (points) of the theme's emoji along the schedule
+    _EMOJI_HEIGHT: Final = 24
 
     def __init__(
         self,
@@ -174,71 +176,55 @@ class MatplotlibScheduleRenderer:
                 **line_style,  # ty:ignore[invalid-argument-type]
             )
 
-        lines = [np.real(np.asarray(plots[h], dtype=complex)) for h in hamiltonians]
-        times = np.asarray(times, dtype=float)
-        if theme.santa and len(lines) > 1:
-            self._draw_sleigh(times, lines[1])
+        if theme.schedule_emoji and hamiltonians:
+            self._draw_emoji_along(np.asarray(times, dtype=float), np.real(plots[list(hamiltonians)[-1]]))
 
         self.setup_axes()
 
         plt.draw()
 
-    def _draw_sleigh(self, times: np.ndarray, values: np.ndarray) -> None:
+    def _draw_emoji_along(self, times: np.ndarray, values: np.ndarray) -> None:
         """
-        Ride Santa's sleigh along a line, pulled by a team of reindeer.
+        Draw the theme's stacks of schedule emoji in a row along a line, standing on it, with a line joining them.
 
         Args:
             times: The times the line is drawn at.
             values: The values of the line.
         """
+        stacks = self.style.theme.schedule_emoji
+        # Without an emoji font there is nothing for the joining line to join
+        if any(emoji_image(emoji) is None for stack in stacks for emoji in stack):
+            return
         span = times[-1] - times[0]
-        sleigh = times[0] + 0.2 * span
-        team = [sleigh + span * gap for gap in (0.1, 0.17, 0.24)]
-        self._place("🛷", sleigh, np.interp(sleigh, times, values), height=20, mirror=True)
-        self._place("🎅", sleigh, np.interp(sleigh, times, values), height=28, lift=11)
-        for t in team:
-            self._place("🦌", t, np.interp(t, times, values), height=26, mirror=True)
-        # The reins run from Santa to the lead reindeer, at the reindeer's chest
-        reins = np.linspace(sleigh, team[-1], 50)
+        # From a fifth of the way along, each a little after the last
+        stops = times[0] + span * (0.2 + 0.07 * np.arange(len(stacks)))
+        for stack, t in zip(stacks, stops, strict=True):
+            for level, emoji in enumerate(stack):
+                image = cast("np.ndarray", emoji_image(emoji))
+                # Emoji animals face left, so they are turned to lead the row along the line
+                self.ax.add_artist(
+                    AnnotationBbox(
+                        OffsetImage(image[:, ::-1], zoom=self._EMOJI_HEIGHT / image.shape[0]),
+                        (t, np.interp(t, times, values)),
+                        xybox=(0, level * self._EMOJI_HEIGHT / 2),
+                        boxcoords="offset points",
+                        box_alignment=(0.5, 0.0),
+                        frameon=False,
+                        pad=0,
+                        zorder=5,
+                    )
+                )
+        # The joining line follows the line, halfway up the emoji
+        joining = np.linspace(stops[0], stops[-1], 50)
         self.ax.plot(
-            reins,
-            np.interp(reins, times, values),
+            joining,
+            np.interp(joining, times, values),
             color=self.style.theme.on_background,
             lw=0.8,
-            transform=offset_copy(self.ax.transData, fig=self.ax.get_figure(root=True), y=14, units="points"),
+            transform=offset_copy(
+                self.ax.transData, fig=self.ax.get_figure(root=True), y=self._EMOJI_HEIGHT / 2, units="points"
+            ),
             zorder=3,
-        )
-
-    def _place(
-        self, emoji: str, t: float, value: float, *, height: float, lift: float = 0.0, mirror: bool = False
-    ) -> None:
-        """
-        Stand an emoji on a point of a line.
-
-        Args:
-            emoji: The emoji to draw.
-            t: The time of the point.
-            value: The value of the point.
-            height: Height (points) of the emoji.
-            lift: How far (points) above the point the emoji stands.
-            mirror: Whether to turn the emoji to face the other way.
-        """
-        image = emoji_image(emoji)
-        if image is None:
-            return
-        if mirror:
-            image = image[:, ::-1]
-        self.ax.add_artist(
-            AnnotationBbox(
-                OffsetImage(image, zoom=height / image.shape[0]),
-                (t, value),
-                xybox=(0, lift),
-                boxcoords="offset points",
-                box_alignment=(0.5, 0.0),
-                frameon=False,
-                pad=0,
-                zorder=5,
-            )
         )
 
     def save(self, filename: str) -> None:  # thin wrapper
@@ -370,6 +356,9 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
             coef = self.schedule.coefficients[h]
             plots[h] = [coef[float(t)] for t in times]
 
+        n_hams = len(hamiltonians)
+        grad_colors = self.gradient_colors(theme.primary, theme.accent, n_hams)
+
         # Plot the eigenvalues of the full Hamiltonian as solid lines
         full_eigenvalues, full_eigenstates = self.schedule.eig(self.levels)
         actual_expectation_values = self._calculate_expectation_values()
@@ -378,7 +367,7 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
         max_eigenvalue = max(max(evs) for evs in full_eigenvalues)
         eigen_range = max_eigenvalue - min_eigenvalue
 
-        color = theme.primary
+        color = grad_colors[-1] if grad_colors else theme.accent
 
         # We have the eigenvalues as a list of lists (one list per time step),
         # but we want to plot each eigenvalue trajectory over time, so we need to transpose the list of lists

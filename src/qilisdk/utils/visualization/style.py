@@ -90,12 +90,12 @@ class QTensorStyle(Style):
     )
     sphere_color: str | None = Field(
         default=None,
-        description="Color for the Bloch sphere surface (hex or named color). None uses the theme's accent.",
+        description="Color for the Bloch sphere surface (hex or named color). None picks one to suit the theme.",
     )
 
     arrow_color: str | None = Field(
         default=None,
-        description="Color for the state vector arrow (hex or named color). None uses the theme's primary.",
+        description="Color for the state vector arrow (hex or named color). None picks one to suit the theme.",
     )
     arrow_length_ratio: float = Field(
         default=0.1,
@@ -108,7 +108,7 @@ class QTensorStyle(Style):
     )
     centre_circle_color: str | None = Field(
         default=None,
-        description="Color for a circle drawn around the centre of the Bloch sphere for reference (hex or named color). None uses the theme's accent.",
+        description="Color for a circle drawn around the centre of the Bloch sphere for reference (hex or named color). None picks one to suit the theme.",
     )
 
     draw_reference_points: bool = Field(

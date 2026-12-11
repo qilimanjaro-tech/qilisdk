@@ -12,11 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from typing import Final
+from typing import Final, Literal
 
-from matplotlib.axes import Axes
-from matplotlib.font_manager import FontProperties
-from matplotlib.text import Text
 from pydantic import BaseModel, ConfigDict, Field
 
 WHITE: Final[str] = "#FFFFFF"
@@ -61,14 +58,23 @@ class Theme(BaseModel):
     control_symbol: str | None = Field(
         default=None, description="Symbol drawn for the controls of a controlled gate. None draws a filled dot."
     )
-    star_nodes: bool = Field(default=False, description="Whether the qubits of a Hamiltonian are drawn as stars.")
+    node_shape: Literal["circle", "star"] = Field(default="circle", description="Shape of the qubits of a Hamiltonian.")
     bauble: bool = Field(
         default=False, description="Whether the Bloch sphere is drawn as a shiny bauble, hanging from a gold cap."
     )
-    reindeer: bool = Field(default=False, description="Whether reindeer pull the wires of a circuit along.")
-    santa: bool = Field(
-        default=False,
-        description="Whether Santa stands before the wires of a circuit, and rides his sleigh along the second line of a schedule.",
+    circuit_start_emoji: str | None = Field(
+        default=None, description="Emoji drawn once before the wire labels of a circuit. None draws nothing."
+    )
+    wire_end_emoji: str | None = Field(
+        default=None,
+        description="Emoji drawn at the end of every wire of a circuit, joined to it by a line. None draws nothing.",
+    )
+    schedule_emoji: tuple[tuple[str, ...], ...] = Field(
+        default=(),
+        description=(
+            "Stacks of emoji drawn in a row along the last line of a schedule, joined by a line. "
+            "Each stack is listed from the bottom up, each emoji sitting halfway up the one below it."
+        ),
     )
 
 
@@ -111,39 +117,12 @@ christmas = Theme(
     on_accent=WHITE,
     decorations=("❄", "☃", "★", "❅", "☃", "❆"),
     control_symbol="❆",
-    star_nodes=True,
+    node_shape="star",
     bauble=True,
-    reindeer=True,
-    santa=True,
+    circuit_start_emoji="🎅",
+    wire_end_emoji="🦌",
+    schedule_emoji=(("🛷", "🎅"), ("🦌",), ("🦌",), ("🦌",)),
 )
 
 # The themes that the `theme` setting can name
 THEMES: Final = {"light": light, "dark": dark, "christmas": christmas}
-
-
-def decorate_title(ax: Axes, title: Text, theme: Theme) -> None:
-    """
-    Flank a plot's title with a few of the theme's decorations, in turn primary and accent coloured.
-
-    Args:
-        ax: The axes the title is drawn on.
-        title: The title.
-        theme: The theme whose decorations to draw. A theme without any leaves the title as it is.
-    """
-    colors = (theme.primary, theme.accent)
-    font = FontProperties(family="DejaVu Sans", size=title.get_fontsize())
-    for side, (x, align) in enumerate(((0.0, "right"), (1.0, "left"))):
-        # Each placed against the last, so they follow the title wherever it is drawn
-        anchor = title
-        for i, symbol in enumerate(theme.decorations[:3]):
-            anchor = ax.annotate(
-                symbol,
-                xy=(x, 0.5),
-                xycoords=anchor,
-                xytext=((1 if side else -1) * 6, 0),
-                textcoords="offset points",
-                ha=align,
-                va="center",
-                fontproperties=font,
-                color=colors[i % len(colors)],
-            )
