@@ -97,7 +97,6 @@ class MatplotlibQTensorRenderer:
         logger.debug("[QTensorRenderer] Rendering single-qubit state on Bloch sphere")
 
         # Get the values from the style
-        sphere_points = self.style.sphere_points
         bauble = self.style.theme.bauble
         sphere_color = self.style.sphere_color or (self.style.theme.primary if bauble else self._PLAIN_COLOR)
         arrow_color = self.style.arrow_color or (self.style.theme.accent if bauble else self._PLAIN_COLOR)
@@ -107,8 +106,8 @@ class MatplotlibQTensorRenderer:
         font_size = self.style.fontsize
         rotation_style = self.style.rotation_style
         figure_title = self.style.title or "Bloch Sphere Visualization"
-        draw_center_circle = self.style.draw_center_circle
         centre_circle_color = self.style.centre_circle_color or (self._GOLD if bauble else self._PLAIN_COLOR)
+        band_color = centre_circle_color if self.style.draw_center_circle else None
         theme = self.style.theme
         font = self.style.font
 
@@ -123,18 +122,8 @@ class MatplotlibQTensorRenderer:
         if isinstance(ax.figure, Figure):
             ax.figure.set_facecolor(theme.background)
 
-        if bauble:
-            self._draw_bauble(ax, sphere_color, centre_circle_color if draw_center_circle else None)
-        else:
-            u = np.linspace(0, 2 * np.pi, sphere_points)
-            v = np.linspace(0, np.pi, sphere_points)
-            x = np.outer(np.cos(u), np.sin(v))
-            y = np.outer(np.sin(u), np.sin(v))
-            z = np.outer(np.ones(np.size(u)), np.cos(v))
-            ax.plot_surface(x, y, z, color=sphere_color, alpha=0.1)
-            # Draw a circle around the centre
-            if draw_center_circle:
-                ax.plot(np.cos(u), np.sin(u), np.zeros_like(u), color=centre_circle_color, linestyle="--", alpha=0.5)
+        draw_sphere = self._draw_bauble if bauble else self._draw_sphere
+        draw_sphere(ax, sphere_color, band_color)
         ax.set_xlim([-1, 1])
         ax.set_ylim([-1, 1])
         # A bauble's string rises above the sphere
@@ -193,6 +182,25 @@ class MatplotlibQTensorRenderer:
 
         # Draw the plot
         plt.draw()
+
+    def _draw_sphere(self, ax: AXIS_TYPE, color: str, band_color: str | None) -> None:
+        """
+        Draw the Bloch sphere as a plain translucent sphere.
+
+        Args:
+            ax: The axes to draw on.
+            color: Colour of the sphere.
+            band_color: Colour of the dashed circle around its middle, or None to draw none.
+        """
+        u = np.linspace(0, 2 * np.pi, self.style.sphere_points)
+        v = np.linspace(0, np.pi, self.style.sphere_points)
+        x = np.outer(np.cos(u), np.sin(v))
+        y = np.outer(np.sin(u), np.sin(v))
+        z = np.outer(np.ones(np.size(u)), np.cos(v))
+        ax.plot_surface(x, y, z, color=color, alpha=0.1)
+        # Draw a circle around the centre
+        if band_color is not None:
+            ax.plot(np.cos(u), np.sin(u), np.zeros_like(u), color=band_color, linestyle="--", alpha=0.5)
 
     def _draw_bauble(self, ax: AXIS_TYPE, color: str, band_color: str | None) -> None:
         """
