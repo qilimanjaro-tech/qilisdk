@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from typing import Final
+from typing import Final, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from qilisdk.settings import ThemeName
 
 WHITE: Final[str] = "#FFFFFF"
 BLACK: Final[str] = "#000000"
@@ -30,6 +32,11 @@ NEUTRAL_900: Final[str] = "#1F1F1F"
 # Brand colours
 VIOLET: Final[str] = "#5E56A1"
 MAGENTA: Final[str] = "#AC115F"
+
+# Festive colours
+HOLLY_RED: Final[str] = "#C0392B"
+PINE_GREEN: Final[str] = "#1E7B45"
+SNOW: Final[str] = "#FFFAFA"
 
 
 class Theme(BaseModel):
@@ -47,6 +54,30 @@ class Theme(BaseModel):
     on_primary: str = Field(description="Text/icons over primary.")
     accent: str = Field(description="Accent/highlight color.")
     on_accent: str = Field(description="Text/icons over accent.")
+    decorations: tuple[str, ...] = Field(
+        default=(), description="Symbols scattered around the edge of a drawing, in turn primary and accent coloured."
+    )
+    control_symbol: str | None = Field(
+        default=None, description="Symbol drawn for the controls of a controlled gate. None draws a filled dot."
+    )
+    node_shape: Literal["circle", "star"] = Field(default="circle", description="Shape of the qubits of a Hamiltonian.")
+    bauble: bool = Field(
+        default=False, description="Whether the Bloch sphere is drawn as a shiny bauble, hanging from a gold cap."
+    )
+    circuit_start_emoji: str | None = Field(
+        default=None, description="Emoji drawn once before the wire labels of a circuit. None draws nothing."
+    )
+    wire_end_emoji: str | None = Field(
+        default=None,
+        description="Emoji drawn at the end of every wire of a circuit, joined to it by a line. None draws nothing.",
+    )
+    schedule_emoji: tuple[tuple[str, ...], ...] = Field(
+        default=(),
+        description=(
+            "Stacks of emoji drawn in a row along the last line of a schedule, joined by a line. "
+            "Each stack is listed from the bottom up, each emoji sitting halfway up the one below it."
+        ),
+    )
 
 
 light = Theme(
@@ -74,3 +105,26 @@ dark = Theme(
     accent=VIOLET,
     on_accent=WHITE,
 )
+
+christmas = Theme(
+    background=SNOW,
+    on_background=PINE_GREEN,
+    surface=NEUTRAL_100,
+    on_surface=PINE_GREEN,
+    surface_muted=NEUTRAL_050,
+    border=PINE_GREEN,
+    primary=HOLLY_RED,
+    on_primary=WHITE,
+    accent=PINE_GREEN,
+    on_accent=WHITE,
+    decorations=("❄", "☃", "★", "❅", "☃", "❆"),
+    control_symbol="❆",
+    node_shape="star",
+    bauble=True,
+    circuit_start_emoji="🎅",
+    wire_end_emoji="🦌",
+    schedule_emoji=(("🛷", "🎅"), ("🦌",), ("🦌",), ("🦌",)),
+)
+
+# The themes that the `theme` setting can name, looked up by name so that each one it names must be defined here
+THEMES: Final[dict[ThemeName, Theme]] = {name: globals()[name] for name in get_args(ThemeName)}

@@ -18,7 +18,9 @@ from typing import Annotated, Any, Literal, Optional
 import matplotlib.font_manager as fm
 from pydantic import BaseModel, Field
 
-from .themes import Theme, light
+from qilisdk.settings import get_settings
+
+from .themes import THEMES, Theme
 
 _DEFAULT_FONT_PATH = Path(__file__).parent / "PlusJakartaSans-SemiBold.ttf"
 
@@ -33,7 +35,10 @@ _LEGEND_FRAME_DESCRIPTION = "Whether to draw a frame around the legend."
 class Style(BaseModel):
     # --- FontProperties-mapped fields (mirror matplotlib.font_manager.FontProperties) ---
     # If `fontfname` exists, it takes precedence and loads the exact TTF.
-    theme: Theme = Field(default=light, description="Colour theme.")
+    theme: Theme = Field(
+        default_factory=lambda: THEMES[get_settings().theme],
+        description="Colour theme. Defaults to the one named by the `theme` setting.",
+    )
     fontfamily: str | list[str] | None = Field(
         default=None, description="Font family name(s), e.g. 'Outfit' or ['Outfit', 'DejaVu Sans']."
     )
@@ -83,9 +88,15 @@ class QTensorStyle(Style):
     sphere_points: int = Field(
         default=50, description="Number of points to use when plotting the Bloch sphere surface."
     )
-    sphere_color: str = Field(default="#1f77b4", description="Color for the Bloch sphere surface (hex or named color).")
+    sphere_color: str | None = Field(
+        default=None,
+        description="Color for the Bloch sphere surface (hex or named color). None picks one to suit the theme.",
+    )
 
-    arrow_color: str = Field(default="#1f77b4", description="Color for the state vector arrow (hex or named color).")
+    arrow_color: str | None = Field(
+        default=None,
+        description="Color for the state vector arrow (hex or named color). None picks one to suit the theme.",
+    )
     arrow_length_ratio: float = Field(
         default=0.1,
         description="Length of the arrow head as a fraction of the arrow length (e.g. 0.1 means the head is 10% of the total arrow length).",
@@ -95,9 +106,9 @@ class QTensorStyle(Style):
         default=True,
         description="Whether to draw a circle around the centre of the Bloch sphere for reference.",
     )
-    centre_circle_color: str = Field(
-        default="#1f77b4",
-        description="Color for a circle drawn around the centre of the Bloch sphere for reference (hex or named color).",
+    centre_circle_color: str | None = Field(
+        default=None,
+        description="Color for a circle drawn around the centre of the Bloch sphere for reference (hex or named color). None picks one to suit the theme.",
     )
 
     draw_reference_points: bool = Field(

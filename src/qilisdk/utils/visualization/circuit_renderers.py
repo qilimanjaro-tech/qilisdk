@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from itertools import pairwise
 from math import inf, isclose
 from typing import TYPE_CHECKING, Final
 
@@ -22,10 +23,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from loguru import logger
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Arc, Circle, FancyArrow, FancyBboxPatch
 from matplotlib.text import Text
 
 from qilisdk.digital.gates import Barrier, Controlled, Gate, M, X
+from qilisdk.utils.visualization.decorations import emoji_image
 from qilisdk.utils.visualization.style import CircuitStyle
 
 if TYPE_CHECKING:
@@ -53,26 +56,34 @@ class MatplotlibCircuitRenderer:
         "wire_label": 1,
         "gate": 3,
         "node": 3,
+        "control_disc": 1.5,
         "bridge": 2,
         "barrier": 2,
         "connector": 4,
         "gate_label": 4,
     }
 
+    # Length (inches) of the line between the end of a wire and the theme's emoji there
+    _WIRE_END_GAP: Final = 0.4
+    # Heights (in wire separations) of the theme's emoji at the ends of the wires and before them
+    _WIRE_END_HEIGHT: Final = 0.85
+    _CIRCUIT_START_HEIGHT: Final = 1.0
+
     # ------------------------------------------------------------------
     # Construction
     # ------------------------------------------------------------------
 
-    def __init__(self, circuit: Circuit, ax: Axes | None = None, *, style: CircuitStyle = CircuitStyle()) -> None:
+    def __init__(self, circuit: Circuit, ax: Axes | None = None, *, style: CircuitStyle | None = None) -> None:
         self.circuit = circuit
-        self.style = style
+        self.style = style or CircuitStyle()
         self._owns_figure = ax is None
-        self._ax = ax or self._make_axes(style.dpi)
+        self._ax = ax or self._make_axes(self.style.dpi)
         self._wires = circuit.nqubits
         # Index of the row currently being drawn
         self._row = 0
         self._text_sizes: dict[str, tuple[float, float]] = {}
-        self._texts: list[Text] = []
+        # Every label, with the font size it was drawn at
+        self._texts: dict[Text, float] = {}
         # How much bigger than its drawn size the circuit is currently displayed
         self._view_scale = 1.0
 
@@ -126,6 +137,9 @@ class MatplotlibCircuitRenderer:
             self._draw_concurrent_measures(sorted(self._deferred_qubits))
 
         self._draw_wires()
+        self._draw_wire_ends()
+        self._draw_circuit_start()
+        self._draw_decorations()
         self.axes.callbacks.connect("xlim_changed", self._on_view_changed)
         self.axes.callbacks.connect("ylim_changed", self._on_view_changed)
         self.axes.figure.canvas.mpl_connect("resize_event", self._on_view_changed)
@@ -275,6 +289,29 @@ class MatplotlibCircuitRenderer:
         self._row_shown = [True for _ in self._row_widths]
 
         self._title_band = self._text_size(self.style.title)[1] + self.style.padding if self.style.title else 0.0
+        # Room around the drawing for the theme's border of decorations
+        self._decoration_band = (
+            2 * self._decoration_font.get_size_in_points() / 72 if self.style.theme.decorations else 0.0
+        )
+        theme = self.style.theme
+        self._circuit_start_image = emoji_image(theme.circuit_start_emoji) if theme.circuit_start_emoji else None
+        end_image = emoji_image(theme.wire_end_emoji) if theme.wire_end_emoji else None
+        # Emoji animals face left, so those at the ends of the wires are turned to lead them on
+        self._wire_end_image = None if end_image is None else end_image[:, ::-1]
+        # Room after the last row for the wire end emoji and the lines joining them on
+        self._wire_end_width = (
+            self._WIRE_END_GAP + self._emoji_size(self._wire_end_image, self._WIRE_END_HEIGHT)[0]
+            if self._wire_end_image is not None
+            else 0.0
+        )
+        # Room before the wire labels for the start emoji, a label's gap on either side of it taking the place of the padding
+        self._circuit_start_width = (
+            self._emoji_size(self._circuit_start_image, self._CIRCUIT_START_HEIGHT)[0]
+            + 2 * self.style.label_pad
+            - self.style.padding
+            if self._circuit_start_image is not None
+            else 0.0
+        )
 
     def _assign_rows(self, widths: list[float]) -> None:
         """
@@ -323,7 +360,7 @@ class MatplotlibCircuitRenderer:
         """
         self._row_artists[self._row].append(artist)
         if isinstance(artist, Text):
-            self._texts.append(artist)
+            self._texts[artist] = artist.get_fontproperties().get_size_in_points()
 
     def _on_view_changed(self, _: object) -> None:
         """
@@ -351,9 +388,9 @@ class MatplotlibCircuitRenderer:
         if isclose(scale, self._view_scale, rel_tol=1e-3):
             return
         self._view_scale = scale
-        fontsize = self.style.font.get_size_in_points() * scale
-        for text in self._texts:
-            text.set_fontsize(fontsize)
+        # From the size each was drawn at, as matplotlib will not shrink text below 1 pt
+        for text, fontsize in self._texts.items():
+            text.set_fontsize(fontsize * scale)
 
     def _hide_offscreen_rows(self) -> None:
         """
@@ -551,13 +588,36 @@ class MatplotlibCircuitRenderer:
 
     def _draw_control_dot(self, wire: int, x: float) -> None:
         """
-        Draw a filled control dot at the given wire/x.
+        Draw a filled control dot at the given wire/x, or the theme's control symbol if it has one.
 
         Args:
             wire: Qubit index.
             x: Column anchor x coordinate.
         """
         y = self._ypos(wire, n_qubits=self._wires, sep=self.style.wire_sep)
+        if self.style.theme.control_symbol:
+            # Hide the wire behind it, but not the line to the gate it controls
+            self._record(
+                self.axes.add_patch(
+                    Circle(
+                        (x, y), self.style.target_r, color=self.style.theme.background, zorder=self._Z["control_disc"]
+                    )
+                )
+            )
+            self._record(
+                self.axes.text(
+                    x,
+                    y,
+                    self.style.theme.control_symbol,
+                    ha="center",
+                    va="center_baseline",
+                    # As wide as the target of a CNOT
+                    fontproperties=FontProperties(family="DejaVu Sans", size=2 * self.style.target_r * 72),
+                    color=self.style.theme.accent,
+                    zorder=self._Z["node"],
+                )
+            )
+            return
         self._record(
             self.axes.add_patch(
                 Circle((x, y), self.style.control_r, color=self.style.theme.accent, zorder=self._Z["node"])
@@ -886,6 +946,114 @@ class MatplotlibCircuitRenderer:
                     )
                 )
 
+    def _draw_decorations(self) -> None:
+        """Draw the theme's decorations as a border around the drawing, one in each corner."""
+        decorations = self.style.theme.decorations
+        if not decorations:
+            return
+        width, height = self._drawing_size()
+        inset = self._decoration_band / 2
+        left, right = self._x_left + inset, self._x_left + width - inset
+        top, bottom = self._y_top - inset, self._y_top - height + inset
+        colors = (self.style.theme.primary, self.style.theme.accent)
+        # Just over a symbol apart, so the border reads as one band
+        spacing = 1.25 * self._decoration_font.get_size_in_points() / 72
+        # Clockwise from the top-left corner
+        corners = [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)]
+        index = 0
+        for (x0, y0), (x1, y1) in pairwise(corners):
+            steps = max(round(np.hypot(x1 - x0, y1 - y0) / spacing), 1)
+            for step in range(steps):
+                text = self.axes.text(
+                    x0 + (x1 - x0) * step / steps,
+                    y0 + (y1 - y0) * step / steps,
+                    decorations[index % len(decorations)],
+                    ha="center",
+                    va="center",
+                    fontproperties=self._decoration_font,
+                    color=colors[index % len(colors)],
+                    zorder=self._Z["wire_label"],
+                )
+                self._texts[text] = text.get_fontproperties().get_size_in_points()
+                index += 1
+
+    def _draw_wire_ends(self) -> None:
+        """Draw the theme's wire end emoji after every wire of the last row, each joined to its wire by a line."""
+        image = self._wire_end_image
+        if image is None:
+            return
+        self._row = len(self._row_widths) - 1
+        x_end = self._row_widths[-1]
+        left = x_end + self._WIRE_END_GAP
+        width, height = self._emoji_size(image, self._WIRE_END_HEIGHT)
+        for q in range(self._wires):
+            y = self._ypos(q, n_qubits=self._wires, sep=self.style.wire_sep)
+            # The wire meets the emoji just below its middle
+            top = y + 0.55 * height
+            self._record(
+                self.axes.imshow(
+                    image,
+                    extent=(left, left + width, top - height, top),
+                    interpolation="antialiased",
+                    zorder=self._Z["gate"],
+                )
+            )
+            line = plt.Line2D(
+                [x_end, left + width / 2], [y, y], lw=1, color=self.style.theme.border, zorder=self._Z["wire"]
+            )
+            self._record(self.axes.add_line(line))
+
+    def _draw_circuit_start(self) -> None:
+        """Draw the theme's circuit start emoji before the wire labels, centred on the height of the drawing."""
+        image = self._circuit_start_image
+        if image is None:
+            return
+        width, height = self._emoji_size(image, self._CIRCUIT_START_HEIGHT)
+        right = -2 * self.style.label_pad - self._max_label_width
+        centre = self._y_top - self._drawing_size()[1] / 2
+        self.axes.imshow(
+            image,
+            extent=(right - width, right, centre - height / 2, centre + height / 2),
+            interpolation="antialiased",
+            zorder=self._Z["gate"],
+        )
+
+    def _emoji_size(self, image: np.ndarray, height: float) -> tuple[float, float]:
+        """
+        Size an emoji to a height, keeping its aspect ratio.
+
+        Args:
+            image: The emoji's image.
+            height: Height (in wire separations) to draw it at.
+
+        Returns:
+            The emoji's ``(width, height)`` in inches.
+        """
+        rows, columns = image.shape[:2]
+        height *= self.style.wire_sep
+        return height * columns / rows, height
+
+    @property
+    def _decoration_font(self) -> FontProperties:
+        """The font of the theme's decorations: the style's font rarely has these symbols, but DejaVu Sans ships with matplotlib."""
+        return FontProperties(family="DejaVu Sans", size=1.6 * self.style.font.get_size_in_points())
+
+    @property
+    def _x_left(self) -> float:
+        """The left edge (inches) of the drawing."""
+        return (
+            -self.style.padding
+            - self._decoration_band
+            - self._circuit_start_width
+            - self._max_label_width
+            - self.style.label_pad
+        )
+
+    @property
+    def _y_top(self) -> float:
+        """The top edge (inches) of the drawing."""
+        return self.style.padding + self._decoration_band + (self._wires - 1) * self.style.wire_sep
+
     def _drawing_size(self) -> tuple[float, float]:
         """
         Compute the extent of the whole drawing, every row included.
@@ -893,9 +1061,17 @@ class MatplotlibCircuitRenderer:
         Returns:
             The drawing ``(width, height)`` in inches.
         """
-        width = self.style.padding * 2 + self._max_label_width + self.style.label_pad + max(self._row_widths)
+        width = (
+            self.style.padding * 2
+            + self._decoration_band * 2
+            + self._circuit_start_width
+            + self._max_label_width
+            + self.style.label_pad
+            + max([*self._row_widths[:-1], self._row_widths[-1] + self._wire_end_width])
+        )
         height = (
             self.style.padding * 2
+            + self._decoration_band * 2
             + (self._wires - 1) * self.style.wire_sep
             + (len(self._row_widths) - 1) * self._row_height
         )
@@ -913,10 +1089,8 @@ class MatplotlibCircuitRenderer:
             width: Width (inches) of the drawing to show.
             height: Height (inches) of the drawing to show.
         """
-        x_left = -self.style.padding - self._max_label_width - self.style.label_pad
-        y_top = self.style.padding + (self._wires - 1) * self.style.wire_sep
-        self.axes.set_xlim(x_left, x_left + width)
-        self.axes.set_ylim(y_top - height, y_top)
+        self.axes.set_xlim(self._x_left, self._x_left + width)
+        self.axes.set_ylim(self._y_top - height, self._y_top)
 
         # The axes fills the figure, bar the band left on top for the title
         figure = self.axes.figure

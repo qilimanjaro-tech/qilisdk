@@ -21,16 +21,18 @@ import matplotlib.pyplot as plt
 import rustworkx as rx
 from loguru import logger
 from matplotlib.cm import ScalarMappable
-from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgba
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, Wedge
+from matplotlib.patches import FancyArrowPatch, Polygon, Wedge
 
+from qilisdk.utils.visualization.decorations import decorate_title
 from qilisdk.utils.visualization.style import HamiltonianStyle
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
+    from matplotlib.patches import Patch
 
     from qilisdk.analog.hamiltonian import Hamiltonian
 
@@ -70,7 +72,10 @@ class MatplotlibHamiltonianRenderer:
             renderer.plot()
     """
 
-    _Z: Final = {"edge": 1, "hyperedge": 1, "node": 3, "label": 4}
+    _Z: Final = {"edge": 1, "hyperedge": 1, "node": 3, "node_outline": 3.5, "label": 4}
+    # A star node's points reach this far past the radius of a round one, its inner corners this fraction of the way
+    _STAR_OUTER: Final = 1.25
+    _STAR_INNER: Final = 0.45
 
     def __init__(
         self,
@@ -122,13 +127,18 @@ class MatplotlibHamiltonianRenderer:
         field_norm, coupling_norm = self._make_norms()
         cmap = self._make_colormap()
 
-        self._draw_couplings(positions, radius, cmap, coupling_norm)
-        self._draw_multi_body(positions, radius, cmap, coupling_norm)
+        # The couplings meet a star at its inner corners
+        edge_radius = radius * self._STAR_OUTER * self._STAR_INNER if self.style.theme.node_shape == "star" else radius
+        self._draw_couplings(positions, edge_radius, cmap, coupling_norm)
+        self._draw_multi_body(positions, edge_radius, cmap, coupling_norm)
         self._draw_nodes(positions, radius, cmap, field_norm)
 
         self._setup_axes(positions, radius)
         self._draw_colorbars(cmap, field_norm, coupling_norm)
         self._draw_legend()
+        # Laid out once the colour bars are in, so that their labels fit in the figure too
+        if self.style.tight_layout and isinstance(self.ax.figure, Figure):
+            self.ax.figure.tight_layout()
 
         plt.draw()
 
@@ -406,7 +416,7 @@ class MatplotlibHamiltonianRenderer:
         cmap: Colormap,
         norm: Normalize,
     ) -> None:
-        """Draw one disc per qubit, split into a slice per local field.
+        """Draw one disc per qubit, or one star if the theme's node shape is a star, split into a slice per local field.
 
         Args:
             positions (dict[int, tuple[float, float]]): Normalized qubit positions.
@@ -417,55 +427,50 @@ class MatplotlibHamiltonianRenderer:
         style = self.style
         theme = style.theme
         for qubit, (x, y) in positions.items():
+            # A star is drawn as the disc's slices cut to the star's outline
+            star = self._draw_star_outline(x, y, radius) if theme.node_shape == "star" else None
+            # How far the node reaches, and how far it is filled in every direction
+            outer_radius = radius if star is None else radius * self._STAR_OUTER
+            inner_radius = radius if star is None else outer_radius * self._STAR_INNER
             types = sorted(self._fields.get(qubit, {}).items(), key=lambda kv: (_PAULI_ORDER.get(kv[0], 3), kv[0]))
-            if not types:
-                self.ax.add_patch(
+            # A qubit without a local field is one unlabelled, muted slice
+            slices = [(label, cmap(norm(value))) for label, value in types] or [(None, to_rgba(theme.surface_muted))]
+            sweep = 360.0 / len(slices)
+            for index, (label, facecolor) in enumerate(slices):
+                start = 90.0 - (index + 1) * sweep
+                wedge = self.ax.add_patch(
                     Wedge(
                         (x, y),
-                        radius,
-                        0,
-                        360,
-                        facecolor=theme.surface_muted,
+                        outer_radius,
+                        start,
+                        start + sweep,
+                        facecolor=facecolor,
                         edgecolor=theme.border,
                         zorder=self._Z["node"],
                     )
                 )
-            else:
-                sweep = 360.0 / len(types)
-                for index, (label, value) in enumerate(types):
-                    start = 90.0 - (index + 1) * sweep
-                    facecolor = cmap(norm(value))
-                    self.ax.add_patch(
-                        Wedge(
-                            (x, y),
-                            radius,
-                            start,
-                            start + sweep,
-                            facecolor=facecolor,
-                            edgecolor=theme.border,
-                            zorder=self._Z["node"],
-                        )
+                if star is not None:
+                    wedge.set_clip_path(star)
+                if label is not None and style.show_field_labels:
+                    mid = math.radians(start + sweep / 2)
+                    distance = 0.0 if len(slices) == 1 else inner_radius * 0.55
+                    self.ax.text(
+                        x + distance * math.cos(mid),
+                        y + distance * math.sin(mid),
+                        label,
+                        ha="center",
+                        va="center",
+                        fontsize=style.field_label_fontsize,
+                        color=self._contrast_color(facecolor),
+                        fontproperties=style.font,
+                        zorder=self._Z["label"],
                     )
-                    if style.show_field_labels:
-                        mid = math.radians(start + sweep / 2)
-                        distance = 0.0 if len(types) == 1 else radius * 0.55
-                        self.ax.text(
-                            x + distance * math.cos(mid),
-                            y + distance * math.sin(mid),
-                            label,
-                            ha="center",
-                            va="center",
-                            fontsize=style.field_label_fontsize,
-                            color=self._contrast_color(facecolor),
-                            fontproperties=style.font,
-                            zorder=self._Z["label"],
-                        )
 
             if style.show_qubit_labels:
                 angle = self._label_angle(qubit, positions)
                 self.ax.text(
-                    x + (radius + 0.04) * math.cos(angle),
-                    y + (radius + 0.04) * math.sin(angle),
+                    x + (outer_radius + 0.04) * math.cos(angle),
+                    y + (outer_radius + 0.04) * math.sin(angle),
                     f"q{qubit}",
                     ha=self._horizontal_alignment(math.cos(angle)),
                     va=self._vertical_alignment(math.sin(angle)),
@@ -474,6 +479,27 @@ class MatplotlibHamiltonianRenderer:
                     fontproperties=style.font,
                     zorder=self._Z["label"],
                 )
+
+    def _draw_star_outline(self, x: float, y: float, radius: float) -> Patch:
+        """Outline a five-pointed star around a qubit.
+
+        Args:
+            x (float): Horizontal position of the qubit.
+            y (float): Vertical position of the qubit.
+            radius (float): Radius of a round node, which the star's points reach past.
+
+        Returns:
+            Patch: The star's outline, which its slices are clipped to.
+        """
+        corners = []
+        for i in range(10):
+            # Its points and inner corners alternate
+            distance = radius * self._STAR_OUTER * (1 if i % 2 == 0 else self._STAR_INNER)
+            angle = math.pi / 2 + i * math.pi / 5
+            corners.append((x + distance * math.cos(angle), y + distance * math.sin(angle)))
+        return self.ax.add_patch(
+            Polygon(corners, facecolor="none", edgecolor=self.style.theme.border, zorder=self._Z["node_outline"])
+        )
 
     def _label_angle(self, qubit: int, positions: dict[int, tuple[float, float]]) -> float:
         """Pick the direction around a node that is furthest from every edge leaving it.
@@ -780,12 +806,13 @@ class MatplotlibHamiltonianRenderer:
         self.ax.set_ylim(min(ys) - margin, max(ys) + margin)
         self.ax.set_aspect("equal")
         self.ax.set_axis_off()
-        self.ax.set_title(
+        title = self.ax.set_title(
             style.title or "Hamiltonian",
             fontsize=style.title_fontsize,
             color=theme.on_background,
             fontproperties=style.font,
         )
+        decorate_title(self.ax, title, theme)
 
         if style.show_identity_offset and abs(self._offset) > _FLAT_SCALE_TOL:
             self.ax.text(
@@ -799,9 +826,6 @@ class MatplotlibHamiltonianRenderer:
                 color=theme.on_background,
                 fontproperties=style.font,
             )
-
-        if style.tight_layout and isinstance(self.ax.figure, Figure):
-            self.ax.figure.tight_layout()
 
     def _draw_colorbars(self, cmap: Colormap, field_norm: Normalize, coupling_norm: Normalize) -> None:
         """Add the colour bar(s) describing the coefficient strengths.

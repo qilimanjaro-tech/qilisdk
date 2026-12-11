@@ -22,11 +22,17 @@ import pytest
 from matplotlib import font_manager as fm
 from matplotlib.colors import same_color, to_rgb
 from matplotlib.lines import Line2D
-from matplotlib.text import Text
+from matplotlib.offsetbox import AnnotationBbox
+from matplotlib.patches import Polygon, Wedge
+from matplotlib.path import Path
+from matplotlib.text import Annotation, Text
 from matplotlib.transforms import Bbox
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
+from PIL import ImageFont
 from pydantic import ValidationError
 
 import qilisdk.utils.visualization.circuit_renderers
+import qilisdk.utils.visualization.decorations
 import qilisdk.utils.visualization.hamiltonian_renderers
 import qilisdk.utils.visualization.schedule_renderers
 from qilisdk.analog import Hamiltonian, I, Schedule, X, Y, Z
@@ -34,13 +40,15 @@ from qilisdk.core import QTensor
 from qilisdk.digital import CNOT, RX, SWAP, Circuit, Controlled, M
 from qilisdk.digital import X as XGate
 from qilisdk.digital import Y as YGate
+from qilisdk.settings import QiliSDKSettings, get_settings
 from qilisdk.utils.visualization.circuit_renderers import MatplotlibCircuitRenderer
 from qilisdk.utils.visualization.dataset_renderers import MatplotlibDatasetRenderer
+from qilisdk.utils.visualization.decorations import decorate_title, emoji_image
 from qilisdk.utils.visualization.hamiltonian_renderers import MatplotlibHamiltonianRenderer
 from qilisdk.utils.visualization.qtensor_renderers import MatplotlibQTensorRenderer
 from qilisdk.utils.visualization.schedule_renderers import MatplotlibEigenvalueRenderer, MatplotlibScheduleRenderer
 from qilisdk.utils.visualization.style import CircuitStyle, DatasetStyle, HamiltonianStyle, QTensorStyle, ScheduleStyle
-from qilisdk.utils.visualization.themes import dark, light
+from qilisdk.utils.visualization.themes import christmas, dark, light
 
 
 def mock_show():
@@ -543,6 +551,25 @@ def test_labels_scale_with_the_figure(monkeypatch):
     renderer.save("test_circuit.png")
     assert renderer._view_scale == pytest.approx(1.0)
     assert all(text.get_fontsize() == pytest.approx(base) for text in renderer._texts)
+
+
+def test_labels_get_their_size_back_after_zooming_far_out(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+
+    renderer = MatplotlibCircuitRenderer(circuit=deep_circuit(depth=4), style=CircuitStyle(theme=christmas))
+    renderer.plot()
+    drawn = {text: text.get_fontsize() for text in renderer._texts}
+    xlim, ylim = renderer.axes.get_xlim(), renderer.axes.get_ylim()
+
+    # so far out that matplotlib clamps the labels to its smallest font size
+    renderer.axes.set_xlim(xlim[0], xlim[0] + 40 * (xlim[1] - xlim[0]))
+    renderer.axes.set_ylim(ylim[1] - 40 * (ylim[1] - ylim[0]), ylim[1])
+    assert all(text.get_fontsize() == pytest.approx(1.0) for text in drawn)
+
+    renderer.axes.set_xlim(xlim)
+    renderer.axes.set_ylim(ylim)
+    assert renderer._view_scale == pytest.approx(1.0)
+    assert {text: text.get_fontsize() for text in drawn} == pytest.approx(drawn)
 
 
 def test_title_gets_a_band_of_its_own(monkeypatch):
@@ -1263,3 +1290,255 @@ def test_dataset_renderer_legend_text_uses_on_surface(no_plot):
     texts = legend.get_texts()
     assert len(texts) == 2
     assert all(same_color(text.get_color(), DARK_SURFACE_THEME.on_surface) for text in texts)
+
+
+# ---------------------------------------------------------------------------
+# Themes: the theme setting, and the decorations of the christmas theme
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def fake_emoji(monkeypatch):
+    # A blank emoji twice as tall as it is wide, so that no emoji font is needed
+    image = np.full((20, 10, 4), 255, dtype=np.uint8)
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers, "emoji_image", lambda emoji: image)
+
+
+def test_style_theme_follows_the_theme_setting(monkeypatch):
+    monkeypatch.setattr(get_settings(), "theme", "christmas")
+    assert CircuitStyle().theme == christmas
+
+
+def test_style_theme_given_wins_over_the_theme_setting(monkeypatch):
+    monkeypatch.setattr(get_settings(), "theme", "christmas")
+    assert CircuitStyle(theme=dark).theme == dark
+
+
+def test_theme_setting_is_read_from_the_environment(monkeypatch):
+    monkeypatch.setenv("QILISDK_THEME", "dark")
+    assert QiliSDKSettings().theme == "dark"
+
+
+def test_theme_setting_rejects_an_unknown_theme():
+    settings = get_settings()
+    with pytest.raises(ValidationError):
+        settings.theme = "xmas"
+
+
+def test_emoji_fonts_are_the_colour_emoji_fonts_of_the_system(monkeypatch):
+    decorations = qilisdk.utils.visualization.decorations
+    monkeypatch.setattr(decorations, "findSystemFonts", lambda: ["/fonts/DejaVuSans.ttf", "/fonts/NotoColorEmoji.ttf"])
+    # Past the cache, which holds the fonts of this system
+    assert decorations._emoji_fonts.__wrapped__() == ("/fonts/NotoColorEmoji.ttf",)
+
+
+def test_emoji_image_is_none_without_an_emoji_font(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.decorations, "_emoji_fonts", tuple)
+    # Past the cache, which may hold the emoji drawn with a real font
+    assert emoji_image.__wrapped__("🦌") is None
+
+
+def test_emoji_image_is_none_when_the_font_has_no_glyph_for_it(monkeypatch):
+    decorations = qilisdk.utils.visualization.decorations
+    monkeypatch.setattr(decorations, "_emoji_fonts", lambda: ("/fonts/NotoColorEmoji.ttf",))
+    load = ImageFont.truetype
+    sizes = []
+
+    def truetype(fname, size):
+        sizes.append(size)
+        return load(fm.findfont("DejaVu Sans"), size)
+
+    monkeypatch.setattr(decorations.ImageFont, "truetype", truetype)
+    # A space draws nothing, as a missing glyph does in a colour emoji font
+    image = emoji_image.__wrapped__(" ")
+
+    assert image is None
+    # A glyph missing at one size is missing at every size
+    assert sizes == [109]
+
+
+def test_emoji_image_draws_at_the_first_size_its_font_loads_at(monkeypatch):
+    decorations = qilisdk.utils.visualization.decorations
+    monkeypatch.setattr(decorations, "_emoji_fonts", lambda: ("/fonts/NotoColorEmoji.ttf",))
+    load = ImageFont.truetype
+    sizes = []
+
+    def truetype(fname, size):
+        sizes.append(size)
+        # Like a bitmap font, it has no glyphs at the first size
+        if size == 109:
+            raise OSError
+        return load(fm.findfont("DejaVu Sans"), size)
+
+    monkeypatch.setattr(decorations.ImageFont, "truetype", truetype)
+    image = emoji_image.__wrapped__("A")
+
+    assert sizes == [109, 160]
+    assert image.shape[2] == 4
+    # Cropped to the glyph, so it is opaque somewhere on every edge
+    assert image[0, :, 3].any()
+    assert image[:, 0, 3].any()
+
+
+def test_christmas_circuit_has_its_emoji_and_symbols(no_plot, fake_emoji):
+    circuit = Circuit(3)
+    circuit.add(CNOT(0, 1))
+    renderer = MatplotlibCircuitRenderer(circuit, style=CircuitStyle(theme=christmas))
+    renderer.plot()
+
+    # One emoji before the wires, and one at the end of each
+    assert len(renderer.axes.images) == 4
+    texts = {text.get_text() for text in renderer.axes.texts}
+    assert christmas.control_symbol in texts
+    assert set(christmas.decorations) <= texts
+
+
+def test_circuit_emoji_are_left_out_without_an_emoji_font(no_plot, monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers, "emoji_image", lambda emoji: None)
+    renderer = MatplotlibCircuitRenderer(Circuit(2), style=CircuitStyle(theme=christmas))
+    renderer.plot()
+
+    assert len(renderer.axes.images) == 0
+    assert renderer._circuit_start_width == 0.0
+    assert renderer._wire_end_width == 0.0
+
+
+def test_circuit_emoji_make_room_for_themselves(no_plot, fake_emoji):
+    plain = MatplotlibCircuitRenderer(
+        Circuit(2), style=CircuitStyle(theme=christmas.model_copy(update={"decorations": ()}))
+    )
+    plain.plot()
+    bare = MatplotlibCircuitRenderer(Circuit(2), style=CircuitStyle(theme=light))
+    bare.plot()
+
+    plain_width = plain._drawing_size()[0]
+    bare_width = bare._drawing_size()[0]
+    assert plain_width == pytest.approx(bare_width + plain._circuit_start_width + plain._wire_end_width)
+
+
+def test_star_nodes_clip_every_slice_to_a_star(no_plot):
+    # Qubit 1 has no local field, so it is one muted slice
+    renderer = MatplotlibHamiltonianRenderer(2 * X(0) - Z(0) + Z(0) * Z(1), style=HamiltonianStyle(theme=christmas))
+    renderer.plot()
+
+    stars = [patch for patch in renderer.ax.patches if isinstance(patch, Polygon)]
+    slices = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
+    assert len(stars) == 2
+    assert all(len(star.get_xy()) == 11 for star in stars)
+    assert len(slices) == 3
+    assert all(piece.get_clip_path() is not None for piece in slices)
+    assert same_color(slices[-1].get_facecolor(), christmas.surface_muted)
+
+
+def test_round_nodes_are_not_clipped(no_plot):
+    renderer = MatplotlibHamiltonianRenderer(Z(0) + Z(0) * Z(1), style=HamiltonianStyle(theme=light))
+    renderer.plot()
+
+    assert not any(isinstance(patch, Polygon) for patch in renderer.ax.patches)
+    assert all(patch.get_clip_path() is None for patch in renderer.ax.patches if isinstance(patch, Wedge))
+
+
+@pytest.mark.parametrize(("draw_center_circle", "bands"), [(True, 3), (False, 0)])
+def test_bauble_hangs_from_a_string_above_the_sphere(no_plot, draw_center_circle, bands):
+    style = QTensorStyle(theme=christmas, draw_center_circle=draw_center_circle)
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=style)
+    renderer.plot()
+
+    assert renderer.axes.get_zlim()[1] == pytest.approx(MatplotlibQTensorRenderer._STRING_TOP)
+    # Besides the bands, the loop of the cap and the string
+    assert len(renderer.axes.lines) == bands + 2
+
+
+@pytest.mark.parametrize(("theme", "flanks"), [(christmas, list(christmas.decorations[:3]) * 2), (light, [])])
+def test_title_is_flanked_by_the_theme_decorations(no_plot, theme, flanks):
+    renderer = MatplotlibHamiltonianRenderer(Z(0), style=HamiltonianStyle(theme=theme))
+    renderer.plot()
+
+    assert [text.get_text() for text in renderer.ax.texts if isinstance(text, Annotation)] == flanks
+
+
+def test_christmas_schedule_has_its_emoji_along_the_last_line(no_plot, monkeypatch):
+    image = np.full((20, 10, 4), 255, dtype=np.uint8)
+    monkeypatch.setattr(qilisdk.utils.visualization.schedule_renderers, "emoji_image", lambda emoji: image)
+    renderer = MatplotlibScheduleRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=christmas))
+    renderer.plot()
+
+    boxes = [artist for artist in renderer.ax.artists if isinstance(artist, AnnotationBbox)]
+    assert len(boxes) == sum(len(stack) for stack in christmas.schedule_emoji)
+    # One line per Hamiltonian, and the one joining the emoji
+    assert len(renderer.ax.lines) == 3
+
+
+def test_schedule_emoji_are_left_out_without_an_emoji_font(no_plot, monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.schedule_renderers, "emoji_image", lambda emoji: None)
+    renderer = MatplotlibScheduleRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=christmas))
+    renderer.plot()
+
+    assert len(renderer.ax.artists) == 0
+    assert len(renderer.ax.lines) == 2
+
+
+def test_eigenvalues_are_drawn_in_the_last_colour_of_the_gradient(no_plot):
+    renderer = MatplotlibEigenvalueRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=light))
+    renderer.plot()
+
+    eigenvalue_lines = [line for line in renderer.ax.lines if line.get_linestyle() == "--"]
+    assert eigenvalue_lines
+    assert all(same_color(line.get_color(), light.accent) for line in eigenvalue_lines)
+
+
+def test_star_labels_sit_clear_of_the_star_and_field_labels_inside_it(no_plot):
+    # Three slices, one of them centred on an inner corner of the star
+    renderer = MatplotlibHamiltonianRenderer(X(0) + 2 * Y(0) - Z(0), style=HamiltonianStyle(theme=christmas))
+    renderer.plot()
+
+    (star,) = [patch for patch in renderer.ax.patches if isinstance(patch, Polygon)]
+    outline = Path(star.get_xy())
+    centre = star.get_xy()[:10].mean(axis=0)
+    reach = np.hypot(*(star.get_xy()[0] - centre))
+    texts = {text.get_text(): np.array(text.get_position()) for text in renderer.ax.texts}
+
+    assert all(outline.contains_point(texts[label]) for label in ("X", "Y", "Z"))
+    assert np.hypot(*(texts["q0"] - centre)) > reach
+
+
+def test_plain_bloch_sphere_keeps_its_colours_in_every_theme(no_plot):
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=QTensorStyle(theme=light))
+    renderer.plot()
+
+    (arrow,) = [collection for collection in renderer.axes.collections if isinstance(collection, Line3DCollection)]
+    assert same_color(arrow.get_color()[0], "#1f77b4")
+    assert all(same_color(line.get_color(), "#1f77b4") for line in renderer.axes.lines)
+
+
+@pytest.mark.parametrize(("own_axes", "computed_zorder"), [(True, False), (False, True)])
+def test_bauble_changes_the_depth_sorting_of_its_own_axes_only(no_plot, own_axes, computed_zorder):
+    ax = None if own_axes else plt.figure().add_subplot(projection="3d")
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), ax, style=QTensorStyle(theme=christmas))
+    renderer.plot()
+
+    assert renderer.axes.computed_zorder is computed_zorder
+
+
+def test_bauble_zero_label_follows_the_reference_point_distance(no_plot):
+    style = QTensorStyle(theme=christmas, reference_point_distance=1.5)
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=style)
+    renderer.plot()
+
+    # Past the decorations of the title, which are not placed in 3D
+    positions = {
+        text.get_text(): text.get_position_3d() for text in renderer.axes.texts if not isinstance(text, Annotation)
+    }
+    assert positions["|0⟩"][2] == pytest.approx(1.5)
+
+
+def test_title_decorations_are_replaced_when_the_title_is_decorated_again(no_plot):
+    ax = plt.figure().add_subplot()
+    title = ax.set_title("A title")
+    decorate_title(ax, title, christmas)
+    decorate_title(ax, title, christmas)
+    assert len(ax.texts) == 6
+
+    # and a theme without decorations takes them away
+    decorate_title(ax, title, light)
+    assert len(ax.texts) == 0

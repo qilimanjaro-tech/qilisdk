@@ -15,11 +15,14 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Final, cast
 
 import matplotlib.pyplot as plt
+import numpy as np
 from loguru import logger
 from matplotlib.figure import Figure
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.transforms import offset_copy
 
 from qilisdk.analog.hamiltonian import Hamiltonian
 
@@ -28,11 +31,15 @@ if TYPE_CHECKING:
     from qilisdk.core import QTensor
     from qilisdk.core.types import Number
 
+from qilisdk.utils.visualization.decorations import decorate_title, emoji_image
 from qilisdk.utils.visualization.style import ScheduleStyle
 
 
 class MatplotlibScheduleRenderer:
     """Render a Schedule using matplotlib, with theme support."""
+
+    # Height (points) of the theme's emoji along the schedule
+    _EMOJI_HEIGHT: Final = 24
 
     def __init__(
         self,
@@ -66,24 +73,31 @@ class MatplotlibScheduleRenderer:
             if "color" not in grid_style:
                 grid_style["color"] = theme.surface_muted
             self.ax.grid(**grid_style)
-        leg = self.ax.legend(
-            loc=cast("Any", style.legend_loc),
-            fontsize=style.legend_fontsize,
-            frameon=style.legend_frame,
-            facecolor=legend_facecolor,
-            edgecolor=legend_edgecolor,
+        # Only lines with a label are listed, and with none there is no legend to draw
+        handles, _ = self.ax.get_legend_handles_labels()
+        leg = (
+            self.ax.legend(
+                loc=cast("Any", style.legend_loc),
+                fontsize=style.legend_fontsize,
+                frameon=style.legend_frame,
+                facecolor=legend_facecolor,
+                edgecolor=legend_edgecolor,
+            )
+            if handles
+            else None
         )
         # Set legend text color to match theme text color
         if leg:
             for text in leg.get_texts():
                 text.set_color(legend_text_color)
-        self.ax.set_title(
+        title = self.ax.set_title(
             self.style.title or "Schedule",
             fontsize=style.title_fontsize,
             color=title_color,
             fontweight=style.fontweight,
             family=style.fontfamily,
         )
+        decorate_title(self.ax, title, theme)
         self.ax.set_xlabel(
             style.xlabel,
             fontsize=style.label_fontsize,
@@ -162,9 +176,56 @@ class MatplotlibScheduleRenderer:
                 **line_style,  # ty:ignore[invalid-argument-type]
             )
 
+        if theme.schedule_emoji and hamiltonians:
+            self._draw_emoji_along(np.asarray(times, dtype=float), np.real(plots[list(hamiltonians)[-1]]))
+
         self.setup_axes()
 
         plt.draw()
+
+    def _draw_emoji_along(self, times: np.ndarray, values: np.ndarray) -> None:
+        """
+        Draw the theme's stacks of schedule emoji in a row along a line, standing on it, with a line joining them.
+
+        Args:
+            times: The times the line is drawn at.
+            values: The values of the line.
+        """
+        stacks = self.style.theme.schedule_emoji
+        # Without an emoji font there is nothing for the joining line to join
+        if any(emoji_image(emoji) is None for stack in stacks for emoji in stack):
+            return
+        span = times[-1] - times[0]
+        # From a fifth of the way along, each a little after the last
+        stops = times[0] + span * (0.2 + 0.07 * np.arange(len(stacks)))
+        for stack, t in zip(stacks, stops, strict=True):
+            for level, emoji in enumerate(stack):
+                image = cast("np.ndarray", emoji_image(emoji))
+                # Emoji animals face left, so they are turned to lead the row along the line
+                self.ax.add_artist(
+                    AnnotationBbox(
+                        OffsetImage(image[:, ::-1], zoom=self._EMOJI_HEIGHT / image.shape[0]),
+                        (t, np.interp(t, times, values)),
+                        xybox=(0, level * self._EMOJI_HEIGHT / 2),
+                        boxcoords="offset points",
+                        box_alignment=(0.5, 0.0),
+                        frameon=False,
+                        pad=0,
+                        zorder=5,
+                    )
+                )
+        # The joining line follows the line, halfway up the emoji
+        joining = np.linspace(stops[0], stops[-1], 50)
+        self.ax.plot(
+            joining,
+            np.interp(joining, times, values),
+            color=self.style.theme.on_background,
+            lw=0.8,
+            transform=offset_copy(
+                self.ax.transData, fig=self.ax.get_figure(root=True), y=self._EMOJI_HEIGHT / 2, units="points"
+            ),
+            zorder=3,
+        )
 
     def save(self, filename: str) -> None:  # thin wrapper
         """Save current figure to disk.
