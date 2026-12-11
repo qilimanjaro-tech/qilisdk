@@ -429,7 +429,9 @@ class MatplotlibHamiltonianRenderer:
         for qubit, (x, y) in positions.items():
             # A star is drawn as the disc's slices cut to the star's outline
             star = self._draw_star_outline(x, y, radius) if theme.node_shape == "star" else None
-            slice_radius = radius if star is None else radius * self._STAR_OUTER
+            # How far the node reaches, and how far it is filled in every direction
+            outer_radius = radius if star is None else radius * self._STAR_OUTER
+            inner_radius = radius if star is None else outer_radius * self._STAR_INNER
             types = sorted(self._fields.get(qubit, {}).items(), key=lambda kv: (_PAULI_ORDER.get(kv[0], 3), kv[0]))
             # A qubit without a local field is one unlabelled, muted slice
             slices = [(label, cmap(norm(value))) for label, value in types] or [(None, to_rgba(theme.surface_muted))]
@@ -439,7 +441,7 @@ class MatplotlibHamiltonianRenderer:
                 wedge = self.ax.add_patch(
                     Wedge(
                         (x, y),
-                        slice_radius,
+                        outer_radius,
                         start,
                         start + sweep,
                         facecolor=facecolor,
@@ -451,7 +453,7 @@ class MatplotlibHamiltonianRenderer:
                     wedge.set_clip_path(star)
                 if label is not None and style.show_field_labels:
                     mid = math.radians(start + sweep / 2)
-                    distance = 0.0 if len(slices) == 1 else radius * 0.55
+                    distance = 0.0 if len(slices) == 1 else inner_radius * 0.55
                     self.ax.text(
                         x + distance * math.cos(mid),
                         y + distance * math.sin(mid),
@@ -467,8 +469,8 @@ class MatplotlibHamiltonianRenderer:
             if style.show_qubit_labels:
                 angle = self._label_angle(qubit, positions)
                 self.ax.text(
-                    x + (radius + 0.04) * math.cos(angle),
-                    y + (radius + 0.04) * math.sin(angle),
+                    x + (outer_radius + 0.04) * math.cos(angle),
+                    y + (outer_radius + 0.04) * math.sin(angle),
                     f"q{qubit}",
                     ha=self._horizontal_alignment(math.cos(angle)),
                     va=self._vertical_alignment(math.sin(angle)),

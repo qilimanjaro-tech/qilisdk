@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from typing import Final, Literal
+from typing import Final, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from qilisdk.settings import ThemeName
 
 WHITE: Final[str] = "#FFFFFF"
 BLACK: Final[str] = "#000000"
@@ -124,5 +126,5 @@ christmas = Theme(
     schedule_emoji=(("🛷", "🎅"), ("🦌",), ("🦌",), ("🦌",)),
 )
 
-# The themes that the `theme` setting can name
-THEMES: Final = {"light": light, "dark": dark, "christmas": christmas}
+# The themes that the `theme` setting can name, looked up by name so that each one it names must be defined here
+THEMES: Final[dict[ThemeName, Theme]] = {name: globals()[name] for name in get_args(ThemeName)}

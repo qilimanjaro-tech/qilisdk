@@ -15,7 +15,7 @@
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeAlias
 
 import numpy as np
 from loguru import logger
@@ -45,6 +45,10 @@ class Precision(str, Enum):
                 return np.complex64  # ty:ignore[invalid-explicit-return]
             case _:
                 return np.complex128  # ty:ignore[invalid-explicit-return]
+
+
+# The themes a plot can be drawn in, each named after a theme in qilisdk.utils.visualization.themes
+ThemeName: TypeAlias = Literal["light", "dark", "christmas"]
 
 
 class QiliSDKSettings(BaseSettings):
@@ -85,7 +89,7 @@ class QiliSDKSettings(BaseSettings):
         default="urn:qilimanjaro.tech:public-api:pro",
         description="Audience claim expected in the JWT used for authentication. [env: QILISDK_SPEQTRUM_AUDIENCE]",
     )
-    theme: Literal["light", "dark", "christmas"] = Field(
+    theme: ThemeName = Field(
         default="light",
         description="Colour theme of every plot whose style does not choose one itself. [env: QILISDK_THEME]",
     )

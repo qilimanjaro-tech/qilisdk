@@ -24,8 +24,10 @@ from matplotlib.colors import same_color, to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.offsetbox import AnnotationBbox
 from matplotlib.patches import Polygon, Wedge
+from matplotlib.path import Path
 from matplotlib.text import Annotation, Text
 from matplotlib.transforms import Bbox
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from PIL import ImageFont
 from pydantic import ValidationError
 
@@ -41,7 +43,7 @@ from qilisdk.digital import Y as YGate
 from qilisdk.settings import QiliSDKSettings, get_settings
 from qilisdk.utils.visualization.circuit_renderers import MatplotlibCircuitRenderer
 from qilisdk.utils.visualization.dataset_renderers import MatplotlibDatasetRenderer
-from qilisdk.utils.visualization.decorations import emoji_image
+from qilisdk.utils.visualization.decorations import decorate_title, emoji_image
 from qilisdk.utils.visualization.hamiltonian_renderers import MatplotlibHamiltonianRenderer
 from qilisdk.utils.visualization.qtensor_renderers import MatplotlibQTensorRenderer
 from qilisdk.utils.visualization.schedule_renderers import MatplotlibEigenvalueRenderer, MatplotlibScheduleRenderer
@@ -549,6 +551,25 @@ def test_labels_scale_with_the_figure(monkeypatch):
     renderer.save("test_circuit.png")
     assert renderer._view_scale == pytest.approx(1.0)
     assert all(text.get_fontsize() == pytest.approx(base) for text in renderer._texts)
+
+
+def test_labels_get_their_size_back_after_zooming_far_out(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+
+    renderer = MatplotlibCircuitRenderer(circuit=deep_circuit(depth=4), style=CircuitStyle(theme=christmas))
+    renderer.plot()
+    drawn = {text: text.get_fontsize() for text in renderer._texts}
+    xlim, ylim = renderer.axes.get_xlim(), renderer.axes.get_ylim()
+
+    # so far out that matplotlib clamps the labels to its smallest font size
+    renderer.axes.set_xlim(xlim[0], xlim[0] + 40 * (xlim[1] - xlim[0]))
+    renderer.axes.set_ylim(ylim[1] - 40 * (ylim[1] - ylim[0]), ylim[1])
+    assert all(text.get_fontsize() == pytest.approx(1.0) for text in drawn)
+
+    renderer.axes.set_xlim(xlim)
+    renderer.axes.set_ylim(ylim)
+    assert renderer._view_scale == pytest.approx(1.0)
+    assert {text: text.get_fontsize() for text in drawn} == pytest.approx(drawn)
 
 
 def test_title_gets_a_band_of_its_own(monkeypatch):
@@ -1304,15 +1325,41 @@ def test_theme_setting_rejects_an_unknown_theme():
         settings.theme = "xmas"
 
 
+def test_emoji_fonts_are_the_colour_emoji_fonts_of_the_system(monkeypatch):
+    decorations = qilisdk.utils.visualization.decorations
+    monkeypatch.setattr(decorations, "findSystemFonts", lambda: ["/fonts/DejaVuSans.ttf", "/fonts/NotoColorEmoji.ttf"])
+    # Past the cache, which holds the fonts of this system
+    assert decorations._emoji_fonts.__wrapped__() == ("/fonts/NotoColorEmoji.ttf",)
+
+
 def test_emoji_image_is_none_without_an_emoji_font(monkeypatch):
-    monkeypatch.setattr(qilisdk.utils.visualization.decorations, "findSystemFonts", list)
+    monkeypatch.setattr(qilisdk.utils.visualization.decorations, "_emoji_fonts", tuple)
     # Past the cache, which may hold the emoji drawn with a real font
     assert emoji_image.__wrapped__("🦌") is None
 
 
+def test_emoji_image_is_none_when_the_font_has_no_glyph_for_it(monkeypatch):
+    decorations = qilisdk.utils.visualization.decorations
+    monkeypatch.setattr(decorations, "_emoji_fonts", lambda: ("/fonts/NotoColorEmoji.ttf",))
+    load = ImageFont.truetype
+    sizes = []
+
+    def truetype(fname, size):
+        sizes.append(size)
+        return load(fm.findfont("DejaVu Sans"), size)
+
+    monkeypatch.setattr(decorations.ImageFont, "truetype", truetype)
+    # A space draws nothing, as a missing glyph does in a colour emoji font
+    image = emoji_image.__wrapped__(" ")
+
+    assert image is None
+    # A glyph missing at one size is missing at every size
+    assert sizes == [109]
+
+
 def test_emoji_image_draws_at_the_first_size_its_font_loads_at(monkeypatch):
     decorations = qilisdk.utils.visualization.decorations
-    monkeypatch.setattr(decorations, "findSystemFonts", lambda: ["/fonts/DejaVuSans.ttf", "/fonts/NotoColorEmoji.ttf"])
+    monkeypatch.setattr(decorations, "_emoji_fonts", lambda: ("/fonts/NotoColorEmoji.ttf",))
     load = ImageFont.truetype
     sizes = []
 
@@ -1438,3 +1485,60 @@ def test_eigenvalues_are_drawn_in_the_last_colour_of_the_gradient(no_plot):
     eigenvalue_lines = [line for line in renderer.ax.lines if line.get_linestyle() == "--"]
     assert eigenvalue_lines
     assert all(same_color(line.get_color(), light.accent) for line in eigenvalue_lines)
+
+
+def test_star_labels_sit_clear_of_the_star_and_field_labels_inside_it(no_plot):
+    # Three slices, one of them centred on an inner corner of the star
+    renderer = MatplotlibHamiltonianRenderer(X(0) + 2 * Y(0) - Z(0), style=HamiltonianStyle(theme=christmas))
+    renderer.plot()
+
+    (star,) = [patch for patch in renderer.ax.patches if isinstance(patch, Polygon)]
+    outline = Path(star.get_xy())
+    centre = star.get_xy()[:10].mean(axis=0)
+    reach = np.hypot(*(star.get_xy()[0] - centre))
+    texts = {text.get_text(): np.array(text.get_position()) for text in renderer.ax.texts}
+
+    assert all(outline.contains_point(texts[label]) for label in ("X", "Y", "Z"))
+    assert np.hypot(*(texts["q0"] - centre)) > reach
+
+
+def test_plain_bloch_sphere_keeps_its_colours_in_every_theme(no_plot):
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=QTensorStyle(theme=light))
+    renderer.plot()
+
+    (arrow,) = [collection for collection in renderer.axes.collections if isinstance(collection, Line3DCollection)]
+    assert same_color(arrow.get_color()[0], "#1f77b4")
+    assert all(same_color(line.get_color(), "#1f77b4") for line in renderer.axes.lines)
+
+
+@pytest.mark.parametrize(("own_axes", "computed_zorder"), [(True, False), (False, True)])
+def test_bauble_changes_the_depth_sorting_of_its_own_axes_only(no_plot, own_axes, computed_zorder):
+    ax = None if own_axes else plt.figure().add_subplot(projection="3d")
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), ax, style=QTensorStyle(theme=christmas))
+    renderer.plot()
+
+    assert renderer.axes.computed_zorder is computed_zorder
+
+
+def test_bauble_zero_label_follows_the_reference_point_distance(no_plot):
+    style = QTensorStyle(theme=christmas, reference_point_distance=1.5)
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=style)
+    renderer.plot()
+
+    # Past the decorations of the title, which are not placed in 3D
+    positions = {
+        text.get_text(): text.get_position_3d() for text in renderer.axes.texts if not isinstance(text, Annotation)
+    }
+    assert positions["|0⟩"][2] == pytest.approx(1.5)
+
+
+def test_title_decorations_are_replaced_when_the_title_is_decorated_again(no_plot):
+    ax = plt.figure().add_subplot()
+    title = ax.set_title("A title")
+    decorate_title(ax, title, christmas)
+    decorate_title(ax, title, christmas)
+    assert len(ax.texts) == 6
+
+    # and a theme without decorations takes them away
+    decorate_title(ax, title, light)
+    assert len(ax.texts) == 0

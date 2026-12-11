@@ -43,6 +43,8 @@ AXIS_TYPE = mplot3d.axes3d.Axes3D
 class MatplotlibQTensorRenderer:
     """Render a :class:`~qilisdk.core.QTensor` using *matplotlib*."""
 
+    # Colour of a plain Bloch sphere, its arrow and its centre circle, unless the style picks others
+    _PLAIN_COLOR: Final = "#1f77b4"
     # Colour of a bauble's cap and bands
     _GOLD: Final = "#D4AF37"
     # Where a bauble is lit from, roughly over the viewer's left shoulder
@@ -57,6 +59,7 @@ class MatplotlibQTensorRenderer:
     def __init__(self, qtensor: QTensor, ax: AXIS_TYPE | None = None, *, style: QTensorStyle | None = None) -> None:
         self.qtensor = qtensor
         self.style = style or QTensorStyle()
+        self._owns_axes = ax is None
         self._ax = ax or self._make_axes(self.style.dpi)
 
     @property
@@ -70,6 +73,10 @@ class MatplotlibQTensorRenderer:
         State vectors (kets and bras) are converted to their density matrix before being drawn, so that pure and
         mixed states follow the same code path. Mixed states, such as those obtained from
         :meth:`~qilisdk.core.qtensor.QTensor.partial_trace`, sit strictly inside the Bloch sphere.
+
+        A theme that draws the sphere as a bauble draws it opaque. On axes the renderer made itself, the arrow and
+        labels are kept in front of it. On axes passed in, which the renderer leaves as they are, set
+        ``ax.computed_zorder = False`` for the same effect.
 
         Raises:
             ValueError: If the QTensor does not represent a single qubit.
@@ -92,8 +99,8 @@ class MatplotlibQTensorRenderer:
         # Get the values from the style
         sphere_points = self.style.sphere_points
         bauble = self.style.theme.bauble
-        sphere_color = self.style.sphere_color or (self.style.theme.primary if bauble else self.style.theme.accent)
-        arrow_color = self.style.arrow_color or (self.style.theme.accent if bauble else self.style.theme.primary)
+        sphere_color = self.style.sphere_color or (self.style.theme.primary if bauble else self._PLAIN_COLOR)
+        arrow_color = self.style.arrow_color or (self.style.theme.accent if bauble else self._PLAIN_COLOR)
         arrow_length_ratio = self.style.arrow_length_ratio
         reference_point_distance = self.style.reference_point_distance
         draw_reference_points = self.style.draw_reference_points
@@ -101,7 +108,7 @@ class MatplotlibQTensorRenderer:
         rotation_style = self.style.rotation_style
         figure_title = self.style.title or "Bloch Sphere Visualization"
         draw_center_circle = self.style.draw_center_circle
-        centre_circle_color = self.style.centre_circle_color or (self._GOLD if bauble else self.style.theme.accent)
+        centre_circle_color = self.style.centre_circle_color or (self._GOLD if bauble else self._PLAIN_COLOR)
         theme = self.style.theme
         font = self.style.font
 
@@ -159,7 +166,7 @@ class MatplotlibQTensorRenderer:
         if draw_reference_points:
             d = reference_point_distance
             # A bauble's cap stands where |0⟩ would, so the label moves beside it
-            zero = (0.35, 0, 1.0) if bauble else (0, 0, d)
+            zero = (0.35, 0, d) if bauble else (0, 0, d)
             # Outlined, so they read over a bauble as well as the background
             outline = [patheffects.withStroke(linewidth=3, foreground=theme.background)] if bauble else None
             for x_ref, y_ref, z_ref, label in (
@@ -196,8 +203,9 @@ class MatplotlibQTensorRenderer:
             color: Colour of the bauble.
             band_color: Colour of the bands around its middle, or None to draw none.
         """
-        # Its surface is drawn under the bands, arrow and labels rather than over them
-        ax.computed_zorder = False
+        # Its surface is drawn under the bands, arrow and labels rather than over them, on axes of the renderer's own
+        if self._owns_axes:
+            ax.computed_zorder = False
         # A finer mesh than a plain sphere's, so its highlight is smooth
         u = np.linspace(0, 2 * np.pi, max(self.style.sphere_points, 120))
         v = np.linspace(0, np.pi, u.size)

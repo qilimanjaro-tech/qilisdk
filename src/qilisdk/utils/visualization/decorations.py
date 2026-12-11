@@ -28,6 +28,19 @@ from qilisdk.utils.visualization.themes import Theme
 # Colour emoji fonts of Linux, macOS and Windows, and the sizes (px) they can be drawn at
 _EMOJI_FONTS: Final = ("notocoloremoji.ttf", "apple color emoji.ttc", "seguiemj.ttf")
 _EMOJI_SIZES: Final = (109, 160)
+# Tags the decorations flanking a title, so that drawing the title again replaces them
+_TITLE_DECORATION_GID: Final = "qilisdk-title-decoration"
+
+
+@cache
+def _emoji_fonts() -> tuple[str, ...]:
+    """
+    Find the system's colour emoji fonts, once, as searching every installed font is slow.
+
+    Returns:
+        The paths of the colour emoji fonts installed.
+    """
+    return tuple(fname for fname in findSystemFonts() if Path(fname).name.lower() in _EMOJI_FONTS)
 
 
 @cache
@@ -39,11 +52,9 @@ def emoji_image(emoji: str) -> np.ndarray | None:
         emoji: The emoji to draw.
 
     Returns:
-        The emoji as a cropped RGBA image, or None if the system has no colour emoji font.
+        The emoji as a cropped RGBA image, or None if no colour emoji font of the system can draw it.
     """
-    for fname in findSystemFonts():
-        if Path(fname).name.lower() not in _EMOJI_FONTS:
-            continue
+    for fname in _emoji_fonts():
         for size in _EMOJI_SIZES:
             # A bitmap font has no glyphs at most sizes, and fails to load at them
             try:
@@ -52,8 +63,12 @@ def emoji_image(emoji: str) -> np.ndarray | None:
                 continue
             image = Image.new("RGBA", (2 * size, 2 * size))
             ImageDraw.Draw(image).text((0, 0), emoji, font=font, embedded_color=True)
-            return np.asarray(image.crop(image.getbbox()))
-    logger.warning("[Visualization] No colour emoji font found, so the plot is drawn without {}.", emoji)
+            # Nothing drawn means the font has no glyph for it, at any size
+            bbox = image.getbbox()
+            if bbox is None:
+                break
+            return np.asarray(image.crop(bbox))
+    logger.warning("[Visualization] No colour emoji font can draw {}, so the plot is drawn without it.", emoji)
     return None
 
 
@@ -61,11 +76,15 @@ def decorate_title(ax: Axes, title: Text, theme: Theme) -> None:
     """
     Flank a plot's title with a few of the theme's decorations, in turn primary and accent coloured.
 
+    Any decorations drawn for an earlier title of the axes are removed first.
+
     Args:
         ax: The axes the title is drawn on.
         title: The title.
         theme: The theme whose decorations to draw. A theme without any leaves the title as it is.
     """
+    for text in [text for text in ax.texts if text.get_gid() == _TITLE_DECORATION_GID]:
+        text.remove()
     colors = (theme.primary, theme.accent)
     font = FontProperties(family="DejaVu Sans", size=title.get_fontsize())
     for side, (x, align) in enumerate(((0.0, "right"), (1.0, "left"))):
@@ -82,4 +101,5 @@ def decorate_title(ax: Axes, title: Text, theme: Theme) -> None:
                 va="center",
                 fontproperties=font,
                 color=colors[i % len(colors)],
+                gid=_TITLE_DECORATION_GID,
             )

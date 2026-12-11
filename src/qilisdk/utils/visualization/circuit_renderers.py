@@ -82,7 +82,8 @@ class MatplotlibCircuitRenderer:
         # Index of the row currently being drawn
         self._row = 0
         self._text_sizes: dict[str, tuple[float, float]] = {}
-        self._texts: list[Text] = []
+        # Every label, with the font size it was drawn at
+        self._texts: dict[Text, float] = {}
         # How much bigger than its drawn size the circuit is currently displayed
         self._view_scale = 1.0
 
@@ -359,7 +360,7 @@ class MatplotlibCircuitRenderer:
         """
         self._row_artists[self._row].append(artist)
         if isinstance(artist, Text):
-            self._texts.append(artist)
+            self._texts[artist] = artist.get_fontproperties().get_size_in_points()
 
     def _on_view_changed(self, _: object) -> None:
         """
@@ -386,9 +387,10 @@ class MatplotlibCircuitRenderer:
         )
         if isclose(scale, self._view_scale, rel_tol=1e-3):
             return
-        for text in self._texts:
-            text.set_fontsize(text.get_fontsize() * scale / self._view_scale)
         self._view_scale = scale
+        # From the size each was drawn at, as matplotlib will not shrink text below 1 pt
+        for text, fontsize in self._texts.items():
+            text.set_fontsize(fontsize * scale)
 
     def _hide_offscreen_rows(self) -> None:
         """
@@ -962,18 +964,17 @@ class MatplotlibCircuitRenderer:
         for (x0, y0), (x1, y1) in pairwise(corners):
             steps = max(round(np.hypot(x1 - x0, y1 - y0) / spacing), 1)
             for step in range(steps):
-                self._texts.append(
-                    self.axes.text(
-                        x0 + (x1 - x0) * step / steps,
-                        y0 + (y1 - y0) * step / steps,
-                        decorations[index % len(decorations)],
-                        ha="center",
-                        va="center",
-                        fontproperties=self._decoration_font,
-                        color=colors[index % len(colors)],
-                        zorder=self._Z["wire_label"],
-                    )
+                text = self.axes.text(
+                    x0 + (x1 - x0) * step / steps,
+                    y0 + (y1 - y0) * step / steps,
+                    decorations[index % len(decorations)],
+                    ha="center",
+                    va="center",
+                    fontproperties=self._decoration_font,
+                    color=colors[index % len(colors)],
+                    zorder=self._Z["wire_label"],
                 )
+                self._texts[text] = text.get_fontproperties().get_size_in_points()
                 index += 1
 
     def _draw_wire_ends(self) -> None:
