@@ -413,5 +413,7 @@ def test_rewrite_gate_rejects_unsupported_non_basic_gate() -> None:
         def target_qubits(self) -> tuple[int, ...]:
             return (0,)
 
+    transpiler_pass = DecomposeToCanonicalBasisPass()
+    gate = UnsupportedGate()
     with pytest.raises(NotImplementedError, match="Unsupported"):
-        DecomposeToCanonicalBasisPass()._rewrite_gate(UnsupportedGate())
+        transpiler_pass._rewrite_gate(gate)
