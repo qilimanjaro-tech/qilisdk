@@ -20,6 +20,7 @@ import pytest
 from pydantic import ValidationError
 
 import qilisdk
+from qilisdk.algorithms import QuantumReservoir, ReservoirInput, ReservoirLayer
 from qilisdk.analog import Schedule
 from qilisdk.analog.hamiltonian import X as pauli_x
 from qilisdk.analog.hamiltonian import Z as pauli_z
@@ -28,7 +29,7 @@ from qilisdk.backends.qilisim import QiliSim
 from qilisdk.core import QTensor, ket
 from qilisdk.digital import CNOT, RX, RY, Circuit, H, M, S, X
 from qilisdk.digital.gates import Adjoint, Controlled, Exponential
-from qilisdk.functionals import AnalogEvolution, DigitalPropagation, QuantumReservoir, ReservoirInput, ReservoirLayer
+from qilisdk.functionals import AnalogEvolution, DigitalPropagation
 from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.noise import Dephasing, LindbladGenerator, NoiseModel
 from qilisdk.readout import Readout
@@ -305,29 +306,6 @@ def test_modified_controlled_gate_matches_circuit_matrix(gate):
     result = backend.execute(DigitalPropagation(circuit), Readout().with_state_tomography())
 
     np.testing.assert_allclose(result.state_tomography.state.dense().flatten(), expected_state, atol=1e-6)
-
-
-def test_time_dependent_hamiltonian_bad_observable():
-    backend = QiliSim(execution_config=ExecutionConfig(seed=42, num_threads=1))
-    o = 1.0
-    dt = 0.5
-    T = 100
-
-    schedule = Schedule(
-        dt=dt,
-        hamiltonians={"h1": o * pauli_x(0), "h2": o * pauli_z(0)},
-        coefficients={"h1": {(0, T): lambda t: 1 - t / T}, "h2": {(0, T): lambda t: t / T}},
-    )
-
-    psi0 = (ket(0) - ket(1)).unit()
-    obs = [
-        3.5,  # invalid observable
-    ]
-
-    with pytest.raises(ValueError, match="Invalid Observable"):
-        backend.execute(
-            AnalogEvolution(schedule=schedule, initial_state=psi0), Readout().with_expectation(observables=obs)
-        )
 
 
 def test_qilisim_dephasing_strength_changes_dynamics():

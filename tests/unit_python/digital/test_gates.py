@@ -21,7 +21,7 @@ from scipy.linalg import expm
 from qilisdk.core.expression import Expression
 from qilisdk.core.qtensor import QTensor
 from qilisdk.core.variables import Domain, Parameter, Variable
-from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, H, I, M, S, T, X, Y, Z
+from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Barrier, Circuit, H, I, M, S, T, X, Y, Z
 from qilisdk.digital.exceptions import GateHasNoMatrixError, InvalidParameterNameError, ParametersNotEqualError
 from qilisdk.digital.gates import Adjoint, BasicGate, Controlled, Exponential, Gate, GateNotParameterizedError
 from qilisdk.settings import get_settings
@@ -1170,6 +1170,7 @@ def test_loosening_atol_merges_previously_distinct_hashes(monkeypatch):
         (U3(0, theta=0.4, phi=0.5, gamma=0.6), {0: 2}, (2,)),
         (SWAP(0, 1), {0: 2, 1: 0}, (2, 0)),
         (M(0, 1), {1: 5}, (0, 5)),
+        (Barrier(0, 2), {2: 1, 0: 3}, (3, 1)),
         (CNOT(0, 1), {0: 4, 1: 2}, (4, 2)),
         (Controlled(0, basic_gate=RX(1, theta=0.4)), {0: 1, 1: 0}, (1, 0)),
         (Adjoint(S(0)), {0: 1}, (1,)),
