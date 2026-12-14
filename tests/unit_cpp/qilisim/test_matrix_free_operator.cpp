@@ -1388,7 +1388,7 @@ TEST(MatrixFreeOperator, ControlledNamesUseBaseGate) {
 TEST(MatrixFreeOperator, SingleQubitGateLeftAndRightMatchesFullConjugation) {
     // A complex, non-Hermitian gate so every entry of the superoperator matters
     DenseMatrix U(2, 2);
-    U << std::polar(0.6, 0.3), std::polar(0.8, -1.1), std::polar(0.8, 0.7), std::polar(-0.6, 0.2);
+    U << std::polar(0.6, 0.3), std::polar(0.8, -1.1), std::polar(0.8, 0.7), -std::polar(0.6, 0.2);
     DenseMatrix eye2 = DenseMatrix::Identity(2, 2);
 
     // Small registers run serially, the 6-qubit one in parallel
