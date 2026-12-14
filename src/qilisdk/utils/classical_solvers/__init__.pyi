@@ -12,17 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .base_solver import ClassicalSolver, ClassicalSolverResult
+from .base_solver import ClassicalSolver, SolverResult
 from .brute_force_solver import BruteForceSolver
 from .scip_solver import ScipSolver
 from .scipy_solver import ScipySolver
 from .simulated_annealing_solver import SimulatedAnnealingSolver
 
+ClassicalSolverResult = SolverResult
+
 __all__ = [
     "BruteForceSolver",
     "ClassicalSolver",
-    "ClassicalSolverResult",
     "ScipSolver",
     "ScipySolver",
     "SimulatedAnnealingSolver",
+    "SolverResult",
 ]
