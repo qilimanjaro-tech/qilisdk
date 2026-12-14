@@ -438,9 +438,9 @@ class Circuit(Parameterizable):
             other (Circuit): The circuit to compare against.
             atol (float): Absolute tolerance used when comparing matrix entries.
             layout (LayoutMap | None): Mapping from each qubit of ``other`` to a qubit of this circuit at the start.
-                If omitted, both circuits must have the same number of qubits and are compared qubit by qubit.
+                If omitted or empty, both circuits must have the same number of qubits and are compared qubit by qubit.
             final_layout (LayoutMap | None): Mapping from each qubit of ``other`` to a qubit of this circuit at the
-                end. Defaults to ``layout``. Requires ``layout``.
+                end. Defaults to ``layout`` when omitted or empty. Requires ``layout``.
 
         Returns:
             bool: True if the circuits are equivalent up to a global phase under the given layouts.
@@ -450,14 +450,14 @@ class Circuit(Parameterizable):
                 ``other`` to a distinct qubit of this circuit.
             GateHasNoMatrixError: If either circuit contains a gate without a matrix (e.g., measurement).
         """
-        if layout is None:
-            if final_layout is not None:
+        if not layout:
+            if final_layout:
                 raise ValueError("final_layout requires layout to also be given.")
             if self.nqubits != other.nqubits:
                 return False
             return _equal_up_to_global_phase(other.to_matrix(), self.to_matrix(), atol)
 
-        final_layout = layout if final_layout is None else final_layout
+        final_layout = final_layout or layout
         initial = self._embedding_matrix(other.nqubits, layout, "layout")
         final = self._embedding_matrix(other.nqubits, final_layout, "final_layout")
         # Compare the two circuits as isometries from the qubits of ``other`` into this circuit.

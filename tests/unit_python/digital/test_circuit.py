@@ -1053,6 +1053,13 @@ def test_is_equivalent_to_with_sabre_layout(topology, seed):
     assert result.circuit.is_equivalent_to(logical, layout=result.initial_layout, final_layout=result.layout)
 
 
+def test_is_equivalent_to_with_transpiler_layouts_without_topology():
+    logical = _routing_example()
+    result = CircuitTranspiler.default().transpile(logical)
+
+    assert result.circuit.is_equivalent_to(logical, layout=result.initial_layout, final_layout=result.layout)
+
+
 def test_is_equivalent_to_tracks_qubits_moved_by_swaps():
     logical = Circuit(2)
     logical.add(X(0))
