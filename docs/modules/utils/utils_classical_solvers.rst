@@ -8,7 +8,7 @@ can be solved without a backend, giving you a reference solution to compare a qu
 Every solver subclasses :class:`~qilisdk.utils.classical_solvers.base_solver.ClassicalSolver` and
 exposes a single :meth:`~qilisdk.utils.classical_solvers.base_solver.ClassicalSolver.solve` method
 that takes a model and returns a
-:class:`~qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult`.
+:class:`~qilisdk.utils.classical_solvers.base_solver.SolverResult`.
 
 .. code-block:: python
 
@@ -21,7 +21,7 @@ that takes a model and returns a
 
 **Output**::
 
-    ClassicalSolverResult(objective=-7.0, sample={b0: 0, b1: 1, b2: 1}, results={'obj': -7.0, 'weight': 0.0})
+    SolverResult(objective=-7.0, sample={b0: 0, b1: 1, b2: 1}, results={'obj': -7.0, 'weight': 0.0})
 
 Available Solvers
 -----------------
@@ -150,7 +150,7 @@ Reading the Result
 ------------------
 
 Every solver returns a
-:class:`~qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult`:
+:class:`~qilisdk.utils.classical_solvers.base_solver.SolverResult`:
 
 - ``result.objective`` - the value of the model's objective at the solution.
 - ``result.constraints`` - the value of each of the model's constraints, keyed by label. A constraint evaluates to zero when it is satisfied, and to its penalty otherwise.
