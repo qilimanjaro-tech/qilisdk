@@ -709,3 +709,25 @@ def test_plot_2d_colour_map_follows_the_theme(captured_figures, theme, low, high
     cmap = figure.axes[0].collections[0].get_cmap()
     assert to_hex(cmap(0.0)) == to_hex(low)
     assert to_hex(cmap(1.0)) == to_hex(high)
+
+
+def test_plot_1d_called_directly_as_before_themes_follows_the_theme_setting(monkeypatch, captured_figures):
+    # As a subclass drawing its own trace does, with no theme and fit given by position
+    monkeypatch.setattr(get_settings(), "theme", "dark")
+    dims = [Dimension(labels=["Ramp time"], values=[np.arange(8)])]
+    result = RecordingResult(qubit=0, averages=1, data=_data_1d(), dims=dims)
+    result._plot_1d(result.s21_modulus, result.dims, False, default_y_label="Population", apply_y_override=False)
+
+    (figure,) = captured_figures
+    assert same_color(figure.axes[0].get_facecolor(), dark.background)
+    assert figure.axes[0].get_ylabel() == "Population"
+
+
+def test_plot_2d_called_directly_as_before_themes_follows_the_theme_setting(monkeypatch, captured_figures):
+    monkeypatch.setattr(get_settings(), "theme", "christmas")
+    dims = [Dimension(labels=["Freq"], values=[np.arange(5)]), Dimension(labels=["Amp"], values=[np.arange(4)])]
+    result = RecordingResult(qubit=0, averages=1, data=_data_2d(), dims=dims)
+    result._plot_2d(result.s21_modulus, result.dims, False)
+
+    (figure,) = captured_figures
+    assert to_hex(figure.axes[0].collections[0].get_cmap()(0.0)) == to_hex(DARK_PINE)
