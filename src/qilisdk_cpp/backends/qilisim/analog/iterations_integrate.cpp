@@ -320,7 +320,7 @@ void iter_rk4(DenseMatrix& rho_t, double t, double dt, const std::vector<double>
     if (is_unitary_on_statevector) {
         // Unitary evolution keeps the norm, so a step that grows or shrinks it by more than a little means dt is too large
         if (rho_cols == 1 && std::abs(new_squared_norm - old_squared_norm) > kRk4NormDriftTolerance * old_squared_norm && !rk4_accuracy_warning_emitted.exchange(true)) {
-            qilisdk::log_warning("[QiliSim, C++] The schedule dt is too large for the fixed-step RK4 integrator to be accurate on this Hamiltonian, so the results might be wrong. Lower the schedule dt, or consider using a different simulation method. It is only reported once per process.");
+            qilisdk::log_warning("[QiliSim, C++] The schedule dt is too large for the fixed-step RK4 integrator to be accurate on this Hamiltonian, so the results might be wrong. Lower the schedule dt, or consider using a different simulation method.");
         }
         normalize_state(rho_t, true, rho_cols > 1);
     } else {
