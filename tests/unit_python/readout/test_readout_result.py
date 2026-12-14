@@ -547,8 +547,10 @@ class TestBackendConstructResultsList:
         assert isinstance(results.expectation_values, ExpectationReadoutResult)
 
     def test_unsupported_readout_raises(self):
+        final_state = ket(0)
+        readout = [ReadoutMethod()]
         with pytest.raises(ValueError, match="Unsupported Readout Method"):
-            Backend._construct_results_list(final_state=ket(0), readout=[ReadoutMethod()])
+            Backend._construct_results_list(final_state=final_state, readout=readout)
 
 
 def test_expand_samples():
