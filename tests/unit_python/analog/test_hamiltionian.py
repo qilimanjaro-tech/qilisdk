@@ -71,15 +71,17 @@ def test_hamiltonian_matrix_dtype_updates_with_settings_change():
 
 def test_parameters():
     x = BinaryVariable("x")
+    terms_with_variable = {(PauliX(0),): x, (PauliX(1),): 1}
+    terms_with_term = {(PauliX(0),): x + 1, (PauliX(1),): 1}
 
     with pytest.raises(
         ValueError, match=r"Only Parameters are allowed to be used in hamiltonians. Generic Variables are not supported"
     ):
-        Hamiltonian({(PauliX(0),): x, (PauliX(1),): 1})
+        Hamiltonian(terms_with_variable)
     with pytest.raises(
         ValueError, match=r"Only Parameters are allowed to be used in hamiltonians. Generic Variables are not supported"
     ):
-        Hamiltonian({(PauliX(0),): x + 1, (PauliX(1),): 1})
+        Hamiltonian(terms_with_term)
 
     y = Parameter("y", 1.5)
     H = Hamiltonian({(PauliX(0),): y + 1, (PauliX(1),): 1})
@@ -137,8 +139,9 @@ def test_sum_matches_chained_addition():
 
 
 def test_invalid_addition_operation():
+    hamiltonian = Z(0) + Z(2)
     with pytest.raises(InvalidHamiltonianOperation, match=r"Invalid addition between Hamiltonian and str"):
-        _ = (Z(0) + Z(2)) + "Z"
+        _ = hamiltonian + "Z"
 
 
 # -----------------------------
@@ -164,8 +167,9 @@ def test_subtraction(hamiltonian: Hamiltonian, expected_hamiltonian: Hamiltonian
 
 
 def test_invalid_subtraction_operation():
+    hamiltonian = Z(0) + Z(2)
     with pytest.raises(InvalidHamiltonianOperation, match=r"Invalid subtraction between Hamiltonian and str"):
-        _ = (Z(0) + Z(2)) - "Z"
+        _ = hamiltonian - "Z"
 
 
 # -----------------------------
@@ -203,8 +207,9 @@ def test_multiplication(hamiltonian: Hamiltonian, expected_hamiltonian: Hamilton
 
 
 def test_invalid_multiplication_operation():
+    hamiltonian = Z(0) + Z(2)
     with pytest.raises(InvalidHamiltonianOperation, match=r"Invalid multiplication between Hamiltonian and str"):
-        _ = (Z(0) + Z(2)) * "Z"
+        _ = hamiltonian * "Z"
 
 
 @pytest.mark.parametrize(
@@ -227,11 +232,14 @@ class MockPauli(PauliOperator):
 
 
 def test_multiply_pauli_errors():
+    z0 = PauliZ(0)
+    z1 = PauliZ(1)
+    mock0 = MockPauli(0)
     with pytest.raises(ValueError, match=r"Operators must act on the same qubit for multiplication."):
-        Hamiltonian._multiply_pauli(PauliZ(0), PauliZ(1))
+        Hamiltonian._multiply_pauli(z0, z1)
 
     with pytest.raises(InvalidHamiltonianOperation, match=r"Multiplying Z\(0\) and M\(0\) not supported."):
-        Hamiltonian._multiply_pauli(PauliZ(0), MockPauli(0))
+        Hamiltonian._multiply_pauli(z0, mock0)
 
 
 # -----------------------------
@@ -749,8 +757,9 @@ def test_to_qtensor_with_padding():
 
 def test_apply_operator():
     h = Hamiltonian({(PauliZ(0),): 1})
+    duplicate_terms = [PauliZ(1), PauliZ(1)]
     with pytest.raises(ValueError, match=r"The list should not contain multiple operators acting on the same qubit."):
-        h._apply_operator_on_qubit(terms=[PauliZ(1), PauliZ(1)])
+        h._apply_operator_on_qubit(terms=duplicate_terms)
     h_empty = Hamiltonian()
     empty_result = h_empty._apply_operator_on_qubit(terms=[])
     assert empty_result.shape == (1, 1)
