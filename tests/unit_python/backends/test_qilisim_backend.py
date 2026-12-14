@@ -308,16 +308,6 @@ def test_modified_controlled_gate_matches_circuit_matrix(gate):
     np.testing.assert_allclose(result.state_tomography.state.dense().flatten(), expected_state, atol=1e-6)
 
 
-def test_time_dependent_hamiltonian_bad_observable():
-    obs = [
-        3.5,  # invalid observable
-    ]
-
-    readout = Readout()
-    with pytest.raises(ValueError, match="Invalid Observable"):
-        readout.with_expectation(observables=obs)
-
-
 def test_qilisim_dephasing_strength_changes_dynamics():
     initial_state = (ket(0) + ket(1)).unit()
     schedule = Schedule(

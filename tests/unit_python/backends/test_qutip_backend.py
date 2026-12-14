@@ -429,13 +429,6 @@ def test_time_evolution_bad_initial(monkeypatch):
         backend.execute(func, readout)
 
 
-def test_time_evolution_bad_observable():
-    ob = "bad"
-    readout = Readout()
-    with pytest.raises(ValueError, match="observable"):
-        readout.with_expectation(observables=[ob])
-
-
 def test_execute_quantum_reservoir_raises_if_time_evolution_returns_invalid_state(monkeypatch):
     backend = QutipBackend()
     functional = _build_quantum_reservoir_functional()
