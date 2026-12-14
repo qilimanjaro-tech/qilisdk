@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from qilisdk.algorithms.quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
+from qilisdk.algorithms.variational_program import VariationalProgram
 from qilisdk.analog.hamiltonian import X, Z
 from qilisdk.analog.schedule import Schedule
 from qilisdk.backends.backend_config import ExecutionConfig
@@ -22,8 +24,6 @@ from qilisdk.cost_functions.model_cost_function import ModelCostFunction
 from qilisdk.digital import RX, Circuit
 from qilisdk.digital.ansatz import HardwareEfficientAnsatz
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation
-from qilisdk.functionals.quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
-from qilisdk.functionals.variational_program import VariationalProgram
 from qilisdk.noise import Depolarizing, NoiseModel
 from qilisdk.optimizers.scipy_optimizer import SciPyOptimizer
 from qilisdk.readout import Readout
