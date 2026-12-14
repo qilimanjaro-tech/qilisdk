@@ -242,7 +242,8 @@ class SabreLayoutPass(CircuitTranspilerPass):
 
     def _sabre_simulate_layout(
         self,
-        layout: list[int],  # logical -> physical
+        # logical -> physical
+        layout: list[int],
         distance_matrix: list[list[int]],
         two_qubit_pairs: list[tuple[int, int]],
         gate_indices_per_qubit: list[list[int]],
@@ -273,10 +274,10 @@ class SabreLayoutPass(CircuitTranspilerPass):
         inverse_layout = self._invert_layout(layout, physical_to_dense_index)
 
         scheduled = [False] * len(two_qubit_pairs)
-        front_positions = [
-            0
-        ] * num_logical_qubits  # per-qubit pointer to the next 2Q gate index in gate_indices_per_qubit[logical_qubit]
-        decay = [0.0] * num_physical_qubits  # physical-qubit penalty stored with dense indexing
+        # per-qubit pointer to the next 2Q gate index in gate_indices_per_qubit[logical_qubit]
+        front_positions = [0] * num_logical_qubits
+        # physical-qubit penalty stored with dense indexing
+        decay = [0.0] * num_physical_qubits
 
         # Sum of executed front distances (diagnostic score)
         score_accum = 0.0
@@ -459,6 +460,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
                 front_cost = self._cost_front(
                     front_gate_indices, layout, two_qubit_pairs, distance_matrix, decay, physical_to_dense_index
                 )
+                # no decay on E
                 extended_cost = self._cost_front(
                     extended_gate_indices,
                     layout,
@@ -466,7 +468,7 @@ class SabreLayoutPass(CircuitTranspilerPass):
                     distance_matrix,
                     None,
                     physical_to_dense_index,
-                )  # no decay on E
+                )
                 candidate_cost = front_cost + self.beta * extended_cost
 
                 # Revert the swap
@@ -622,7 +624,8 @@ class SabreLayoutPass(CircuitTranspilerPass):
         """
         if len(physical_nodes) < num_logical_qubits:
             raise ValueError(f"Coupling graph has only {len(physical_nodes)} nodes; need ≥ {num_logical_qubits}.")
-        nodes = physical_nodes.copy()  # copy so we can shuffle deterministically
+        # copy so we can shuffle deterministically
+        nodes = physical_nodes.copy()
         random_generator.shuffle(nodes)
         return nodes[:num_logical_qubits]
 
