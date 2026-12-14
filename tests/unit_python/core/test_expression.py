@@ -17,6 +17,7 @@
 import copy
 import itertools
 import math
+import operator
 import pickle
 import random
 
@@ -825,6 +826,293 @@ def test_sums_and_products_are_associative(params):
     assert (x * y) * z == x * (y * z)
 
 
+# --------------------------------------------------------------------------- depth cap
+MAX_DEPTH = 1000
+
+
+def _nest(leaf, levels):
+    expr = leaf
+    for _ in range(levels):
+        expr = Sin(expr)
+    return expr
+
+
+def _long_sum():
+    return Add.build([(i + 1) * BinaryVariable(f"t{i:02d}") for i in range(40)])
+
+
+@pytest.mark.parametrize(
+    ("wrap", "levels_added"),
+    [
+        (Sin, 1),
+        (lambda e: e * BinaryVariable("y"), 1),
+        (lambda e: BinaryVariable("y") * e, 1),
+        (lambda e: 3 * e, 1),
+        (operator.neg, 1),
+        (lambda e: e**2, 1),
+        (lambda e: 2**e, 1),
+        (lambda e: BinaryVariable("y") ** e, 1),
+        (lambda e: e / BinaryVariable("y"), 1),
+        (lambda e: BinaryVariable("y") / e, 2),
+        (lambda e: e + BinaryVariable("y"), 1),
+        (lambda e: 1 + e, 1),
+        (lambda e: (BinaryVariable("y") + BinaryVariable("z")) + e, 1),
+        (lambda e: e + (BinaryVariable("y") + BinaryVariable("z")), 1),
+        (lambda e: _long_sum() + e, 1),
+        (lambda e: Add.build([e, BinaryVariable("y")]), 1),
+        (lambda e: Mul.build([e, BinaryVariable("y")]), 1),
+        (lambda e: Pow.build(e, Constant(3)), 1),
+    ],
+)
+def test_every_way_of_building_a_node_stops_at_the_depth_cap(wrap, levels_added):
+    x = BinaryVariable("x")
+    deepest_allowed = _nest(x, MAX_DEPTH - levels_added)
+    one_too_deep = Sin(deepest_allowed)
+    assert isinstance(wrap(deepest_allowed), Expression)
+    with pytest.raises(RecursionError, match=f"{MAX_DEPTH} levels"):
+        wrap(one_too_deep)
+
+
+def test_a_tree_can_be_nested_exactly_to_the_cap_and_no_further():
+    expr = BinaryVariable("x")
+    levels = 0
+    message = ""
+    try:
+        while levels <= MAX_DEPTH:
+            expr = Sin(expr)
+            levels += 1
+    except RecursionError as error:
+        message = str(error)
+    assert levels == MAX_DEPTH
+    assert message == "An Expression cannot be nested more than 1000 levels deep."
+
+
+def test_flattened_sums_and_products_do_not_count_against_the_cap():
+    xs = [BinaryVariable(f"f{i}") for i in range(3000)]
+    total = xs[0]
+    product = xs[0]
+    for v in xs[1:]:
+        total = total + v
+        product = product * v
+    nested = xs[0]
+    for v in xs[1:]:
+        nested = v + (nested + 1)
+    assert len(total.args) == 3000
+    assert len(product.args) == 3000
+    assert nested == total + 2999
+
+
+def test_operations_that_deepen_a_tree_raise_at_the_cap():
+    x, s, p = BinaryVariable("x"), SpinVariable("s"), Parameter("p", 0.5)
+    # The derivative of Sin(x * inner) is Cos(x * inner) * inner, one level deeper than the input,
+    # and a spin's binary form 2 * b - 1 is two levels deep where the spin was none
+    at_cap = Sin(x * _nest(p, MAX_DEPTH - 2))
+    spin_at_cap = _nest(s, MAX_DEPTH - 1)
+    replacement = {x: x + BinaryVariable("y")}
+    with pytest.raises(RecursionError):
+        at_cap.derivative(x)
+    with pytest.raises(RecursionError):
+        spin_at_cap.to_binary()
+    with pytest.raises(RecursionError):
+        _nest(x, MAX_DEPTH).substitute(replacement)
+    # One level shallower, the same operations go through
+    below = Sin(x * _nest(p, MAX_DEPTH - 3))
+    assert below.derivative(x).evaluate({x: 0}) == pytest.approx(_nested_sin(0.5, MAX_DEPTH - 3))
+    spin_binary = _nest(s, MAX_DEPTH - 2).to_binary()
+    assert spin_binary.evaluate(dict.fromkeys(spin_binary.free_symbols(), 1)) == pytest.approx(
+        _nested_sin(1.0, MAX_DEPTH - 2)
+    )
+    assert _nest(x, MAX_DEPTH - 1).substitute(replacement).evaluate({x: 0, BinaryVariable("y"): 1}) == pytest.approx(
+        _nested_sin(1.0, MAX_DEPTH - 1)
+    )
+
+
+def _nested_sin(value, levels):
+    for _ in range(levels):
+        value = math.sin(value)
+    return value
+
+
+def test_every_read_works_at_the_cap():
+    x, y = BinaryVariable("x"), BinaryVariable("y")
+    at_cap = _nest(x, MAX_DEPTH)
+    again = _nest(x, MAX_DEPTH)
+    mixed = x
+    for _ in range(MAX_DEPTH // 2):
+        mixed = mixed * y + 1
+    assert at_cap == again
+    assert hash(at_cap) == hash(again)
+    assert repr(at_cap).count("Sin(") == MAX_DEPTH
+    assert at_cap.evaluate({x: 1}) == pytest.approx(_nested_sin(1.0, MAX_DEPTH))
+    assert at_cap.expand() == at_cap
+    assert at_cap.free_symbols() == {x}
+    assert at_cap.derivative(y) == Constant(0)
+    assert at_cap.substitute({y: x}) == at_cap
+    assert x in at_cap
+    assert copy.copy(at_cap) == at_cap
+    with pytest.raises(NonPolynomialError):
+        _ = at_cap.degree
+    assert mixed.evaluate({x: 1, y: 1}) == MAX_DEPTH // 2 + 1
+    assert mixed.degree == MAX_DEPTH // 2 + 1
+    assert mixed.expand().evaluate({x: 1, y: 0}) == 1
+
+
+def test_a_refused_operation_leaves_its_operands_intact():
+    x = BinaryVariable("x")
+    at_cap = _nest(x, MAX_DEPTH)
+    long_sum = _long_sum()
+    with pytest.raises(RecursionError):
+        Sin(at_cap)
+    with pytest.raises(RecursionError):
+        long_sum + Sin(at_cap.arg)  # Sin(at_cap.arg) is at_cap, so the sum would be one level too deep
+    assert at_cap == _nest(x, MAX_DEPTH)
+    assert at_cap.evaluate({x: 0}) == 0.0
+    assert long_sum == _long_sum()
+    assert (long_sum + x).evaluate(dict.fromkeys([*long_sum.free_symbols(), x], 1)) == sum(range(1, 41)) + 1
+
+
+def test_a_long_sum_refuses_a_term_too_deep_at_the_addition_and_not_when_read():
+    x = BinaryVariable("x")
+    long_sum = _long_sum()
+    pending = long_sum + BinaryVariable("p")  # left pending, as long sums are
+    with pytest.raises(RecursionError):
+        pending + _nest(x, MAX_DEPTH)
+    with pytest.raises(RecursionError):
+        long_sum + _nest(x, MAX_DEPTH)
+    # One level shallower fits, and each way of adding it agrees with building the sum at once
+    term = _nest(x, MAX_DEPTH - 1)
+    expected = Add.build([*long_sum.args, BinaryVariable("p"), term])
+    assert pending + term == expected
+    assert long_sum + BinaryVariable("p") + term == expected
+    assert repr(long_sum + BinaryVariable("p") + _nest(x, MAX_DEPTH - 2)) == repr(
+        Add.build([*long_sum.args, BinaryVariable("p"), _nest(x, MAX_DEPTH - 2)])
+    )
+
+
+def test_merging_like_terms_can_push_a_sum_past_the_cap():
+    x = BinaryVariable("x")
+    term = _nest(x, MAX_DEPTH - 1)
+    once = _long_sum() + term
+    short_once = (BinaryVariable("y") + 1) + term
+    # Adding the term again gives 2 * term, one level deeper, so the sum would be past the cap
+    with pytest.raises(RecursionError):
+        once + term
+    with pytest.raises(RecursionError):
+        short_once + term
+    assert once - term == _long_sum()
+
+
+# --------------------------------------------------------------------------- numeric edge cases
+@pytest.mark.parametrize(
+    ("base", "exponent"),
+    [(2.0, 1e300), (2, 1e300), (10, 400), (-10, 401), (1e300 + 1j, 2), (-1e300, 1.5), (1 + 1j, 2**31), (1e300, 2 - 3j)],
+)
+def test_a_power_too_large_for_a_float_raises_overflow_error_like_python(base, exponent):
+    python_result = None
+    with pytest.raises(OverflowError):
+        python_result = (
+            float(base**exponent) if isinstance(base**0, int) and isinstance(exponent, int) else base**exponent
+        )
+    assert python_result is None
+    with pytest.raises(OverflowError):
+        Constant(base) ** exponent
+
+
+def test_an_overflowing_power_raises_overflow_error_when_evaluated():
+    p = Parameter("p", 1.0)
+    expr = Constant(1e200) ** p
+    env = {p: 2.0}
+    assert expr.evaluate({p: 1.5}) == pytest.approx(1e300)
+    with pytest.raises(OverflowError):
+        expr.evaluate(env)
+
+
+@pytest.mark.parametrize(
+    ("base", "exponent", "expected", "kind"),
+    [
+        (2.0, 1000, 2.0**1000, float),
+        (2, 62, 2**62, int),
+        (10, 18, 10**18, int),
+        (10, 19, float(10**19), float),
+        (-3, 39, (-3) ** 39, int),
+        (-3, 41, float((-3) ** 41), float),
+        (2, -1, 0.5, float),
+        (1e-300, 2, 0.0, float),
+        (math.inf, 2, math.inf, float),
+        (-math.inf, 0.5, math.inf, float),
+        (-math.inf, 3, -math.inf, float),
+        (-math.inf, -0.5, 0.0, float),
+        (math.inf, -1, 0.0, float),
+    ],
+)
+def test_powers_at_the_edges_of_the_float_range_fold_like_python(base, exponent, expected, kind):
+    result = (Constant(base) ** exponent).value
+    assert result == expected
+    assert isinstance(result, kind)
+
+
+@pytest.mark.parametrize("base", [-2, 2.5, 1 + 1j, -0.5, 3 - 4j, np.complex128(1 + 1j), np.float64(-1.5)])
+@pytest.mark.parametrize("exponent", [1j, -1j, 0.5 + 2j, 1 / 3, -2.5])
+def test_complex_and_fractional_powers_agree_with_python(base, exponent):
+    expected = complex(base) ** exponent if isinstance(base, np.generic) else base**exponent
+    result = (Constant(base) ** exponent).value
+    assert complex(result) == pytest.approx(complex(expected), rel=1e-12, abs=1e-300)
+
+
+@pytest.mark.parametrize("exponent", [1j, -1j, 1 + 1j, -0.5 + 0j])
+def test_zero_to_a_complex_or_negative_power_is_a_division_by_zero(exponent):
+    zero = Constant(0)
+    exponent_node = Constant(exponent)
+    with pytest.raises(ValueError, match="Division by zero"):
+        zero**exponent
+    with pytest.raises(ValueError, match="Division by zero"):
+        Pow.build(zero, exponent_node)
+
+
+# --------------------------------------------------------------------------- pending sums under every operation
+def _pending_and_built():
+    xs = [BinaryVariable(f"q{i:02d}") for i in range(40)]
+    pending = Add.build(xs[:35]) + xs[35] + 2 * xs[36] - xs[0]
+    built = Add.build([*xs[1:35], xs[35], 2 * xs[36]])
+    return pending, built, xs
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        repr,
+        hash,
+        lambda e: e.args,
+        lambda e: e.degree,
+        lambda e: sorted(map(repr, e.free_symbols())),
+        lambda e: [repr(v) for v in e.variables()],
+        lambda e: e.expand(),
+        lambda e: e.to_binary(),
+        lambda e: e.get_constant(),
+        lambda e: sorted((repr(k), v) for k, v in e.as_coefficients_dict().items()),
+        lambda e: e.to_list(),
+        lambda e: e.derivative(BinaryVariable("q36")),
+        lambda e: e.substitute({BinaryVariable("q01"): 5}),
+        lambda e: e.evaluate(dict.fromkeys([BinaryVariable(f"q{i:02d}") for i in range(40)], 1)),
+        lambda e: BinaryVariable("q00") in e,
+        lambda e: BinaryVariable("q05") in e,
+        lambda e: e * BinaryVariable("q38"),
+        operator.neg,
+        lambda e: e**2,
+        lambda e: e + e,
+        lambda e: e - e,
+        lambda e: {e: 1}.get(_pending_and_built()[1]),
+        lambda e: pickle.loads(pickle.dumps(e)),
+        copy.copy,
+        copy.deepcopy,
+        lambda e: type(e).__name__,
+    ],
+)
+def test_a_pending_sum_reads_exactly_like_its_built_form(read):
+    pending, built, _ = _pending_and_built()
+    assert read(pending) == read(built)
+
+
 def test_nested_sums_and_products_flatten(params):
     x, y, z = params
     assert Add.build([x, Add.build([y, Add.build([z, 1])])]).to_list() == [Constant(1), x, y, z]
@@ -887,7 +1175,20 @@ def test_a_spin_is_not_idempotent():
     assert s * s != s
 
 
-@pytest.mark.parametrize(("exponent", "collapses"), [(2, True), (2.0, True), (5, True), (0.5, False), (-1, False)])
+@pytest.mark.parametrize(
+    ("exponent", "collapses"),
+    [
+        (2, True),
+        (2.0, True),
+        (5, True),
+        (1e20, True),
+        (1e300, True),
+        (0.5, False),
+        (-1, False),
+        (-1e20, False),
+        (math.inf, False),
+    ],
+)
 def test_a_binary_collapses_only_under_positive_integer_powers(binaries, exponent, collapses):
     a, _, _ = binaries
     assert (a**exponent == a) is collapses

@@ -70,6 +70,36 @@ const Names& names() {
     throw py::error_already_set();
 }
 
+// The deepest tree allowed, which the recursive walks handle even within a 1 MB stack, like Windows' default
+constexpr uint32_t max_depth = 1000;
+
+uint32_t depth_above(const NodePtr* first, NodeSpan rest, size_t skip) {
+    /*
+    The depth of a new node over its operands, checked against max_depth before the node is allocated.
+
+    Args:
+        first (NodePtr*): An optional leading operand, or nullptr.
+        rest (NodeSpan): The remaining operands.
+        skip (size_t): The index of an operand in rest to leave out, or rest.size() for none.
+
+    Returns:
+        uint32_t: One more than the deepest operand, or 0 without operands.
+
+    Raises:
+        RecursionError: If the depth would exceed max_depth.
+    */
+    uint32_t deepest = first != nullptr ? (*first)->depth + 1 : 0;
+    for (size_t i = 0; i < rest.size(); ++i) {
+        if (i != skip && rest[i]->depth >= deepest) {
+            deepest = rest[i]->depth + 1;
+        }
+    }
+    if (deepest > max_depth) {
+        raise(py::reinterpret_borrow<py::object>(PyExc_RecursionError), "An Expression cannot be nested more than " + std::to_string(max_depth) + " levels deep.");
+    }
+    return deepest;
+}
+
 uint64_t mix(uint64_t h, uint64_t v) {
     /*
     Fold a value into a running hash, finishing with a splitmix64-style avalanche.
@@ -504,7 +534,11 @@ bool is_pos_int_constant(const NodePtr& node) {
         bool: True if the node is a constant positive integer, such as 2 or 2.0.
     */
     const std::optional<int64_t> value = int_exponent(node);
-    return value.has_value() && *value > 0;
+    if (value.has_value()) {
+        return *value > 0;
+    }
+    // A whole float beyond the int64 range, such as 1e20, is still a positive integer
+    return node->kind == Kind::Constant && node->value.tag == Num::Tag::Float && std::isfinite(node->value.re) && node->value.re > 0 && node->value.re == std::floor(node->value.re);
 }
 
 NodePtr mul_expand(const NodePtr& left, const NodePtr& right) {
@@ -690,6 +724,9 @@ NodePtr add_to_sum(const NodePtr& sum, const NodePtr& term, bool sum_first) {
 
     Returns:
         NodePtr: The canonical sum, or its single remaining operand.
+
+    Raises:
+        RecursionError: If the sum would be nested more than max_depth levels deep.
     */
     const NodeSpan terms = sum->args;
     const bool has_constant = terms[0]->kind == Kind::Constant;
@@ -749,7 +786,9 @@ NodePtr add_to_sum(const NodePtr& sum, const NodePtr& term, bool sum_first) {
         return terms[removed == 0 ? 1 : 0];
     }
     const size_t insert_at = added ? static_cast<size_t>(std::upper_bound(terms.begin(), terms.end(), added, [](const NodePtr& a, const NodePtr& b) { return compare(a, b) < 0; }) - terms.begin()) : terms.size() + 1;
+    const uint32_t depth = depth_above(added ? &added : nullptr, terms, removed);
     Node* node = allocate(Kind::Add, count);
+    node->depth = depth;
     auto* storage = const_cast<NodePtr*>(node->args.begin());
     size_t out = 0;
     for (size_t i = 0; i <= terms.size(); ++i) {
@@ -1104,7 +1143,12 @@ Num num_pow(const Num& base, const Num& exponent) {
 
     Returns:
         Num: The power.
+
+    Raises:
+        OverflowError: If the power is too large for a float, as Python raises for a float or complex
+            power (an int power, exact in Python, would overflow converting to a float).
     */
+    const auto overflow_error = [](const char* message) { raise(py::reinterpret_borrow<py::object>(PyExc_OverflowError), message); };
     if (base.tag == Num::Tag::Int && exponent.tag == Num::Tag::Int && exponent.i >= 0) {
         int64_t result = 1;
         int64_t factor = base.i;
@@ -1117,16 +1161,31 @@ Num num_pow(const Num& base, const Num& exponent) {
                 overflow |= mul_overflows(factor, factor, factor);
             }
         }
-        return overflow ? Num::real(std::pow(base.re, exponent.re)) : Num::integer(result);
+        if (!overflow) {
+            return Num::integer(result);
+        }
+        const double approx = std::pow(base.re, exponent.re);
+        if (std::isinf(approx)) {
+            overflow_error("int too large to convert to float");
+        }
+        return Num::real(approx);
     }
     if (base.is_real() && exponent.is_real()) {
-        // Like Python, a negative base under a fractional power gives a complex number
-        if (base.re < 0 && std::isfinite(exponent.re) && exponent.re != std::floor(exponent.re)) {
-            return complex_pow(Num::complex(base.re, 0.0), Num::complex(exponent.re, 0.0));
+        // Like Python, a finite negative base under a fractional power gives a complex number
+        if (base.re < 0 && std::isfinite(base.re) && std::isfinite(exponent.re) && exponent.re != std::floor(exponent.re)) {
+            return num_pow(Num::complex(base.re, 0.0), Num::complex(exponent.re, 0.0));
         }
-        return Num::real(std::pow(base.re, exponent.re));
+        const double result = std::pow(base.re, exponent.re);
+        if (std::isinf(result) && std::isfinite(base.re) && std::isfinite(exponent.re)) {
+            overflow_error("(34, 'Numerical result out of range')");
+        }
+        return Num::real(result);
     }
-    return complex_pow(base, exponent);
+    const Num result = complex_pow(base, exponent);
+    if (std::isinf(result.re) || std::isinf(result.im)) {
+        overflow_error("complex exponentiation");
+    }
+    return result;
 }
 
 bool num_eq(const Num& a, const Num& b) {
@@ -1429,8 +1488,13 @@ Node* allocate(Kind kind, const NodePtr* first, NodeSpan rest) {
 
     Returns:
         Node*: The node, without references and with its hash still unset.
+
+    Raises:
+        RecursionError: If the node would be nested more than max_depth levels deep.
     */
+    const uint32_t depth = depth_above(first, rest, rest.size());
     Node* node = allocate(kind, (first != nullptr ? 1 : 0) + rest.size());
+    node->depth = depth;
     auto* storage = const_cast<NodePtr*>(node->args.begin());
     size_t i = 0;
     if (first != nullptr) {
@@ -1682,6 +1746,21 @@ NodePtr build_mul(NodeSpan raw) {
     */
     Num coefficient = Num::integer(1);
     SmallVector<std::pair<NodePtr, NodePtr>, 8> powers;
+    // Short products find a repeated base by a linear scan, long ones through this index of powers
+    std::unordered_map<NodePtr, size_t, NodeHash, NodeEqual> index;
+    constexpr size_t kScanUpTo = 16;
+    const auto find_base = [&](const NodePtr& base) {
+        if (powers.size() <= kScanUpTo) {
+            return static_cast<size_t>(std::find_if(powers.begin(), powers.end(), [&](const auto& entry) { return equal(entry.first, base); }) - powers.begin());
+        }
+        if (index.empty()) {
+            for (size_t i = 0; i < powers.size(); ++i) {
+                index.emplace(powers.begin()[i].first, i);
+            }
+        }
+        const auto found = index.find(base);
+        return found == index.end() ? powers.size() : found->second;
+    };
 
     // Flatten nested products depth first, in the order their factors appear
     const auto flatten = [&](const auto& self, NodeSpan factors) -> void {
@@ -1696,12 +1775,14 @@ NodePtr build_mul(NodeSpan raw) {
             }
             const bool is_pow = factor->kind == Kind::Pow;
             const NodePtr& base = is_pow ? factor->args[0] : factor;
-            // Products are short, so a linear scan beats hashing
-            auto existing = std::find_if(powers.begin(), powers.end(), [&](const auto& entry) { return equal(entry.first, base); });
-            if (existing == powers.end()) {
+            const size_t existing = find_base(base);
+            if (existing == powers.size()) {
                 powers.push_back({base, is_pow ? factor->args[1] : constant_int(1)});
+                if (!index.empty()) {
+                    index.emplace(base, existing);
+                }
             } else {
-                existing->second = build_add({existing->second, is_pow ? factor->args[1] : constant_int(1)});
+                powers.begin()[existing].second = build_add({powers.begin()[existing].second, is_pow ? factor->args[1] : constant_int(1)});
             }
         }
     };
@@ -2908,7 +2989,9 @@ py::object wrap_pending(PendingSum pending) {
 
 py::object extend(const PendingSum& pending, const NodePtr& term) {
     /*
-    The sum of a pending sum and one more term, itself pending unless it is due to be built.
+    The sum of a pending sum and one more term, itself pending unless it is due to be built. A term
+    within two levels of max_depth is built straight away, since merging could take the sum past it,
+    and the RecursionError must come from this addition rather than from a later read.
 
     Args:
         pending (PendingSum&): The sum so far.
@@ -2916,10 +2999,13 @@ py::object extend(const PendingSum& pending, const NodePtr& term) {
 
     Returns:
         py::object: The wrapper of the new sum.
+
+    Raises:
+        RecursionError: If the sum would be nested more than max_depth levels deep.
     */
     const size_t incoming = summands(term);
-    // Built now if the summands added could otherwise remove all but two of the operands it began with
-    if (pending.added + incoming + 2 > pending.base) {
+    // Built now if the summands added could otherwise remove all but two of the operands it began with, or if the term nears max_depth
+    if (pending.added + incoming + 2 > pending.base || term->depth + 2 > max_depth) {
         std::vector<NodePtr> all(pending.terms->begin(), pending.terms->begin() + static_cast<std::ptrdiff_t>(pending.count));
         all.push_back(term);
         return wrap(accumulate(all));

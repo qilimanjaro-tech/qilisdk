@@ -116,6 +116,7 @@ class NodeSpan {
 // An immutable node of the expression tree, allocated in one block together with its operands
 struct Node {
     mutable uint32_t refs = 0;
+    uint32_t depth = 0;  // The longest path down to a leaf, capped so recursive walks cannot overflow the stack
     Kind kind = Kind::Constant;
     bool idempotent = false;     // Variable: whether x * x == x
     bool custom_binary = false;  // Variable: whether it has its own to_binary

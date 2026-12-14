@@ -18,6 +18,7 @@
 #include <pybind11/embed.h>
 
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <string>
 #include "../../../src/qilisdk_cpp/core/expression/expression.h"
@@ -49,6 +50,16 @@ class ExpressionTest : public ::testing::Test {
     static std::string r(const std::string& code) { return python::repr(ev(code)); }
     static bool same(const std::string& a, const std::string& b) { return python::equal(ev(a), ev(b)); }
 };
+
+// Whether running f raises the given Python exception
+bool raises(const std::function<void()>& f, PyObject* type) {
+    try {
+        f();
+    } catch (py::error_already_set& e) {
+        return e.matches(type);
+    }
+    return false;
+}
 
 bool is_int(const Num& n, int64_t value) {
     return n.tag == Num::Tag::Int && n.i == value;
@@ -105,6 +116,51 @@ TEST_F(ExpressionTest, PowersFollowPythonSemantics) {
     EXPECT_EQ(zero.re, 0.0);
     EXPECT_THROW(num_pow(Num::complex(0.0, 0.0), Num::real(-0.5)), py::value_error);
     EXPECT_THROW(num_pow(Num::complex(0.0, 0.0), Num::integer(-1)), py::value_error);
+}
+
+TEST_F(ExpressionTest, PowersTooLargeForAFloatOverflowLikePython) {
+    const double inf = std::numeric_limits<double>::infinity();
+    // An int power past 64 bits becomes a float, and past the float range it overflows
+    EXPECT_TRUE(is_float(num_pow(Num::integer(10), Num::integer(19)), 1e19));
+    EXPECT_TRUE(raises([] { num_pow(Num::integer(10), Num::integer(400)); }, PyExc_OverflowError));
+    // A finite float power that overflows raises, an infinite operand gives infinity as Python does
+    EXPECT_TRUE(raises([] { num_pow(Num::real(2.0), Num::real(1e300)); }, PyExc_OverflowError));
+    EXPECT_TRUE(is_float(num_pow(Num::real(inf), Num::real(2.0)), inf));
+    EXPECT_TRUE(is_float(num_pow(Num::real(2.0), Num::real(inf)), inf));
+    EXPECT_TRUE(is_float(num_pow(Num::real(-inf), Num::real(0.5)), inf));
+    EXPECT_TRUE(is_float(num_pow(Num::real(-inf), Num::real(3.0)), -inf));
+    // Complex powers, including a negative base under a fractional power, overflow too
+    EXPECT_TRUE(raises([] { num_pow(Num::complex(1e300, 1.0), Num::integer(2)); }, PyExc_OverflowError));
+    EXPECT_TRUE(raises([] { num_pow(Num::real(-1e300), Num::real(1.5)); }, PyExc_OverflowError));
+    EXPECT_TRUE(raises([] { num_pow(Num::complex(1e300, 0.0), Num::complex(2.0, -3.0)); }, PyExc_OverflowError));
+    const Num root = num_pow(Num::real(-8.0), Num::real(1.0 / 3.0));
+    EXPECT_EQ(root.tag, Num::Tag::Complex);
+    EXPECT_NEAR(root.re, 1.0, 1e-12);
+}
+
+TEST_F(ExpressionTest, WholeFloatExponentsOfAnySizeCollapseABinary) {
+    EXPECT_EQ(r("x ** 1e20"), "x");
+    EXPECT_EQ(r("x ** 2.0"), "x");
+    EXPECT_EQ(r("x ** -1e20"), "x**-1e+20");
+    EXPECT_EQ(r("x ** float('inf')"), "x**inf");
+    EXPECT_EQ(r("s ** 1e20"), "s**1e+20");
+}
+
+TEST_F(ExpressionTest, LongProductsFindRepeatedBasesThroughAnIndex) {
+    py::exec(R"(
+        ps = [Parameter(f"r{i:02d}", 1.0) for i in range(30)]
+        running = ps[0]
+        for q in ps[1:]:
+            running = running * q
+        merged = running * ps[5] * ps[29] * ps[5]
+        grown = running * Parameter("zz", 1.0)
+    )");
+    // Past the scan threshold a repeated base is still found and its exponents added
+    EXPECT_EQ(node_of(g("running"))->args.size(), 30U);
+    EXPECT_TRUE(python::equal(g("merged"), ev("Mul.build([*ps[:5], ps[5] ** 3, *ps[6:29], ps[29] ** 2])")));
+    // and a new base joins the index
+    EXPECT_EQ(node_of(g("grown"))->args.size(), 31U);
+    EXPECT_TRUE(python::equal(ev("grown * Parameter('zz', 1.0)"), ev("Mul.build([*ps, Parameter('zz', 1.0) ** 2])")));
 }
 
 TEST_F(ExpressionTest, NumbersCompareByValueAcrossTypes) {
@@ -255,6 +311,43 @@ TEST_F(ExpressionTest, SymbolMasksCoverExactlyTheVariablesBuiltIn) {
     EXPECT_EQ(node_of(ev("Constant(2)"))->symbol_mask, 0U);
     EXPECT_EQ(node_of(ev("2 * x * p + Sin(p)"))->symbol_mask, x_bit | p_bit);
     EXPECT_EQ(node_of(ev("Cos(p)"))->symbol_mask, p_bit);
+}
+
+TEST_F(ExpressionTest, EveryNodeRecordsItsDepth) {
+    EXPECT_EQ(node_of(g("p"))->depth, 0U);
+    EXPECT_EQ(node_of(ev("Constant(3)"))->depth, 0U);
+    EXPECT_EQ(node_of(ev("x + y"))->depth, 1U);
+    EXPECT_EQ(node_of(ev("2 * x"))->depth, 1U);
+    EXPECT_EQ(node_of(ev("p ** 2"))->depth, 1U);
+    EXPECT_EQ(node_of(ev("Sin(p)"))->depth, 1U);
+    EXPECT_EQ(node_of(ev("Sin(p) * x + 1"))->depth, 3U);
+    EXPECT_EQ(node_of(ev("2 ** Sin(Sin(p))"))->depth, 3U);
+    // Flattening keeps sums of sums and products of products one level deep
+    EXPECT_EQ(node_of(ev("(x + y) + (z + s)"))->depth, 1U);
+    EXPECT_EQ(node_of(ev("(x * y) * (z * s)"))->depth, 1U);
+}
+
+TEST_F(ExpressionTest, TreesNestedPastTheDepthCapAreRefused) {
+    py::exec(R"(
+        def nest(levels):
+            out = p
+            for _ in range(levels):
+                out = Sin(out)
+            return out
+        deep = nest(1000)
+    )");
+    EXPECT_EQ(node_of(g("deep"))->depth, 1000U);
+    // The general allocator and the splice into a running sum, with the sum on either side
+    EXPECT_TRUE(raises([] { ev("Sin(deep)"); }, PyExc_RecursionError));
+    EXPECT_TRUE(raises([] { ev("deep * x"); }, PyExc_RecursionError));
+    EXPECT_TRUE(raises([] { ev("(x + y) + deep"); }, PyExc_RecursionError));
+    EXPECT_TRUE(raises([] { ev("deep + (x + y)"); }, PyExc_RecursionError));
+    EXPECT_TRUE(raises([] { ev("Add.build([x, deep])"); }, PyExc_RecursionError));
+    // A term spliced out of a sum takes its depth with it
+    EXPECT_EQ(node_of(ev("(x + y + Sin(p)) - Sin(p)"))->depth, 1U);
+    EXPECT_EQ(node_of(ev("(x + y + nest(999)) - nest(999)"))->depth, 1U);
+    // The deep operands are untouched by the refusals
+    EXPECT_EQ(node_of(g("deep"))->depth, 1000U);
 }
 
 TEST_F(ExpressionTest, FunctionsFoldConstantsAndCheckTheirOperand) {
@@ -616,3 +709,28 @@ TEST_F(PendingSumTest, AddingManySummandsBuildsTheSumStraightAway) {
 }
 
 // GCOV_EXCL_BR_STOP
+
+TEST_F(PendingSumTest, ATermNearTheDepthCapIsAddedStraightAway) {
+    py::exec(R"(
+        def nest(levels):
+            out = p
+            for _ in range(levels):
+                out = Sin(out)
+            return out
+        pending_ok = big + nest(998)
+        built_now = big + nest(999)
+        chain = big + z + s
+    )");
+    // Two levels below the cap a term can never take the sum past it, so the sum may wait
+    EXPECT_TRUE(PyCapsule_IsValid(ev("pending_ok._node").ptr(), "qilisdk.expression.pending"));
+    EXPECT_EQ(node_of(g("pending_ok"))->depth, 999U);
+    // Closer, the sum is built at once, so a sum too deep is refused by this addition and not a later read
+    EXPECT_TRUE(PyCapsule_IsValid(ev("built_now._node").ptr(), "qilisdk.expression.node"));
+    EXPECT_EQ(node_of(g("built_now"))->depth, 1000U);
+    EXPECT_TRUE(raises([] { ev("big + nest(1000)"); }, PyExc_RecursionError));
+    EXPECT_TRUE(raises([] { ev("chain + nest(1000)"); }, PyExc_RecursionError));
+    EXPECT_TRUE(raises([] { ev("built_now + nest(999)"); }, PyExc_RecursionError));
+    // The pending chain refused a term and is still intact
+    EXPECT_TRUE(PyCapsule_IsValid(ev("chain._node").ptr(), "qilisdk.expression.pending"));
+    EXPECT_TRUE(python::equal(g("chain"), ev("stepwise(big, [z, s])")));
+}
