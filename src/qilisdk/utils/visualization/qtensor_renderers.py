@@ -27,6 +27,7 @@ from mpl_toolkits import mplot3d
 
 from qilisdk.utils.visualization.decorations import decorate_title
 from qilisdk.utils.visualization.style import QTensorStyle
+from qilisdk.utils.visualization.themes import GOLD
 
 if TYPE_CHECKING:
     from qilisdk.core import QTensor
@@ -45,8 +46,6 @@ class MatplotlibQTensorRenderer:
 
     # Colour of a plain Bloch sphere, its arrow and its centre circle, unless the style picks others
     _PLAIN_COLOR: Final = "#1f77b4"
-    # Colour of a bauble's cap and bands
-    _GOLD: Final = "#D4AF37"
     # Where a bauble is lit from, roughly over the viewer's left shoulder
     _LIGHT: Final = (-0.2, -0.75, 0.65)
     # Height (in Bloch sphere radii) the string of a bauble rises to
@@ -97,7 +96,7 @@ class MatplotlibQTensorRenderer:
         logger.debug("[QTensorRenderer] Rendering single-qubit state on Bloch sphere")
 
         # Get the values from the style
-        bauble = self.style.theme.bauble
+        bauble = self.style.theme.bloch_shape == "bauble"
         sphere_color = self.style.sphere_color or (self.style.theme.primary if bauble else self._PLAIN_COLOR)
         arrow_color = self.style.arrow_color or (self.style.theme.accent if bauble else self._PLAIN_COLOR)
         arrow_length_ratio = self.style.arrow_length_ratio
@@ -106,7 +105,7 @@ class MatplotlibQTensorRenderer:
         font_size = self.style.fontsize
         rotation_style = self.style.rotation_style
         figure_title = self.style.title or "Bloch Sphere Visualization"
-        centre_circle_color = self.style.centre_circle_color or (self._GOLD if bauble else self._PLAIN_COLOR)
+        centre_circle_color = self.style.centre_circle_color or (GOLD if bauble else self._PLAIN_COLOR)
         band_color = centre_circle_color if self.style.draw_center_circle else None
         theme = self.style.theme
         font = self.style.font
@@ -249,13 +248,11 @@ class MatplotlibQTensorRenderer:
             0.15 * np.outer(np.cos(around), np.ones_like(heights)),
             0.15 * np.outer(np.sin(around), np.ones_like(heights)),
             np.outer(np.ones_like(around), heights),
-            color=self._GOLD,
+            color=GOLD,
             shade=False,
             zorder=1,
         )
-        ax.plot(
-            0.06 * np.cos(around), np.zeros_like(around), 1.16 + 0.06 * np.sin(around), color=self._GOLD, linewidth=2
-        )
+        ax.plot(0.06 * np.cos(around), np.zeros_like(around), 1.16 + 0.06 * np.sin(around), color=GOLD, linewidth=2)
         ax.plot([0, 0], [0, 0], [1.22, self._STRING_TOP], color=self.style.theme.on_background, linewidth=1)
 
     def save(self, filename: str) -> None:

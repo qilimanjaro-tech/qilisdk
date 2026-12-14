@@ -1478,13 +1478,56 @@ def test_schedule_emoji_are_left_out_without_an_emoji_font(no_plot, monkeypatch)
     assert len(renderer.ax.lines) == 2
 
 
-def test_eigenvalues_are_drawn_in_the_last_colour_of_the_gradient(no_plot):
-    renderer = MatplotlibEigenvalueRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=light))
+def test_eigenvalues_run_from_the_primary_to_the_accent_colour(no_plot):
+    renderer = MatplotlibEigenvalueRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=light), levels=4)
     renderer.plot()
 
     eigenvalue_lines = [line for line in renderer.ax.lines if line.get_linestyle() == "--"]
-    assert eigenvalue_lines
-    assert all(same_color(line.get_color(), light.accent) for line in eigenvalue_lines)
+    assert len(eigenvalue_lines) == 4
+    assert same_color(eigenvalue_lines[0].get_color(), light.primary)
+    assert same_color(eigenvalue_lines[-1].get_color(), light.accent)
+
+
+def test_state_expectation_value_is_drawn_in_the_theme_foreground(no_plot):
+    states = [QTensor.ket(0, 0)] * len(make_schedule().tlist)
+    renderer = MatplotlibEigenvalueRenderer(
+        schedule=make_schedule(), style=ScheduleStyle(theme=dark), intermediate_states=states, show_overlaps=False
+    )
+    renderer.plot()
+
+    (expectation,) = [line for line in renderer.ax.lines if line.get_linestyle() == "-"]
+    assert same_color(expectation.get_color(), dark.on_background)
+
+
+def test_christmas_eigenvalues_have_the_schedule_emoji_along_the_lowest(no_plot, monkeypatch):
+    image = np.full((20, 10, 4), 255, dtype=np.uint8)
+    monkeypatch.setattr(qilisdk.utils.visualization.schedule_renderers, "emoji_image", lambda emoji: image)
+    renderer = MatplotlibEigenvalueRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=christmas), levels=2)
+    renderer.plot()
+
+    boxes = [artist for artist in renderer.ax.artists if isinstance(artist, AnnotationBbox)]
+    assert len(boxes) == sum(len(stack) for stack in christmas.schedule_emoji)
+    lowest = renderer.ax.lines[0].get_ydata()
+    assert all(box.xy[1] == pytest.approx(np.interp(box.xy[0], make_schedule().tlist, lowest)) for box in boxes)
+
+
+def test_schedule_draw_eigenvalues_labels_its_y_axis_as_eigenvalues(monkeypatch):
+    ylabels = []
+    monkeypatch.setattr(MatplotlibEigenvalueRenderer, "plot", lambda self: ylabels.append(self.style.ylabel))
+    monkeypatch.setattr(MatplotlibEigenvalueRenderer, "show", lambda self: None)
+    make_schedule().draw_eigenvalues()
+    assert ylabels == ["eigenvalue"]
+
+
+@pytest.mark.parametrize("theme", [light, dark, christmas])
+def test_schedule_and_dataset_frames_follow_the_theme(no_plot, theme):
+    schedule = MatplotlibScheduleRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=theme))
+    schedule.plot()
+    dataset = MatplotlibDatasetRenderer(np.linspace(0, 1, 10), "1d", config=DatasetStyle(theme=theme))
+    dataset.plot()
+
+    for ax in (schedule.ax, dataset.ax):
+        assert all(same_color(spine.get_edgecolor(), theme.border) for spine in ax.spines.values())
 
 
 def test_star_labels_sit_clear_of_the_star_and_field_labels_inside_it(no_plot):

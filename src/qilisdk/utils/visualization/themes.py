@@ -37,6 +37,8 @@ MAGENTA: Final[str] = "#AC115F"
 HOLLY_RED: Final[str] = "#C0392B"
 PINE_GREEN: Final[str] = "#1E7B45"
 SNOW: Final[str] = "#FFFAFA"
+DARK_PINE: Final[str] = "#0B3D20"
+GOLD: Final[str] = "#D4AF37"
 
 
 class Theme(BaseModel):
@@ -61,8 +63,9 @@ class Theme(BaseModel):
         default=None, description="Symbol drawn for the controls of a controlled gate. None draws a filled dot."
     )
     node_shape: Literal["circle", "star"] = Field(default="circle", description="Shape of the qubits of a Hamiltonian.")
-    bauble: bool = Field(
-        default=False, description="Whether the Bloch sphere is drawn as a shiny bauble, hanging from a gold cap."
+    bloch_shape: Literal["sphere", "bauble"] = Field(
+        default="sphere",
+        description="Shape of the Bloch sphere: a plain translucent sphere, or a shiny bauble hanging from a gold cap.",
     )
     circuit_start_emoji: str | None = Field(
         default=None, description="Emoji drawn once before the wire labels of a circuit. None draws nothing."
@@ -74,8 +77,16 @@ class Theme(BaseModel):
     schedule_emoji: tuple[tuple[str, ...], ...] = Field(
         default=(),
         description=(
-            "Stacks of emoji drawn in a row along the last line of a schedule, joined by a line. "
-            "Each stack is listed from the bottom up, each emoji sitting halfway up the one below it."
+            "Stacks of emoji drawn in a row along the last line of a schedule, or the lowest eigenvalue of a plot of "
+            "its eigenvalues, joined by a line. Each stack is listed from the bottom up, each emoji sitting halfway up "
+            "the one below it, and the row is led by the last stack."
+        ),
+    )
+    colormap: tuple[str, ...] = Field(
+        default=(),
+        description=(
+            "Colours, from lowest to highest, of the colormap of data drawn as a colour map, such as a 2D experiment "
+            "sweep. Empty uses viridis."
         ),
     )
 
@@ -120,10 +131,12 @@ christmas = Theme(
     decorations=("❄", "☃", "★", "❅", "☃", "❆"),
     control_symbol="❆",
     node_shape="star",
-    bauble=True,
+    bloch_shape="bauble",
     circuit_start_emoji="🎅",
     wire_end_emoji="🦌",
     schedule_emoji=(("🛷", "🎅"), ("🦌",), ("🦌",), ("🦌",)),
+    # Rising in lightness, so that it reads in order like viridis does
+    colormap=(DARK_PINE, HOLLY_RED, GOLD, SNOW),
 )
 
 # The themes that the `theme` setting can name, looked up by name so that each one it names must be defined here

@@ -725,7 +725,7 @@ class Schedule(Parameterizable):
                 "[Schedule] Overlaps can't be shown without intermediate states. Setting show_overlaps to False."
             )
             show_overlaps = False
-        style = style or ScheduleStyle(title="Schedule Eigenvalues")
+        style = style or ScheduleStyle(title="Schedule Eigenvalues", ylabel="eigenvalue")
         renderer = MatplotlibEigenvalueRenderer(
             self, levels=levels, style=style, intermediate_states=intermediate_states, show_overlaps=show_overlaps
         )

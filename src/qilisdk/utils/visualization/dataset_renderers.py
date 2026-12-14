@@ -410,6 +410,8 @@ class MatplotlibDatasetRenderer:
         self.ax.set_facecolor(facecolor)
         if hasattr(self.ax, "figure"):
             self.ax.figure.set_facecolor(facecolor)
+        for spine in self.ax.spines.values():
+            spine.set_edgecolor(theme.border)
 
         if style.grid:
             grid_style = dict(style.grid_style)

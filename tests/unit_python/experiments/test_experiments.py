@@ -19,11 +19,15 @@ import numpy as np
 import pytest
 from loguru import logger
 from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.colors import same_color, to_hex
 from matplotlib.figure import Figure
+from matplotlib.text import Annotation
 
 from qilisdk.core.result import Result
 from qilisdk.experiments import Dimension, ExperimentResult
 from qilisdk.functionals.functional_result import FunctionalResult
+from qilisdk.settings import get_settings
+from qilisdk.utils.visualization.themes import DARK_PINE, SNOW, christmas, dark, light
 
 _FIT_WARNING = (
     "[ExperimentResult] Fitting is only implemented for amplitude plots. Ignoring fit request for non-amplitude plot."
@@ -641,3 +645,67 @@ def test_experiment_printing():
         "dims=[Dimension(labels=['Freq'], values=[array([1, 2])])])"
     )
     assert str(exp_result) == expected_str
+
+
+# ---------------------------------------------------------------------------
+# Themes
+# ---------------------------------------------------------------------------
+
+
+def test_plot_follows_the_theme_setting(monkeypatch, captured_figures):
+    monkeypatch.setattr(get_settings(), "theme", "dark")
+    dims = [Dimension(labels=["Freq"], values=[np.arange(8)])]
+    RecordingResult(qubit=0, averages=1, data=_data_1d(), dims=dims).plot()
+
+    (figure,) = captured_figures
+    ax = figure.axes[0]
+    assert same_color(figure.get_facecolor(), dark.background)
+    assert same_color(ax.get_facecolor(), dark.background)
+    assert same_color(ax.lines[0].get_color(), dark.primary)
+    assert same_color(ax.title.get_color(), dark.on_background)
+    assert same_color(ax.xaxis.label.get_color(), dark.on_background)
+    assert all(same_color(spine.get_edgecolor(), dark.border) for spine in ax.spines.values())
+
+
+def test_plot_theme_given_wins_over_the_theme_setting(monkeypatch, captured_figures):
+    monkeypatch.setattr(get_settings(), "theme", "light")
+    dims = [Dimension(labels=["Freq"], values=[np.arange(8)])]
+    RecordingResult(qubit=0, averages=1, data=_data_1d(), dims=dims).plot(theme=christmas)
+
+    (figure,) = captured_figures
+    ax = figure.axes[0]
+    assert same_color(ax.get_facecolor(), christmas.background)
+    flanks = [text.get_text() for text in ax.texts if isinstance(text, Annotation)]
+    assert flanks == list(christmas.decorations[:3]) * 2
+
+
+def test_plot_fit_is_drawn_in_the_theme_accent(captured_figures):
+    dims = [Dimension(labels=["Freq"], values=[np.arange(8)])]
+    WideFitResult(qubit=0, averages=1, data=_data_1d(), dims=dims).plot(fit=True, theme=christmas)
+
+    (figure,) = captured_figures
+    data, fit = figure.axes[0].lines
+    assert same_color(data.get_color(), christmas.primary)
+    assert same_color(fit.get_color(), christmas.accent)
+
+
+def test_plot_leaves_the_matplotlib_settings_as_they_were(captured_figures):
+    facecolor = plt.rcParams["axes.facecolor"]
+    dims = [Dimension(labels=["Freq"], values=[np.arange(8)])]
+    RecordingResult(qubit=0, averages=1, data=_data_1d(), dims=dims).plot(theme=dark)
+
+    assert plt.rcParams["axes.facecolor"] == facecolor
+
+
+@pytest.mark.parametrize(
+    ("theme", "low", "high"),
+    [(christmas, DARK_PINE, SNOW), (light, "#440154", "#fde725"), (dark, "#440154", "#fde725")],
+)
+def test_plot_2d_colour_map_follows_the_theme(captured_figures, theme, low, high):
+    dims = [Dimension(labels=["Freq"], values=[np.arange(5)]), Dimension(labels=["Amp"], values=[np.arange(4)])]
+    RecordingResult(qubit=0, averages=1, data=_data_2d(), dims=dims).plot(theme=theme)
+
+    (figure,) = captured_figures
+    cmap = figure.axes[0].collections[0].get_cmap()
+    assert to_hex(cmap(0.0)) == to_hex(low)
+    assert to_hex(cmap(1.0)) == to_hex(high)

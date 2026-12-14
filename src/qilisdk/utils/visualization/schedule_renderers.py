@@ -67,6 +67,8 @@ class MatplotlibScheduleRenderer:
         self.ax.set_facecolor(facecolor)
         if hasattr(self.ax, "figure"):
             self.ax.figure.set_facecolor(facecolor)
+        for spine in self.ax.spines.values():
+            spine.set_edgecolor(theme.border)
 
         if style.grid:
             grid_style = dict(style.grid_style)
@@ -334,7 +336,7 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
 
     def plot(self, ax: plt.Axes | None = None) -> None:
         """
-        Plot the schedule coefficients for each Hamiltonian over time.
+        Plot the lowest eigenvalues of the schedule's total Hamiltonian over time.
 
         Args:
             ax (plt.Axes | None): The matplotlib axes to plot on, replacing the renderer's axes. Default is None.
@@ -349,25 +351,15 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
 
         logger.debug("[ScheduleRenderer] Rendering eigenvalue schedule with {} levels", self.levels)
 
-        plots: dict[str, list[Number]] = {}
-        hamiltonians: dict[str, Hamiltonian] = self.schedule.hamiltonians
         times = self.schedule.tlist
-        for h in hamiltonians:
-            coef = self.schedule.coefficients[h]
-            plots[h] = [coef[float(t)] for t in times]
 
-        n_hams = len(hamiltonians)
-        grad_colors = self.gradient_colors(theme.primary, theme.accent, n_hams)
-
-        # Plot the eigenvalues of the full Hamiltonian as solid lines
+        # The eigenvalues of the full Hamiltonian, drawn dashed
         full_eigenvalues, full_eigenstates = self.schedule.eig(self.levels)
         actual_expectation_values = self._calculate_expectation_values()
 
         min_eigenvalue = min(min(evs) for evs in full_eigenvalues)
         max_eigenvalue = max(max(evs) for evs in full_eigenvalues)
         eigen_range = max_eigenvalue - min_eigenvalue
-
-        color = grad_colors[-1] if grad_colors else theme.accent
 
         # We have the eigenvalues as a list of lists (one list per time step),
         # but we want to plot each eigenvalue trajectory over time, so we need to transpose the list of lists
@@ -376,8 +368,9 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
             new_eigenvalues.append([full_eigenvalues[j][i] for j in range(len(full_eigenvalues))])
         full_eigenvalues = new_eigenvalues
 
-        # only show the id for the first one
-        for idx, evs in enumerate(full_eigenvalues):
+        # From the lowest eigenvalue in the primary colour to the highest in the accent, labelling only the lowest
+        colors = self.gradient_colors(theme.primary, theme.accent, len(full_eigenvalues))
+        for idx, (evs, color) in enumerate(zip(full_eigenvalues, colors, strict=True)):
             label = "Eigenvalues" if idx == 0 and self.intermediate_states else None
             self.ax.plot(
                 times,
@@ -387,13 +380,16 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
                 color=color,
             )
 
+        if theme.schedule_emoji:
+            self._draw_emoji_along(np.asarray(times, dtype=float), np.asarray(full_eigenvalues[0]))
+
         if self.intermediate_states and actual_expectation_values:
             self.ax.plot(
                 times,
                 actual_expectation_values,
                 label="State Expectation Value",
                 linestyle="-",
-                color="black",
+                color=theme.on_background,
                 zorder=10,
             )
 

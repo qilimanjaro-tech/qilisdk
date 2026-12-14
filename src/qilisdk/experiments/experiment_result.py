@@ -12,15 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from pathlib import Path
-from typing import Callable, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Literal
 
 import matplotlib.pyplot as plt
 import numpy as np
+from cycler import cycler
 from loguru import logger
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
 from qilisdk.core.result import Result
+from qilisdk.settings import get_settings
+from qilisdk.utils.visualization.decorations import decorate_title
+from qilisdk.utils.visualization.themes import THEMES, Theme
 from qilisdk.yaml import yaml
+
+if TYPE_CHECKING:
+    from matplotlib.typing import RcKeyType
 
 
 @yaml.register_class
@@ -181,6 +189,7 @@ class ExperimentResult(Result):
         self,
         s21: np.ndarray,
         dims: list[Dimension],
+        theme: Theme,
         fit: bool = False,
         save_to: str | None = None,
         initial_guess: list[float] | None = None,
@@ -193,6 +202,7 @@ class ExperimentResult(Result):
         Args:
             s21 (np.ndarray): The S21 data to plot.
             dims (list[Dimension]): The dimensions of the experiment, used for labeling axes.
+            theme (Theme): The theme whose decorations flank the title.
             fit (bool): Whether to perform and plot the fit using the `add_fit` method.
             save_to (str | None): Optional path or directory to save the figure.
             initial_guess (list[float] | None): Optional initial guess passed to `add_fit`.
@@ -205,7 +215,7 @@ class ExperimentResult(Result):
         y_override = self.dims_override[1] if apply_y_override and len(self.dims_override) > 1 else None
 
         fig, ax1 = plt.subplots()
-        ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}")
+        decorate_title(ax1, ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}"), theme)
         ax1.set_xlabel(x_labels[0])
         y_dim_input = Dimension(labels=[default_y_label], values=[s21])
         ax1.set_ylabel(y_override(y_dim_input).labels[0] if y_override else default_y_label)
@@ -236,6 +246,7 @@ class ExperimentResult(Result):
         self,
         s21: np.ndarray,
         dims: list[Dimension],
+        theme: Theme,
         fit: bool = False,
         save_to: str | None = None,
         initial_guess: list[float] | None = None,
@@ -247,6 +258,7 @@ class ExperimentResult(Result):
         Args:
             s21 (np.ndarray): The 2D S21 data to plot.
             dims (list[Dimension]): The dimensions of the experiment, used for labeling axes.
+            theme (Theme): The theme whose decorations flank the title, and whose colormap colours the data.
             fit (bool): Whether to perform and plot the fit using the `add_fit` method.
             save_to (str | None): Optional path or directory to save the figure.
             initial_guess (list[float] | None): Optional initial guess passed to `add_fit`.
@@ -268,12 +280,13 @@ class ExperimentResult(Result):
         z_values = z_dim.values[0]
 
         fig, ax1 = plt.subplots()
-        ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}")
+        decorate_title(ax1, ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}"), theme)
         ax1.set_xlabel(x_labels[0])
         ax1.set_ylabel(y_labels[0])
         ax1.ticklabel_format(axis="both", style="sci", scilimits=(-3, 3))
 
-        mesh = ax1.pcolormesh(x_values[0], y_values[0], z_values.T, cmap="viridis", shading="nearest")
+        cmap = LinearSegmentedColormap.from_list("qilisdk_theme", theme.colormap) if theme.colormap else "viridis"
+        mesh = ax1.pcolormesh(x_values[0], y_values[0], z_values.T, cmap=cmap, shading="nearest")
         colorbar_label = z_dim.labels[0]
         fig.colorbar(mesh, ax=ax1, label=colorbar_label)
 
@@ -309,11 +322,14 @@ class ExperimentResult(Result):
         fit: bool | None = None,
         connect_points: bool = False,
         plot_type: Literal["amplitude", "phase", "db"] = "amplitude",
+        theme: Theme | None = None,
     ) -> None:
         """Plot the S21 parameter from experiment results.
 
         Automatically detects whether the dataset is 1D or 2D and creates
         the appropriate figure. Optionally saves the figure to disk.
+
+        The figure is drawn in the theme's colours: the data in its primary colour, and then a fit in its accent.
 
         Args:
             save_to (str | None): Optional path or directory to save the
@@ -323,6 +339,7 @@ class ExperimentResult(Result):
             fit (bool | None): Whether to perform and plot the fit using the `add_fit` method. If None, the class-level `fit_by_default` is used.
             connect_points (bool): Whether to connect data points with a grey dashed line (1D plots only).
             plot_type (Literal["amplitude", "phase", "db"]): Whether to plot amplitude (default), phase, or magnitude in dB of the S21 parameter.
+            theme (Theme | None): Colour theme of the figure. Defaults to the one named by the ``theme`` setting.
 
         Raises:
             NotImplementedError: If the experiment data has more than 2 dimensions.
@@ -344,29 +361,49 @@ class ExperimentResult(Result):
                 "[ExperimentResult] Fitting is only implemented for amplitude plots. Ignoring fit request for non-amplitude plot."
             )
             should_fit = False
-        if n_dimensions == 1:
-            self._plot_1d(
-                to_plot,
-                self.dims,
-                fit=should_fit,
-                save_to=save_to,
-                initial_guess=initial_guess,
-                connect_points=connect_points,
-                default_y_label=default_label,
-                apply_y_override=is_amplitude,
-            )
-        elif n_dimensions == 2:  # ruff: ignore[magic-value-comparison]
-            self._plot_2d(
-                to_plot,
-                self.dims,
-                fit=should_fit,
-                save_to=save_to,
-                initial_guess=initial_guess,
-                default_z_label=default_label,
-                apply_z_override=is_amplitude,
-            )
-        else:
-            raise NotImplementedError("3D and higher dimension plots are not supported yet.")
+        theme = theme or THEMES[get_settings().theme]
+        # Set for the whole figure, so that the fit drawn by a subclass's add_fit follows the theme too
+        theme_params: dict[RcKeyType, Any] = {
+            "figure.facecolor": theme.background,
+            "axes.facecolor": theme.background,
+            "axes.edgecolor": theme.border,
+            "axes.labelcolor": theme.on_background,
+            "axes.titlecolor": theme.on_background,
+            "axes.prop_cycle": cycler(color=[theme.primary, theme.accent]),
+            "text.color": theme.on_background,
+            "xtick.color": theme.on_background,
+            "ytick.color": theme.on_background,
+            "grid.color": theme.surface_muted,
+            "legend.facecolor": theme.surface,
+            "legend.edgecolor": theme.border,
+            "legend.labelcolor": theme.on_surface,
+        }
+        with plt.rc_context(theme_params):
+            if n_dimensions == 1:
+                self._plot_1d(
+                    to_plot,
+                    self.dims,
+                    theme,
+                    fit=should_fit,
+                    save_to=save_to,
+                    initial_guess=initial_guess,
+                    connect_points=connect_points,
+                    default_y_label=default_label,
+                    apply_y_override=is_amplitude,
+                )
+            elif n_dimensions == 2:  # ruff: ignore[magic-value-comparison]
+                self._plot_2d(
+                    to_plot,
+                    self.dims,
+                    theme,
+                    fit=should_fit,
+                    save_to=save_to,
+                    initial_guess=initial_guess,
+                    default_z_label=default_label,
+                    apply_z_override=is_amplitude,
+                )
+            else:
+                raise NotImplementedError("3D and higher dimension plots are not supported yet.")
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(qubit={self.qubit}, averages={self.averages}, data={self.data}, dims={self.dims})"
