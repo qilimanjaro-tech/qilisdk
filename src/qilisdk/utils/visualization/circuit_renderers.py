@@ -132,7 +132,8 @@ class MatplotlibCircuitRenderer:
         self._finalise_figure()
         plt.show()
 
-    def save(self, filename: str) -> None:  # thin wrapper
+    # thin wrapper
+    def save(self, filename: str) -> None:
         """Save current figure to disk.
 
         Args:
