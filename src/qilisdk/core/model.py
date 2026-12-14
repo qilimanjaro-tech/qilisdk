@@ -1412,9 +1412,8 @@ class QUBO(Model):
                     - constraint.term.rhs * self.lagrange_multipliers[constraint.label]
                 )
             else:
-                self._build_qubo_objective(
-                    constraint.term.lhs - constraint.term.rhs
-                )  # I don't think this line can be reached.
+                # I don't think this line can be reached.
+                self._build_qubo_objective(constraint.term.lhs - constraint.term.rhs)
         self.__qubo_objective_needs_refresh = False
         return self.__qubo_objective
 
