@@ -294,7 +294,8 @@ class SabreSwapPass(CircuitTranspilerPass):
                 )
 
             logical_qubit_a, logical_qubit_b = gate_qubits
-            two_qubit_index = operation_to_two_qubit_index[operation_index]  # local 2Q index for SABRE bookkeeping
+            # local 2Q index for SABRE bookkeeping
+            two_qubit_index = operation_to_two_qubit_index[operation_index]
 
             # While mapped endpoints are not adjacent, insert a SABRE-chosen SWAP
             endpoint_distance = distance_matrix[physical_to_dense_index[layout[logical_qubit_a]]][
