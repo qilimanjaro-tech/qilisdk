@@ -316,8 +316,9 @@ def test_custom_layout_retarget_gate_rejects_unsupported_type() -> None:
         def target_qubits(self) -> tuple[int, ...]:
             return (0, 1, 2)
 
+    gate = UnsupportedGate()
     with pytest.raises(NotImplementedError, match="UnsupportedGate"):
-        CustomLayoutPass._retarget_gate(UnsupportedGate(), (0, 1, 2))
+        CustomLayoutPass._retarget_gate(gate, (0, 1, 2))
 
 
 def test_custom_layout_shortest_path_handles_identical_endpoints() -> None:

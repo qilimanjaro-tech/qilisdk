@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 17:01+0100\n"
+"POT-Creation-Date: 2026-12-15 16:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -159,7 +159,7 @@ msgstr ""
 
 #: ../../modules/analog/analog_hamiltonian.rst:48
 #: ../../modules/analog/analog_hamiltonian.rst:66
-#: ../../modules/analog/analog_hamiltonian.rst:138
+#: ../../modules/analog/analog_hamiltonian.rst:139
 msgid "**Output:**"
 msgstr "**Salida:**"
 
@@ -250,11 +250,15 @@ msgstr ""
 msgid "trace: :meth:`H.trace()<qilisdk.analog.hamiltonian.Hamiltonian.trace>`"
 msgstr "traza: :meth:`H.trace()<qilisdk.analog.hamiltonian.Hamiltonian.trace>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:92
+#: ../../modules/analog/analog_hamiltonian.rst:91
+msgid "OTOC: :meth:`H.otoc(w, v, t)<qilisdk.analog.hamiltonian.Hamiltonian.otoc>`"
+msgstr "OTOC: :meth:`H.otoc(w, v, t)<qilisdk.analog.hamiltonian.Hamiltonian.otoc>`"
+
+#: ../../modules/analog/analog_hamiltonian.rst:93
 msgid "**Exporting Hamiltonians**:"
 msgstr "**Exportación de Hamiltonianos**:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:94
+#: ../../modules/analog/analog_hamiltonian.rst:95
 msgid ""
 "to matrix: "
 ":meth:`H.to_matrix(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.to_matrix>`"
@@ -262,7 +266,7 @@ msgstr ""
 "a matriz: "
 ":meth:`H.to_matrix(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.to_matrix>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:95
+#: ../../modules/analog/analog_hamiltonian.rst:96
 msgid ""
 "to qtensor: "
 ":meth:`H.to_qtensor(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.to_qtensor>`"
@@ -270,11 +274,11 @@ msgstr ""
 "a qtensor: "
 ":meth:`H.to_qtensor(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.to_qtensor>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:97
+#: ../../modules/analog/analog_hamiltonian.rst:98
 msgid "**Importing Hamiltonians**:"
 msgstr "**Importación de Hamiltonianos**:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:99
+#: ../../modules/analog/analog_hamiltonian.rst:100
 msgid ""
 "from qtensor: "
 ":meth:`Hamiltonian.from_qtensor(qtensor)<qilisdk.analog.hamiltonian.Hamiltonian.from_qtensor>`"
@@ -282,7 +286,7 @@ msgstr ""
 "desde qtensor: "
 ":meth:`Hamiltonian.from_qtensor(qtensor)<qilisdk.analog.hamiltonian.Hamiltonian.from_qtensor>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:100
+#: ../../modules/analog/analog_hamiltonian.rst:101
 msgid ""
 "from string: "
 ":meth:`Hamiltonian.parse(hamiltonian_string)<qilisdk.analog.hamiltonian.Hamiltonian.parse>`"
@@ -290,11 +294,11 @@ msgstr ""
 "desde cadena de texto: "
 ":meth:`Hamiltonian.parse(hamiltonian_string)<qilisdk.analog.hamiltonian.Hamiltonian.parse>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:102
+#: ../../modules/analog/analog_hamiltonian.rst:103
 msgid "**Common Hamiltonians**:"
 msgstr "**Hamiltonianos comunes**:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:104
+#: ../../modules/analog/analog_hamiltonian.rst:105
 msgid ""
 "transverse field: "
 ":meth:`Hamiltonian.transverse_field(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.transverse_field>`"
@@ -302,7 +306,7 @@ msgstr ""
 "campo transversal: "
 ":meth:`Hamiltonian.transverse_field(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.transverse_field>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:105
+#: ../../modules/analog/analog_hamiltonian.rst:106
 msgid ""
 "longitudinal field: "
 ":meth:`Hamiltonian.longitudinal_field(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.longitudinal_field>`"
@@ -310,7 +314,7 @@ msgstr ""
 "campo longitudinal: "
 ":meth:`Hamiltonian.longitudinal_field(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.longitudinal_field>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:106
+#: ../../modules/analog/analog_hamiltonian.rst:107
 msgid ""
 "Ising: "
 ":meth:`Hamiltonian.ising(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.ising>`"
@@ -318,7 +322,7 @@ msgstr ""
 "Ising: "
 ":meth:`Hamiltonian.ising(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.ising>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:107
+#: ../../modules/analog/analog_hamiltonian.rst:108
 msgid ""
 "Ising chain: "
 ":meth:`Hamiltonian.ising_chain(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.ising_chain>`"
@@ -326,7 +330,7 @@ msgstr ""
 "cadena de Ising: "
 ":meth:`Hamiltonian.ising_chain(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.ising_chain>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:108
+#: ../../modules/analog/analog_hamiltonian.rst:109
 msgid ""
 "Ising grid: :meth:`Hamiltonian.ising_grid(rows, "
 "columns)<qilisdk.analog.hamiltonian.Hamiltonian.ising_grid>`"
@@ -334,7 +338,7 @@ msgstr ""
 "red de Ising: :meth:`Hamiltonian.ising_grid(rows, "
 "columns)<qilisdk.analog.hamiltonian.Hamiltonian.ising_grid>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:109
+#: ../../modules/analog/analog_hamiltonian.rst:110
 msgid ""
 "transverse-field Ising: "
 ":meth:`Hamiltonian.transverse_field_ising(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.transverse_field_ising>`"
@@ -342,31 +346,31 @@ msgstr ""
 "Ising con campo transversal: "
 ":meth:`Hamiltonian.transverse_field_ising(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.transverse_field_ising>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:110
-msgid ""
-"Heisenberg: "
-":meth:`Hamiltonian.heisenberg(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.heisenberg>`"
-msgstr ""
-"Heisenberg: "
-":meth:`Hamiltonian.heisenberg(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.heisenberg>`"
-
 #: ../../modules/analog/analog_hamiltonian.rst:111
 msgid ""
+"Heisenberg: "
+":meth:`Hamiltonian.heisenberg(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.heisenberg>`"
+msgstr ""
+"Heisenberg: "
+":meth:`Hamiltonian.heisenberg(nqubits)<qilisdk.analog.hamiltonian.Hamiltonian.heisenberg>`"
+
+#: ../../modules/analog/analog_hamiltonian.rst:112
+msgid ""
 "Fermi-Hubbard: "
 ":meth:`Hamiltonian.fermi_hubbard(nsites)<qilisdk.analog.hamiltonian.Hamiltonian.fermi_hubbard>`"
 msgstr ""
 "Fermi-Hubbard: "
 ":meth:`Hamiltonian.fermi_hubbard(nsites)<qilisdk.analog.hamiltonian.Hamiltonian.fermi_hubbard>`"
 
-#: ../../modules/analog/analog_hamiltonian.rst:114
+#: ../../modules/analog/analog_hamiltonian.rst:115
 msgid "Example: Ising Hamiltonian"
 msgstr "Ejemplo: Hamiltoniano de Ising"
 
-#: ../../modules/analog/analog_hamiltonian.rst:116
+#: ../../modules/analog/analog_hamiltonian.rst:117
 msgid "To define an Ising Hamiltonian of the form:"
 msgstr "Para definir un Hamiltoniano de Ising de la forma:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:118
+#: ../../modules/analog/analog_hamiltonian.rst:119
 msgid ""
 "H_{\\text{Ising}}  =  - \\sum_{\\langle i, j \\rangle} J_{ij} \\sigma^Z_i"
 " \\sigma^Z_j - \\sum_j h_j \\sigma^Z_j"
@@ -374,11 +378,11 @@ msgstr ""
 "H_{\\text{Ising}}  =  - \\sum_{\\langle i, j \\rangle} J_{ij} \\sigma^Z_i"
 " \\sigma^Z_j - \\sum_j h_j \\sigma^Z_j"
 
-#: ../../modules/analog/analog_hamiltonian.rst:122
+#: ../../modules/analog/analog_hamiltonian.rst:123
 msgid "you can use the Pauli ``Z`` operators from the library:"
 msgstr "puede utilizar los operadores de Pauli ``Z`` de la biblioteca:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:144
+#: ../../modules/analog/analog_hamiltonian.rst:145
 msgid ""
 "The builtin :func:`sum` re-simplifies the growing Hamiltonian on every "
 "addition, which gets slow for large Hamiltonians. "
@@ -390,11 +394,11 @@ msgstr ""
 ":meth:`Hamiltonian.sum()<qilisdk.analog.hamiltonian.Hamiltonian.sum>` "
 "suma todos los términos en una sola pasada:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:156
+#: ../../modules/analog/analog_hamiltonian.rst:157
 msgid "Visualizing"
 msgstr "Visualización"
 
-#: ../../modules/analog/analog_hamiltonian.rst:158
+#: ../../modules/analog/analog_hamiltonian.rst:159
 msgid ""
 ":meth:`H.draw()<qilisdk.analog.hamiltonian.Hamiltonian.draw>` renders a "
 "Hamiltonian as an interaction graph:"
@@ -402,7 +406,7 @@ msgstr ""
 ":meth:`H.draw()<qilisdk.analog.hamiltonian.Hamiltonian.draw>` dibuja un "
 "Hamiltoniano como un grafo de interacciones:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:160
+#: ../../modules/analog/analog_hamiltonian.rst:161
 msgid ""
 "Every qubit is a node, whose disc is split into one slice per local field"
 " acting on it, labelled with its Pauli type."
@@ -410,7 +414,7 @@ msgstr ""
 "Cada cúbit es un nodo, cuyo disco se divide en un sector por cada campo "
 "local que actúa sobre él, etiquetado con su tipo de Pauli."
 
-#: ../../modules/analog/analog_hamiltonian.rst:161
+#: ../../modules/analog/analog_hamiltonian.rst:162
 msgid ""
 "Every two-qubit term is an edge between the qubits it couples, drawn with"
 " a line style per coupling type (see the legend)."
@@ -419,7 +423,7 @@ msgstr ""
 "dibujada con un estilo de línea por cada tipo de acoplamiento (véase la "
 "leyenda)."
 
-#: ../../modules/analog/analog_hamiltonian.rst:162
+#: ../../modules/analog/analog_hamiltonian.rst:163
 msgid ""
 "Every term acting on three or more qubits is a star-shaped hyperedge "
 "joined at the centroid of the qubits involved."
@@ -427,7 +431,7 @@ msgstr ""
 "Cada término que actúa sobre tres o más cúbits es una hiperarista en "
 "forma de estrella unida en el centroide de los cúbits implicados."
 
-#: ../../modules/analog/analog_hamiltonian.rst:163
+#: ../../modules/analog/analog_hamiltonian.rst:164
 msgid ""
 "Slice and edge colours encode the coefficient of the corresponding term, "
 "as described by the colour bar."
@@ -435,7 +439,7 @@ msgstr ""
 "Los colores de los sectores y de las aristas codifican el coeficiente del"
 " término correspondiente, tal como describe la barra de color."
 
-#: ../../modules/analog/analog_hamiltonian.rst:164
+#: ../../modules/analog/analog_hamiltonian.rst:165
 msgid ""
 "A constant (identity) term is annotated below the graph as an energy "
 "offset."
@@ -443,7 +447,7 @@ msgstr ""
 "Un término constante (identidad) se anota debajo del grafo como un "
 "desplazamiento de energía."
 
-#: ../../modules/analog/analog_hamiltonian.rst:176
+#: ../../modules/analog/analog_hamiltonian.rst:177
 msgid ""
 "The appearance is controlled with "
 ":class:`~qilisdk.utils.visualization.style.HamiltonianStyle`, which "
@@ -462,7 +466,7 @@ msgstr ""
 " acoplamientos comparten una única escala de color, y qué anotaciones se "
 "dibujan:"
 
-#: ../../modules/analog/analog_hamiltonian.rst:199
+#: ../../modules/analog/analog_hamiltonian.rst:200
 msgid ""
 "To save the figure instead of showing it, pass a ``filepath`` (the format"
 " is inferred from the extension):"
