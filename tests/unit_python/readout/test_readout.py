@@ -69,8 +69,9 @@ class TestExpectationReadout:
             ExpectationReadout(observables=["not_an_observable"])
 
     def test_negative_nshots_raises(self):
+        observables = [pauli_z(0)]
         with pytest.raises(ValueError, match="The number of shots has to be a positive integer"):
-            ExpectationReadout(observables=[pauli_z(0)], nshots=-1)
+            ExpectationReadout(observables=observables, nshots=-1)
 
 
 # StateTomographyReadout
