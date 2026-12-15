@@ -67,6 +67,10 @@ class Theme(BaseModel):
         default="sphere",
         description="Shape of the Bloch sphere: a plain translucent sphere, or a shiny bauble hanging from a gold cap.",
     )
+    bloch_color: str = Field(
+        default="#1f77b4", description="Color of a plain Bloch sphere, its arrow and the circle around its middle."
+    )
+    bloch_alpha: float = Field(default=0.1, description="Opacity of the surface of a plain Bloch sphere.")
     circuit_start_emoji: str | None = Field(
         default=None, description="Emoji drawn once before the wire labels of a circuit. None draws nothing."
     )
@@ -115,6 +119,9 @@ dark = Theme(
     on_primary=WHITE,
     accent=VIOLET,
     on_accent=WHITE,
+    # Lighter and more opaque than the default, which is barely visible on black
+    bloch_color="#6CB8F0",
+    bloch_alpha=0.25,
 )
 
 christmas = Theme(

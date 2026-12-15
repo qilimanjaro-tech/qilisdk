@@ -1403,6 +1403,18 @@ def test_circuit_emoji_are_left_out_without_an_emoji_font(no_plot, monkeypatch):
     assert renderer._wire_end_width == 0.0
 
 
+def test_circuit_start_emoji_is_centred_on_the_first_row(no_plot, fake_emoji):
+    renderer = MatplotlibCircuitRenderer(deep_circuit(nqubits=3), style=CircuitStyle(theme=christmas))
+    renderer.plot()
+
+    assert len(renderer._row_widths) > 1
+    # The only emoji left of the wires
+    (start,) = [image for image in renderer.axes.images if image.get_extent()[1] < 0]
+    _, _, bottom, top = start.get_extent()
+    assert (bottom + top) / 2 == pytest.approx(renderer.style.wire_sep)
+    assert start in renderer._row_artists[0]
+
+
 def test_circuit_emoji_make_room_for_themselves(no_plot, fake_emoji):
     plain = MatplotlibCircuitRenderer(
         Circuit(2), style=CircuitStyle(theme=christmas.model_copy(update={"decorations": ()}))
@@ -1545,13 +1557,14 @@ def test_star_labels_sit_clear_of_the_star_and_field_labels_inside_it(no_plot):
     assert np.hypot(*(texts["q0"] - centre)) > reach
 
 
-def test_plain_bloch_sphere_keeps_its_colours_in_every_theme(no_plot):
-    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=QTensorStyle(theme=light))
+@pytest.mark.parametrize("theme", [light, dark])
+def test_plain_bloch_sphere_follows_the_theme(no_plot, theme):
+    renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=QTensorStyle(theme=theme))
     renderer.plot()
 
     (arrow,) = [collection for collection in renderer.axes.collections if isinstance(collection, Line3DCollection)]
-    assert same_color(arrow.get_color()[0], "#1f77b4")
-    assert all(same_color(line.get_color(), "#1f77b4") for line in renderer.axes.lines)
+    assert same_color(arrow.get_color()[0], theme.bloch_color)
+    assert all(same_color(line.get_color(), theme.bloch_color) for line in renderer.axes.lines)
 
 
 @pytest.mark.parametrize(("own_axes", "computed_zorder"), [(True, False), (False, True)])

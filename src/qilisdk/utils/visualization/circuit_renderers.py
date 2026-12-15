@@ -1005,18 +1005,21 @@ class MatplotlibCircuitRenderer:
             self._record(self.axes.add_line(line))
 
     def _draw_circuit_start(self) -> None:
-        """Draw the theme's circuit start emoji before the wire labels, centred on the height of the drawing."""
+        """Draw the theme's circuit start emoji before the wire labels of the first row, centred on its height."""
         image = self._circuit_start_image
         if image is None:
             return
         width, height = self._emoji_size(image, self._CIRCUIT_START_HEIGHT)
         right = -2 * self.style.label_pad - self._max_label_width
-        centre = self._y_top - self._drawing_size()[1] / 2
-        self.axes.imshow(
-            image,
-            extent=(right - width, right, centre - height / 2, centre + height / 2),
-            interpolation="antialiased",
-            zorder=self._Z["gate"],
+        centre = (self._wires - 1) * self.style.wire_sep / 2
+        self._row = 0
+        self._record(
+            self.axes.imshow(
+                image,
+                extent=(right - width, right, centre - height / 2, centre + height / 2),
+                interpolation="antialiased",
+                zorder=self._Z["gate"],
+            )
         )
 
     def _emoji_size(self, image: np.ndarray, height: float) -> tuple[float, float]:
