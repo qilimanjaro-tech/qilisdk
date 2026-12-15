@@ -184,6 +184,9 @@ class CircuitTranspiler:
     def transpile(self, circuit: Circuit) -> CircuitTranspilerResult:
         """Run the pipeline and return pass-by-pass transpilation diagnostics.
 
+        Barriers are kept in place and no pass optimizes across them, so gates on either side of a
+        barrier are never cancelled or fused together.
+
         Args:
             circuit (Circuit): Input circuit to transpile.
         Returns:

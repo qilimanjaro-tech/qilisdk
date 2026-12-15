@@ -166,7 +166,8 @@ class MatplotlibScheduleRenderer:
 
         plt.draw()
 
-    def save(self, filename: str) -> None:  # thin wrapper
+    # thin wrapper
+    def save(self, filename: str) -> None:
         """Save current figure to disk.
 
         Args:
@@ -311,7 +312,8 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
         # We have the eigenvalues as a list of lists (one list per time step),
         # but we want to plot each eigenvalue trajectory over time, so we need to transpose the list of lists
         new_eigenvalues: list[list[float]] = []
-        for i in range(len(full_eigenvalues[0])):  # iterate over eigenvalues at each time step
+        # iterate over eigenvalues at each time step
+        for i in range(len(full_eigenvalues[0])):
             new_eigenvalues.append([full_eigenvalues[j][i] for j in range(len(full_eigenvalues))])
         full_eigenvalues = new_eigenvalues
 

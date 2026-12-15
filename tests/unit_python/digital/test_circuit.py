@@ -29,10 +29,10 @@ from qilisdk.analog import Z as analog_Z
 from qilisdk.analog.hamiltonian import PauliX
 from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
-from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, M, S, X, Y
-from qilisdk.digital.circuit import _apply_gate_left
+from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, H, M, S, X, Y
+from qilisdk.digital.circuit import _apply_gate_left, _uniformly_controlled_rotation
 from qilisdk.digital.exceptions import GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
-from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
+from qilisdk.digital.gates import Adjoint, Barrier, BasicGate, Exponential, Gate
 
 
 def test_circuit_initialization():
@@ -1144,6 +1144,18 @@ def test_double_bracket_iteration_cancels_reference_pairs():
     assert len(with_reference.gates) < len(without_reference.gates) + 5 * len(reference.gates)
 
 
+def test_double_bracket_iteration_accepts_barriers_in_the_reference():
+    hamiltonian = analog_Z(0) + analog_X(1)
+    diagonal = -analog_Z(0) - analog_Z(1)
+    plain = Circuit(2)
+    plain.add([S(0), H(1), CNOT(0, 1)])
+    with_barrier = Circuit(2)
+    with_barrier.add([S(0), H(1), Barrier(), CNOT(0, 1)])
+    expected = Circuit.double_bracket_iteration(hamiltonian, [0.1], diagonal=diagonal, reference=plain)
+    circuit = Circuit.double_bracket_iteration(hamiltonian, [0.1], diagonal=diagonal, reference=with_barrier)
+    assert np.allclose(circuit.to_matrix(), expected.to_matrix())
+
+
 def test_double_bracket_iteration_copies_the_reference():
     hamiltonian = analog_X(0) * analog_X(1) + analog_Z(2)
     diagonal = -analog_Z(0)
@@ -1184,3 +1196,259 @@ def test_double_bracket_iteration_rejects_non_invertible_reference_gates(gate):
     reference.add(gate)
     with pytest.raises(ValueError, match="cannot be inverted"):
         Circuit.double_bracket_iteration(hamiltonian, [0.1], diagonal=diagonal, reference=reference)
+
+
+def _assert_prepares(circuit: Circuit, target: np.ndarray) -> None:
+    """The circuit maps |0...0> to ``target`` up to a global phase."""
+    target = target / np.linalg.norm(target)
+    assert np.isclose(abs(np.vdot(target, circuit.to_matrix()[:, 0])), 1.0)
+
+
+@pytest.mark.parametrize("nqubits", [1, 2, 3, 4, 5])
+def test_from_state_prepares_random_state(nqubits):
+    state = QTensor.random(nqubits, seed=nqubits)
+    circuit = Circuit.from_state(state)
+    assert circuit.nqubits == nqubits
+    _assert_prepares(circuit, state.dense().ravel())
+
+
+@pytest.mark.parametrize("nqubits", [1, 2, 3, 4, 5])
+def test_from_state_uses_only_rotations_and_at_most_the_mottonen_cnot_count(nqubits):
+    circuit = Circuit.from_state(QTensor.random(nqubits, seed=7))
+    assert all(isinstance(gate, (RY, RZ, CNOT)) for gate in circuit.gates)
+    assert sum(isinstance(gate, CNOT) for gate in circuit.gates) <= max(0, 2 ** (nqubits + 1) - 4)
+
+
+def test_from_state_prepares_sparse_complex_states():
+    rng = np.random.default_rng(1)
+    for _ in range(200):
+        nqubits = int(rng.integers(1, 5))
+        dim = 1 << nqubits
+        amplitudes = rng.normal(size=dim) + 1j * rng.normal(size=dim)
+        amplitudes[rng.random(dim) < rng.random()] = 0
+        amplitudes[rng.integers(dim)] = 1j
+        _assert_prepares(Circuit.from_state(QTensor(amplitudes.reshape(-1, 1))), amplitudes)
+
+
+@pytest.mark.parametrize("bits", [(0,), (1,), (0, 0), (1, 0, 1), (1, 1, 0, 1)])
+def test_from_state_prepares_basis_state_without_entangling_gates(bits):
+    circuit = Circuit.from_state(QTensor.ket(*bits))
+    assert [gate.qubits for gate in circuit.gates] == [(q,) for q, bit in enumerate(bits) if bit]
+    assert all(isinstance(gate, RY) for gate in circuit.gates)
+    _assert_prepares(circuit, QTensor.ket(*bits).dense().ravel())
+
+
+def test_from_state_prepares_uniform_state_without_entangling_gates():
+    circuit = Circuit.from_state(QTensor.uniform(3))
+    assert len(circuit.gates) == 3
+    assert all(isinstance(gate, RY) for gate in circuit.gates)
+    _assert_prepares(circuit, QTensor.uniform(3).dense().ravel())
+
+
+@pytest.mark.parametrize("state", [QTensor.ghz(3), QTensor.w(3)])
+def test_from_state_real_amplitudes_need_no_phase_rotations(state):
+    circuit = Circuit.from_state(state)
+    assert not any(isinstance(gate, RZ) for gate in circuit.gates)
+    _assert_prepares(circuit, state.dense().ravel())
+
+
+@pytest.mark.parametrize("global_phase", [1.0, 1j, np.exp(0.3j)])
+def test_from_state_signed_real_states_need_no_phase_rotations(global_phase):
+    rng = np.random.default_rng(3)
+    for _ in range(100):
+        nqubits = int(rng.integers(1, 7))
+        dim = 1 << nqubits
+        amplitudes = rng.normal(size=dim)
+        amplitudes[rng.random(dim) < rng.random()] = 0
+        amplitudes[rng.integers(dim)] = -1
+        amplitudes = global_phase * amplitudes
+        circuit = Circuit.from_state(QTensor(amplitudes.reshape(-1, 1)))
+        assert all(isinstance(gate, (RY, CNOT)) for gate in circuit.gates)
+        assert sum(isinstance(gate, CNOT) for gate in circuit.gates) <= max(0, 2**nqubits - 2)
+        _assert_prepares(circuit, amplitudes)
+
+
+def test_from_state_prepares_relative_phase():
+    amplitudes = np.array([1, 1j, -1, -1j]) / 2
+    circuit = Circuit.from_state(QTensor(amplitudes.reshape(-1, 1)))
+    _assert_prepares(circuit, amplitudes)
+
+
+def test_from_state_normalizes_with_warning(caplog):  # ruff: ignore[redefined-while-unused]
+    amplitudes = np.array([3.0, 4.0j])
+    circuit = Circuit.from_state(QTensor(amplitudes.reshape(-1, 1)))
+    assert "normalizing it" in caplog.text
+    _assert_prepares(circuit, amplitudes)
+
+
+def test_from_state_normalized_state_does_not_warn(caplog):  # ruff: ignore[redefined-while-unused]
+    Circuit.from_state(QTensor.ket(0, 1))
+    assert "normalizing it" not in caplog.text
+
+
+@pytest.mark.parametrize("state", [QTensor.bra(0, 1), QTensor.identity(1)])
+def test_from_state_rejects_non_kets(state):
+    with pytest.raises(ValueError, match="expects a ket"):
+        Circuit.from_state(state)
+
+
+def test_from_state_rejects_zero_vector():
+    zero = QTensor(np.zeros((4, 1)))
+    with pytest.raises(ValueError, match="zero vector"):
+        Circuit.from_state(zero)
+
+
+def _uniformly_controlled_matrix(gate_class, angles):
+    """Block-diagonal matrix applying ``gate_class(angles[j])`` to the last qubit when the others are in state ``j``."""
+    blocks = [gate_class(0, **{gate_class.PARAMETER_NAMES[0]: float(angle)}).matrix.dense() for angle in angles]
+    size = 2 * len(blocks)
+    matrix = np.zeros((size, size), dtype=complex)
+    for j, block in enumerate(blocks):
+        matrix[2 * j : 2 * j + 2, 2 * j : 2 * j + 2] = block
+    return matrix
+
+
+@pytest.mark.parametrize("gate_class", [RY, RZ])
+@pytest.mark.parametrize("target", [1, 2, 3, 4])
+def test_uniformly_controlled_rotation_matches_block_diagonal(gate_class, target):
+    rng = np.random.default_rng(target)
+    angles = rng.uniform(-np.pi, np.pi, size=1 << target)
+    circuit = Circuit(target + 1)
+    circuit.add(_uniformly_controlled_rotation(gate_class, target, angles, np.ones(1 << target, dtype=bool), 1e-10))
+    assert np.allclose(circuit.to_matrix(), _uniformly_controlled_matrix(gate_class, angles))
+    assert sum(isinstance(gate, CNOT) for gate in circuit.gates) == 1 << target
+
+
+@pytest.mark.parametrize("target", [1, 2, 3])
+def test_uniformly_controlled_rotation_ignores_irrelevant_angles(target):
+    rng = np.random.default_rng(target)
+    angles = rng.uniform(-np.pi, np.pi, size=1 << target)
+    relevant = rng.random(1 << target) < 0.5
+    relevant[0] = True
+    circuit = Circuit(target + 1)
+    circuit.add(_uniformly_controlled_rotation(RY, target, angles, relevant, 1e-10))
+    blocks = np.repeat(relevant, 2)
+    expected = _uniformly_controlled_matrix(RY, angles)
+    assert np.allclose(circuit.to_matrix()[np.ix_(blocks, blocks)], expected[np.ix_(blocks, blocks)])
+
+
+def test_uniformly_controlled_rotation_with_equal_angles_is_a_single_rotation():
+    gates = _uniformly_controlled_rotation(RY, 3, np.full(8, 0.7), np.ones(8, dtype=bool), 1e-10)
+    assert len(gates) == 1
+    assert isinstance(gates[0], RY)
+    assert gates[0].qubits == (3,)
+    assert np.isclose(gates[0].theta, 0.7)
+
+
+def test_from_state_prepares_larger_random_state():
+    state = QTensor.random(8, seed=3)
+    _assert_prepares(Circuit.from_state(state), state.dense().ravel())
+
+
+def test_from_state_product_state_needs_no_entangling_gates():
+    rng = np.random.default_rng(5)
+    amplitudes = np.ones(1)
+    for _ in range(4):
+        single = rng.normal(size=2) + 1j * rng.normal(size=2)
+        amplitudes = np.kron(amplitudes, single / np.linalg.norm(single))
+    circuit = Circuit.from_state(QTensor(amplitudes.reshape(-1, 1)))
+    assert not any(isinstance(gate, CNOT) for gate in circuit.gates)
+    _assert_prepares(circuit, amplitudes)
+
+
+def test_from_state_ignores_global_phase():
+    state = QTensor.random(3, seed=11)
+    shifted = QTensor(np.exp(0.9j) * state.dense())
+    original_gates = Circuit.from_state(state).gates
+    shifted_gates = Circuit.from_state(shifted).gates
+    assert [(type(gate), gate.qubits) for gate in original_gates] == [
+        (type(gate), gate.qubits) for gate in shifted_gates
+    ]
+    assert np.allclose(
+        [value for gate in original_gates for value in gate.get_parameter_values()],
+        [value for gate in shifted_gates for value in gate.get_parameter_values()],
+    )
+
+
+def test_from_state_basis_state_with_phase_needs_no_phase_rotations():
+    amplitudes = np.zeros(8, dtype=complex)
+    amplitudes[5] = np.exp(1.3j)
+    circuit = Circuit.from_state(QTensor(amplitudes.reshape(-1, 1)))
+    assert all(isinstance(gate, RY) for gate in circuit.gates)
+    _assert_prepares(circuit, amplitudes)
+
+
+def test_from_state_drops_amplitudes_below_tolerance():
+    amplitudes = np.array([1, 0, 0, 1e-13j]) / np.sqrt(1 + 1e-26)
+    circuit = Circuit.from_state(QTensor(amplitudes.reshape(-1, 1)))
+    assert circuit.gates == []
+    _assert_prepares(circuit, amplitudes)
+
+
+def test_from_state_does_not_modify_input(caplog):  # ruff: ignore[redefined-while-unused]
+    state = QTensor(np.array([[3.0], [4.0]]))
+    Circuit.from_state(state)
+    assert np.allclose(state.dense().ravel(), [3.0, 4.0])
+
+
+def test_from_state_omits_negligible_rotations():
+    circuit = Circuit.from_state(QTensor.random(5, seed=2))
+    assert all(abs(gate.get_parameter_values()[0]) >= 1e-10 for gate in circuit.gates if not isinstance(gate, CNOT))
+
+
+@pytest.mark.parametrize("state", [None, QTensor.ket(0, 1)])
+@pytest.mark.parametrize(("probe", "expected"), [("Z0", -1.0), ("X0", 1.0), ("Z1", 1.0)])
+def test_circuit_otoc_matches_heisenberg_picture_by_hand(probe, expected, state):
+    """H(0) then CNOT(0, 1) maps Z(1) to X(0) Z(1), so the OTOC is -1 against Z(0) and +1 against X(0) or Z(1)."""
+    from qilisdk.analog import Z as analog_Z  # ruff: ignore[import-outside-top-level]
+
+    circuit = Circuit(2)
+    circuit.add(H(0))
+    circuit.add(CNOT(0, 1))
+    v = {"Z0": analog_Z(0), "X0": analog_X(0), "Z1": analog_Z(1)}[probe]
+    assert np.isclose(circuit.otoc(analog_Z(1), v, state), expected)
+
+
+def test_circuit_otoc_uses_current_parameter_values():
+    """Changing a parameter after construction must change the evolution the OTOC is computed for."""
+    circuit = Circuit(1)
+    circuit.add(RY(0, theta=Parameter("theta", 0.0)))
+    assert np.isclose(circuit.otoc(analog_X(0), analog_X(0)), 1.0)
+    circuit.set_parameter_values([np.pi / 2])
+    # RY(pi/2) maps X to -Z, which anticommutes with X
+    assert np.isclose(circuit.otoc(analog_X(0), analog_X(0)), -1.0)
+
+
+def test_circuit_otoc_density_matrix_state_matches_ket():
+    from qilisdk.analog import Z as analog_Z  # ruff: ignore[import-outside-top-level]
+
+    circuit = Circuit(2)
+    circuit.add(RX(0, theta=0.7))
+    circuit.add(CNOT(0, 1))
+    circuit.add(RY(1, theta=0.3))
+    ket_state = QTensor.ket(1, 0)
+    density_matrix = ket_state @ ket_state.adjoint()
+    assert np.isclose(
+        circuit.otoc(analog_Z(0), analog_X(1), ket_state), circuit.otoc(analog_Z(0), analog_X(1), density_matrix)
+    )
+
+
+def test_circuit_otoc_without_entangling_gates_never_scrambles():
+    """Single-qubit gates keep W on its own qubit, so it always commutes with a probe on another qubit."""
+    from qilisdk.analog import Z as analog_Z  # ruff: ignore[import-outside-top-level]
+
+    circuit = Circuit(3)
+    circuit.add(RX(0, theta=0.9))
+    circuit.add(RY(1, theta=1.4))
+    circuit.add(H(2))
+    assert np.isclose(circuit.otoc(analog_Z(0), analog_X(2)), 1.0)
+
+
+def test_circuit_otoc_rejects_operator_outside_the_circuit():
+    from qilisdk.analog import Z as analog_Z  # ruff: ignore[import-outside-top-level]
+
+    circuit = Circuit(2)
+    out_of_range = analog_Z(3)
+    v = analog_X(0)
+    with pytest.raises(ValueError, match="w acts on 4 qubits, but the evolution only has 2 qubits"):
+        circuit.otoc(out_of_range, v)
