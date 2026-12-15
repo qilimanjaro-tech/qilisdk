@@ -908,13 +908,14 @@ def test_operations_that_deepen_a_tree_raise_at_the_cap():
     # and a spin's binary form 2 * b - 1 is two levels deep where the spin was none
     at_cap = Sin(x * _nest(p, MAX_DEPTH - 2))
     spin_at_cap = _nest(s, MAX_DEPTH - 1)
+    nested_at_cap = _nest(x, MAX_DEPTH)
     replacement = {x: x + BinaryVariable("y")}
     with pytest.raises(RecursionError):
         at_cap.derivative(x)
     with pytest.raises(RecursionError):
         spin_at_cap.to_binary()
     with pytest.raises(RecursionError):
-        _nest(x, MAX_DEPTH).substitute(replacement)
+        nested_at_cap.substitute(replacement)
     # One level shallower, the same operations go through
     below = Sin(x * _nest(p, MAX_DEPTH - 3))
     assert below.derivative(x).evaluate({x: 0}) == pytest.approx(_nested_sin(0.5, MAX_DEPTH - 3))
@@ -1008,12 +1009,10 @@ def test_merging_like_terms_can_push_a_sum_past_the_cap():
     [(2.0, 1e300), (2, 1e300), (10, 400), (-10, 401), (1e300 + 1j, 2), (-1e300, 1.5), (1 + 1j, 2**31), (1e300, 2 - 3j)],
 )
 def test_a_power_too_large_for_a_float_raises_overflow_error_like_python(base, exponent):
-    python_result = None
+    # Python's integer powers are exact and never overflow, so make the base inexact
+    inexact_base = base * 1.0
     with pytest.raises(OverflowError):
-        python_result = (
-            float(base**exponent) if isinstance(base**0, int) and isinstance(exponent, int) else base**exponent
-        )
-    assert python_result is None
+        _ = inexact_base**exponent
     with pytest.raises(OverflowError):
         Constant(base) ** exponent
 
