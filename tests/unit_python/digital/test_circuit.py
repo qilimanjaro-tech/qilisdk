@@ -26,7 +26,7 @@ from qilisdk.analog import Y as analog_Y
 from qilisdk.analog.hamiltonian import PauliX
 from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
-from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, Controlled, H, M, S, X, Y
+from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Barrier, Circuit, Controlled, H, M, S, X, Y
 from qilisdk.digital.circuit import _apply_gate_left, _uniformly_controlled_rotation
 from qilisdk.digital.exceptions import GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
 from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
@@ -1037,6 +1037,19 @@ def test_circuit_depth_gates_after_measurement():
     assert c.depth == 2
     c.add(X(1))
     assert c.depth == 2
+
+
+def test_circuit_metrics_with_barriers():
+    c = Circuit(nqubits=3)
+    c.add([X(0), Barrier(0, 1), X(1), X(2)])
+    assert c.ngates == 3
+    assert c.depth == 2
+    assert c.gate_counts == {"X": 3, "Barrier": 1}
+    c.add([Barrier(), Barrier()])
+    assert c.ngates == 3
+    assert c.depth == 2
+    c.add(X(2))
+    assert c.depth == 3
 
 
 def test_circuit_depth_multi_controlled_gate_spans_all_qubits():

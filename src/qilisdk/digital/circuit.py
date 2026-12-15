@@ -167,25 +167,27 @@ class Circuit(Parameterizable):
     def ngates(self) -> int:
         """
         Retrieve the total number of gates in the circuit. A multi-qubit measurement ``M(0, 1)`` counts as one gate.
+        Barriers are not counted.
 
         Returns:
             int: The number of gates in the circuit.
         """
-        return len(self._gates)
+        return sum(not isinstance(gate, Barrier) for gate in self._gates)
 
     @property
     def depth(self) -> int:
         """
         Retrieve the depth of the circuit, i.e. the number of layers of gates when every gate is scheduled as early as
         possible. A gate occupies a layer on every qubit it acts on, so a multi-qubit measurement ``M(0, 1)`` counts
-        as a single layer spanning qubits 0 and 1.
+        as a single layer spanning qubits 0 and 1. A barrier does not occupy a layer, but gates after it are scheduled
+        in later layers than all the gates before it on the qubits it spans.
 
         Returns:
             int: The circuit depth, ``0`` for an empty circuit.
         """
         qubit_layers = [0] * self._nqubits
         for gate in self._gates:
-            layer = max((qubit_layers[q] for q in gate.qubits), default=0) + 1
+            layer = max((qubit_layers[q] for q in gate.qubits), default=0) + (not isinstance(gate, Barrier))
             for q in gate.qubits:
                 qubit_layers[q] = layer
         return max(qubit_layers, default=0)
@@ -194,6 +196,7 @@ class Circuit(Parameterizable):
     def gate_counts(self) -> dict[str, int]:
         """
         Retrieve the number of gates in the circuit grouped by gate name, e.g. ``{"X": 10, "CNOT": 5}``.
+        Barriers are included, unlike in :attr:`ngates`.
 
         Returns:
             dict[str, int]: A mapping from gate name to occurrence count, in order of first appearance.
