@@ -95,15 +95,16 @@ class MatplotlibQTensorRenderer:
 
         # Get the values from the style
         bauble = self.style.theme.bloch_shape == "bauble"
-        sphere_color = self.style.sphere_color or (self.style.theme.primary if bauble else self.style.theme.bloch_color)
-        arrow_color = self.style.arrow_color or (self.style.theme.accent if bauble else self.style.theme.bloch_color)
+        sphere_color = self.style.sphere_color or self.style.theme.bloch_color or self.style.theme.primary
+        line_color = self.style.theme.bloch_line_color or self.style.theme.accent
+        arrow_color = self.style.arrow_color or line_color
         arrow_length_ratio = self.style.arrow_length_ratio
         reference_point_distance = self.style.reference_point_distance
         draw_reference_points = self.style.draw_reference_points
         font_size = self.style.fontsize
         rotation_style = self.style.rotation_style
         figure_title = self.style.title or "Bloch Sphere Visualization"
-        centre_circle_color = self.style.centre_circle_color or (GOLD if bauble else self.style.theme.bloch_color)
+        centre_circle_color = self.style.centre_circle_color or (GOLD if bauble else line_color)
         band_color = centre_circle_color if self.style.draw_center_circle else None
         theme = self.style.theme
         font = self.style.font
@@ -194,7 +195,7 @@ class MatplotlibQTensorRenderer:
         x = np.outer(np.cos(u), np.sin(v))
         y = np.outer(np.sin(u), np.sin(v))
         z = np.outer(np.ones(np.size(u)), np.cos(v))
-        ax.plot_surface(x, y, z, color=color, alpha=self.style.theme.bloch_alpha)
+        ax.plot_surface(x, y, z, color=color, alpha=self.style.theme.bloch_alpha, shade=False)
         # Draw a circle around the centre
         if band_color is not None:
             ax.plot(np.cos(u), np.sin(u), np.zeros_like(u), color=band_color, linestyle="--", alpha=0.5)

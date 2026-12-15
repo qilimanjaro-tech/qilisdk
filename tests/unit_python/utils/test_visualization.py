@@ -27,7 +27,7 @@ from matplotlib.patches import Polygon, Wedge
 from matplotlib.path import Path
 from matplotlib.text import Annotation, Text
 from matplotlib.transforms import Bbox
-from mpl_toolkits.mplot3d.art3d import Line3DCollection
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 from PIL import ImageFont
 from pydantic import ValidationError
 
@@ -1542,6 +1542,31 @@ def test_schedule_and_dataset_frames_follow_the_theme(no_plot, theme):
         assert all(same_color(spine.get_edgecolor(), theme.border) for spine in ax.spines.values())
 
 
+@pytest.mark.parametrize("theme", [light, dark, christmas])
+def test_grid_and_3d_panes_follow_the_theme(no_plot, theme):
+    schedule = MatplotlibScheduleRenderer(schedule=make_schedule(), style=ScheduleStyle(theme=theme))
+    schedule.plot()
+    dataset = MatplotlibDatasetRenderer(
+        np.random.default_rng(0).random((10, 3)), "3d", config=DatasetStyle(theme=theme)
+    )
+
+    assert all(same_color(line.get_color(), theme.surface) for line in schedule.ax.get_xgridlines())
+    assert same_color(dataset.ax.xaxis.pane.get_facecolor(), theme.surface_muted)
+
+
+def test_controlled_gate_label_is_coloured_for_the_accent(no_plot):
+    circuit = Circuit(2)
+    circuit.add(XGate(0))
+    circuit.add(Controlled(1, basic_gate=YGate(0)))
+    theme = dark.model_copy(update={"on_primary": "#111111", "on_accent": "#eeeeee"})
+    renderer = MatplotlibCircuitRenderer(circuit, style=CircuitStyle(theme=theme))
+    renderer.plot()
+
+    colors = {text.get_text(): text.get_color() for text in renderer.axes.texts}
+    assert same_color(colors["X"], theme.on_primary)
+    assert same_color(colors["Y"], theme.on_accent)
+
+
 def test_star_labels_sit_clear_of_the_star_and_field_labels_inside_it(no_plot):
     # Three slices, one of them centred on an inner corner of the star
     renderer = MatplotlibHamiltonianRenderer(X(0) + 2 * Y(0) - Z(0), style=HamiltonianStyle(theme=christmas))
@@ -1557,14 +1582,20 @@ def test_star_labels_sit_clear_of_the_star_and_field_labels_inside_it(no_plot):
     assert np.hypot(*(texts["q0"] - centre)) > reach
 
 
-@pytest.mark.parametrize("theme", [light, dark])
-def test_plain_bloch_sphere_follows_the_theme(no_plot, theme):
+@pytest.mark.parametrize(
+    ("theme", "sphere_color", "line_color"),
+    [(light, light.primary, light.accent), (dark, dark.bloch_color, dark.bloch_line_color)],
+)
+def test_plain_bloch_sphere_follows_the_theme(no_plot, theme, sphere_color, line_color):
     renderer = MatplotlibQTensorRenderer(QTensor.ket(0), style=QTensorStyle(theme=theme))
     renderer.plot()
 
     (arrow,) = [collection for collection in renderer.axes.collections if isinstance(collection, Line3DCollection)]
-    assert same_color(arrow.get_color()[0], theme.bloch_color)
-    assert all(same_color(line.get_color(), theme.bloch_color) for line in renderer.axes.lines)
+    assert same_color(arrow.get_color()[0], line_color)
+    assert all(same_color(line.get_color(), line_color) for line in renderer.axes.lines)
+    # Unshaded, so every face is the same colour
+    (sphere,) = [collection for collection in renderer.axes.collections if isinstance(collection, Poly3DCollection)]
+    assert all(same_color(face, (*to_rgb(sphere_color), theme.bloch_alpha)) for face in sphere.get_facecolor())
 
 
 @pytest.mark.parametrize(("own_axes", "computed_zorder"), [(True, False), (False, True)])

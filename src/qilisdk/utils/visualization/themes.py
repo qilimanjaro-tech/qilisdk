@@ -25,13 +25,16 @@ BLACK: Final[str] = "#000000"
 NEUTRAL_050: Final[str] = "#F0F0F0"
 NEUTRAL_100: Final[str] = "#DCDCDC"
 NEUTRAL_200: Final[str] = "#CACACA"
-NEUTRAL_600: Final[str] = "#7A7A7A"
+NEUTRAL_500: Final[str] = "#8A8A8A"
+NEUTRAL_700: Final[str] = "#404040"
 NEUTRAL_800: Final[str] = "#2F2F2F"
 NEUTRAL_900: Final[str] = "#1F1F1F"
 
 # Brand colours
 VIOLET: Final[str] = "#5E56A1"
+SOFT_VIOLET: Final[str] = "#9A91F0"
 MAGENTA: Final[str] = "#AC115F"
+SOFT_MAGENTA: Final[str] = "#E85A9E"
 
 # Festive colours
 HOLLY_RED: Final[str] = "#C0392B"
@@ -48,9 +51,9 @@ class Theme(BaseModel):
 
     background: str = Field(description="Canvas background.")
     on_background: str = Field(description="Default text/line color on background.")
-    surface: str = Field(description="Raised surface/panel fill.")
+    surface: str = Field(description="Raised surface/panel fill, and grid lines.")
     on_surface: str = Field(description="Text/line color on surface.")
-    surface_muted: str = Field(description="Muted lines on background (wires/grid).")
+    surface_muted: str = Field(description="Muted fill on background, such as the panes of a 3D plot.")
     border: str = Field(description="Neutral stroke/border color.")
     primary: str = Field(description="Primary/brand fill.")
     on_primary: str = Field(description="Text/icons over primary.")
@@ -67,8 +70,10 @@ class Theme(BaseModel):
         default="sphere",
         description="Shape of the Bloch sphere: a plain translucent sphere, or a shiny bauble hanging from a gold cap.",
     )
-    bloch_color: str = Field(
-        default="#1f77b4", description="Color of a plain Bloch sphere, its arrow and the circle around its middle."
+    bloch_color: str | None = Field(default=None, description="Color of a Bloch sphere. None uses the primary.")
+    bloch_line_color: str | None = Field(
+        default=None,
+        description="Color of the arrow and the circle around the middle of a plain Bloch sphere. None uses the accent.",
     )
     bloch_alpha: float = Field(default=0.1, description="Opacity of the surface of a plain Bloch sphere.")
     circuit_start_emoji: str | None = Field(
@@ -85,6 +90,10 @@ class Theme(BaseModel):
             "its eigenvalues, joined by a line. Each stack is listed from the bottom up, each emoji sitting halfway up "
             "the one below it, and the row is led by the last stack."
         ),
+    )
+    coefficient_midpoint: str | None = Field(
+        default=None,
+        description="Color of a coefficient of zero in a Hamiltonian, between primary and accent. None uses the surface.",
     )
     colormap: tuple[str, ...] = Field(
         default=(),
@@ -109,19 +118,22 @@ light = Theme(
 )
 
 dark = Theme(
-    background=BLACK,
+    background=NEUTRAL_900,
     on_background=WHITE,
-    surface=NEUTRAL_800,
+    surface=NEUTRAL_700,
     on_surface=WHITE,
-    surface_muted=NEUTRAL_900,
-    border=NEUTRAL_600,
-    primary=MAGENTA,
-    on_primary=WHITE,
-    accent=VIOLET,
-    on_accent=WHITE,
-    # Lighter and more opaque than the default, which is barely visible on black
-    bloch_color="#6CB8F0",
-    bloch_alpha=0.25,
+    surface_muted=NEUTRAL_800,
+    border=NEUTRAL_500,
+    # Lighter than those of the light theme, which have too little contrast against dark grey
+    primary=SOFT_MAGENTA,
+    on_primary=BLACK,
+    accent=SOFT_VIOLET,
+    on_accent=BLACK,
+    coefficient_midpoint=NEUTRAL_500,
+    # A violet sphere with a magenta arrow, as in the light theme
+    bloch_color=SOFT_VIOLET,
+    bloch_line_color=SOFT_MAGENTA,
+    bloch_alpha=0.15,
 )
 
 christmas = Theme(

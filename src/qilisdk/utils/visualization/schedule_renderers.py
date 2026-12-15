@@ -73,7 +73,7 @@ class MatplotlibScheduleRenderer:
         if style.grid:
             grid_style = dict(style.grid_style)
             if "color" not in grid_style:
-                grid_style["color"] = theme.surface_muted
+                grid_style["color"] = theme.surface
             self.ax.grid(**grid_style)
         # Only lines with a label are listed, and with none there is no legend to draw
         handles, _ = self.ax.get_legend_handles_labels()

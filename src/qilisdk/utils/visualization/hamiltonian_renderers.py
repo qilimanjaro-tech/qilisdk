@@ -321,7 +321,8 @@ class MatplotlibHamiltonianRenderer:
         if self.style.colormap is not None:
             return plt.get_cmap(self.style.colormap)
         theme = self.style.theme
-        stops = [theme.primary, theme.surface, theme.accent] if self._spans_zero() else [theme.primary, theme.accent]
+        midpoint = theme.coefficient_midpoint or theme.surface
+        stops = [theme.primary, midpoint, theme.accent] if self._spans_zero() else [theme.primary, theme.accent]
         return LinearSegmentedColormap.from_list("qilisdk_hamiltonian", stops)
 
     def _spans_zero(self) -> bool:

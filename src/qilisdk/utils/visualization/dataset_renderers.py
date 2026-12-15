@@ -416,7 +416,7 @@ class MatplotlibDatasetRenderer:
         if style.grid:
             grid_style = dict(style.grid_style)
             if "color" not in grid_style:
-                grid_style["color"] = theme.surface_muted
+                grid_style["color"] = theme.surface
             self.ax.grid(**grid_style)
 
         title = self.ax.set_title(
@@ -476,6 +476,9 @@ class MatplotlibDatasetRenderer:
         """
         if mode == "3d":
             fig = plt.figure(figsize=style.figsize, dpi=style.dpi, facecolor=style.theme.background)
-            return cast("plt.Axes", fig.add_subplot(111, projection="3d"))
+            # 3D axes only take the colours of their panes and grid from the settings they are made with
+            panes = {f"axes3d.{axis}axis.panecolor": style.theme.surface_muted for axis in "xyz"}
+            with plt.rc_context({**panes, "grid.color": style.theme.surface}):  # ty:ignore[invalid-argument-type]
+                return cast("plt.Axes", fig.add_subplot(111, projection="3d"))
         _, ax = plt.subplots(figsize=style.figsize, dpi=style.dpi, facecolor=style.theme.background)
         return ax

@@ -275,8 +275,8 @@ class ScheduleStyle(Style):
     figsize: Optional[tuple] = Field(default=(8, 5), description=_FIGSIZE_DESCRIPTION)
     grid: bool = Field(default=True, description="Whether to show grid lines on the plot.")
     grid_style: dict[str, Any] = Field(
-        default_factory=lambda: {"linestyle": "--", "color": "#e0e0e0", "alpha": 0.7},
-        description="Style dictionary for grid lines (linestyle, color, alpha, etc.).",
+        default_factory=lambda: {"linestyle": "--", "alpha": 0.7},
+        description="Style dictionary for grid lines (linestyle, color, alpha, etc.). Without a color, the theme picks one.",
     )
 
     # Title and labels
@@ -332,8 +332,8 @@ class DatasetStyle(Style):
     figsize: Optional[tuple] = Field(default=(8, 5), description=_FIGSIZE_DESCRIPTION)
     grid: bool = Field(default=True, description="Whether to show grid lines on the plot.")
     grid_style: dict[str, Any] = Field(
-        default_factory=lambda: {"linestyle": "--", "color": "#e0e0e0", "alpha": 0.7},
-        description="Style dictionary for grid lines (linestyle, color, alpha, etc.).",
+        default_factory=lambda: {"linestyle": "--", "alpha": 0.7},
+        description="Style dictionary for grid lines (linestyle, color, alpha, etc.). Without a color, the theme picks one.",
     )
 
     # Title and labels

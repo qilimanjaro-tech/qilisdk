@@ -554,7 +554,9 @@ class MatplotlibCircuitRenderer:
                 label,
                 ha="center",
                 va="center",
-                color=self.style.theme.on_primary,
+                color=self.style.theme.on_accent
+                if gate_color == self.style.theme.accent
+                else self.style.theme.on_primary,
                 fontproperties=self.style.font,
                 zorder=self._Z["gate_label"],
             )
