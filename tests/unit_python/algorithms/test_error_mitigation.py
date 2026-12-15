@@ -44,6 +44,7 @@ from qilisdk.digital import (
     U2,
     U3,
     Adjoint,
+    Barrier,
     Circuit,
     Controlled,
     Exponential,
@@ -191,6 +192,14 @@ def test_zne_fold_circuit_folds_every_unitary_gate():
     assert np.allclose(
         unitary_part.to_matrix(), CNOT(0, 1).matrix.dense() @ np.kron(RX(0, theta=0.3).matrix.dense(), np.eye(2))
     )
+
+
+def test_zne_fold_circuit_does_not_fold_barriers():
+    circuit = Circuit(1)
+    circuit.add([X(0), Barrier(), H(0)])
+    folded, scale = ZeroNoiseExtrapolation(DigitalPropagation(circuit)).fold_circuit(3)
+    assert scale == 3
+    assert [gate.name for gate in folded.gates] == ["X", "X", "X", "Barrier", "H", "H", "H"]
 
 
 def test_zne_fold_circuit_fractional_scale_factor():
@@ -547,6 +556,19 @@ def test_pec_includes_the_shot_noise_of_expectation_values():
         0.0,
     ]
     assert result.get_metadata()["standard_errors"] == pytest.approx(expected)
+
+
+def test_pec_adds_no_corrections_for_barriers():
+    noise_model = NoiseModel()
+    noise_model.add(Depolarizing(probability=0.1))
+    readout = Readout().with_expectation([PauliZ(0)])
+    expectations = []
+    for gates in ([X(0)], [X(0), Barrier(), Barrier()]):
+        circuit = Circuit(1)
+        circuit.add(gates)
+        pec = ProbabilisticErrorCancellation(DigitalPropagation(circuit), num_circuits=100, seed=1)
+        expectations.append(QiliSim(noise_model=noise_model).execute(pec, readout).get_expectation_values())
+    assert np.allclose(expectations[0], expectations[1])
 
 
 def test_pec_rejects_non_invertible_noise():

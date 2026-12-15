@@ -34,6 +34,7 @@ from qilisdk.digital import (
     U1,
     U3,
     Adjoint,
+    Barrier,
     BasicGate,
     Circuit,
     Controlled,
@@ -418,7 +419,7 @@ class ZeroNoiseExtrapolation(Algorithm):
             ValueError: If the circuit has no unitary gates to fold.
         """
         gates = self._functional.circuit.gates
-        unitary_indices = [index for index, gate in enumerate(gates) if not isinstance(gate, M)]
+        unitary_indices = [index for index, gate in enumerate(gates) if not isinstance(gate, (M, Barrier))]
         if not unitary_indices:
             raise ValueError("Zero-noise extrapolation needs a circuit with at least one unitary gate to fold.")
         ngates = len(unitary_indices)
@@ -429,7 +430,7 @@ class ZeroNoiseExtrapolation(Algorithm):
         folded = Circuit(self._functional.circuit.nqubits)
         for index, gate in enumerate(gates):
             folded.add(gate)
-            if isinstance(gate, M):
+            if isinstance(gate, (M, Barrier)):
                 continue
             nfolds = folds_per_gate + (index in extra_folded)
             if nfolds:
@@ -657,7 +658,9 @@ class ProbabilisticErrorCancellation(Algorithm):
         # One location per noisy (gate, qubit) pair, with the quasi-probabilities of its I, X, Y, Z corrections
         locations: list[tuple[int, int]] = []
         quasi_probabilities: list[np.ndarray] = []
-        unitary_gates = ((index, gate) for index, gate in enumerate(circuit.gates) if not isinstance(gate, M))
+        unitary_gates = (
+            (index, gate) for index, gate in enumerate(circuit.gates) if not isinstance(gate, (M, Barrier))
+        )
         for index, gate, qubit in ((index, gate, qubit) for index, gate in unitary_gates for qubit in gate.qubits):
             gate_fidelities = _pauli_fidelities(noise_model, (_gate_key(gate.name)[0], len(gate.control_qubits)), qubit)
             if np.allclose(gate_fidelities, 1):
