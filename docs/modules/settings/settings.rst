@@ -91,9 +91,9 @@ The full list of settings, with the environment variable each one is read from:
      - SpeQtrum API key associated with the account.
    * - ``speqtrum_api_url``
      - ``QILISDK_SPEQTRUM_API_URL``
-     - ``https://qilimanjaro.ddns.net/public-api/api/v1``
+     - ``https://backend-pro.qaas.qilimanjaro.tech/api/v1``
      - Base URL of the SpeQtrum API.
    * - ``speqtrum_audience``
      - ``QILISDK_SPEQTRUM_AUDIENCE``
-     - ``urn:qilimanjaro.tech:public-api:beren``
+     - ``urn:qilimanjaro.tech:public-api:pro``
      - Audience claim expected in the authentication token.
