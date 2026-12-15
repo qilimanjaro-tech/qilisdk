@@ -6,6 +6,7 @@ The :mod:`~qilisdk.algorithms` module provides higher-level procedures built on 
 
 - :doc:`algorithms_variational`: Builds a parameterized program to be optimized in a hybrid quantum-classical environment.
 - :doc:`algorithms_reservoirs`: Runs a quantum reservoir pipeline (pre-processing, reservoir dynamics, post-processing) across multiple input layers.
+- :doc:`algorithms_shors`: Factors an integer with Shor's algorithm.
 
 Architecture Overview
 ---------------------
@@ -26,3 +27,6 @@ Result Objects
 * :class:`~qilisdk.algorithms.variational_program_result.VariationalProgramResult`
     bundles the optimizer trajectory (optimal cost, parameters, intermediate steps) together with the functional result
     obtained at convergence.
+* :class:`~qilisdk.algorithms.shors_algorithm_result.ShorsAlgorithmResult`
+    holds the factors found by :class:`~qilisdk.algorithms.shors_algorithm.ShorsAlgorithm`, with the base and period that
+    led to them.

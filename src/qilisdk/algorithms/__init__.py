@@ -14,6 +14,8 @@
 
 from .algorithm import Algorithm
 from .quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
+from .shors_algorithm import ShorsAlgorithm
+from .shors_algorithm_result import ShorsAlgorithmResult
 from .variational_program import VariationalProgram
 from .variational_program_result import VariationalProgramResult
 
@@ -22,6 +24,8 @@ __all__ = [
     "QuantumReservoir",
     "ReservoirInput",
     "ReservoirLayer",
+    "ShorsAlgorithm",
+    "ShorsAlgorithmResult",
     "VariationalProgram",
     "VariationalProgramResult",
 ]
