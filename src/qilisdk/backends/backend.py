@@ -176,9 +176,15 @@ class Backend(ABC):
                 cast("list[M]", list(block)) for is_m, block in groupby(gates, lambda g: isinstance(g, M)) if is_m
             ]
             final_block = blocks.pop() if gates and isinstance(gates[-1], M) else []
-            for step, block in zip([*result.intermediate_results, result], [*blocks, final_block]):
-                if step.sampling is not None:
-                    self._label_samples(step.sampling, functional.circuit, block, expand_samples=expand_samples)
+            steps = [(result.sampling, final_block)]
+            if result.intermediate_results:
+                # A backend may not report these, but if it does then there has to be one per mid-circuit block
+                steps.extend(
+                    (step.sampling, block) for step, block in zip(result.intermediate_results, blocks, strict=True)
+                )
+            for sampling, block in steps:
+                if sampling is not None:
+                    self._label_samples(sampling, functional.circuit, block, expand_samples=expand_samples)
         return result
 
     @staticmethod
@@ -219,6 +225,9 @@ class Backend(ABC):
         for bitstring, probability in sampling.probabilities.items():
             key = " ".join("".join((bitstring + "_")[i] for i in register) for register in positions)
             probabilities[key] = probabilities.get(key, 0.0) + probability
+        # Keep the outcomes of the qubits for anything that needs them, whichever bits they were stored in
+        sampling._qubit_samples = sampling.samples  # ruff: ignore[private-member-access]
+        sampling._qubit_probabilities = sampling.probabilities  # ruff: ignore[private-member-access]
         sampling._samples = samples  # ruff: ignore[private-member-access]
         sampling._probabilities = probabilities  # ruff: ignore[private-member-access]
         sampling._registers = tuple(register.name for register in registers)  # ruff: ignore[private-member-access]

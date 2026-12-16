@@ -105,6 +105,9 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
 
     # Names of the classical registers in the samples, in order
     _registers: tuple[str, ...] = ("default",)
+    # Outcomes of the qubits, before they were arranged into classical registers
+    _qubit_samples: dict[str, int] | None = None
+    _qubit_probabilities: dict[str, float] | None = None
 
     @staticmethod
     def _filter_samples(
@@ -321,6 +324,28 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
             dict[str, float]: Mapping of bitstring to probability.
         """
         return self._probabilities
+
+    @property
+    def qubit_samples(self) -> dict[str, int]:
+        """Samples in ascending qubit order, regardless of the classical bits that the outcomes were stored in.
+
+        Returns:
+            dict[str, int]: Mapping of the bitstring of the qubits to count.
+        """
+        if self._qubit_samples is not None:
+            return self._qubit_samples
+        return {bitstring.replace(" ", ""): count for bitstring, count in self._samples.items()}
+
+    @property
+    def qubit_probabilities(self) -> dict[str, float]:
+        """Probabilities in ascending qubit order, regardless of the classical bits that the outcomes were stored in.
+
+        Returns:
+            dict[str, float]: Mapping of the bitstring of the qubits to probability.
+        """
+        if self._qubit_probabilities is not None:
+            return self._qubit_probabilities
+        return {bitstring.replace(" ", ""): probability for bitstring, probability in self._probabilities.items()}
 
     def get_probability(self, bitstring: str) -> float:
         """Return the probability for a single bitstring.

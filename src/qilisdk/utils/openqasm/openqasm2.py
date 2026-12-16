@@ -44,6 +44,7 @@ from qilisdk.digital.gates import (
     Y,
     Z,
 )
+from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
 
 from .classical_registers import from_qasm_name, to_qasm_names
 
@@ -280,6 +281,8 @@ def to_qasm2(circuit: Circuit) -> str:
     """
     Convert the circuit to an OpenQASM 2.0 formatted string.
 
+    Measurements with ``collapse=False`` are exported as ones that collapse, with a warning if that can change the results.
+
     Args:
         circuit: The circuit to convert to OpenQASM 2.0.
 
@@ -292,6 +295,7 @@ def to_qasm2(circuit: Circuit) -> str:
     """
     logger.info("[OpenQASM2] Exporting circuit to OpenQASM 2.0")
     logger.debug("[OpenQASM2] Exporting {} gates on {} qubits", len(circuit.gates), circuit.nqubits)
+    warn_if_collapse_is_lost(circuit, "OpenQASM 2.0")
     qasm_lines: list[str] = []
     # QASM header, standard library and quantum register.
     qasm_lines.extend(("OPENQASM 2.0;", 'include "qelib1.inc";', f"qreg q[{circuit.nqubits}];"))

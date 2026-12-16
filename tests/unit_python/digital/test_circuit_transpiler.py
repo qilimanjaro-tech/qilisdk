@@ -279,3 +279,12 @@ def test_routing_keeps_default_bits_when_qubits_move() -> None:
     (measurement,) = [gate for gate in transpiled.gates if isinstance(gate, M)]
     assert measurement.qubits == (3, 2)
     assert measurement.bits == (default[0], default[1])
+
+
+def test_measurement_can_be_added_after_layout_onto_a_larger_device() -> None:
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, 1)])
+    transpiler = CircuitTranspiler.default(topology=[(0, 1), (1, 2)], qubit_mapping={0: 2, 1: 1})
+    transpiled = transpiler.transpile(circuit).circuit
+    transpiled.add(M(2))
+    assert transpiled.classical_registers == (ClassicalRegister(3, "default"),)

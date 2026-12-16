@@ -19,7 +19,7 @@ from typing import Any, Literal
 
 import psutil
 from loguru import logger
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic import ConfigDict as PydanticConfigDict
 
 # ----------------------------
@@ -346,6 +346,17 @@ class ExecutionConfig(BaseSimulatorConfig):
         else:
             d.update({"num_monte_carlo_trajectories": 100})
         return d
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_measurement_collapse(cls, data: object) -> object:
+        # Ignoring it would silently invert measurement_collapse=False, since measurements now collapse by default
+        if isinstance(data, dict) and "measurement_collapse" in data:
+            raise ValueError(
+                "measurement_collapse has been removed, as each measurement now chooses whether it collapses the "
+                "state. They do by default, use M(..., collapse=False) for those that should not."
+            )
+        return data
 
     @field_validator("num_threads", mode="after")
     @classmethod

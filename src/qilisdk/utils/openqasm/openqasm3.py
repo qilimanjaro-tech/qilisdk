@@ -94,6 +94,7 @@ from qilisdk.digital import (
 )
 from qilisdk.digital.classical_register import ClassicalRegister
 from qilisdk.digital.exceptions import UnsupportedGateError
+from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
 
 from .classical_registers import from_qasm_name, to_qasm_names
 
@@ -1270,18 +1271,23 @@ class OpenQasmParser:
     def to_qasm3(circuit: Circuit) -> str:
         """Convert a Circuit object to its OpenQASM 3.0 string representation.
 
+        Measurements with ``collapse=False`` are exported as ones that collapse, with a warning if that can change the
+        results.
+
         Args:
             circuit: The Circuit object to convert.
 
         Raises:
             UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 3.0.
-            ValueError: If a classical register has a name that is not allowed in OpenQASM 3.0.
+            ValueError: If a classical register has a name that is not allowed in OpenQASM 3.0, or that can't be told
+                apart from the ``"default"`` one.
 
         Returns:
             str: The OpenQASM 3.0 representation of the circuit.
         """
         logger.info("[OpenQASM3] Exporting circuit to OpenQASM 3.0")
         logger.debug("[OpenQASM3] Exporting {} gates on {} qubits", len(circuit.gates), circuit.nqubits)
+        warn_if_collapse_is_lost(circuit, "OpenQASM 3.0")
         qasm3 = "OPENQASM 3.0;\n"
         qasm3 += 'include "stdgates.inc";\n'
         if circuit.nqubits > 0:
@@ -1292,9 +1298,17 @@ class OpenQasmParser:
         default_is_implicit = default.nbits == circuit.nqubits and all(
             gate.uses_default_bits or all(bit.register != default for bit in gate.bits) for gate in measurements
         )
+        reserved: list[str] = [*_QASM3_RESERVED_NAMES.split()]
+        if default_is_implicit and default in circuit.classical_registers:
+            # A register with this name and size would be read back as the default one, merging the two
+            reserved.extend(
+                register.name
+                for register in circuit.classical_registers
+                if register != default and from_qasm_name(register.name, register.nbits, circuit.nqubits) == default
+            )
         bit_names = to_qasm_names(
             [register for register in circuit.classical_registers if register != default or not default_is_implicit],
-            _QASM3_RESERVED_NAMES.split(),
+            reserved,
             r"\w+",
         )
         for register, name in bit_names.items():

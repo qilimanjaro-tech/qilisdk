@@ -28,6 +28,7 @@ The :mod:`pyqir` dependency is optional; install with ``qilisdk[qir]``.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from loguru import logger
 from pyqir import (
@@ -41,6 +42,7 @@ from pyqir import (
     is_entry_point,
     ptr_id,
     required_num_qubits,
+    required_num_results,
 )
 from pyqir.qis import swap as qis_swap
 
@@ -54,6 +56,7 @@ from qilisdk.digital import (
     Adjoint,
     Barrier,
     Circuit,
+    ClassicalRegister,
     Gate,
     H,
     I,
@@ -64,6 +67,11 @@ from qilisdk.digital import (
     Y,
     Z,
 )
+from qilisdk.digital.classical_register import DEFAULT_REGISTER
+from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
+
+if TYPE_CHECKING:
+    from qilisdk.digital.classical_register import ClassicalBit
 
 # === Gate ↔ QIR intrinsic mapping =================================================
 #
@@ -115,7 +123,7 @@ def _produce_gate(
     module: SimpleModule,
     qis: BasicQisBuilder,
     qubits: list[Value],
-    results: list[Value],
+    results: dict[ClassicalBit, Value],
     gate: Gate,
 ) -> None:
     """Translate a single qilisdk :class:`Gate` into one (or more) QIS calls.
@@ -126,7 +134,7 @@ def _produce_gate(
             binding.
         qis (BasicQisBuilder): A QIS builder bound to the entry point.
         qubits (list[Value]): The module's statically allocated qubit values.
-        results (list[Value]): The module's statically allocated result values.
+        results (dict[ClassicalBit, Value]): The statically allocated result value of each classical bit.
         gate (Gate): The gate to produce.
 
     Raises:
@@ -168,13 +176,9 @@ def _produce_gate(
     # A barrier is only a drawing aid, and the QIR Base Profile has no intrinsic for it
     if cls is Barrier:
         return
-    if cls is M:
-        if isinstance(gate, M) and not gate.uses_default_bits:
-            raise NotImplementedError(
-                "Measurements onto anything other than the default classical bits cannot yet be exported to QIR."
-            )
-        for q in gate.qubits:
-            qis.mz(qubits[q], results[q])
+    if isinstance(gate, M):
+        for q, bit in zip(gate.qubits, gate.bits):
+            qis.mz(qubits[q], results[bit])
         return
     raise NotImplementedError(
         f"Gate {gate.name!r} (type {cls.__name__}) has no QIR Base-Profile "
@@ -182,21 +186,28 @@ def _produce_gate(
     )
 
 
-def _populate_module(circuit: Circuit, module: SimpleModule) -> None:
-    """Walk ``circuit`` and emit each gate into ``module``'s entry point.
+def _build_module(circuit: Circuit, name: str) -> SimpleModule:
+    """Create a module and emit each gate of ``circuit`` into its entry point.
 
     Args:
         circuit (Circuit): The source circuit.
-        module (SimpleModule): A pyqir :class:`SimpleModule` pre-allocated with
-            enough qubits and results for the circuit.
+        name (str): The name of the module.
+
+    Returns:
+        SimpleModule: The module, with one result per bit of the circuit's classical registers, one register after
+            another. A circuit without measurements gets one result per qubit.
     """
+    warn_if_collapse_is_lost(circuit, "QIR")
+    bits = [bit for register in circuit.classical_registers or (circuit.get_classical_register(),) for bit in register]
+    module = SimpleModule(name=name, num_qubits=circuit.nqubits, num_results=len(bits))
     qis = BasicQisBuilder(module.builder)
     qubits = list(module.qubits)
-    results = list(module.results)
+    results = dict(zip(bits, module.results))
     logger.debug("[QIR] Emitting {} gates into module", len(circuit.gates))
     for gate in circuit.gates:
         logger.trace("[QIR] Emitting gate {} on qubits {}", gate.name, gate.qubits)
         _produce_gate(module, qis, qubits, results, gate)
+    return module
 
 
 # === QIR intrinsic → Gate factories (import side) =================================
@@ -235,7 +246,7 @@ def _float_value(arg: Value) -> float:
     return arg.value
 
 
-def _gate_from_call(callee: str, args: list[Value]) -> Gate:
+def _gate_from_call(callee: str, args: list[Value], nresults: int) -> Gate:
     """Reconstruct a :class:`Gate` from a parsed QIS call.
 
     Args:
@@ -243,6 +254,7 @@ def _gate_from_call(callee: str, args: list[Value]) -> Gate:
         args (list[Value]): The argument list; for rotations the first entry is
             a :class:`FloatConstant` and the remaining entries are qubit /
             result pointer constants.
+        nresults (int): The number of results that the module declares.
 
     Returns:
         Gate: The reconstructed gate.
@@ -279,7 +291,8 @@ def _gate_from_call(callee: str, args: list[Value]) -> Gate:
     if callee == "__quantum__qis__swap__body":
         return SWAP(_qid(args[0]), _qid(args[1]))
     if callee == "__quantum__qis__mz__body":
-        return M(_qid(args[0]))
+        result = _qid(args[1])
+        return M(_qid(args[0]), onto=ClassicalRegister(max(nresults, result + 1), DEFAULT_REGISTER)[result])
     raise NotImplementedError(
         f"QIS intrinsic {callee!r} is not supported. Add a mapping in "
         "`qilisdk.utils.qir._gate_from_call` to extend the supported set."
@@ -309,12 +322,13 @@ def _circuit_from_module(module: Module) -> Circuit:
             "module with one `entry_point`-attributed function."
         )
     nqubits = required_num_qubits(entry) or 0
+    nresults = required_num_results(entry) or nqubits
     circuit = Circuit(nqubits=nqubits)
     for block in entry.basic_blocks:
         for instr in block.instructions:
             if isinstance(instr, Call):
                 logger.trace("[QIR] Reconstructing gate from call {}", instr.callee.name)
-                circuit.add(_gate_from_call(instr.callee.name, list(instr.args)))
+                circuit.add(_gate_from_call(instr.callee.name, list(instr.args), nresults))
     logger.debug("[QIR] Reconstructed circuit with {} qubits and {} gates", circuit.nqubits, len(circuit.gates))
     return circuit
 
@@ -325,8 +339,12 @@ def _circuit_from_module(module: Module) -> Circuit:
 def to_qir(circuit: Circuit, *, name: str = "circuit") -> str:
     """Serialize a :class:`Circuit` to a QIR Base-Profile textual LLVM IR string.
 
-    Every qubit in the circuit gets its own pre-allocated result register, so
-    measurements can target any qubit. The module advertises itself as a Base
+    Every bit of the circuit's classical registers gets its own pre-allocated
+    result, one register after another in the order the circuit first uses them.
+    QIR has no names for them, so importing the result gives a single
+    ``"default"`` register with all of the bits. Measurements with
+    ``collapse=False`` are exported as ones that collapse, with a warning if
+    that can change the results. The module advertises itself as a Base
     Profile module via the standard ``required_num_qubits`` /
     ``required_num_results`` attributes that QIR consumers expect.
 
@@ -339,13 +357,10 @@ def to_qir(circuit: Circuit, *, name: str = "circuit") -> str:
 
     Raises:
         NotImplementedError: If the circuit contains a gate with no Base-Profile
-            mapping (e.g. ``U1`` / ``U2`` / ``U3``, three-qubit gates), or a
-            measurement onto classical bits.
+            mapping (e.g. ``U1`` / ``U2`` / ``U3``, three-qubit gates).
     """
     logger.info("[QIR] Exporting circuit to QIR")
-    module = SimpleModule(name=name, num_qubits=circuit.nqubits, num_results=circuit.nqubits)
-    _populate_module(circuit, module)
-    return module.ir()
+    return _build_module(circuit, name).ir()
 
 
 def to_qir_file(circuit: Circuit, filename: str, *, name: str | None = None) -> None:
@@ -363,13 +378,7 @@ def to_qir_file(circuit: Circuit, filename: str, *, name: str | None = None) -> 
     module_name = name if name is not None else path.stem
     logger.debug("[QIR] Writing QIR to file {}", filename)
     if path.suffix.lower() == ".bc":
-        module = SimpleModule(
-            name=module_name,
-            num_qubits=circuit.nqubits,
-            num_results=circuit.nqubits,
-        )
-        _populate_module(circuit, module)
-        path.write_bytes(module.bitcode())
+        path.write_bytes(_build_module(circuit, module_name).bitcode())
         return
     path.write_text(to_qir(circuit, name=module_name), encoding="utf-8")
 

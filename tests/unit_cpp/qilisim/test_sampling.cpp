@@ -1079,6 +1079,27 @@ TEST_F(SamplingMonteCarloTest, MatrixFreeMidCircuitCollapseKeepsTrajectories) {
     EXPECT_LT((averaged - 0.5 * DenseMatrix::Identity(2, 2)).cwiseAbs().maxCoeff(), 0.05);
 }
 
+// A collapse is enough to unravel a noiseless statevector when Monte Carlo is enabled, and without it
+// a density matrix that can't fit in memory is an error rather than a crash
+TEST_F(SamplingMonteCarloTest, CollapseOfANoiselessStatevectorUsesTrajectories) {
+    std::vector<Gate> gates = {makeH(0), makeM(0), makeH(0)};
+    QiliSimConfig cfgMC = cfg;
+    cfgMC.set_monte_carlo(true);
+    cfgMC.set_num_monte_carlo_trajectories(2000);
+    for (auto simulate : {sampling, sampling_matrix_free}) {
+        DenseMatrix state = zeroState(1);
+        std::vector<py::object> intermediate_results;
+        bool is_trajectories = false;
+        simulate(gates, 1, noNoise, state, intermediate_results, cfgMC, readout, &is_trajectories, false);
+        EXPECT_TRUE(is_trajectories);
+        ASSERT_EQ(state.cols(), 2000);
+        EXPECT_LT((trajectories_to_density_matrix(state) - 0.5 * DenseMatrix::Identity(2, 2)).cwiseAbs().maxCoeff(), 0.05);
+
+        DenseMatrix large_state = zeroState(20);
+        EXPECT_THROW(simulate(gates, 20, noNoise, large_state, intermediate_results, cfg, readout, nullptr, false), std::runtime_error);
+    }
+}
+
 // Measuring qubit 1 of a two-qubit batch must collapse that qubit, not qubit 0: with H(0) H(1) M(1) H(0),
 // qubit 0 returns to |0> and only qubit 1 is left as an even mixture.
 TEST_F(SamplingMonteCarloTest, MidCircuitCollapseHitsTheMeasuredQubit) {

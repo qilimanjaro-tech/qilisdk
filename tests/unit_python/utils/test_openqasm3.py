@@ -19,6 +19,7 @@ import tempfile
 
 import numpy as np
 import pytest
+from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 
 from qilisdk.core import Parameter, QTensor
 from qilisdk.digital import (
@@ -32,6 +33,7 @@ from qilisdk.digital import (
     U2,
     U3,
     Adjoint,
+    Barrier,
     BasicGate,
     Circuit,
     ClassicalRegister,
@@ -47,7 +49,7 @@ from qilisdk.digital import (
     Z,
 )
 from qilisdk.digital.exceptions import UnsupportedGateError
-from qilisdk.utils.openqasm import from_qasm3, from_qasm3_file, to_qasm3, to_qasm3_file
+from qilisdk.utils.openqasm import from_qasm3, from_qasm3_file, to_qasm2, to_qasm3, to_qasm3_file
 
 
 def test_quantum_reg():
@@ -2272,3 +2274,32 @@ def test_to_qasm3_rejects_unusable_register_names(name):
     circuit.add(M(0, onto=ClassicalRegister(1, name)))
     with pytest.raises(ValueError, match=f"'{name}' can't be named"):
         to_qasm3(circuit)
+
+
+def test_to_qasm3_rejects_a_register_that_reads_back_as_the_default_one():
+    register = ClassicalRegister(2, "c")
+    clashing, alone = Circuit(2), Circuit(2)
+    clashing.add([M(0), M(1, onto=register[0])])
+    with pytest.raises(ValueError, match="'c' can't be named"):
+        to_qasm3(clashing)
+    alone.add(M(1, onto=register[0]))
+    assert "c[0] = measure q[1];" in to_qasm3(alone)
+
+
+def test_register_named_c_of_another_size_round_trips_through_qasm3():
+    circuit = Circuit(2)
+    circuit.add([M(0), M(1, onto=ClassicalRegister(1, "c"))])
+    assert from_qasm3(to_qasm3(circuit)) == circuit
+
+
+@pytest.mark.parametrize(("export", "name"), [(to_qasm2, "OpenQASM 2.0"), (to_qasm3, "OpenQASM 3.0")])
+def test_exports_warn_when_collapse_is_lost(caplog, export, name):  # ruff: ignore[redefined-while-unused]
+    collapsing, final, peeking = Circuit(1), Circuit(1), Circuit(1)
+    collapsing.add([H(0), M(0), H(0)])
+    final.add([H(0), M(0, collapse=False), Barrier(), M(0)])
+    peeking.add([H(0), M(0, collapse=False), M(0), H(0)])
+    export(collapsing)
+    export(final)
+    assert "collapse=False" not in caplog.text
+    export(peeking)
+    assert f"{name} can't express a measurement with collapse=False" in caplog.text

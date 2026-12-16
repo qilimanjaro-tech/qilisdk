@@ -186,8 +186,8 @@ class ObservableCostFunction(CostFunction):
             )
 
         total_cost = complex(0.0)
-        # Several classical registers are separated by spaces, which are not bits
-        samples = {sample.replace(" ", ""): count for sample, count in results.get_samples().items()}
+        # The observable acts on the qubits, whichever classical bits their outcomes were stored in
+        samples = results.sampling.qubit_samples
         nshots = sum(samples.values())
         observable = self._observable_expanded(len(next(iter(samples))))
         logger.trace("[ObservableCostFunction] Estimating expectation value from {} distinct samples", len(samples))

@@ -1032,12 +1032,31 @@ def test_circuit_rejects_registers_with_the_same_name_and_another_size():
         empty.add(mixed)
 
 
-def test_circuit_rejects_plain_measurement_of_a_qubit_without_its_bit():
-    circuit = Circuit(2)
-    circuit.add(M(1, onto=ClassicalRegister(1, "default")))
-    measurement = M(1)
-    with pytest.raises(BitOutOfRangeError):
-        circuit.add(measurement)
+def test_default_register_grows_for_a_qubit_without_its_bit():
+    # As in a circuit transpiled onto a larger device, which keeps the bits of the original one
+    small, data = ClassicalRegister(2, "default"), ClassicalRegister(1, "data")
+    circuit = Circuit(3)
+    circuit.add([X(0), M(2, 1, onto=[small[0], data[0]], collapse=False)])
+    circuit.add(M(1))
+    assert circuit.get_classical_register() == small
+
+    circuit.add(M(2))
+    grown = ClassicalRegister(3, "default")
+    assert circuit.classical_registers == (grown, data)
+    assert circuit.gates == [X(0), M(2, 1, onto=[grown[0], data[0]], collapse=False), M(1), M(2)]
+    assert [gate.bits for gate in circuit.gates[2:]] == [(grown[1],), (grown[2],)]
+
+
+@pytest.mark.parametrize("method", ["append", "prepend"])
+@pytest.mark.parametrize("small_first", [True, False])
+def test_circuit_composition_shares_default_registers_of_different_sizes(method, small_first):
+    small, plain = Circuit(3), Circuit(3)
+    small.add(M(2, onto=ClassicalRegister(2, "default")[0]))
+    plain.add(M(1))
+    circuit, other = (small, plain) if small_first else (plain, small)
+    getattr(circuit, method)(other)
+    assert circuit.classical_registers == (ClassicalRegister(3, "default"),)
+    assert {(gate.qubits, gate.bits[0].index) for gate in circuit.gates} == {((2,), 0), ((1,), 1)}
 
 
 def test_circuit_equality_and_hash_include_classical_registers():

@@ -171,8 +171,9 @@ class Circuit(Parameterizable):
         """
         Retrieve one of the circuit's classical registers by name, or one of its bits.
 
-        The ``"default"`` register always exists, with one bit per qubit. Any other register joins the circuit
-        the first time a measurement stores into it.
+        The ``"default"`` register always exists, with one bit per qubit. A transpiled circuit can have fewer, as it
+        keeps the bits of the original one until a measurement needs more. Any other register joins the circuit the
+        first time a measurement stores into it.
 
         Args:
             name (str): The name of the register. Defaults to ``"default"``.
@@ -210,6 +211,9 @@ class Circuit(Parameterizable):
         """
         Give a measurement the bits it stores into, checking that they fit the registers of the circuit.
 
+        If the ``"default"`` register is too small for the measurement then it grows, which also updates the
+        measurements that are already in the circuit.
+
         Args:
             measurement (M): The measurement being added to the circuit.
 
@@ -217,20 +221,37 @@ class Circuit(Parameterizable):
             M: The measurement, or one onto the ``"default"`` register if it was not given any bits.
 
         Raises:
-            BitOutOfRangeError: If a measured qubit has no bit of its own in the ``"default"`` register.
-            ValueError: If a register has the same name as another of the circuit but a different size.
+            ValueError: If a register has the same name as another of the circuit but a different size, unless it is
+                the ``"default"`` one.
         """
         if not measurement.bits and measurement.qubits:
             default = self.get_classical_register()
-            return M(*measurement.qubits, onto=[default[q] for q in measurement.qubits], collapse=measurement.collapse)
+            if max(measurement.qubits) >= default.nbits:
+                default = ClassicalRegister(self.nqubits, DEFAULT_REGISTER)
+            measurement = M(
+                *measurement.qubits, onto=[default[q] for q in measurement.qubits], collapse=measurement.collapse
+            )
         known: dict[str, ClassicalRegister] = {}
+        defaults: set[ClassicalRegister] = set()
         for register in dict.fromkeys(bit.register for bit in measurement.bits):
+            if register.name == DEFAULT_REGISTER:
+                defaults |= {register, self._find_register(DEFAULT_REGISTER) or register}
+                continue
             existing = known.setdefault(register.name, self._find_register(register.name) or register)
             if existing != register:
                 raise ValueError(
                     f"The circuit already has a classical register named '{register.name}' with {existing.nbits} "
                     f"bits, so it can't also have one with {register.nbits}."
                 )
+        if len(defaults) > 1:
+            largest = max(defaults, key=len)
+
+            def resize(gate: M) -> M:
+                bits = [largest[bit.index] if bit.register.name == DEFAULT_REGISTER else bit for bit in gate.bits]
+                return M(*gate.qubits, onto=bits, collapse=gate.collapse)
+
+            self._gates[:] = [resize(gate) if isinstance(gate, M) else gate for gate in self._gates]
+            measurement = resize(measurement)
         return measurement
 
     @property

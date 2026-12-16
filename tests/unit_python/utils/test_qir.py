@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import pytest
+from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 
 pyqir = pytest.importorskip("pyqir")
 
@@ -251,8 +252,29 @@ declare void @__quantum__qis__h__body(ptr)
         from_qir(bare)
 
 
-def test_measurement_onto_bits_cannot_be_exported_to_qir():
+def test_classical_registers_are_exported_to_consecutive_qir_results():
+    flag, data = ClassicalRegister(1, "flag"), ClassicalRegister(2, "data")
+    circuit = Circuit(2)
+    circuit.add([M(1, onto=flag), M(0, 1, onto=[data[1], data[0]])])
+    qir = to_qir(circuit)
+    assert '"required_num_results"="3"' in qir
+
+    # QIR does not name the registers, so they come back as one
+    merged = ClassicalRegister(3, "default")
+    expected = Circuit(2)
+    expected.add([M(1, onto=merged[0]), M(0, onto=merged[2]), M(1, onto=merged[1])])
+    assert from_qir(qir) == expected
+
+
+def test_measurements_moved_by_a_layout_round_trip_through_qir():
+    default = ClassicalRegister(2, "default")
+    circuit = Circuit(3)
+    circuit.add([H(2), M(2, onto=default[0]), M(1, onto=default[1])])
+    assert from_qir(to_qir(circuit)) == circuit
+
+
+def test_to_qir_warns_when_collapse_is_lost(caplog):  # ruff: ignore[redefined-while-unused]
     circuit = Circuit(1)
-    circuit.add(M(0, onto=ClassicalRegister(1, "flag")))
-    with pytest.raises(NotImplementedError, match="other than the default"):
-        to_qir(circuit)
+    circuit.add([H(0), M(0, collapse=False), H(0)])
+    to_qir(circuit)
+    assert "QIR can't express a measurement with collapse=False" in caplog.text

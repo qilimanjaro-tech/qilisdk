@@ -27,7 +27,8 @@ from qilisdk.analog.hamiltonian import X as pauli_x
 from qilisdk.analog.hamiltonian import Z as pauli_z
 from qilisdk.backends.backend_config import AnalogMethod, DigitalMethod, ExecutionConfig, MonteCarloConfig
 from qilisdk.backends.qilisim import QiliSim
-from qilisdk.core import QTensor, ket
+from qilisdk.core import BinaryVariable, Model, QTensor, ket
+from qilisdk.cost_functions import ModelCostFunction, ObservableCostFunction
 from qilisdk.digital import CNOT, RX, RY, Barrier, Circuit, ClassicalRegister, H, M, S, X
 from qilisdk.digital.gates import Adjoint, Controlled, Exponential
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation
@@ -722,3 +723,64 @@ def test_only_collapsing_mid_circuit_measurements_warn(caplog, method):  # ruff:
     assert "Measurement collapse is not supported" not in caplog.text
     _sample(collapsing, method=method)
     assert "Measurement collapse is not supported" in caplog.text
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+def test_gates_around_a_mid_circuit_measurement_of_another_qubit_stay_in_place(method):
+    # The gates on qubit 1 could be combined, but not across the measurement between them
+    circuit = Circuit(2)
+    circuit.add([X(1), M(0), X(1), M(1)])
+    result = _execute(circuit, method=method)
+    assert result.get_samples() == {"_0": 100}
+    assert result.get_intermediate_samples() == [{"0_": 100}]
+
+    unmeasured = Circuit(2)
+    unmeasured.add([X(1), M(0, 1), X(1)])
+    result = _execute(unmeasured, method=method)
+    assert result.get_samples() == {"00": 100}
+    assert result.get_intermediate_samples() == [{"01": 100}]
+
+
+def test_intermediate_results_that_do_not_match_the_measurements_raise():
+    circuit = Circuit(1)
+    circuit.add([M(0), X(0), M(0)])
+    backend, readout = QiliSim(), Readout().with_sampling(nshots=10)
+    result = backend.execute(DigitalPropagation(circuit), readout)
+    result.intermediate_results.append(result.intermediate_results[0])
+    backend._handlers[DigitalPropagation] = lambda *_: result
+    functional = DigitalPropagation(circuit)
+    with pytest.raises(ValueError, match="zip"):
+        backend.execute(functional, readout)
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS[:2])
+def test_collapse_uses_trajectories_with_monte_carlo(method):
+    # The density matrix of 20 qubits would take terabytes
+    circuit = Circuit(20)
+    circuit.add([H(0), M(0), H(0), M(0)])
+    with pytest.raises(RuntimeError, match="needs a density matrix"):
+        _execute(circuit, method=method)
+    result = _execute(circuit, False, method, nshots=1000, monte_carlo=MonteCarloConfig(trajectories=20))
+    assert set(result.get_samples()) == {"0", "1"}
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_removed_measurement_collapse_setting_raises(value):
+    with pytest.raises(ValidationError, match="each measurement now chooses"):
+        ExecutionConfig(measurement_collapse=value)
+
+
+def test_costs_from_samples_follow_the_qubits_rather_than_the_bits():
+    flag, data = ClassicalRegister(1, "flag"), ClassicalRegister(2, "data")
+    circuit = Circuit(3)
+    circuit.add([X(0), M(2, onto=flag), M(0, 1, onto=[data[1], data[0]])])
+    result = _execute(circuit)
+    assert result.get_samples() == {"0 01": 100}
+    assert result.sampling.qubit_samples == {"100": 100}
+    assert result.sampling.qubit_probabilities == {"100": pytest.approx(1.0)}
+    assert [ObservableCostFunction(pauli_z(q)).compute_cost(result) for q in range(3)] == [-1, 1, 1]
+
+    model = Model("first")
+    variables = [BinaryVariable(f"b{i}") for i in range(3)]
+    model.set_objective(variables[0] + 2 * variables[1] + 4 * variables[2])
+    assert ModelCostFunction(model).compute_cost(result) == pytest.approx(1)
