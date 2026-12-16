@@ -529,7 +529,7 @@ class Circuit(Parameterizable):
 
     def draw(
         self,
-        style: CircuitStyle = CircuitStyle(),
+        style: CircuitStyle | None = None,
         filepath: str | None = None,
         *,
         force_classical_registers: bool = False,
@@ -542,7 +542,7 @@ class Circuit(Parameterizable):
         from the file extension, e.g. ``.png``, ``.pdf``, ``.svg``).
 
         Args:
-            style (CircuitStyle): Visual style configuration applied to the plot.
+            style (CircuitStyle | None): Visual style configuration applied to the plot.
                 If not provided, the default :class:`CircuitStyle` is used.
             filepath (str | None): Destination file path for the rendered figure.
                 If ``None``, the figure is not saved.
@@ -555,7 +555,9 @@ class Circuit(Parameterizable):
             MatplotlibCircuitRenderer,
         )
 
-        renderer = MatplotlibCircuitRenderer(self, style=style, force_classical_registers=force_classical_registers)
+        renderer = MatplotlibCircuitRenderer(
+            self, style=style or CircuitStyle(), force_classical_registers=force_classical_registers
+        )
         renderer.plot()
         if filepath:
             renderer.save(filepath)
