@@ -142,7 +142,9 @@ class Backend(ABC):
             NotImplementedError: If the backend does not support the given
                 functional type, or the noise model contains non-Markovian
                 noise the backend cannot simulate.
-            ValueError: If the readout specification is empty.
+            ValueError: If the readout specification is empty, or the backend
+                returns a different number of intermediate results than the
+                circuit has blocks of mid-circuit measurements.
         """
         logger.debug("[Backend] Dispatching {} to {}", type(functional).__qualname__, type(self).__qualname__)
         handler = next((h for cls, h in self._handlers.items() if isinstance(functional, cls)), None)

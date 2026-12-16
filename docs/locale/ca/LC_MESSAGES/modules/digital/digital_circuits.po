@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:02+0100\n"
+"POT-Creation-Date: 2026-12-16 22:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -121,9 +121,10 @@ msgstr ""
 "sobre ell amb ``onto``:"
 
 #: ../../modules/digital/digital_circuits.rst:115
-#: ../../modules/digital/digital_circuits.rst:161
-#: ../../modules/digital/digital_circuits.rst:181
-#: ../../modules/digital/digital_circuits.rst:271
+#: ../../modules/digital/digital_circuits.rst:166
+#: ../../modules/digital/digital_circuits.rst:190
+#: ../../modules/digital/digital_circuits.rst:215
+#: ../../modules/digital/digital_circuits.rst:302
 msgid "**Output**"
 msgstr "**Sortida**"
 
@@ -184,17 +185,50 @@ msgstr ""
 
 #: ../../modules/digital/digital_circuits.rst:149
 msgid ""
+"The ``default`` register is the exception, since it grows when a "
+"measurement needs more bits. This matters for circuits transpiled onto a "
+"larger device. They keep the registers of the original circuit, so their "
+"samples have the same bits in the same order even if the measurements "
+"moved to other qubits, until a measurement of another qubit is added."
+msgstr ""
+"El registre ``default`` és l'excepció, ja que creix quan una mesura "
+"necessita més bits. Això és rellevant per als circuits transpilats a un "
+"dispositiu més gran. Conserven els registres del circuit original, de "
+"manera que les seves mostres tenen els mateixos bits en el mateix ordre "
+"encara que les mesures s'hagin mogut a altres qubits, fins que s'afegeix "
+"una mesura d'un altre qubit."
+
+#: ../../modules/digital/digital_circuits.rst:153
+msgid ""
 "Measurements in the middle of a circuit are reported as intermediate "
 "results, as usual, and do not appear in the final samples, even if they "
-"store into another register. Here only qubit 1 is measured at the end, so"
-" only bit 1 is read:"
+"store into another register. Each result is sampled separately, so the "
+"counts of a qubit measured twice can differ slightly. Here only qubit 1 "
+"is measured at the end, so only bit 1 is read:"
 msgstr ""
 "Les mesures a mig circuit es retornen com a resultats intermedis, com de "
 "costum, i no apareixen a les mostres finals, encara que desin els "
-"resultats en un altre registre. Aquí només el qubit 1 es mesura al final,"
-" així que només es llegeix el bit 1:"
+"resultats en un altre registre. Cada resultat es mostreja per separat, "
+"així que els recomptes d'un qubit mesurat dues vegades poden diferir "
+"lleugerament. Aquí només el qubit 1 es mesura al final, així que només es"
+" llegeix el bit 1:"
 
-#: ../../modules/digital/digital_circuits.rst:168
+#: ../../modules/digital/digital_circuits.rst:173
+msgid ""
+"Any gate after a measurement makes it a mid-circuit one, even if the gate"
+" acts on other qubits, but a barrier does not. The transpiler never moves"
+" gates across a measurement, so this stays the same. However, if all of "
+"the gates between two measurements cancel out then there is nothing left "
+"to separate them, and they become a single block."
+msgstr ""
+"Qualsevol porta posterior a una mesura fa que aquesta sigui una mesura a "
+"mig circuit, encara que la porta actuï sobre altres qubits, però una "
+"barrera no. El transpilador mai no mou portes d'una banda a l'altra d'una"
+" mesura, així que això no canvia. Tanmateix, si totes les portes entre "
+"dues mesures es cancel·len, no queda res que les separi i passen a formar"
+" un únic bloc."
+
+#: ../../modules/digital/digital_circuits.rst:177
 msgid ""
 "By default a measurement collapses the state of the qubits it measures, "
 "so the rest of the circuit acts on the post-measurement state. ``M(0, "
@@ -210,7 +244,7 @@ msgstr ""
 " simular. Aquí les dues portes Hadamard es cancel·len perquè la mesura "
 "entre elles no col·lapsa:"
 
-#: ../../modules/digital/digital_circuits.rst:187
+#: ../../modules/digital/digital_circuits.rst:196
 msgid ""
 "Only the statevector methods of QiliSim can collapse the state mid-"
 "circuit. The stabilizer and MPS methods ignore it with a warning, and the"
@@ -220,7 +254,24 @@ msgstr ""
 " meitat del circuit. Els mètodes d'estabilitzadors i MPS ho ignoren amb "
 "un avís, i la resta de backends no admeten mesures a meitat del circuit."
 
-#: ../../modules/digital/digital_circuits.rst:190
+#: ../../modules/digital/digital_circuits.rst:199
+msgid ""
+"The state after a collapse is mixed, so QiliSim continues with a density "
+"matrix, which is also what a state tomography readout returns. It takes "
+"far more memory than a state vector, and QiliSim raises an error if it "
+"can't fit in the memory of the machine. To simulate larger circuits, set "
+"a :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample "
+"the collapse with a number of state vectors instead:"
+msgstr ""
+"L'estat després d'un col·lapse és mixt, així que QiliSim continua amb una"
+" matriu de densitat, que és també el que retorna una lectura de "
+"tomografia d'estat. Ocupa molta més memòria que un vector d'estat, i "
+"QiliSim llança un error si no cap a la memòria de la màquina. Per simular"
+" circuits més grans, configureu un "
+":class:`~qilisdk.backends.backend_config.MonteCarloConfig` per mostrejar "
+"el col·lapse amb diversos vectors d'estat:"
+
+#: ../../modules/digital/digital_circuits.rst:221
 msgid ""
 "When a circuit measures a qubit onto anything other than its own bit of "
 "the ``default`` register, its drawing gives each classical bit its own "
@@ -237,11 +288,11 @@ msgstr ""
 "``circuit.draw(force_classical_registers=True)`` els dibuixa per a "
 "qualsevol circuit."
 
-#: ../../modules/digital/digital_circuits.rst:195
+#: ../../modules/digital/digital_circuits.rst:226
 msgid "Parameterized Circuits"
 msgstr "Circuits parametritzats"
 
-#: ../../modules/digital/digital_circuits.rst:197
+#: ../../modules/digital/digital_circuits.rst:228
 msgid ""
 "Circuits can include parameterized gates. Adding them is similar to "
 "regular gates:"
@@ -249,30 +300,30 @@ msgstr ""
 "Els circuits poden incloure portes parametritzades. Afegir-les és similar"
 " a les portes regulars:"
 
-#: ../../modules/digital/digital_circuits.rst:207
+#: ../../modules/digital/digital_circuits.rst:238
 msgid "You can retrieve the current parameter using:"
 msgstr "Podeu recuperar el paràmetre actual utilitzant:"
 
-#: ../../modules/digital/digital_circuits.rst:214
-#: ../../modules/digital/digital_circuits.rst:228
+#: ../../modules/digital/digital_circuits.rst:245
+#: ../../modules/digital/digital_circuits.rst:259
 msgid "**Output:**"
 msgstr "**Sortida:**"
 
-#: ../../modules/digital/digital_circuits.rst:221
+#: ../../modules/digital/digital_circuits.rst:252
 msgid "You can also retrieve a list containing only the current parameter values:"
 msgstr ""
 "També podeu recuperar una llista que contingui només els valors actuals "
 "dels paràmetres:"
 
-#: ../../modules/digital/digital_circuits.rst:235
+#: ../../modules/digital/digital_circuits.rst:266
 msgid "To update parameters by their keys:"
 msgstr "Per actualitzar els paràmetres per les seves claus:"
 
-#: ../../modules/digital/digital_circuits.rst:241
+#: ../../modules/digital/digital_circuits.rst:272
 msgid "To update all parameters with new values:"
 msgstr "Per actualitzar tots els paràmetres amb nous valors:"
 
-#: ../../modules/digital/digital_circuits.rst:249
+#: ../../modules/digital/digital_circuits.rst:280
 msgid ""
 "The order of parameters in the list passed to ``set_parameter_values`` "
 "must match the order in which the gates were added to the circuit."
@@ -280,11 +331,11 @@ msgstr ""
 "L'ordre dels paràmetres a la llista passada a ``set_parameter_values`` ha"
 " de coincidir amb l'ordre en què les portes van ser afegides al circuit."
 
-#: ../../modules/digital/digital_circuits.rst:252
+#: ../../modules/digital/digital_circuits.rst:283
 msgid "Visualization"
 msgstr "Visualització"
 
-#: ../../modules/digital/digital_circuits.rst:254
+#: ../../modules/digital/digital_circuits.rst:285
 msgid ""
 "Use :meth:`~qilisdk.digital.circuit.Circuit.draw` to render a circuit "
 "with Matplotlib. By default, the renderer applies the library's built-in "
@@ -302,15 +353,15 @@ msgstr ""
 "que limita l'estil a la crida específica sense modificar la configuració "
 "global de Matplotlib."
 
-#: ../../modules/digital/digital_circuits.rst:273
+#: ../../modules/digital/digital_circuits.rst:304
 msgid "Example digital circuit rendered with Circuit.draw"
 msgstr "Exemple de circuit digital renderitzat amb Circuit.draw"
 
-#: ../../modules/digital/digital_circuits.rst:277
+#: ../../modules/digital/digital_circuits.rst:308
 msgid "Example circuit produced by ``circuit.draw()``."
 msgstr "Exemple de circuit produït per ``circuit.draw()``."
 
-#: ../../modules/digital/digital_circuits.rst:279
+#: ../../modules/digital/digital_circuits.rst:310
 msgid ""
 "The plot can also be saved to a file by providing a filepath to the draw "
 "method:"
@@ -318,7 +369,7 @@ msgstr ""
 "El gràfic també es pot desar en un fitxer proporcionant un camí de fitxer"
 " al mètode draw:"
 
-#: ../../modules/digital/digital_circuits.rst:286
+#: ../../modules/digital/digital_circuits.rst:317
 msgid ""
 "By default, long circuits are wrapped onto multiple rows, to customize "
 "this behavior you can use the ``fold`` parameter in the "
@@ -328,7 +379,7 @@ msgstr ""
 "personalitzar aquest comportament es pot fer servir el paràmetre ``fold``"
 " de la :class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 
-#: ../../modules/digital/digital_circuits.rst:301
+#: ../../modules/digital/digital_circuits.rst:332
 msgid ""
 "Custom styling with "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
@@ -336,7 +387,7 @@ msgstr ""
 "Estil personalitzat amb "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
 
-#: ../../modules/digital/digital_circuits.rst:303
+#: ../../modules/digital/digital_circuits.rst:334
 msgid ""
 "Create a style object to control theme, fonts, spacing, DPI, labels, and "
 "more. Passing this object to "
@@ -354,7 +405,7 @@ msgstr ""
 "les capes tant com sigui possible canviant el paràmetre **layout** a "
 "*\"normal\"* (predeterminat) o *\"compact\"* respectivament."
 
-#: ../../modules/digital/digital_circuits.rst:347
+#: ../../modules/digital/digital_circuits.rst:378
 msgid ""
 "``CircuitStyle`` fields map directly to the renderer's layout and font "
 "configuration. In particular, you can switch fonts in two ways: (1) "
@@ -371,11 +422,11 @@ msgstr ""
 "resoltes pel sistema. Ambdós enfocaments afecten únicament la crida de "
 "dibuix actual."
 
-#: ../../modules/digital/digital_circuits.rst:353
+#: ../../modules/digital/digital_circuits.rst:384
 msgid "Parameter Utilities"
 msgstr "Utilitats de paràmetres"
 
-#: ../../modules/digital/digital_circuits.rst:355
+#: ../../modules/digital/digital_circuits.rst:386
 msgid ""
 "Circuits collect the symbolic parameters contributed by each gate. Beyond"
 " the quick examples above, you can query names, current values, and "
@@ -385,7 +436,7 @@ msgstr ""
 "Més enllà dels exemples ràpids anteriors, podeu consultar noms, valors "
 "actuals i límits, o actualitzar-los de manera selectiva:"
 
-#: ../../modules/digital/digital_circuits.rst:380
+#: ../../modules/digital/digital_circuits.rst:411
 msgid ""
 "These helpers make it straightforward to plug the circuit into classical "
 "optimization loops while keeping parameter metadata synchronized."
@@ -394,7 +445,7 @@ msgstr ""
 "d'optimització clàssics mantenint els metadades dels paràmetres "
 "sincronitzats."
 
-#: ../../modules/digital/digital_circuits.rst:385
+#: ../../modules/digital/digital_circuits.rst:416
 msgid ""
 "Parameterized gates and circuits expose parameter information through "
 "``get_parameter_names``, ``get_parameters``, ``get_parameter_values``, "

@@ -657,6 +657,9 @@ class M(Gate):
     (mixed) state. With ``collapse=False`` the outcome is still recorded, but the state is left untouched, which is
     cheaper to simulate and useful for peeking at a state mid-circuit. Only simulators can honour this.
 
+    Simulating a mid-circuit collapse exactly needs a density matrix, whose memory grows with ``4**nqubits``. Set a
+    :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample it with state vectors instead.
+
     Example:
         .. code-block:: python
 

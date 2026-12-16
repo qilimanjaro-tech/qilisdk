@@ -452,13 +452,16 @@ class Circuit(Parameterizable):
     def append(self, circuit: Circuit) -> None:
         """Append circuit elements at the end of the current circuit.
 
-        Classical registers with the same name and size are shared between both circuits.
+        Classical registers with the same name and size are shared between both circuits. The ``"default"`` registers are
+        always shared, taking the larger size.
 
         Args:
             circuit (Circuit): The circuit to be appended.
 
         Raises:
-            QubitOutOfRangeError: If the appended circuit acts on more qubits than the current circuit.
+            QubitOutOfRangeError: If the appended circuit has a different number of qubits from the current circuit.
+            ValueError: If both circuits have a classical register with the same name but a different size, unless it is
+                the ``"default"`` one.
         """
         logger.trace("[Circuit] Appending circuit: {}", circuit)
         if circuit.nqubits != self.nqubits:
@@ -472,13 +475,16 @@ class Circuit(Parameterizable):
     def prepend(self, circuit: Circuit) -> None:
         """Prepend circuit elements to the beginning of the current circuit.
 
-        Classical registers with the same name and size are shared between both circuits.
+        Classical registers with the same name and size are shared between both circuits. The ``"default"`` registers are
+        always shared, taking the larger size.
 
         Args:
             circuit (Circuit): The circuit to be prepended.
 
         Raises:
-            QubitOutOfRangeError: If the circuit to be prepended acts on more qubits than the current circuit.
+            QubitOutOfRangeError: If the circuit to be prepended has a different number of qubits from the current circuit.
+            ValueError: If both circuits have a classical register with the same name but a different size, unless it is
+                the ``"default"`` one.
         """
         logger.trace("[Circuit] Prepending circuit: {}", circuit)
         if circuit.nqubits != self.nqubits:

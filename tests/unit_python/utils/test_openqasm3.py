@@ -49,7 +49,7 @@ from qilisdk.digital import (
     Z,
 )
 from qilisdk.digital.exceptions import UnsupportedGateError
-from qilisdk.utils.openqasm import from_qasm3, from_qasm3_file, to_qasm2, to_qasm3, to_qasm3_file
+from qilisdk.utils.openqasm import from_qasm2, from_qasm3, from_qasm3_file, to_qasm2, to_qasm3, to_qasm3_file
 
 
 def test_quantum_reg():
@@ -2303,3 +2303,25 @@ def test_exports_warn_when_collapse_is_lost(caplog, export, name):  # ruff: igno
     assert "collapse=False" not in caplog.text
     export(peeking)
     assert f"{name} can't express a measurement with collapse=False" in caplog.text
+
+
+def test_register_named_c_with_one_bit_per_qubit_is_imported_as_the_default_one():
+    circuit = Circuit(2)
+    circuit.add(M(0, onto=ClassicalRegister(2, "c")[1]))
+    for imported in (from_qasm2(to_qasm2(circuit)), from_qasm3(to_qasm3(circuit))):
+        assert imported.classical_registers == (ClassicalRegister(2, "default"),)
+
+
+def test_default_register_of_another_size_is_imported_as_c():
+    # As after a layout onto a larger device, where it can't be recognised as the default one
+    circuit = Circuit(3)
+    circuit.add(M(2, onto=ClassicalRegister(2, "default")[0]))
+    for imported in (from_qasm2(to_qasm2(circuit)), from_qasm3(to_qasm3(circuit))):
+        assert imported.gates == [M(2, onto=ClassicalRegister(2, "c")[0])]
+
+
+@pytest.mark.parametrize(("export", "parse"), [(to_qasm2, from_qasm2), (to_qasm3, from_qasm3)])
+def test_measurements_collapse_after_a_round_trip(export, parse):
+    circuit = Circuit(1)
+    circuit.add(M(0, collapse=False))
+    assert parse(export(circuit)).gates == [M(0)]

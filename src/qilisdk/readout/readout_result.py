@@ -329,6 +329,8 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
     def qubit_samples(self) -> dict[str, int]:
         """Samples in ascending qubit order, regardless of the classical bits that the outcomes were stored in.
 
+        Unmeasured qubits are shown as ``_``, or left out with ``expand_samples=False``.
+
         Returns:
             dict[str, int]: Mapping of the bitstring of the qubits to count.
         """
@@ -339,6 +341,8 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
     @property
     def qubit_probabilities(self) -> dict[str, float]:
         """Probabilities in ascending qubit order, regardless of the classical bits that the outcomes were stored in.
+
+        Unmeasured qubits are shown as ``_``, or left out with ``expand_samples=False``.
 
         Returns:
             dict[str, float]: Mapping of the bitstring of the qubits to probability.

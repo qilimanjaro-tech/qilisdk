@@ -69,7 +69,8 @@ class MonteCarloConfig(BaseSimulatorConfig):
     Configuration for Monte Carlo trajectory sampling in open-system simulations.
 
     A mixed state is represented as an ensemble of state vectors instead of a density matrix, which
-    keeps the memory cost at ``2**nqubits`` amplitudes per trajectory.
+    keeps the memory cost at ``2**nqubits`` amplitudes per trajectory. This applies to noise, mixed
+    initial states, and mid-circuit measurements that collapse the state.
 
     Args:
         trajectories (int): Number of Monte Carlo trajectories to simulate
@@ -296,6 +297,10 @@ class ExecutionConfig(BaseSimulatorConfig):
         monte_carlo (MonteCarloConfig | None): Monte Carlo configuration.
             If ``None``, Monte Carlo is disabled and deterministic
             evolution is used. Defaults to ``None``.
+
+    Raises:
+        ValueError: If given ``measurement_collapse``, which has been replaced by the ``collapse`` argument
+            of :class:`~qilisdk.digital.gates.M`.
     """
 
     model_config = PydanticConfigDict(validate_default=True)

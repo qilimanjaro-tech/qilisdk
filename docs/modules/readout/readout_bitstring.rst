@@ -93,3 +93,6 @@ that no measurement writes to. By default there is a single register with one bi
 to the bit of its own qubit, so the positions match the qubits as above. Several registers are separated by spaces, and
 ``get_samples(register="name")`` returns only one of them. See :ref:`classical_registers` for details.
 
+To get the samples in qubit order whichever bits the outcomes were stored in, use ``result.sampling.qubit_samples`` or
+``result.sampling.qubit_probabilities``.
+

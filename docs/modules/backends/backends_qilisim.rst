@@ -242,7 +242,7 @@ optional Monte Carlo trajectory sampling for open-system simulations.
 
 - ``num_threads`` controls the number of threads used for parallelization, defaults to using all available cores.
 - ``seed`` controls the random number generator seed, defaults to a random seed. Subsequent runs will increment the seed automatically.
-- ``monte_carlo=MonteCarloConfig(trajectories=N)`` enables Monte Carlo sampling with ``N`` trajectories, if omitted, Monte Carlo is disabled.
+- ``monte_carlo=MonteCarloConfig(trajectories=N)`` enables Monte Carlo sampling with ``N`` trajectories, if omitted, Monte Carlo is disabled. Besides noise, this covers mixed initial states and circuits where a mid-circuit measurement collapses the state.
 - ``monte_carlo=MonteCarloConfig(max_expected_jumps_per_step=X)`` sets how many quantum jumps an analog evolution step may expect - the adaptive ``integrate_rk45_matrix_free`` method shortens its steps to stay below it (lower is more accurate but slower), whilst fixed-step methods instead warn when the schedule is too coarse for it, defaults to ``0.5``.
 - ``normalize_state`` controls whether the state should be renormalized - defaults to ``True``.
 - ``gpu`` controls whether to use GPU acceleration if available - defaults to ``False``.

@@ -42,7 +42,9 @@ class ObservableCostFunction(CostFunction):
     When a ``FunctionalResult`` (from a ``DigitalPropagation`` or
     ``AnalogEvolution``) is passed to :meth:`compute_cost`, the expectation
     value is computed either exactly from the final state or estimated from
-    sampled probabilities.
+    sampled probabilities. Samples are read in qubit order, whichever classical
+    bits the outcomes were stored in, and every qubit that the observable acts
+    on has to be measured.
 
     Example:
         .. code-block:: python

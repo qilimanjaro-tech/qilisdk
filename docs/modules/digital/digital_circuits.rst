@@ -146,8 +146,13 @@ registers of a circuit, and ``circuit.get_classical_register`` retrieves one by 
 Two registers with the same name and size are the same register, also when they come from different circuits that are
 joined together. A circuit can't have two registers with the same name but different sizes, so this raises an error.
 
+The ``default`` register is the exception, since it grows when a measurement needs more bits. This matters for circuits
+transpiled onto a larger device. They keep the registers of the original circuit, so their samples have the same bits in
+the same order even if the measurements moved to other qubits, until a measurement of another qubit is added.
+
 Measurements in the middle of a circuit are reported as intermediate results, as usual, and do not appear in the final
-samples, even if they store into another register. Here only qubit 1 is measured at the end, so only bit 1 is read:
+samples, even if they store into another register. Each result is sampled separately, so the counts of a qubit measured
+twice can differ slightly. Here only qubit 1 is measured at the end, so only bit 1 is read:
 
 .. code-block:: python
 
@@ -164,6 +169,10 @@ samples, even if they store into another register. Here only qubit 1 is measured
 
     {'_0': 485, '_1': 515}
     {'0_': 500, '1_': 500}
+
+Any gate after a measurement makes it a mid-circuit one, even if the gate acts on other qubits, but a barrier does not.
+The transpiler never moves gates across a measurement, so this stays the same. However, if all of the gates between two
+measurements cancel out then there is nothing left to separate them, and they become a single block.
 
 By default a measurement collapses the state of the qubits it measures, so the rest of the circuit acts on the
 post-measurement state. ``M(0, collapse=False)`` still records the outcome as an intermediate result, but leaves the
@@ -186,6 +195,28 @@ not collapse:
 
 Only the statevector methods of QiliSim can collapse the state mid-circuit. The stabilizer and MPS methods ignore it
 with a warning, and the other backends do not support mid-circuit measurements.
+
+The state after a collapse is mixed, so QiliSim continues with a density matrix, which is also what a state tomography
+readout returns. It takes far more memory than a state vector, and QiliSim raises an error if it can't fit in the memory
+of the machine. To simulate larger circuits, set a :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample
+the collapse with a number of state vectors instead:
+
+.. code-block:: python
+
+    from qilisdk.backends import ExecutionConfig, MonteCarloConfig
+
+    circuit = Circuit(nqubits=16)
+    circuit.add([H(0), M(0), H(0), M(0)])
+
+    backend = QiliSim(execution_config=ExecutionConfig(monte_carlo=MonteCarloConfig(trajectories=100)))
+    result = backend.execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000, expand_samples=False))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 510, '1': 490}
 
 When a circuit measures a qubit onto anything other than its own bit of the ``default`` register, its drawing gives each
 classical bit its own double-lined wire below the qubits, labelled with the name of its register, and every measurement

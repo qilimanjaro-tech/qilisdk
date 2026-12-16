@@ -1384,3 +1384,41 @@ def test_circuit_otoc_rejects_operator_outside_the_circuit():
     v = analog_X(0)
     with pytest.raises(ValueError, match="w acts on 4 qubits, but the evolution only has 2 qubits"):
         circuit.otoc(out_of_range, v)
+
+
+def test_growing_the_default_register_leaves_other_circuits_alone():
+    measurement = M(0, onto=ClassicalRegister(2, "default")[0])
+    circuit, other = Circuit(3), Circuit(3)
+    circuit.add(measurement)
+    other.add(measurement)
+    copied = circuit.copy()
+    circuit.insert(M(2), 0)
+    assert circuit.gates == [M(2), M(0)]
+    assert circuit.classical_registers == (ClassicalRegister(3, "default"),)
+    for untouched in (other, copied):
+        assert untouched.classical_registers == (ClassicalRegister(2, "default"),)
+
+
+def test_rejected_measurement_does_not_grow_the_default_register():
+    small, data = ClassicalRegister(1, "default"), ClassicalRegister(1, "data")
+    circuit = Circuit(2)
+    circuit.add(M(0, 1, onto=[small[0], data[0]]))
+    measurement = M(0, 1, onto=[ClassicalRegister(2, "default")[1], ClassicalRegister(2, "data")[1]])
+    with pytest.raises(ValueError, match="'data' with 1 bits"):
+        circuit.add(measurement)
+    assert circuit.classical_registers == (small, data)
+    assert len(circuit.gates) == 1
+
+
+def test_one_measurement_can_mix_sizes_of_the_default_register():
+    circuit = Circuit(2)
+    circuit.add(M(0, 1, onto=[ClassicalRegister(1, "default")[0], ClassicalRegister(4, "default")[3]]))
+    assert circuit.classical_registers == (ClassicalRegister(4, "default"),)
+
+
+def test_only_the_default_register_can_grow_when_composing():
+    first, second = Circuit(2), Circuit(2)
+    first.add(M(0, onto=ClassicalRegister(1, "data")))
+    second.add(M(0, onto=ClassicalRegister(2, "data")[0]))
+    with pytest.raises(ValueError, match="already has a classical register named 'data'"):
+        _ = first + second

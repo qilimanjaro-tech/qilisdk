@@ -1357,6 +1357,9 @@ def from_qasm3(qasm3: str, directory: str = "") -> Circuit:
     """
     Convert an OpenQASM 3.0 string representation of a quantum circuit into a Circuit object.
 
+    Each register of bits that is measured into becomes a ClassicalRegister of the same name, except for one named "c"
+    with one bit per qubit. This is how the "default" register is exported, so it is imported as that one.
+
     Args:
         qasm3 (str): The OpenQASM 3.0 string representation of the quantum circuit.
         directory (str): The directory to resolve include statements from. Defaults to the current directory.
@@ -1374,11 +1377,18 @@ def to_qasm3(circuit: Circuit) -> str:
     """
     Convert a Circuit object to its OpenQASM 3.0 string representation.
 
+    Measurements with ``collapse=False`` are exported as ones that collapse, with a warning if that can change the results.
+
     Args:
         circuit: The Circuit object to convert.
 
     Returns:
         str: The OpenQASM 3.0 representation of the circuit.
+
+    Raises:
+        UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 3.0.
+        ValueError: If a classical register has a name that is not allowed in OpenQASM 3.0, or that can't be told apart
+            from the ``"default"`` one.
     """
     return OpenQasmParser.to_qasm3(circuit)
 

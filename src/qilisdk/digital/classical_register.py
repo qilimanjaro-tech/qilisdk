@@ -37,7 +37,8 @@ class ClassicalRegister:
 
     A register joins a circuit the first time a measurement stores into it, and can then be retrieved with
     :meth:`~qilisdk.digital.circuit.Circuit.get_classical_register`. Registers are plain values, so two of them with
-    the same name and size are the same register. Indexing one gives a :class:`ClassicalBit`, and slicing it a list
+    the same name and size are the same register, while a circuit can't have two with the same name and a different size.
+    Only the ``"default"`` register of a circuit can grow. Indexing one gives a :class:`ClassicalBit`, and slicing it a list
     of them.
 
     Example:

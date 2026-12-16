@@ -185,7 +185,9 @@ class CircuitTranspiler:
         """Run the pipeline and return pass-by-pass transpilation diagnostics.
 
         Barriers are kept in place and no pass optimizes across them, so gates on either side of a
-        barrier are never cancelled or fused together.
+        barrier are never cancelled or fused together. The same goes for measurements, which block every qubit so that
+        the final measurements stay the final ones. If all of the gates between two blocks of measurements cancel out
+        then they do become a single block. Measurements keep storing into the same classical bits.
 
         Args:
             circuit (Circuit): Input circuit to transpile.

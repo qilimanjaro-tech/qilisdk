@@ -35,7 +35,8 @@ class ModelCostFunction(CostFunction):
     binary variables. This cost function maps a ``FunctionalResult`` -- obtained
     from a ``DigitalPropagation`` or ``AnalogEvolution`` -- onto a scalar by
     evaluating the model against either the final quantum state or the sampled
-    probability distribution.
+    probability distribution. The variables are assigned to the qubits in order,
+    whichever classical bits their outcomes were stored in.
 
     Example:
         .. code-block:: python
