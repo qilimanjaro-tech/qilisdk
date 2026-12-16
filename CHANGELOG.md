@@ -1,4 +1,4 @@
-# qilisdk 0.3.3.dev0 (2026-12-16)
+# qilisdk 0.4.0 (2026-12-16)
 
 ## Features
 
