@@ -169,9 +169,9 @@ def _produce_gate(
     if cls is Barrier:
         return
     if cls is M:
-        if isinstance(gate, M) and gate.bits != gate.target_qubits:
+        if isinstance(gate, M) and not gate.uses_default_bits:
             raise NotImplementedError(
-                "Measurements onto a bit other than their own qubit's cannot yet be exported to QIR."
+                "Measurements onto anything other than the default classical bits cannot yet be exported to QIR."
             )
         for q in gate.qubits:
             qis.mz(qubits[q], results[q])

@@ -136,11 +136,17 @@ class FunctionalResult(Result, Generic[S, E, T]):
     # ``Never`` when it is absent (flagging the call as unreachable).
 
     @overload
-    def get_samples(self: FunctionalResult[SamplingReadoutResult, Any, Any]) -> dict[str, int]: ...
+    def get_samples(
+        self: FunctionalResult[SamplingReadoutResult, Any, Any], register: str | None = None
+    ) -> dict[str, int]: ...
     @overload
-    def get_samples(self: FunctionalResult[None, Any, Any]) -> Never: ...
-    def get_samples(self) -> dict[str, int]:
+    def get_samples(self: FunctionalResult[None, Any, Any], register: str | None = None) -> Never: ...
+    def get_samples(self, register: str | None = None) -> dict[str, int]:
         """Measurement samples from the final execution step.
+
+        Args:
+            register (str | None): Name of the only classical register to return the samples of. Defaults to None,
+                for all of them, separated by spaces.
 
         Returns:
             dict[str, int]: Mapping of measured bitstring to count.
@@ -150,7 +156,7 @@ class FunctionalResult(Result, Generic[S, E, T]):
         """
         logger.trace("[FunctionalResult] Retrieving final samples")
         if has_sampling(self._readout_results):
-            return self._readout_results.sampling.samples
+            return self._readout_results.sampling.get_samples(register)
         raise ValueError("Sampling readout was not provided.")
 
     @overload

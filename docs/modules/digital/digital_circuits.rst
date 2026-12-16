@@ -86,44 +86,68 @@ The circuit only uses ``RY``, ``RZ`` and ``CNOT`` gates, following the uniformly
 Classical Registers
 ^^^^^^^^^^^^^^^^^^^
 
-Every circuit holds a register of classical bits, one per qubit unless the ``nbits`` argument says otherwise. Each
-measurement stores the outcome of every measured qubit in a bit, by default the bit with the same index as the qubit, or
-the bits given ``onto``, one per measured qubit:
+Measurements store their outcomes in classical bits, which are grouped into named registers. A measurement that is not
+told where to store its outcomes uses the circuit's ``default`` register, which has one bit per qubit, and stores each
+outcome in the bit with the same index as the qubit. To store them anywhere else, create a
+:class:`~qilisdk.digital.classical_register.ClassicalRegister` and measure ``onto`` it:
 
 .. code-block:: python
 
     from qilisdk.backends import QiliSim
-    from qilisdk.digital import CNOT, Circuit, H, M, X
+    from qilisdk.digital import CNOT, Circuit, ClassicalRegister, H, M, X
     from qilisdk.functionals import DigitalPropagation
     from qilisdk.readout import Readout
 
-    # Three qubits and a register of four classical bits
-    circuit = Circuit(nqubits=3, nbits=4)
+    syndrome = ClassicalRegister(nbits=2, name="syndrome")
+    flag = ClassicalRegister(nbits=1, name="flag")
+
+    circuit = Circuit(nqubits=3)
     circuit.add([H(0), CNOT(0, 1), X(2)])
 
-    # Store qubits 0 and 1 in bits 0 and 1, and qubit 2 in bit 3
-    circuit.add(M(0, 1))
-    circuit.add(M(2, onto=3))
+    # Store qubits 0 and 1 in the two bits of the syndrome, and qubit 2 in the flag
+    circuit.add(M(0, 1, onto=syndrome))
+    circuit.add(M(2, onto=flag))
 
     result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
     print(result.get_samples())
+    print(result.get_samples(register="syndrome"))
 
 **Output**
 
 ::
 
-    {'00_1': 500, '11_1': 500}
+    {'00 1': 500, '11 1': 500}
+    {'00': 500, '11': 500}
 
-The samples are the bits written by the final block of measurements, starting from bit 0. If several of them write to
-the same bit, the last one wins, and a bit that none of them writes to is shown as ``_``, like an unmeasured qubit, or
-left out with ``expand_samples=False``. A circuit with no final measurements reads every qubit into its own bit at the
-end. With the default register and measurements, the samples are therefore the same as the measured qubits.
+The samples are the registers written by the final block of measurements, separated by spaces, in the order in which the
+circuit first uses them. Give ``get_samples`` the name of a register to only get that one. If several measurements write
+to the same bit, the last one wins, and a bit that none of them writes to is shown as ``_``, like an unmeasured qubit, or
+left out with ``expand_samples=False``. A circuit with no final measurements reads every qubit into the ``default``
+register at the end. A circuit that only uses the ``default`` register therefore gives plain bitstrings, with one
+character per qubit.
 
-Measuring several qubits at once takes one bit per qubit, in the same order, so ``M(0, 2, onto=[1, 0])`` stores qubit 0
-in bit 1 and qubit 2 in bit 0. A bit outside the register raises a :class:`~qilisdk.digital.exceptions.BitOutOfRangeError`.
+A measurement takes one bit per measured qubit, in the same order. Index a register to choose its bits, which may come
+from different registers:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=3)
+    circuit.add(M(0, onto=syndrome[1]))
+    circuit.add(M(1, 2, onto=[syndrome[0], flag[0]]))
+
+A register joins a circuit the first time a measurement stores into it. ``circuit.classical_registers`` lists the
+registers of a circuit, and ``circuit.get_classical_register`` retrieves one by name, or one of its bits:
+
+.. code-block:: python
+
+    circuit.add(M(0, 1, onto=circuit.get_classical_register("syndrome")))
+    circuit.add(M(2, onto=circuit.get_classical_register("syndrome", index=0)))
+
+Two registers with the same name and size are the same register, also when they come from different circuits that are
+joined together. A circuit can't have two registers with the same name but different sizes, so this raises an error.
 
 Measurements in the middle of a circuit are reported as intermediate results, as usual, and do not appear in the final
-samples. Here only qubit 1 is measured at the end, so only bit 1 is read:
+samples, even if they store into another register. Here only qubit 1 is measured at the end, so only bit 1 is read:
 
 .. code-block:: python
 
@@ -163,9 +187,9 @@ not collapse:
 Only the statevector methods of QiliSim can collapse the state mid-circuit. The stabilizer and MPS methods ignore it
 with a warning, and the other backends do not support mid-circuit measurements.
 
-When a circuit has a different number of bits than qubits, or measures a qubit onto another bit, its drawing gives each
-classical bit its own double-lined wire below the qubits, and every measurement its own column with an arrow down to its
-bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.
+When a circuit measures a qubit onto anything other than its own bit of the ``default`` register, its drawing gives each
+classical bit its own double-lined wire below the qubits, labelled with the name of its register, and every measurement
+its own column with an arrow down to its bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.
 
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^

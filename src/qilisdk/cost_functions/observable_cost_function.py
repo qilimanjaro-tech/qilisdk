@@ -186,7 +186,8 @@ class ObservableCostFunction(CostFunction):
             )
 
         total_cost = complex(0.0)
-        samples = results.get_samples()
+        # Several classical registers are separated by spaces, which are not bits
+        samples = {sample.replace(" ", ""): count for sample, count in results.get_samples().items()}
         nshots = sum(samples.values())
         observable = self._observable_expanded(len(next(iter(samples))))
         logger.trace("[ObservableCostFunction] Estimating expectation value from {} distinct samples", len(samples))

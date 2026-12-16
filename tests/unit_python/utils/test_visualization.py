@@ -37,7 +37,7 @@ import qilisdk.utils.visualization.hamiltonian_renderers
 import qilisdk.utils.visualization.schedule_renderers
 from qilisdk.analog import Hamiltonian, I, Schedule, X, Y, Z
 from qilisdk.core import QTensor
-from qilisdk.digital import CNOT, RX, SWAP, Circuit, Controlled, M
+from qilisdk.digital import CNOT, RX, SWAP, Circuit, ClassicalRegister, Controlled, M
 from qilisdk.digital import X as XGate
 from qilisdk.digital import Y as YGate
 from qilisdk.settings import QiliSDKSettings, get_settings
@@ -1293,11 +1293,13 @@ def test_dataset_renderer_legend_text_uses_on_surface(no_plot):
 
 
 def _classical_circuit() -> Circuit:
-    circuit = Circuit(3, nbits=2)
+    data, flag = ClassicalRegister(1, "my_data"), ClassicalRegister(1, "flag")
+    circuit = Circuit(3)
     circuit.add(XGate(0))
     circuit.add(CNOT(0, 1))
-    circuit.add(M(1))
-    circuit.add(M(0, 2, onto=[1, 0]))
+    # A bit of each register is written first by qubit 0, so the wires are in that order
+    circuit.add(M(0, 2, onto=[data[0], flag[0]]))
+    circuit.add(M(1, onto=flag))
     return circuit
 
 
@@ -1313,7 +1315,7 @@ def test_measurements_into_bits_get_a_column_each(monkeypatch, layout):
         for measure in measures
         if measure[1] is not None
     )
-    assert sorted(measure for _, measure in bit_measures) == [(0, 1), (1, 1), (2, 0)]
+    assert sorted(measure for _, measure in bit_measures) == [(0, 0), (1, 1), (2, 1)]
     assert len({layer for layer, _ in bit_measures}) == 3
     # Each connector ends in an arrowhead on its classical wire
     assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 3
@@ -1325,7 +1327,7 @@ def test_classical_wires_are_labelled_and_drawn_double(monkeypatch):
     renderer.plot()
 
     labels = [text.get_text() for text in renderer.axes.texts]
-    assert labels[:5] == ["$q_{0}$", "$q_{1}$", "$q_{2}$", "$c_{0}$", "$c_{1}$"]
+    assert labels[:5] == ["$q_{0}$", "$q_{1}$", "$q_{2}$", r"$\mathrm{my\_data}_{0}$", r"$\mathrm{flag}_{0}$"]
     wires = [line for line in renderer.axes.lines if line.get_xdata()[0] == 0 and len(set(line.get_ydata())) == 1]
     # One line per qubit wire, two per classical wire
     assert len(wires) == 3 + 2 * 2
@@ -1336,16 +1338,17 @@ def test_custom_wire_labels_get_default_bit_labels(monkeypatch):
     style = CircuitStyle(wire_label=["a", "b", "c", "bit"])
     renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=style)
     renderer.plot()
-    assert [text.get_text() for text in renderer.axes.texts][:5] == ["a", "b", "c", "bit", "$c_{1}$"]
+    assert [text.get_text() for text in renderer.axes.texts][:5] == ["a", "b", "c", "bit", r"$\mathrm{flag}_{0}$"]
 
 
 def test_folded_circuit_with_classical_bits(monkeypatch):
     monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
-    circuit = Circuit(2, nbits=2)
+    data = ClassicalRegister(2, "data")
+    circuit = Circuit(2)
     for _ in range(40):
         circuit.add(RX(0, theta=np.pi / 4))
         circuit.add(CNOT(0, 1))
-    circuit.add(M(0, 1, onto=[1, 0]))
+    circuit.add(M(0, 1, onto=[data[1], data[0]]))
     renderer = MatplotlibCircuitRenderer(circuit=circuit, style=CircuitStyle(fold_edges="closed"))
     renderer.plot()
     assert len(renderer._row_widths) > 1
@@ -1357,7 +1360,7 @@ def test_short_custom_wire_labels_get_default_qubit_and_bit_labels(monkeypatch):
     style = CircuitStyle(wire_label=["a"])
     renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=style)
     renderer.plot()
-    labels = ["a", "$q_{1}$", "$q_{2}$", "$c_{0}$", "$c_{1}$"]
+    labels = ["a", "$q_{1}$", "$q_{2}$", r"$\mathrm{my\_data}_{0}$", r"$\mathrm{flag}_{0}$"]
     assert [text.get_text() for text in renderer.axes.texts][:5] == labels
 
 

@@ -21,7 +21,7 @@ from scipy.linalg import expm
 from qilisdk.core.expression import Expression
 from qilisdk.core.qtensor import QTensor
 from qilisdk.core.variables import Domain, Parameter, Variable
-from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, H, I, M, S, T, X, Y, Z
+from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, ClassicalRegister, H, I, M, S, T, X, Y, Z
 from qilisdk.digital.exceptions import GateHasNoMatrixError, InvalidParameterNameError, ParametersNotEqualError
 from qilisdk.digital.gates import Adjoint, BasicGate, Controlled, Exponential, Gate, GateNotParameterizedError
 from qilisdk.settings import get_settings
@@ -1163,39 +1163,48 @@ def test_loosening_atol_merges_previously_distinct_hashes(monkeypatch):
     assert hash(gate1) == hash(gate2)
 
 
-@pytest.mark.parametrize(
-    ("qubits", "bits", "expected"),
-    [((2,), None, (2,)), ((0, 1), None, (0, 1)), ((0,), 1, (1,)), ((0, 1), [1, 0], (1, 0)), ((0, 1), (0, 1), (0, 1))],
-)
-def test_measurement_bits(qubits, bits, expected):
-    assert M(*qubits, onto=bits).bits == expected
+def test_measurement_bits():
+    register = ClassicalRegister(2, "data")
+    assert M(0, 1).bits == ()
+    assert M(0, 1, onto=register).bits == (register[0], register[1])
+    assert M(0, onto=register[1]).bits == (register[1],)
+    assert M(0, 1, onto=[register[1], register[0]]).bits == (register[1], register[0])
 
 
 def test_measurement_needs_one_bit_per_qubit():
+    register = ClassicalRegister(3, "data")
     with pytest.raises(ValueError, match="one classical bit per measured qubit"):
-        M(0, 1, onto=0)
+        M(0, 1, onto=register)
+
+
+@pytest.mark.parametrize("onto", [0, [0]])
+def test_measurement_rejects_integer_bits(onto):
+    with pytest.raises(TypeError, match="onto a ClassicalRegister or its bits"):
+        M(0, onto=onto)
 
 
 def test_measurement_equality_and_hash_include_bits():
-    measurement, same_measurement = M(0, onto=1), M(0, onto=1)
+    register, default = ClassicalRegister(2, "data"), ClassicalRegister(4, "default")
+    measurement, same_measurement = M(0, onto=register[1]), M(0, onto=ClassicalRegister(2, "data")[1])
     assert measurement == same_measurement
     assert hash(measurement) == hash(same_measurement)
-    assert measurement != M(0, onto=2)
+    assert measurement != M(0, onto=register[0])
+    assert measurement != M(0, onto=ClassicalRegister(3, "data")[1])
     assert measurement != M(0)
     assert hash(measurement) != hash(M(0))
-    assert M(0) == M(0, onto=0)
+    assert M(0) == M(0, onto=default[0])
+    assert hash(M(0)) == hash(M(0, onto=default[0]))
+    assert M(0) != M(0, onto=default[1])
     assert M(0) != X(0)
 
 
 def test_measurement_repr_shows_bits():
+    register = ClassicalRegister(2, "data")
     assert repr(M(0)) == "M(0)"
-    assert repr(M(0, onto=1)) == "M(0, onto=1)"
-    assert repr(M(0, 2, onto=[1, 0])) == "M(0, 2, onto=[1, 0])"
-
-
-def test_measurement_accepts_numpy_bits():
-    assert M(0, onto=np.int64(1)).bits == (1,)
-    assert M(0, 1, onto=np.array([1, 0])).bits == (1, 0)
+    assert repr(M(0, onto=ClassicalRegister(1, "default"))) == "M(0)"
+    assert repr(M(0, 2, onto=register)) == "M(0, 2, onto=data)"
+    assert repr(M(0, onto=register[1])) == "M(0, onto=data[1])"
+    assert repr(M(0, 2, onto=[register[1], register[0]])) == "M(0, 2, onto=[data[1], data[0]])"
 
 
 def test_measurement_collapse():
@@ -1204,4 +1213,5 @@ def test_measurement_collapse():
     assert M(0) != M(0, collapse=False)
     assert hash(M(0)) != hash(M(0, collapse=False))
     assert repr(M(0, collapse=False)) == "M(0, collapse=False)"
-    assert repr(M(0, onto=1, collapse=False)) == "M(0, onto=1, collapse=False)"
+    register = ClassicalRegister(1, "flag")
+    assert repr(M(0, onto=register, collapse=False)) == "M(0, onto=flag, collapse=False)"

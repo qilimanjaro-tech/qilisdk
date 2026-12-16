@@ -90,12 +90,12 @@ class MatplotlibCircuitRenderer:
         self._ax = ax or self._make_axes(self.style.dpi)
         # The classical bits get their own wires below the qubits, unless every measurement uses its qubit's bit
         self._nqubits = circuit.nqubits
-        explicit_bits = (
-            force_classical_registers
-            or circuit.nbits != circuit.nqubits
-            or any(isinstance(gate, M) and gate.bits != gate.target_qubits for gate in circuit.gates)
+        explicit_bits = force_classical_registers or any(
+            isinstance(gate, M) and not gate.uses_default_bits for gate in circuit.gates
         )
-        self._nbits = circuit.nbits if explicit_bits else 0
+        registers = (circuit.classical_registers or (circuit.get_classical_register(),)) if explicit_bits else ()
+        self._bits = [bit for register in registers for bit in register]
+        self._nbits = len(self._bits)
         self._wires = circuit.nqubits + self._nbits
         # Classical wires are drawn as a double line
         self._wire_offsets = [(0.0,)] * self._nqubits + [(-self._CLASSICAL_GAP, self._CLASSICAL_GAP)] * self._nbits
@@ -190,11 +190,15 @@ class MatplotlibCircuitRenderer:
         # column and its connector down to the classical wires crosses no other gate
         gates: list[Gate] = []
         spans: dict[int, tuple[int, ...]] = {}
+        bit_wires = {bit: i for i, bit in enumerate(self._bits)}
+        # The classical wire that each of the split measurements stores into
+        self._measure_bits: dict[int, int] = {}
         for gate in self.circuit.gates:
             if isinstance(gate, M) and self._nbits:
                 for q, bit in zip(gate.target_qubits, gate.bits):
                     gates.append(M(q, onto=bit, collapse=gate.collapse))
                     spans[id(gates[-1])] = tuple(range(q, self.circuit.nqubits))
+                    self._measure_bits[id(gates[-1])] = bit_wires[bit]
                 continue
             gates.append(gate)
             qubits = gate.qubits
@@ -290,7 +294,9 @@ class MatplotlibCircuitRenderer:
                     has_barrier = True
                     continue
                 if isinstance(gate, M) and self._nbits:
-                    self._inline_measures.setdefault(layer, []).append((gate.target_qubits[0], gate.bits[0]))
+                    self._inline_measures.setdefault(layer, []).append(
+                        (gate.target_qubits[0], self._measure_bits[id(gate)])
+                    )
                     width = max(width, self.style.min_gate_w)
                     continue
                 if isinstance(gate, M):
@@ -988,7 +994,10 @@ class MatplotlibCircuitRenderer:
         """
         labels = list(self.style.wire_label or [])
         labels += [rf"$q_{{{i}}}$" for i in range(len(labels), self._nqubits)]
-        return labels + [rf"$c_{{{i}}}$" for i in range(len(labels) - self._nqubits, self._nbits)]
+        for bit in self._bits[len(labels) - self._nqubits :]:
+            name = bit.register.name.replace("_", r"\_")
+            labels.append(rf"$\mathrm{{{name}}}_{{{bit.index}}}$")
+        return labels
 
     def _draw_wire_labels(self) -> None:
         """Draw wire labels to the left of every row."""

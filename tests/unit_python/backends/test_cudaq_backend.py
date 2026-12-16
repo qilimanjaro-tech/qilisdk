@@ -49,6 +49,7 @@ from qilisdk.cost_functions.model_cost_function import ModelCostFunction
 from qilisdk.digital.ansatz import HardwareEfficientAnsatz
 from qilisdk.digital.circuit import Circuit
 from qilisdk.digital.circuit_transpiler_passes import DecomposeMultiControlledGatesPass
+from qilisdk.digital.classical_register import ClassicalRegister
 from qilisdk.digital.exceptions import UnsupportedGateError
 from qilisdk.digital.gates import (
     CNOT,
@@ -1163,9 +1164,10 @@ def test_cudaq_backend_rejects_per_qubit_time_dependent_lindblad_rate(monkeypatc
 
 @pytest.mark.parametrize("expand_samples", [True, False])
 def test_samples_show_the_classical_register(expand_samples):
-    circuit = Circuit(3, nbits=2)
+    data = ClassicalRegister(2, "data")
+    circuit = Circuit(3)
     circuit.add(X(0))
-    circuit.add(M(0, 1, onto=[1, 0]))
+    circuit.add(M(0, 1, onto=[data[1], data[0]]))
     readout = Readout().with_sampling(nshots=100, expand_samples=expand_samples)
     result = CudaqBackend().execute(DigitalPropagation(circuit), readout)
     assert result.get_samples() == {"01": 100}

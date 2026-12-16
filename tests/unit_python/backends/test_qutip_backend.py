@@ -54,7 +54,7 @@ from qilisdk.core import bra
 from qilisdk.core.model import Constraint, Model, Objective
 from qilisdk.core.variables import BinaryVariable
 from qilisdk.cost_functions.model_cost_function import ModelCostFunction
-from qilisdk.digital import CNOT, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, H, I, M, S, T, X, Y, Z
+from qilisdk.digital import CNOT, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, ClassicalRegister, H, I, M, S, T, X, Y, Z
 from qilisdk.digital.ansatz import HardwareEfficientAnsatz
 from qilisdk.digital.exceptions import UnsupportedGateError
 from qilisdk.digital.gates import Adjoint, BasicGate, Controlled
@@ -711,8 +711,8 @@ def test_qutip_backend_lindblad_with_hamiltonian_delta():
 
 @pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"_1": 10}), (False, {"1": 10})])
 def test_samples_show_the_classical_register(expand_samples, expected):
-    circuit = Circuit(2, nbits=2)
-    circuit.add([X(0), M(0, onto=1)])
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, onto=ClassicalRegister(2, "data")[1])])
     readout = Readout().with_sampling(nshots=10, expand_samples=expand_samples)
     result = QutipBackend().execute(DigitalPropagation(circuit), readout)
     assert result.get_samples() == expected

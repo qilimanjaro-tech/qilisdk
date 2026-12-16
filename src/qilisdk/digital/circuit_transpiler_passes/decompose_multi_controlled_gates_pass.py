@@ -54,7 +54,7 @@ class DecomposeMultiControlledGatesPass(CircuitTranspilerPass):
             Circuit: Newly built circuit containing only supported primitives.
         """
         logger.debug("[DecomposeMultiControlledGatesPass] Running on circuit with {} gates", len(circuit.gates))
-        output_circuit = Circuit(circuit.nqubits, circuit.nbits)
+        output_circuit = Circuit(circuit.nqubits)
         for gate in circuit.gates:
             for rewritten_gate in self._rewrite_gate(gate):
                 output_circuit.add(rewritten_gate)

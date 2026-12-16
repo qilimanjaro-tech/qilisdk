@@ -52,6 +52,7 @@ from openqasm3.ast import (
     QuantumBarrier,
     QuantumGate,
     QuantumGateDefinition,
+    QuantumMeasurement,
     QuantumMeasurementStatement,
     QubitDeclaration,
     RangeDefinition,
@@ -91,7 +92,10 @@ from qilisdk.digital import (
     Y,
     Z,
 )
+from qilisdk.digital.classical_register import ClassicalRegister
 from qilisdk.digital.exceptions import UnsupportedGateError
+
+from .classical_registers import from_qasm_name, to_qasm_names
 
 # The gates that can be written out, by their name in stdgates.inc. Controls and adjoints are written as modifiers.
 _OPENQASM3_NAMES: dict[type[Gate], str] = {
@@ -118,6 +122,15 @@ _QASM3_CNOT_NQUBITS = 2
 
 # The modifiers that add a control qubit to a gate.
 _QASM3_CONTROL_MODIFIERS = frozenset({"ctrl", "negctrl"})
+
+# Names that are taken by the gates of stdgates.inc, the constants and the keywords of OpenQASM 3.0.
+_QASM3_RESERVED_NAMES = (
+    "q U gphase p x y z h s sdg t tdg sx rx ry rz cx cy cz cp crx cry crz ch swap ccx cswap cu CX phase cphase id "
+    "u1 u2 u3 pi tau euler include defcalgrammar def cal defcal gate extern box let break continue if else end return "
+    "for while in switch case default nop pragma input output const readonly mutable qreg qubit creg bool bit int "
+    "uint float angle complex array void duration stretch inv pow ctrl negctrl dim durationof delay reset measure "
+    "barrier true false im OPENQASM"
+)
 
 
 class OpenQasmParser:
@@ -169,7 +182,7 @@ class OpenQasmParser:
     inv @                       ✅
     pow(k) @                    🟡            1, 2
     reset                       ❌
-    measure                     🟡            3
+    measure                     ✅            3
     bit operations              🟡            1
     boolean operations          🟡            1
     arithmetic expressions      🟡            1
@@ -195,7 +208,8 @@ class OpenQasmParser:
 
     2) pow(k) is only supported in QiliSDK when k is an integer, and is done by doing repeated gate applications.
 
-    3) Mid-circuit measurements are not supported in QiliSDK.
+    3) The bits that measurements are assigned to become the classical registers of the circuit. Their values are only
+       known when it runs, so using them in an expression or condition is not supported.
 
     """
 
@@ -205,6 +219,9 @@ class OpenQasmParser:
         self.custom_gate_definitions = {}
         self.subroutine_definitions = {}
         self.gates_to_add = []
+        # The size of every register of bits, and the names of those that have been measured into
+        self.bit_registers: dict[str, int] = {}
+        self.measured_registers: set[str] = set()
         self.nqubits = 0
 
     def _recursive_replace(self, statement: object, replacement_map: dict) -> object:
@@ -493,6 +510,8 @@ class OpenQasmParser:
         if not isinstance(expr.index, list) or not hasattr(expr.collection, "name") or expr.collection.name is None:
             raise ValueError(f"Invalid index expression: {expr}")  # pragma: no cover
         var_name = expr.collection.name
+        if var_name in self.measured_registers:
+            raise ValueError(f"The value of '{var_name}' depends on a measurement, which is not supported.")
         var_indices = [self._evaluate_expression(index) for index in expr.index]
         if isinstance(var_name, str) and var_name in self.var_list and "value" in self.var_list[var_name]:
             value = self.var_list[var_name]["value"]
@@ -525,6 +544,8 @@ class OpenQasmParser:
         # If it's a variable
         if hasattr(expr, "name"):
             var_name = expr.name
+            if var_name in self.measured_registers:
+                raise ValueError(f"The value of '{var_name}' depends on a measurement, which is not supported.")
             if isinstance(var_name, str) and var_name in self.var_list:
                 return self.var_list[var_name]["value"]
             raise ValueError(f"Undefined variable: {var_name}")
@@ -737,7 +758,8 @@ class OpenQasmParser:
         var_size = 0
         var_value = 0
         var_type = "bit"
-        if hasattr(statement, "init_expression") and statement.init_expression is not None:
+        is_measured = isinstance(statement.init_expression, QuantumMeasurement)
+        if statement.init_expression is not None and not is_measured:
             var_value = self._evaluate_expression(statement.init_expression)
         if hasattr(statement, "type") and statement.type is not None:
             if isinstance(statement.type, UintType):
@@ -779,9 +801,15 @@ class OpenQasmParser:
             "type": var_type,
         }
         self._cast_to_type(var_name)
+        if var_type == "bit" and isinstance(var_size, int):
+            self.bit_registers[var_name] = var_size
+        if isinstance(statement.init_expression, QuantumMeasurement):
+            self._add_measurement(statement.init_expression.qubit, statement.identifier)
 
     def _handle_statement_classical_assignment(self, statement: ClassicalAssignment) -> None:
         var_name = statement.lvalue.name
+        if (var_name.name if isinstance(var_name, Identifier) else var_name) in self.measured_registers:
+            raise ValueError(f"Assigning to '{var_name}' after measuring into it is not supported.")
         new_value = self._evaluate_expression(statement.rvalue)
 
         # Depending on the assignment type
@@ -1030,12 +1058,23 @@ class OpenQasmParser:
 
         return ""
 
-    def _handle_statement_quantum_measurement(self, statement: QuantumMeasurementStatement) -> None:
-        qubit_statement = statement.measure.qubit
-        qubits_to_measure = self._evaluate_register(qubit_statement)
-        self.gates_to_add.append(M(*qubits_to_measure))
-        if hasattr(statement, "target") and statement.target is not None:
-            raise ValueError("Measurement statements with targets are not currently supported")
+    def _add_measurement(
+        self, qubits: IndexedIdentifier | Identifier, target: IndexedIdentifier | Identifier | None
+    ) -> None:
+        qubits_to_measure = self._evaluate_register(qubits)
+        if target is None:
+            self.gates_to_add.append(M(*qubits_to_measure))
+            return
+
+        name = target.name.name if isinstance(target, IndexedIdentifier) else target.name
+        if name not in self.bit_registers:
+            raise ValueError(f"Undefined register of bits: {name}")
+        register = ClassicalRegister(self.bit_registers[name], name)
+        bits = list(register)
+        if isinstance(target, IndexedIdentifier):
+            bits = [register[i] for i in self._flatten([self._evaluate_expression(index) for index in target.indices])]
+        self.gates_to_add.append(M(*qubits_to_measure, onto=bits))
+        self.measured_registers.add(name)
 
     def _process_statement(
         self, statement: object, extra_modifiers: list[str] = [], extra_qubits: list[int] = []
@@ -1114,7 +1153,7 @@ class OpenQasmParser:
 
         # Measurements
         elif isinstance(statement, QuantumMeasurementStatement):
-            self._handle_statement_quantum_measurement(statement)
+            self._add_measurement(statement.measure.qubit, statement.target)
 
         # Barriers, where no operands at all means every qubit
         elif isinstance(statement, QuantumBarrier):
@@ -1204,6 +1243,8 @@ class OpenQasmParser:
         self.custom_gate_definitions = {}
         self.subroutine_definitions = {}
         self.gates_to_add = []
+        self.bit_registers = {}
+        self.measured_registers = set()
 
         # Go through the tree and determine what to do
         logger.debug("[OpenQASM3] Processing {} top-level statements", len(ast.statements))
@@ -1214,7 +1255,13 @@ class OpenQasmParser:
         # Create a Circuit with the determined number of qubits
         c = Circuit(self.nqubits)
         for gate in self.gates_to_add:
-            c.add(gate)
+            # How many qubits there are, and so which register is the default one, is only known by now
+            if isinstance(gate, M) and gate.bits:
+                declared = gate.bits[0].register
+                register = from_qasm_name(declared.name, declared.nbits, self.nqubits)
+                c.add(M(*gate.qubits, onto=[register[bit.index] for bit in gate.bits]))
+            else:
+                c.add(gate)
 
         logger.debug("[OpenQASM3] Imported circuit with {} qubits and {} gates", c.nqubits, len(c.gates))
         return c
@@ -1228,6 +1275,7 @@ class OpenQasmParser:
 
         Raises:
             UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 3.0.
+            ValueError: If a classical register has a name that is not allowed in OpenQASM 3.0.
 
         Returns:
             str: The OpenQASM 3.0 representation of the circuit.
@@ -1238,14 +1286,27 @@ class OpenQasmParser:
         qasm3 += 'include "stdgates.inc";\n'
         if circuit.nqubits > 0:
             qasm3 += f"qubit[{circuit.nqubits}] q;\n"
+        # Measurements onto the default bits need no target, so that register is only declared if it is used otherwise
+        measurements = [gate for gate in circuit.gates if isinstance(gate, M)]
+        default = circuit.get_classical_register()
+        default_is_implicit = default.nbits == circuit.nqubits and all(
+            gate.uses_default_bits or all(bit.register != default for bit in gate.bits) for gate in measurements
+        )
+        bit_names = to_qasm_names(
+            [register for register in circuit.classical_registers if register != default or not default_is_implicit],
+            _QASM3_RESERVED_NAMES.split(),
+            r"\w+",
+        )
+        for register, name in bit_names.items():
+            qasm3 += f"bit[{register.nbits}] {name};\n"
         for gate in circuit.gates:
             logger.trace("[OpenQASM3] Exporting gate {} on qubits {}", gate.name, gate.qubits)
             if isinstance(gate, M):
-                if gate.bits != gate.target_qubits:
-                    raise UnsupportedGateError(
-                        "Measurements onto a bit other than their own qubit's cannot yet be exported to OpenQASM 3.0."
-                    )
-                qasm3 += "measure q[" + ",".join([str(qb) for qb in gate.qubits]) + "];\n"
+                if default_is_implicit and gate.uses_default_bits:
+                    qasm3 += "measure q[" + ",".join([str(qb) for qb in gate.qubits]) + "];\n"
+                    continue
+                for qb, bit in zip(gate.qubits, gate.bits):
+                    qasm3 += f"{bit_names[bit.register]}[{bit.index}] = measure q[{qb}];\n"
                 continue
             if isinstance(gate, Barrier):
                 if gate.qubits == tuple(range(circuit.nqubits)):

@@ -16,7 +16,7 @@
 import pytest
 from rustworkx import PyGraph
 
-from qilisdk.digital import CNOT, Circuit, H, M, X
+from qilisdk.digital import CNOT, Circuit, ClassicalRegister, H, M, X
 from qilisdk.digital.circuit_transpiler import (
     CircuitTranspiler,
     CircuitTranspilerResult,
@@ -255,13 +255,27 @@ def test_build_topology_graph_rejects_empty_edge_list() -> None:
     ids=["default", "sabre", "custom-layout", "sabre-layout-applied"],
 )
 def test_circuit_transpiler_keeps_classical_register(transpiler: CircuitTranspiler, routed: bool) -> None:
-    circuit = Circuit(3, nbits=2)
+    register = ClassicalRegister(2, "data")
+    circuit = Circuit(3)
     circuit.add(X(0))
     circuit.add(CNOT(0, 2) if routed else CNOT(0, 1))
-    circuit.add(M(0, 2, onto=[1, 0]))
+    circuit.add(M(0, 2, onto=[register[1], register[0]]))
 
     transpiled = transpiler.transpile(circuit).circuit
 
-    assert transpiled.nbits == 2
+    assert transpiled.classical_registers == (register,)
     measurements = [gate for gate in transpiled.gates if isinstance(gate, M)]
-    assert [gate.bits for gate in measurements] == [(1, 0)]
+    assert [gate.bits for gate in measurements] == [(register[1], register[0])]
+
+
+def test_routing_keeps_default_bits_when_qubits_move() -> None:
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, 1)])
+    transpiler = CircuitTranspiler.default(topology=[(0, 1), (1, 2), (2, 3)], qubit_mapping={0: 3, 1: 2})
+    transpiled = transpiler.transpile(circuit).circuit
+
+    default = ClassicalRegister(2, "default")
+    assert transpiled.classical_registers == (default,)
+    (measurement,) = [gate for gate in transpiled.gates if isinstance(gate, M)]
+    assert measurement.qubits == (3, 2)
+    assert measurement.bits == (default[0], default[1])

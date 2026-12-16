@@ -28,7 +28,7 @@ from qilisdk.analog.hamiltonian import Z as pauli_z
 from qilisdk.backends.backend_config import AnalogMethod, DigitalMethod, ExecutionConfig, MonteCarloConfig
 from qilisdk.backends.qilisim import QiliSim
 from qilisdk.core import QTensor, ket
-from qilisdk.digital import CNOT, RX, RY, Circuit, H, M, S, X
+from qilisdk.digital import CNOT, RX, RY, Barrier, Circuit, ClassicalRegister, H, M, S, X
 from qilisdk.digital.gates import Adjoint, Controlled, Exponential
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation
 from qilisdk.functionals.functional_result import FunctionalResult
@@ -605,26 +605,55 @@ def test_unwritten_bits_are_shown_like_unmeasured_qubits(method, expand_samples,
 
 
 @pytest.mark.parametrize("method", _SAMPLING_METHODS)
-@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"00_1": 100}), (False, {"001": 100})])
-def test_samples_are_the_classical_register(method, expand_samples, expected):
-    circuit = Circuit(3, nbits=4)
-    circuit.add([X(2), M(0, 1), M(2, onto=3)])
-    assert _sample(circuit, expand_samples, method) == expected
+@pytest.mark.parametrize(("expand_samples", "expected"), [(True, {"_1 00_": 100}), (False, {"1 00": 100})])
+def test_samples_are_the_classical_registers(method, expand_samples, expected):
+    circuit = Circuit(3)
+    circuit.add([X(2), M(2, onto=ClassicalRegister(2, "flag")[1]), M(0, 1)])
+    result = _execute(circuit, expand_samples, method)
+    assert result.get_samples() == expected
+    (flag, default), (count,) = next(iter(expected)).split(), expected.values()
+    for readout in (result, result.readout_results, result.sampling):
+        assert readout.get_samples(register="flag") == {flag: count}
+        assert readout.get_samples(register="default") == {default: count}
+
+
+def test_samples_of_one_register_are_summed_over_the_others():
+    circuit = Circuit(2)
+    circuit.add([H(0), X(1), M(0, onto=ClassicalRegister(1, "a")), M(1, onto=ClassicalRegister(1, "b"))])
+    result = _execute(circuit)
+    assert set(result.get_samples()) == {"0 1", "1 1"}
+    assert result.get_samples("b") == {"1": 100}
+
+
+def test_samples_of_a_missing_register_raise():
+    result = _execute(Circuit(1))
+    with pytest.raises(ValueError, match="no classical register 'flag'"):
+        result.get_samples("flag")
 
 
 @pytest.mark.parametrize("method", _SAMPLING_METHODS)
 def test_the_last_write_to_a_bit_wins(method):
-    circuit = Circuit(2, nbits=1)
-    circuit.add([X(1), M(0, onto=0), M(1, onto=0)])
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(2)
+    circuit.add([X(1), M(0, onto=flag), M(1, onto=flag)])
     assert _sample(circuit, method=method) == {"1": 100}
 
 
 def test_samples_and_probabilities_of_qubit_outcomes_sharing_a_register_value_are_summed():
-    circuit = Circuit(2, nbits=1)
-    circuit.add([H(0), X(1), M(0, onto=0), M(1, onto=0)])
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(2)
+    circuit.add([H(0), X(1), M(0, onto=flag), M(1, onto=flag)])
     result = _execute(circuit)
     assert result.get_samples() == {"1": 100}
     assert result.sampling.probabilities == {"1": pytest.approx(1.0)}
+
+
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+@pytest.mark.parametrize("expand_samples", [True, False])
+def test_barriers_between_final_measurements_do_not_split_them(method, expand_samples):
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0), Barrier(), M(1)])
+    assert _sample(circuit, expand_samples, method) == {"10": 100}
 
 
 def test_mid_circuit_measurement_without_final_measurements_reads_every_qubit():
@@ -647,10 +676,15 @@ def test_mid_circuit_measurements_are_only_intermediate_results(method, expand_s
     assert set(result.intermediate_results[0].get_samples()) == ({"0_", "1_"} if expand_samples else {"0", "1"})
 
 
-def test_bits_written_only_mid_circuit_are_not_in_the_samples():
-    circuit = Circuit(1, nbits=2)
-    circuit.add([X(0), M(0, onto=1), X(0), M(0)])
-    assert _sample(circuit) == {"0_": 100}
+@pytest.mark.parametrize("method", _SAMPLING_METHODS)
+def test_registers_written_only_mid_circuit_are_intermediate_results(method):
+    syndrome = ClassicalRegister(2, "syndrome")
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, 1, onto=[syndrome[1], syndrome[0]]), X(0), M(0)])
+    result = _execute(circuit, method=method)
+    assert result.get_samples() == {"0_": 100}
+    assert result.get_intermediate_samples() == [{"01": 100}]
+    assert result.intermediate_results[0].get_samples("syndrome") == {"01": 100}
 
 
 @pytest.mark.parametrize("method", _SAMPLING_METHODS[:2])

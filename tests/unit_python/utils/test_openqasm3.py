@@ -34,6 +34,7 @@ from qilisdk.digital import (
     Adjoint,
     BasicGate,
     Circuit,
+    ClassicalRegister,
     Controlled,
     Exponential,
     H,
@@ -328,15 +329,42 @@ def test_measure():
     assert c == expected
 
 
-def test_measure_to_classical_throws_error():
-    with pytest.raises(ValueError, match="statements with targets"):
-        from_qasm3("""
-            OPENQASM 3.0;
-            include "stdgates.inc";
-            qubit[1] q;
-            creg c[1];
-            measure q[0] -> c[0];
-        """)
+@pytest.mark.parametrize(
+    "statements",
+    [
+        "bit[2] b; b[1] = measure q[0];",
+        "bit[2] b; measure q[0] -> b[1];",
+        "creg b[2]; measure q[0] -> b[1];",
+    ],
+)
+def test_measure_onto_a_bit(statements):
+    c = from_qasm3(f'OPENQASM 3.0; include "stdgates.inc"; qubit[3] q; {statements}')
+    expected = Circuit(3)
+    expected.add(M(0, onto=ClassicalRegister(2, "b")[1]))
+    assert c == expected
+
+
+@pytest.mark.parametrize("statements", ["bit[2] b; b = measure q;", "bit[2] b = measure q;"])
+def test_measure_onto_a_whole_register(statements):
+    c = from_qasm3(f'OPENQASM 3.0; include "stdgates.inc"; qubit[2] q; {statements}')
+    expected = Circuit(2)
+    expected.add(M(0, 1, onto=ClassicalRegister(2, "b")))
+    assert c == expected
+
+
+@pytest.mark.parametrize(
+    ("statements", "match"),
+    [
+        ("b[0] = measure q[0]; if (b[0]) x q[1];", "depends on a measurement"),
+        ("b[0] = measure q[0]; if (b == 1) { x q[1]; }", "depends on a measurement"),
+        ("b = measure q; b = 1;", "after measuring into it"),
+        ("d = measure q[0];", "Undefined register of bits: d"),
+    ],
+)
+def test_unsupported_uses_of_measured_bits_raise(statements, match):
+    qasm = f'OPENQASM 3.0; include "stdgates.inc"; qubit[2] q; bit[2] b; {statements}'
+    with pytest.raises(ValueError, match=match):
+        from_qasm3(qasm)
 
 
 def test_int_def():
@@ -2215,8 +2243,32 @@ def test_from_qasm3_control_modifier_after_another_modifier():
     assert c == expected
 
 
-def test_measurement_onto_bits_cannot_be_exported_to_qasm3():
-    circuit = Circuit(1, nbits=2)
-    circuit.add(M(0, onto=1))
-    with pytest.raises(UnsupportedGateError, match="other than their own qubit"):
+def test_classical_registers_round_trip_through_qasm3():
+    syndrome, flag = ClassicalRegister(2, "syndrome"), ClassicalRegister(1, "flag")
+    circuit = Circuit(2)
+    circuit.add([M(0, onto=syndrome[1]), M(1, onto=flag), M(0, 1)])
+    qasm = to_qasm3(circuit)
+    assert qasm.splitlines()[3:] == [
+        "bit[2] syndrome;",
+        "bit[1] flag;",
+        "syndrome[1] = measure q[0];",
+        "flag[0] = measure q[1];",
+        "measure q[0,1];",
+    ]
+    assert from_qasm3(qasm) == circuit
+
+
+def test_default_bits_of_other_qubits_round_trip_through_qasm3():
+    circuit = Circuit(2)
+    circuit.add([M(0, onto=circuit.get_classical_register("default", 1)), M(0)])
+    qasm = to_qasm3(circuit)
+    assert qasm.splitlines()[3:] == ["bit[2] c;", "c[1] = measure q[0];", "c[0] = measure q[0];"]
+    assert from_qasm3(qasm) == circuit
+
+
+@pytest.mark.parametrize("name", ["q", "x", "measure"])
+def test_to_qasm3_rejects_unusable_register_names(name):
+    circuit = Circuit(1)
+    circuit.add(M(0, onto=ClassicalRegister(1, name)))
+    with pytest.raises(ValueError, match=f"'{name}' can't be named"):
         to_qasm3(circuit)

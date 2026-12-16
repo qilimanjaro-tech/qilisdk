@@ -26,10 +26,11 @@ from qilisdk.analog import Y as analog_Y
 from qilisdk.analog.hamiltonian import PauliX
 from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
-from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, H, M, S, X, Y
+from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, ClassicalBit, ClassicalRegister, H, M, S, X, Y
 from qilisdk.digital.circuit import _apply_gate_left, _uniformly_controlled_rotation
 from qilisdk.digital.exceptions import BitOutOfRangeError, GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
 from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
+from qilisdk.utils.serialization import deserialize, serialize
 
 
 def test_circuit_initialization():
@@ -990,89 +991,118 @@ def test_gate_minus_analog_hamiltonian_raises_helpful_error():
         _ = gate - hamiltonian
 
 
-def test_circuit_has_one_classical_bit_per_qubit_by_default():
+def test_circuit_always_has_a_default_register_with_one_bit_per_qubit():
     circuit = Circuit(2)
-    assert circuit.nbits == 2
-    assert repr(circuit) == "Circuit(nqubits=2, gates=[])"
+    default = ClassicalRegister(2, "default")
+    assert circuit.get_classical_register() == default
+    assert circuit.get_classical_register("default", 1) == default[1]
+    assert circuit.classical_registers == ()
+
+    circuit.add(M(1))
+    assert circuit.gates[0].bits == (default[1],)
+    assert circuit.classical_registers == (default,)
+    assert repr(circuit) == "Circuit(nqubits=2, gates=[M(1)])"
 
 
-def test_circuit_classical_bits():
-    circuit = Circuit(2, nbits=3)
-    circuit.add(M(0, 1, onto=[2, 0]))
-    circuit.insert(M(1, onto=1), index=0)
-    assert circuit.nbits == 3
-    assert circuit.gates == [M(1, onto=1), M(0, 1, onto=[2, 0])]
-    assert repr(circuit) == "Circuit(nqubits=2, nbits=3, gates=[M(1), M(0, 1, onto=[2, 0])])"
+def test_circuit_registers_come_from_its_measurements():
+    syndrome, flag = ClassicalRegister(nbits=2, name="syndrome"), ClassicalRegister(nbits=1, name="flag")
+    circuit = Circuit(3)
+    circuit.add([M(0, 1, onto=syndrome), M(2, onto=syndrome[0])])
+    circuit.insert(M(2, onto=flag), index=0)
+    assert circuit.classical_registers == (flag, syndrome)
+    assert circuit.get_classical_register("syndrome") == syndrome
+    assert circuit.get_classical_register(name="syndrome", index=1) == syndrome[1]
+    with pytest.raises(ValueError, match="no classical register named 'data'"):
+        circuit.get_classical_register("data")
 
 
-def test_circuit_rejects_negative_classical_bits():
-    with pytest.raises(ValueError, match="can't be negative"):
-        Circuit(2, nbits=-1)
-
-
-@pytest.mark.parametrize("bit", [-1, 1])
-def test_circuit_rejects_measurement_into_missing_bit(bit):
-    circuit = Circuit(2, nbits=1)
-    measurement = M(0, onto=bit)
-    with pytest.raises(BitOutOfRangeError):
+def test_circuit_rejects_registers_with_the_same_name_and_another_size():
+    small, large = ClassicalRegister(1, "data"), ClassicalRegister(2, "data")
+    circuit = Circuit(2)
+    circuit.add(M(0, onto=small))
+    measurement = M(0, onto=large[0])
+    with pytest.raises(ValueError, match="already has a classical register named 'data' with 1 bits"):
         circuit.add(measurement)
-    with pytest.raises(BitOutOfRangeError):
+    with pytest.raises(ValueError, match="already has a classical register named 'data' with 1 bits"):
         circuit.insert(measurement, index=0)
+
+    # nor can a single measurement mix them
+    mixed, empty = M(0, 1, onto=[small[0], large[1]]), Circuit(2)
+    with pytest.raises(ValueError, match="already has a classical register named 'data'"):
+        empty.add(mixed)
 
 
 def test_circuit_rejects_plain_measurement_of_a_qubit_without_its_bit():
-    circuit = Circuit(2, nbits=1)
+    circuit = Circuit(2)
+    circuit.add(M(1, onto=ClassicalRegister(1, "default")))
     measurement = M(1)
     with pytest.raises(BitOutOfRangeError):
         circuit.add(measurement)
 
 
-def test_circuit_equality_and_hash_include_classical_bits():
-    circuit, same_circuit, no_bits = Circuit(2, nbits=1), Circuit(2, nbits=1), Circuit(2)
-    assert circuit == same_circuit
-    assert hash(circuit) == hash(same_circuit)
-    assert circuit != no_bits
-    assert hash(circuit) != hash(no_bits)
+def test_circuit_equality_and_hash_include_classical_registers():
+    small, same, large = Circuit(2), Circuit(2), Circuit(2)
+    small.add(M(0, onto=ClassicalRegister(1, "default")))
+    same.add(M(0, onto=ClassicalRegister(1, "default")))
+    large.add(M(0))
+    assert small == same
+    assert hash(small) == hash(same)
+    assert small != large
+    assert hash(small) != hash(large)
 
 
-def test_circuit_composition_keeps_the_larger_register():
-    with_bits = Circuit(2, nbits=2)
-    with_bits.add(M(0, onto=1))
-    without_bits = Circuit(2)
-    without_bits.add(X(0))
+def test_circuit_composition_shares_equal_registers():
+    data, flag = ClassicalRegister(2, "data"), ClassicalRegister(1, "flag")
+    first, second = Circuit(2), Circuit(2)
+    first.add([M(0, onto=data[0]), M(0, onto=flag)])
+    second.add(M(1, onto=ClassicalRegister(2, "data")[1]))
+    assert (first + second).classical_registers == (data, flag)
+    assert (first + second).gates == [*first.gates, *second.gates]
+    assert (M(0) + first).classical_registers == (ClassicalRegister(2, "default"), data, flag)
 
-    assert (without_bits + with_bits).nbits == 2
-    assert (with_bits + without_bits).nbits == 2
-    assert (with_bits + X(1)).nbits == 2
-    assert (X(1) + with_bits).nbits == 2
-    assert (without_bits + with_bits).gates == [X(0), M(0, onto=1)]
-
-
-def test_circuit_copy_keeps_classical_bits():
-    circuit = Circuit(2, nbits=1)
-    circuit.add(M(1, onto=0))
-    copied = circuit.copy()
-    assert copied == circuit
-    assert copied.nbits == 1
+    second.prepend(first)
+    assert second.classical_registers == (data, flag)
 
 
-@pytest.mark.parametrize("method", ["append", "prepend"])
-def test_append_and_prepend_grow_the_classical_register(method):
+def test_circuit_copy_and_serialization_keep_classical_registers():
     circuit = Circuit(2)
-    other = Circuit(2, nbits=2)
-    other.add(M(0, onto=1))
-    getattr(circuit, method)(other)
-    assert circuit.nbits == 2
-    assert circuit.gates == [M(0, onto=1)]
+    circuit.add([M(1, onto=ClassicalRegister(2, "data")[0]), M(0)])
+    for copied in (circuit.copy(), deserialize(serialize(circuit))):
+        assert copied == circuit
+        assert copied.classical_registers == circuit.classical_registers
 
 
-def test_circuit_serialized_without_a_classical_register_has_one_bit_per_qubit():
+def test_measurements_serialized_without_bits_get_the_default_ones():
     circuit = Circuit(2)
-    circuit.add(M(1))
-    del circuit._nbits
-    del circuit.gates[0]._bits
-    assert circuit.nbits == 2
-    assert circuit.gates[0].bits == (1,)
+    circuit.add([X(0), M(1)])
+    del circuit.gates[1]._bits
+    loaded = deserialize(serialize(circuit))
+    assert loaded.gates[1].bits == (ClassicalRegister(2, "default")[1],)
+    assert loaded.gates == [X(0), M(1)]
+
+
+def test_classical_register_bits():
+    register = ClassicalRegister(nbits=3, name="data")
+    assert len(register) == 3
+    assert list(register) == [register[0], register[1], register[2]]
+    assert register[-1] == register[np.int64(2)] == ClassicalBit(register, 2)
+    assert register[1:] == [register[1], register[2]]
+    assert repr(register[1]) == "data[1]"
+
+
+@pytest.mark.parametrize("index", [-4, 3])
+def test_classical_register_rejects_missing_bits(index):
+    register = ClassicalRegister(nbits=3, name="data")
+    with pytest.raises(BitOutOfRangeError, match="outside the register 'data' of 3 bits"):
+        register[index]
+
+
+@pytest.mark.parametrize(
+    ("nbits", "name", "match"), [(0, "data", "at least one bit"), (1, "my data", "identifier"), (1, "", "identifier")]
+)
+def test_classical_register_rejects_invalid_definitions(nbits, name, match):
+    with pytest.raises(ValueError, match=match):
+        ClassicalRegister(nbits, name)
 
 
 def test_measurement_serialized_without_collapse_collapses():

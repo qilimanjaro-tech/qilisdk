@@ -103,6 +103,9 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
             is provided.
     """
 
+    # Names of the classical registers in the samples, in order
+    _registers: tuple[str, ...] = ("default",)
+
     @staticmethod
     def _filter_samples(
         samples_to_filter: Mapping[str, _count_or_probability],
@@ -285,6 +288,30 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
     def samples(self) -> dict[str, int]:
         """dict[str, int]: Mapping of measured bitstring to count."""
         return self._samples
+
+    def get_samples(self, register: str | None = None) -> dict[str, int]:
+        """Return the samples, optionally of a single classical register.
+
+        Args:
+            register (str | None): Name of the classical register to keep, summing over the outcomes of any others.
+                Defaults to None, for all of them, separated by spaces in the order the circuit first uses them.
+
+        Returns:
+            dict[str, int]: Mapping of measured bitstring to count.
+
+        Raises:
+            ValueError: If the samples do not include the register.
+        """
+        if register is None:
+            return self._samples
+        if register not in self._registers:
+            raise ValueError(f"The samples have no classical register '{register}', only {list(self._registers)}.")
+        index = self._registers.index(register)
+        samples: dict[str, int] = {}
+        for bitstring, count in self._samples.items():
+            key = bitstring.split(" ")[index]
+            samples[key] = samples.get(key, 0) + count
+        return samples
 
     @property
     def probabilities(self) -> dict[str, float]:
@@ -596,11 +623,17 @@ class ReadoutCompositeResults(Result, Generic[S, E, T]):
         return cls(sampling=sampling, expectation_values=expectation_values, state_tomography=state_tomography)
 
     @overload
-    def get_samples(self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any]) -> dict[str, int]: ...
+    def get_samples(
+        self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any], register: str | None = None
+    ) -> dict[str, int]: ...
     @overload
-    def get_samples(self: ReadoutCompositeResults[None, Any, Any]) -> Never: ...
-    def get_samples(self) -> dict[str, int]:
+    def get_samples(self: ReadoutCompositeResults[None, Any, Any], register: str | None = None) -> Never: ...
+    def get_samples(self, register: str | None = None) -> dict[str, int]:
         """Return the sampling results as a bitstring-to-count mapping.
+
+        Args:
+            register (str | None): Name of the only classical register to return the samples of. Defaults to None,
+                for all of them, separated by spaces.
 
         Returns:
             dict[str, int]: Mapping of measured bitstring to count.
@@ -609,7 +642,7 @@ class ReadoutCompositeResults(Result, Generic[S, E, T]):
             ValueError: If no sampling results are present.
         """
         if self.sampling is not None:
-            return self.sampling.samples
+            return self.sampling.get_samples(register)
         raise ValueError("Can't find samples because no SamplingReadoutResult is present in this composite.")
 
     @overload

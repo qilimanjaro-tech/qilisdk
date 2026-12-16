@@ -189,7 +189,8 @@ class ModelCostFunction(CostFunction):
         probabilities = results.get_probabilities()
         logger.trace("[ModelCostFunction] Evaluating model over {} sampled bitstrings", len(probabilities))
         for sample, prob in probabilities.items():
-            bit_configuration = [int(i) for i in sample]
+            # Several classical registers are separated by spaces, which are not bits
+            bit_configuration = [int(i) for i in sample.replace(" ", "")]
             if len(self.model.variables()) > len(bit_configuration):
                 raise ValueError(
                     f"The sample has {len(bit_configuration)} qubits but the model has {len(self.model.variables())} variables"

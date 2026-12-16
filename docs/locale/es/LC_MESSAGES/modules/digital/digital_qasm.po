@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-27 17:03+0200\n"
+"POT-Creation-Date: 2026-12-16 19:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -180,6 +180,7 @@ msgstr "comentarios"
 #: ../../modules/digital/digital_qasm.rst:113
 #: ../../modules/digital/digital_qasm.rst:116
 #: ../../modules/digital/digital_qasm.rst:118
+#: ../../modules/digital/digital_qasm.rst:121
 msgid "✅"
 msgstr "✅"
 
@@ -215,7 +216,6 @@ msgstr "bit"
 #: ../../modules/digital/digital_qasm.rst:114
 #: ../../modules/digital/digital_qasm.rst:117
 #: ../../modules/digital/digital_qasm.rst:119
-#: ../../modules/digital/digital_qasm.rst:121
 #: ../../modules/digital/digital_qasm.rst:122
 #: ../../modules/digital/digital_qasm.rst:123
 #: ../../modules/digital/digital_qasm.rst:124
@@ -485,9 +485,18 @@ msgstr ""
 " mediante aplicación repetida de la puerta."
 
 #: ../../modules/digital/digital_qasm.rst:151
-msgid "Mid-circuit measurements are not supported in QiliSDK."
-msgstr "Las mediciones a mitad de circuito no están soportadas en QiliSDK."
+msgid ""
+"The bits that measurements are assigned to become the classical registers"
+" of the circuit. Their values are only known when it runs, so using them "
+"in an expression or condition is not supported."
+msgstr ""
+"Los bits a los que se asignan las mediciones se convierten en los "
+"registros clásicos del circuito. Sus valores solo se conocen cuando se "
+"ejecuta, así que no se admite usarlos en una expresión o condición."
 
 #~ msgid "QiliSDK"
 #~ msgstr "QiliSDK"
+
+#~ msgid "Mid-circuit measurements are not supported in QiliSDK."
+#~ msgstr "Las mediciones a mitad de circuito no están soportadas en QiliSDK."
 

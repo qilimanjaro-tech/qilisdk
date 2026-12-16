@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 11:46+0100\n"
+"POT-Creation-Date: 2026-12-16 19:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -182,17 +182,17 @@ msgstr ""
 
 #: ../../modules/digital/digital_gates.rst:43
 msgid ""
-":class:`M(*qubits: int, onto: int | list[int] | None = "
-"None)<qilisdk.digital.gates.M>` Measures the listed qubits in the "
-"computational basis, storing each outcome in a bit of the circuit's "
-"classical register, by default the bit with the same index as its qubit "
-"(see :ref:`classical_registers`)."
+":class:`M(*qubits: int, onto: ClassicalRegister | ClassicalBit | "
+"list[ClassicalBit] | None = None)<qilisdk.digital.gates.M>` Measures the "
+"listed qubits in the computational basis, storing each outcome in a "
+"classical bit, by default the bit of the ``default`` register with the "
+"same index as its qubit (see :ref:`classical_registers`)."
 msgstr ""
-":class:`M(*qubits: int, onto: int | list[int] | None = "
-"None)<qilisdk.digital.gates.M>` Mide los qubits indicados en la base "
-"computacional y guarda cada resultado en un bit del registro clásico del "
-"circuito, por defecto el bit con el mismo índice que su qubit (véase "
-":ref:`classical_registers`)."
+":class:`M(*qubits: int, onto: ClassicalRegister | ClassicalBit | "
+"list[ClassicalBit] | None = None)<qilisdk.digital.gates.M>` Mide los "
+"qubits indicados en la base computacional y guarda cada resultado en un "
+"bit clásico, por defecto el bit del registro ``default`` con el mismo "
+"índice que su qubit (véase :ref:`classical_registers`)."
 
 #: ../../modules/digital/digital_gates.rst:46
 msgid ""
@@ -206,11 +206,11 @@ msgstr ""
 "si no se indica ninguno. Se dibuja como una línea vertical, y el "
 "transpilador nunca cancela ni fusiona puertas a través de ella."
 
-#: ../../modules/digital/digital_gates.rst:50
+#: ../../modules/digital/digital_gates.rst:51
 msgid "Controlled Gates"
 msgstr "Puertas controladas"
 
-#: ../../modules/digital/digital_gates.rst:52
+#: ../../modules/digital/digital_gates.rst:53
 msgid ""
 "Any basic gate can be turned into a controlled gate using the "
 ":class:`~qilisdk.digital.gates.Controlled` class:"
@@ -218,7 +218,7 @@ msgstr ""
 "Cualquier puerta básica puede convertirse en una puerta controlada usando"
 " la clase :class:`~qilisdk.digital.gates.Controlled`:"
 
-#: ../../modules/digital/digital_gates.rst:61
+#: ../../modules/digital/digital_gates.rst:62
 msgid ""
 "Or alternatively, you can use the "
 ":meth:`.controlled()<qilisdk.digital.gates.BasicGate.controlled>` method "
@@ -228,11 +228,11 @@ msgstr ""
 ":meth:`.controlled()<qilisdk.digital.gates.BasicGate.controlled>` sobre "
 "cualquier instancia de puerta:"
 
-#: ../../modules/digital/digital_gates.rst:72
+#: ../../modules/digital/digital_gates.rst:73
 msgid "Adjoint Gates"
 msgstr "Puertas adjuntas"
 
-#: ../../modules/digital/digital_gates.rst:74
+#: ../../modules/digital/digital_gates.rst:75
 msgid ""
 "You can create the Hermitian conjugate (dagger) of a gate either using "
 "the :class:`~qilisdk.digital.gates.Adjoint` class or using the "
@@ -244,11 +244,11 @@ msgstr ""
 ":meth:`.adjoint()<qilisdk.digital.gates.BasicGate.adjoint>` sobre "
 "cualquier instancia de puerta:"
 
-#: ../../modules/digital/digital_gates.rst:85
+#: ../../modules/digital/digital_gates.rst:86
 msgid "Exponential Gates"
 msgstr "Puertas exponenciales"
 
-#: ../../modules/digital/digital_gates.rst:87
+#: ../../modules/digital/digital_gates.rst:88
 msgid ""
 "To apply a gate as an exponential operator, use either the "
 ":class:`~qilisdk.digital.gates.Exponential` class or the "

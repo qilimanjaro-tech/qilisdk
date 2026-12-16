@@ -118,7 +118,7 @@ gphase                        ❌
 ``inv @``                     ✅
 ``pow(k) @``                  🟡            1, 2
 reset                         ❌
-measure                       🟡            3
+measure                       ✅            3
 bit operations                🟡            1
 boolean operations            🟡            1
 arithmetic expressions        🟡            1
@@ -148,4 +148,5 @@ output                        ❌
 2) ``pow(k) @`` is only supported when ``k`` is an integer; it is implemented
    by repeated gate application.
 
-3) Mid-circuit measurements are not supported in QiliSDK.
+3) The bits that measurements are assigned to become the classical registers of the circuit. Their values are only known
+   when it runs, so using them in an expression or condition is not supported.
