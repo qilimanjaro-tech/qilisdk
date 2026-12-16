@@ -31,7 +31,7 @@
 <link href="../../../../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../../../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../../../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/QiliSDK_q.png" rel="icon"/>
@@ -95,7 +95,7 @@
 <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
 <p class="caption" role="heading"><span class="caption-text">Primers passos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/overview.html">Visió general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/installation.html">Instal·lació</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/quickstart.html">Inici ràpid</a></li>
 </ul>
@@ -148,8 +148,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_overview.html">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_reservoirs.html">Reservoris quàntics</a></li>
+</ul>
+</li>
+<li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../modules/algorithms/algorithms.html">Algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_overview.html">Visió general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_variational.html">Programes variacionals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_reservoirs.html">Reservoris quàntics</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../modules/readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -200,6 +204,13 @@
 <ul class="current">
 <li class="toctree-l1 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../index.html">API Reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
 <li class="toctree-l2 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../index.html">qilisdk<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
+<li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../algorithms/index.html">qilisdk.algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../analog/index.html">qilisdk.analog<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l4"><a class="reference internal" href="../../analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -328,18 +339,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../../../../0.4.0/index.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.2/index.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.1/index.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions">
+<summary class="toctree-l1">versions anteriors</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.0/index.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.2.1/index.html">0.2.1</a>
 </li>
@@ -394,6 +408,16 @@
 <div id="content" role="main">
 <section id="module-qilisdk.digital.topology">
 <span id="qilisdk-digital-topology"></span><h1>qilisdk.digital.topology<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#module-qilisdk.digital.topology"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h1>
+<section id="classes">
+<h2>Classes<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#classes" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#classes'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TopologyPreset</span></code></a></p></td>
+<td><p>Hardware coupling map: physical qubits and the pairs that support two-qubit gates.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="functions">
 <h2>Functions<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#functions" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#functions'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -408,15 +432,15 @@
 <h2>Module Contents<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#module-contents" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#module-contents'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="qilisdk.digital.topology.build_topology_graph">
-<span class="sig-name descname"><span class="pre">build_topology_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topology</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.digital.types.Topology</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">rustworkx.PyGraph</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#build_topology_graph"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.build_topology_graph" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.build_topology_graph'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<span class="sig-name descname"><span class="pre">build_topology_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topology</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.digital.types.TopologyLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">rustworkx.PyGraph</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#build_topology_graph"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.build_topology_graph" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.build_topology_graph'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
 <dd><p>Return a topology as a <code class="docutils literal notranslate"><span class="pre">rustworkx.PyGraph</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>topology</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Topology</span></code>) – Coupling map provided either as a list of
-connected physical-qubit pairs or as an existing <code class="docutils literal notranslate"><span class="pre">PyGraph</span></code>.</p>
+<dd class="field-odd"><p><strong>topology</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyLike</span></code>) – Coupling map provided as a <a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyPreset</span></code></a>, a list of
+connected physical-qubit pairs or an existing <code class="docutils literal notranslate"><span class="pre">PyGraph</span></code>.</p>
 </dd>
 <dt class="field-even">Llença<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – </p>
+<dd class="field-even"><p><strong>ValueError</strong> – If the edge list is empty or <code class="docutils literal notranslate"><span class="pre">topology</span></code> has an unsupported format.</p>
 </dd>
 <dt class="field-odd">Retorna<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Coupling map in <code class="docutils literal notranslate"><span class="pre">PyGraph</span></code> form.</p>
@@ -425,6 +449,196 @@ connected physical-qubit pairs or as an existing <code class="docutils literal n
 <dd class="field-even"><p>PyGraph[int, None]</p>
 </dd>
 </dl>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">TopologyPreset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coupling_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.digital.types.TopologyLike</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Hardware coupling map: physical qubits and the pairs that support two-qubit gates.</p>
+<p>Build one with the named constructors for common device layouts, or wrap an
+existing coupling map with <a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.from_coupling_map" title="qilisdk.digital.topology.TopologyPreset.from_coupling_map"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coupling_map()</span></code></a>. Physical qubits are
+labelled by integers, and every constructor labels them <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">..</span> <span class="pre">nqubits</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+<p>Anywhere a topology is accepted (<code class="docutils literal notranslate"><span class="pre">CircuitTranspiler.default</span></code>, <code class="docutils literal notranslate"><span class="pre">SabreLayoutPass</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SabreSwapPass</span></code>, <code class="docutils literal notranslate"><span class="pre">CustomLayoutPass</span></code>) a <a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyPreset</span></code></a>, a list of qubit pairs
+or a <code class="docutils literal notranslate"><span class="pre">rustworkx.PyGraph</span></code> can be passed interchangeably.</p>
+<p class="rubric">Exemple</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopologyPreset</span>
+</span><span id="line-2">
+</span><span id="line-3"><span class="n">TopologyPreset</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+</span><span id="line-4"><span class="n">TopologyPreset</span><span class="o">.</span><span class="n">ring</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+</span><span id="line-5"><span class="n">TopologyPreset</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">cols</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span id="line-6"><span class="n">TopologyPreset</span><span class="o">.</span><span class="n">all_to_all</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+</span><span id="line-7"><span class="n">TopologyPreset</span><span class="o">.</span><span class="n">heavy_hex</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="line-8"><span class="n">TopologyPreset</span><span class="o">.</span><span class="n">from_coupling_map</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+</span></code></pre></div>
+</div>
+<p>Wrap a coupling map.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coupling_map</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyLike</span></code>) – Another <a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyPreset</span></code></a>, a list of connected
+physical-qubit pairs, or a <code class="docutils literal notranslate"><span class="pre">rustworkx.PyGraph</span></code> whose node payloads are ints.</p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the edge list is empty or the coupling map has an unsupported format.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.from_coupling_map">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_coupling_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coupling_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.digital.types.TopologyLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><span class="pre">TopologyPreset</span></a></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.from_coupling_map"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.from_coupling_map" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.from_coupling_map'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build a topology from an explicit coupling map.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coupling_map</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyLike</span></code>) – A list of connected physical-qubit pairs, a
+<code class="docutils literal notranslate"><span class="pre">rustworkx.PyGraph</span></code> or another <a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologyPreset</span></code></a>.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>The wrapped coupling map.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset">TopologyPreset</a></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.line">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nqubits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><span class="pre">TopologyPreset</span></a></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.line"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.line" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.line'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build a linear chain <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">-</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">...</span> <span class="pre">-</span> <span class="pre">(nqubits</span> <span class="pre">-</span> <span class="pre">1)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nqubits</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of qubits, at least 2.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>The line topology.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset">TopologyPreset</a></p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">nqubits</span></code> is smaller than 2.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.ring">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ring</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nqubits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><span class="pre">TopologyPreset</span></a></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.ring"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.ring" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.ring'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build a closed chain, i.e. a line whose last qubit is coupled back to qubit 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nqubits</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of qubits, at least 3.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>The ring topology.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset">TopologyPreset</a></p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">nqubits</span></code> is smaller than 3.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.grid">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cols</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><span class="pre">TopologyPreset</span></a></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.grid"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.grid" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.grid'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build a square lattice with nearest-neighbour couplings.</p>
+<p>Qubits are labelled row-major, so qubit <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">*</span> <span class="pre">cols</span> <span class="pre">+</span> <span class="pre">c</span></code> sits at row <code class="docutils literal notranslate"><span class="pre">r</span></code> and column <code class="docutils literal notranslate"><span class="pre">c</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of rows, at least 1.</p></li>
+<li><p><strong>cols</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of columns, at least 1.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>The grid topology.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset">TopologyPreset</a></p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If either dimension is smaller than 1 or the grid has fewer than 2 qubits.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.all_to_all">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">all_to_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nqubits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><span class="pre">TopologyPreset</span></a></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.all_to_all"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.all_to_all" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.all_to_all'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build a fully connected topology where every pair of qubits is coupled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nqubits</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of qubits, at least 2.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>The all-to-all topology.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset">TopologyPreset</a></p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">nqubits</span></code> is smaller than 2.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.heavy_hex">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">heavy_hex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset"><span class="pre">TopologyPreset</span></a></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.heavy_hex"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.heavy_hex" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.heavy_hex'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build an IBM-style heavy-hex lattice for a code of the given distance.</p>
+<p>The lattice has <code class="docutils literal notranslate"><span class="pre">(5</span> <span class="pre">*</span> <span class="pre">distance**2</span> <span class="pre">-</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">distance</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">2</span></code> qubits, e.g. 19 for
+<code class="docutils literal notranslate"><span class="pre">distance=3</span></code> and 57 for <code class="docutils literal notranslate"><span class="pre">distance=5</span></code>. The qubit labelling follows
+<code class="docutils literal notranslate"><span class="pre">rustworkx.generators.heavy_hex_graph</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>distance</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Code distance, an odd integer of at least 3.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>The heavy-hex topology.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.topology.TopologyPreset" title="qilisdk.digital.topology.TopologyPreset">TopologyPreset</a></p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">distance</span></code> is smaller than 3 or even.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.graph">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">graph</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">rustworkx.PyGraph</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></em><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.graph"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.graph" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.graph'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>The coupling map as a <code class="docutils literal notranslate"><span class="pre">rustworkx.PyGraph</span></code> whose node indices are the physical qubit labels.</p>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.nqubits">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">nqubits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.nqubits"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.nqubits" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.nqubits'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Number of physical qubits in the topology.</p>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.qubits">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">qubits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></em><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.qubits"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.qubits" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.qubits'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Physical qubit labels in ascending order.</p>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.edges">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">edges</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.edges"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.edges" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.edges'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Coupled qubit pairs as sorted <code class="docutils literal notranslate"><span class="pre">(low,</span> <span class="pre">high)</span></code> tuples in ascending order, without duplicates.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.topology.TopologyPreset.neighbors">
+<span class="sig-name descname"><span class="pre">neighbors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qubit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/topology.html#TopologyPreset.neighbors"><span class="viewcode-link"><span class="pre">[font]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.topology.TopologyPreset.neighbors" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.topology.TopologyPreset.neighbors'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Return the qubits coupled to <code class="docutils literal notranslate"><span class="pre">qubit</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paràmetres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>qubit</strong> (<a class="reference internal" href="../../noise/noise_model/index.html#qilisdk.noise.noise_model.Qubit" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Physical qubit label.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Neighbouring qubit labels in ascending order.</p>
+</dd>
+<dt class="field-odd">Tipus de retorn<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[int]</p>
+</dd>
+<dt class="field-even">Llença<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">qubit</span></code> is not part of the topology.</p>
+</dd>
+</dl>
+</dd></dl>
 </dd></dl>
 </section>
 </section>
@@ -448,9 +662,24 @@ connected physical-qubit pairs or as an existing <code class="docutils literal n
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
+<li><a :data-current="activeSection === '#classes'" class="reference internal" href="#classes">Classes</a></li>
 <li><a :data-current="activeSection === '#functions'" class="reference internal" href="#functions">Functions</a></li>
 <li><a :data-current="activeSection === '#module-contents'" class="reference internal" href="#module-contents">Module Contents</a><ul>
 <li><a :data-current="activeSection === '#qilisdk.digital.topology.build_topology_graph'" class="reference internal" href="#qilisdk.digital.topology.build_topology_graph"><code class="docutils literal notranslate"><span class="pre">build_topology_graph()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset"><code class="docutils literal notranslate"><span class="pre">TopologyPreset</span></code></a><ul>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.from_coupling_map'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.from_coupling_map"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.from_coupling_map()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.line'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.line"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.line()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.ring'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.ring"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.ring()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.grid'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.grid"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.grid()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.all_to_all'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.all_to_all"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.all_to_all()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.heavy_hex'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.heavy_hex"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.heavy_hex()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.graph'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.graph"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.graph</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.nqubits'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.nqubits"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.nqubits</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.qubits'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.qubits"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.qubits</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.edges'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.edges"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.edges</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.topology.TopologyPreset.neighbors'" class="reference internal" href="#qilisdk.digital.topology.TopologyPreset.neighbors"><code class="docutils literal notranslate"><span class="pre">TopologyPreset.neighbors()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -471,7 +700,7 @@ connected physical-qubit pairs or as an existing <code class="docutils literal n
 <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../../../../_static/theme.js?v=49cc6205"></script>
 <script src="../../../../../_static/translations.js?v=5e30842e"></script>
-<script src="../../../../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

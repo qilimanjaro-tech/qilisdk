@@ -31,7 +31,7 @@
 <link href="../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../_static/QiliSDK_q.png" rel="icon"/>
@@ -148,8 +148,8 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="functionals_reservoirs.html">Reservoris quàntics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="functionals_variational.html">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="functionals_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -304,18 +304,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../0.4.0/modules/functionals/functionals_overview.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.2/modules/functionals/functionals_overview.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.1/modules/functionals/functionals_overview.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions" open="">
+<summary class="toctree-l1">versions anteriors</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.0/modules/functionals/functionals_overview.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions" open="">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.2.1/modules/functionals/functionals_overview.html">0.2.1</a>
 </li>
@@ -372,11 +375,11 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="functionals_digital.html"><span class="doc">Propagació digital</span></a>: Propaga un circuit quàntic digital a través del backend.</p></li>
 <li><p><a class="reference internal" href="functionals_analog.html"><span class="doc">Evolució analògica</span></a>: Simula l’evolució temporal analog d’un o més Hamiltonians d’acord amb un esquema dependent del temps.</p></li>
-<li><p><a class="reference internal" href="functionals_reservoirs.html"><span class="doc">Reservoris quàntics</span></a>: Executa un pipeline de reservoir quàntic (preprocessament, dinàmica del reservoir, postprocessament) a través de múltiples capes d’entrada.</p></li>
+<li><p><a class="reference internal" href="functionals_reservoirs.html"><span class="doc">Quantum Reservoirs</span></a>: Runs a quantum reservoir pipeline (pre-processing, reservoir dynamics, post-processing) across multiple input layers.</p></li>
 </ul>
-<p>A més, proporciona funcionals més complexos que s’utilitzen per executar algorismes més complexos:</p>
+<p>Moreover, it provides more complex functionals that are used to execute more complex algorithms:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="functionals_variational.html"><span class="doc">Programes variacionals</span></a>: Builds parameterized program to be optimized in a hybrid quantum-classical environment.</p></li>
+<li><p><a class="reference internal" href="functionals_variational.html"><span class="doc">Variational Programs</span></a>: Builds parameterized program to be optimized in a hybrid quantum-classical environment.</p></li>
 </ul>
 <section id="architecture-overview">
 <h2>Visió general de l’arquitectura<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#architecture-overview" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#architecture-overview'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h2>
@@ -392,7 +395,8 @@
 </dl>
 </li>
 <li><dl class="simple">
-<dt><a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult" title="qilisdk.functionals.variational_program_result.VariationalProgramResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgramResult</span></code></a></dt><dd><p>agrupa la trajectòria de l’optimitzador (cost òptim, paràmetres, passos intermedis) juntament amb el resultat funcional obtingut en la convergència.</p>
+<dt><a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult" title="qilisdk.functionals.variational_program_result.VariationalProgramResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgramResult</span></code></a></dt><dd><p>bundles the optimizer trajectory (optimal cost, parameters, intermediate steps) together with the functional result
+obtained at convergence.</p>
 </dd>
 </dl>
 </li>
@@ -451,7 +455,7 @@
 <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
 <script src="../../_static/translations.js?v=5e30842e"></script>
-<script src="../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

@@ -31,7 +31,7 @@
 <link href="../../../../../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../../../../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../../../../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../../../../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../../../../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../../../../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../../../../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../../../../../_static/QiliSDK_q.png" rel="icon"/>
@@ -95,7 +95,7 @@
 <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
 <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -148,8 +148,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../../modules/algorithms/algorithms.html">Algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../../modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../../modules/readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -200,6 +204,13 @@
 <ul class="current">
 <li class="toctree-l1 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../index.html">API Reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
 <li class="toctree-l2 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../index.html">qilisdk<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
+<li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../algorithms/index.html">qilisdk.algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l4"><a class="reference internal" href="../../../algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../analog/index.html">qilisdk.analog<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l4"><a class="reference internal" href="../../../analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -328,18 +339,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../../../../../0.4.0/index.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../../../../../0.3.2/index.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../../0.3.1/index.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions">
+<summary class="toctree-l1">versiones anteriores</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../../0.3.0/index.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../../0.2.1/index.html">0.2.1</a>
 </li>
@@ -412,13 +426,13 @@
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SimulatedAnnealingSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_reads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_sweeps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta_range</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../../_modules/qilisdk/utils/classical_solvers/simulated_annealing_solver.html#SimulatedAnnealingSolver"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
 <dd><p>Bases: <a class="reference internal" href="../base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolver" title="qilisdk.utils.classical_solvers.base_solver.ClassicalSolver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">qilisdk.utils.classical_solvers.base_solver.ClassicalSolver</span></code></a></p>
 <p>Classical solver that uses simulated annealing, implemented in C++.
-This solves a <a class="reference internal" href="../../../core/model/index.html#qilisdk.core.model.QUBO" title="qilisdk.core.model.QUBO"><code class="xref py py-class docutils literal notranslate"><span class="pre">QUBO</span></code></a> model and rejects others.</p>
+This solves a <a class="reference internal" href="../../../core/model/index.html#qilisdk.core.model.QUBO" title="qilisdk.core.model.QUBO"><code class="xref py py-class docutils literal notranslate"><span class="pre">QUBO</span></code></a> model, converting any other model with <code class="docutils literal notranslate"><span class="pre">to_qubo()</span></code> first.</p>
 <p class="rubric">Ejemplo</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
 </span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.utils.classical_solvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulatedAnnealingSolver</span>
 </span><span id="line-3">
 </span><span id="line-4"><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="o">.</span><span class="n">knapsack</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">max_weight</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-</span><span id="line-5"><span class="n">result</span> <span class="o">=</span> <span class="n">SimulatedAnnealingSolver</span><span class="p">(</span><span class="n">num_reads</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">to_qubo</span><span class="p">())</span>
+</span><span id="line-5"><span class="n">result</span> <span class="o">=</span> <span class="n">SimulatedAnnealingSolver</span><span class="p">(</span><span class="n">num_reads</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
 <p>Create a new simulated annealing based classical solver instance.</p>
@@ -461,22 +475,22 @@ to let OpenMP decide. Defaults to 0.</p></li>
 <dd></dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver.solve">
-<span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.core.Model</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="../base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult" title="qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult"><span class="pre">qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult</span></a></span></span><a class="reference internal" href="../../../../../../_modules/qilisdk/utils/classical_solvers/simulated_annealing_solver.html#SimulatedAnnealingSolver.solve"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver.solve" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver.solve'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.core.Model</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="../base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult" title="qilisdk.utils.classical_solvers.base_solver.SolverResult"><span class="pre">qilisdk.utils.classical_solvers.base_solver.SolverResult</span></a></span></span><a class="reference internal" href="../../../../../../_modules/qilisdk/utils/classical_solvers/simulated_annealing_solver.html#SimulatedAnnealingSolver.solve"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver.solve" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver.solve'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
 <dd><p>Solve the given QUBO by annealing it in C++.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parámetros<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>model</strong> – The <code class="docutils literal notranslate"><span class="pre">QUBO</span></code> instance to solve. Typed as <code class="docutils literal notranslate"><span class="pre">Model</span></code> to keep the
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ClassicalSolver</span></code> interface, but anything other than a <code class="docutils literal notranslate"><span class="pre">QUBO</span></code> is rejected, so
-a general <code class="docutils literal notranslate"><span class="pre">Model</span></code> must be converted with <code class="docutils literal notranslate"><span class="pre">to_qubo()</span></code> first.</p>
+<dd class="field-odd"><p><strong>model</strong> – The model to solve. A model that is not already a <code class="docutils literal notranslate"><span class="pre">QUBO</span></code> is converted with
+<code class="docutils literal notranslate"><span class="pre">to_qubo()</span></code> using its default settings, so call <code class="docutils literal notranslate"><span class="pre">to_qubo()</span></code> yourself to control
+the penalization or Lagrange multipliers.</p>
 </dd>
 <dt class="field-even">Devuelve<span class="colon">:</span></dt>
 <dd class="field-even"><p>the results of the optimization, including the objective value and best solution.</p>
 </dd>
 <dt class="field-odd">Tipo del valor devuelto<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="../base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult" title="qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult">ClassicalSolverResult</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="../base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult" title="qilisdk.utils.classical_solvers.base_solver.SolverResult">SolverResult</a></p>
 </dd>
 <dt class="field-even">Muestra<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – if the given model is not a QUBO, or if the annealing settings are invalid.</p>
+<dd class="field-even"><p><strong>ValueError</strong> – if the given model cannot be converted to a QUBO, or if the annealing settings are invalid.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -534,7 +548,7 @@ a general <code class="docutils literal notranslate"><span class="pre">Model</sp
 <script src="../../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../../../../../_static/theme.js?v=49cc6205"></script>
 <script src="../../../../../../_static/translations.js?v=f85f4cfb"></script>
-<script src="../../../../../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

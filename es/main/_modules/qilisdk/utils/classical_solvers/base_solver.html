@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../../_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versiones anteriores</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -492,153 +506,157 @@
 </span><span id="line-12"><span class="c1"># See the License for the specific language governing permissions and</span>
 </span><span id="line-13"><span class="c1"># limitations under the License.</span>
 </span><span id="line-14">
-</span><span id="line-15"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
-</span><span id="line-16">
-</span><span id="line-17"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
-</span><span id="line-18"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">Result</span>
-</span><span id="line-19"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core.variables</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseVariable</span><span class="p">,</span> <span class="n">Number</span><span class="p">,</span> <span class="n">RealNumber</span>
-</span><span id="line-20"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_settings</span>
-</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.yaml</span><span class="w"> </span><span class="kn">import</span> <span class="n">yaml</span>
-</span><span id="line-22">
-</span><span id="line-23">
-</span><span id="line-24"><span class="k">def</span><span class="w"> </span><span class="nf">_assert_real</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-</span><span id="line-25">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="nb">complex</span><span class="p">):</span>
-</span><span id="line-26">        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">number</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">get_settings</span><span class="p">()</span><span class="o">.</span><span class="n">atol</span><span class="p">:</span>
-</span><span id="line-27">            <span class="k">return</span> <span class="n">number</span><span class="o">.</span><span class="n">real</span>
-</span><span id="line-28">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Complex Number encountered when expecting only real values to be present."</span><span class="p">)</span>
-</span><span id="line-29">    <span class="k">return</span> <span class="n">number</span>
-</span><span id="line-30">
-</span><span id="line-31">
-</span><span id="line-32"><span class="k">def</span><span class="w"> </span><span class="nf">_variable_bounds</span><span class="p">(</span><span class="n">variable</span><span class="p">:</span> <span class="n">BaseVariable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-</span><span id="line-33">    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">bounds</span>
-</span><span id="line-34">    <span class="n">lower</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="k">if</span> <span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">lower</span>
-</span><span id="line-35">    <span class="n">upper</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="k">if</span> <span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">upper</span>
-</span><span id="line-36">    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">lower</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">upper</span><span class="p">)</span>
-</span><span id="line-37">
-</span><span id="line-38">
-</span><span id="line-39"><span class="nd">@yaml</span><span class="o">.</span><span class="n">register_class</span>
-<div class="viewcode-block" id="ClassicalSolverResult">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult">[documentos]</a>
-</span><span id="line-40"><span class="k">class</span><span class="w"> </span><span class="nc">ClassicalSolverResult</span><span class="p">(</span><span class="n">Result</span><span class="p">):</span>
-</span><span id="line-41"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-42"><span class="sd">    The solution a :class:`ClassicalSolver` found for a model.</span>
-</span><span id="line-43">
-</span><span id="line-44"><span class="sd">    Example:</span>
-</span><span id="line-45"><span class="sd">        .. code-block:: python</span>
-</span><span id="line-46">
-</span><span id="line-47"><span class="sd">            from qilisdk.core import Model</span>
-</span><span id="line-48"><span class="sd">            from qilisdk.utils.classical_solvers import BruteForceSolver</span>
-</span><span id="line-49">
-</span><span id="line-50"><span class="sd">            model = Model.random_ising(4)</span>
-</span><span id="line-51"><span class="sd">            result = BruteForceSolver().solve(model)</span>
-</span><span id="line-52">
-</span><span id="line-53"><span class="sd">            result.objective  # the value of the objective at the solution</span>
-</span><span id="line-54"><span class="sd">            result.sample  # the value each variable takes in the solution</span>
-</span><span id="line-55"><span class="sd">            result.results  # the objective and every constraint, by label</span>
-</span><span id="line-56"><span class="sd">    """</span>
-</span><span id="line-57">
-</span><span id="line-58">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="line-59">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="line-60">        <span class="n">results</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Number</span><span class="p">],</span>
-</span><span id="line-61">        <span class="n">sample</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">BaseVariable</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">],</span>
-</span><span id="line-62">        <span class="n">objective_label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-63">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-64"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-65"><span class="sd">        Create a new classical solver result.</span>
-</span><span id="line-66">
-</span><span id="line-67"><span class="sd">        Args:</span>
-</span><span id="line-68"><span class="sd">            results (Mapping[str, Number]): the model's objective and constraints, evaluated at</span>
-</span><span id="line-69"><span class="sd">                ``sample`` and keyed by their labels.</span>
-</span><span id="line-70"><span class="sd">            sample (Mapping[BaseVariable, RealNumber]): the value each model variable takes in the</span>
-</span><span id="line-71"><span class="sd">                solution.</span>
-</span><span id="line-72"><span class="sd">            objective_label (str): the label the objective is stored under in ``results``, i.e.</span>
-</span><span id="line-73"><span class="sd">                ``model.objective.label``.</span>
-</span><span id="line-74"><span class="sd">        """</span>
-</span><span id="line-75">        <span class="bp">self</span><span class="o">.</span><span class="n">_results</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
-</span><span id="line-76">        <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
-</span><span id="line-77">        <span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span> <span class="o">=</span> <span class="n">objective_label</span>
-</span><span id="line-78">
-</span><span id="line-79">    <span class="nd">@classmethod</span>
-<div class="viewcode-block" id="ClassicalSolverResult.from_model">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.from_model">[documentos]</a>
-</span><span id="line-80">    <span class="k">def</span><span class="w"> </span><span class="nf">from_model</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">BaseVariable</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"ClassicalSolverResult"</span><span class="p">:</span>
-</span><span id="line-81"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-82"><span class="sd">        Build a result by evaluating a model at the solution a solver found.</span>
-</span><span id="line-83">
-</span><span id="line-84"><span class="sd">        Args:</span>
-</span><span id="line-85"><span class="sd">            model (Model): the model that was solved.</span>
-</span><span id="line-86"><span class="sd">            sample (Mapping[BaseVariable, RealNumber]): the value each model variable takes in the</span>
-</span><span id="line-87"><span class="sd">                solution.</span>
-</span><span id="line-88">
-</span><span id="line-89"><span class="sd">        Returns:</span>
-</span><span id="line-90"><span class="sd">            ClassicalSolverResult: the model evaluated at ``sample``, together with ``sample``.</span>
-</span><span id="line-91"><span class="sd">        """</span>
-</span><span id="line-92">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">sample</span><span class="p">),</span> <span class="n">sample</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">objective</span><span class="o">.</span><span class="n">label</span><span class="p">)</span></div>
+</span><span id="line-15">
+</span><span id="line-16"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+</span><span id="line-17"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span>
+</span><span id="line-18">
+</span><span id="line-19"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+</span><span id="line-20"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">Result</span>
+</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core.variables</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseVariable</span><span class="p">,</span> <span class="n">Number</span><span class="p">,</span> <span class="n">RealNumber</span>
+</span><span id="line-22"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_settings</span>
+</span><span id="line-23"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.yaml</span><span class="w"> </span><span class="kn">import</span> <span class="n">yaml</span>
+</span><span id="line-24">
+</span><span id="line-25">
+</span><span id="line-26"><span class="k">def</span><span class="w"> </span><span class="nf">_assert_real</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="line-27">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="nb">complex</span><span class="p">):</span>
+</span><span id="line-28">        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">number</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">get_settings</span><span class="p">()</span><span class="o">.</span><span class="n">atol</span><span class="p">:</span>
+</span><span id="line-29">            <span class="k">return</span> <span class="n">number</span><span class="o">.</span><span class="n">real</span>
+</span><span id="line-30">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Complex Number encountered when expecting only real values to be present."</span><span class="p">)</span>
+</span><span id="line-31">    <span class="k">return</span> <span class="n">number</span>
+</span><span id="line-32">
+</span><span id="line-33">
+</span><span id="line-34"><span class="k">def</span><span class="w"> </span><span class="nf">_variable_bounds</span><span class="p">(</span><span class="n">variable</span><span class="p">:</span> <span class="n">BaseVariable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+</span><span id="line-35">    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">bounds</span>
+</span><span id="line-36">    <span class="n">lower</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="k">if</span> <span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">lower</span>
+</span><span id="line-37">    <span class="n">upper</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="k">if</span> <span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">upper</span>
+</span><span id="line-38">    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">lower</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">upper</span><span class="p">)</span>
+</span><span id="line-39">
+</span><span id="line-40">
+</span><span id="line-41"><span class="nd">@yaml</span><span class="o">.</span><span class="n">register_class</span>
+<div class="viewcode-block" id="SolverResult">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult">[documentos]</a>
+</span><span id="line-42"><span class="k">class</span><span class="w"> </span><span class="nc">SolverResult</span><span class="p">(</span><span class="n">Result</span><span class="p">):</span>
+</span><span id="line-43"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-44"><span class="sd">    A solution to a :class:`~qilisdk.core.model.Model`, independent of how it was found.</span>
+</span><span id="line-45">
+</span><span id="line-46"><span class="sd">    Both the local classical solvers and SpeQtrum return this type for a solved model.</span>
+</span><span id="line-47">
+</span><span id="line-48"><span class="sd">    Example:</span>
+</span><span id="line-49"><span class="sd">        .. code-block:: python</span>
+</span><span id="line-50">
+</span><span id="line-51"><span class="sd">            from qilisdk.core import Model</span>
+</span><span id="line-52"><span class="sd">            from qilisdk.utils.classical_solvers import BruteForceSolver</span>
+</span><span id="line-53">
+</span><span id="line-54"><span class="sd">            model = Model.random_ising(4)</span>
+</span><span id="line-55"><span class="sd">            result = BruteForceSolver().solve(model)</span>
+</span><span id="line-56">
+</span><span id="line-57"><span class="sd">            result.objective  # the value of the objective at the solution</span>
+</span><span id="line-58"><span class="sd">            result.sample  # the value each variable takes in the solution</span>
+</span><span id="line-59"><span class="sd">            result.results  # the objective and every constraint, by label</span>
+</span><span id="line-60"><span class="sd">    """</span>
+</span><span id="line-61">
+</span><span id="line-62">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="line-63">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="line-64">        <span class="n">results</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Number</span><span class="p">],</span>
+</span><span id="line-65">        <span class="n">sample</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">BaseVariable</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">],</span>
+</span><span id="line-66">        <span class="n">objective_label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-67">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-68"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-69"><span class="sd">        Create a new solver result.</span>
+</span><span id="line-70">
+</span><span id="line-71"><span class="sd">        Args:</span>
+</span><span id="line-72"><span class="sd">            results (Mapping[str, Number]): the model's objective and constraints, evaluated at</span>
+</span><span id="line-73"><span class="sd">                ``sample`` and keyed by their labels.</span>
+</span><span id="line-74"><span class="sd">            sample (Mapping[BaseVariable, RealNumber]): the value each model variable takes in the</span>
+</span><span id="line-75"><span class="sd">                solution.</span>
+</span><span id="line-76"><span class="sd">            objective_label (str): the label the objective is stored under in ``results``, i.e.</span>
+</span><span id="line-77"><span class="sd">                ``model.objective.label``.</span>
+</span><span id="line-78"><span class="sd">        """</span>
+</span><span id="line-79">        <span class="bp">self</span><span class="o">.</span><span class="n">_results</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</span><span id="line-80">        <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+</span><span id="line-81">        <span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span> <span class="o">=</span> <span class="n">objective_label</span>
+</span><span id="line-82">
+</span><span id="line-83">    <span class="nd">@classmethod</span>
+<div class="viewcode-block" id="SolverResult.from_model">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.from_model">[documentos]</a>
+</span><span id="line-84">    <span class="k">def</span><span class="w"> </span><span class="nf">from_model</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">BaseVariable</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span id="line-85"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-86"><span class="sd">        Build a result by evaluating a model at the solution a solver found.</span>
+</span><span id="line-87">
+</span><span id="line-88"><span class="sd">        Args:</span>
+</span><span id="line-89"><span class="sd">            model (Model): the model that was solved.</span>
+</span><span id="line-90"><span class="sd">            sample (Mapping[BaseVariable, RealNumber]): the value each model variable takes in the</span>
+</span><span id="line-91"><span class="sd">                solution.</span>
+</span><span id="line-92">
+</span><span id="line-93"><span class="sd">        Returns:</span>
+</span><span id="line-94"><span class="sd">            Self: the model evaluated at ``sample``, together with ``sample``.</span>
+</span><span id="line-95"><span class="sd">        """</span>
+</span><span id="line-96">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">sample</span><span class="p">),</span> <span class="n">sample</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">objective</span><span class="o">.</span><span class="n">label</span><span class="p">)</span></div>
 
-</span><span id="line-93">
-</span><span id="line-94">    <span class="nd">@property</span>
-<div class="viewcode-block" id="ClassicalSolverResult.results">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.results">[documentos]</a>
-</span><span id="line-95">    <span class="k">def</span><span class="w"> </span><span class="nf">results</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Number</span><span class="p">]:</span>
-</span><span id="line-96"><span class="w">        </span><span class="sd">"""The model's objective and constraints, evaluated at :attr:`sample` and keyed by label."""</span>
-</span><span id="line-97">        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="p">)</span></div>
+</span><span id="line-97">
+</span><span id="line-98">    <span class="nd">@property</span>
+<div class="viewcode-block" id="SolverResult.results">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.results">[documentos]</a>
+</span><span id="line-99">    <span class="k">def</span><span class="w"> </span><span class="nf">results</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Number</span><span class="p">]:</span>
+</span><span id="line-100"><span class="w">        </span><span class="sd">"""The model's objective and constraints, evaluated at :attr:`sample` and keyed by label."""</span>
+</span><span id="line-101">        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="p">)</span></div>
 
-</span><span id="line-98">
-</span><span id="line-99">    <span class="nd">@property</span>
-<div class="viewcode-block" id="ClassicalSolverResult.sample">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.sample">[documentos]</a>
-</span><span id="line-100">    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">BaseVariable</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">]:</span>
-</span><span id="line-101"><span class="w">        </span><span class="sd">"""The value each model variable takes in the solution."""</span>
-</span><span id="line-102">        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">)</span></div>
+</span><span id="line-102">
+</span><span id="line-103">    <span class="nd">@property</span>
+<div class="viewcode-block" id="SolverResult.sample">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.sample">[documentos]</a>
+</span><span id="line-104">    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">BaseVariable</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">]:</span>
+</span><span id="line-105"><span class="w">        </span><span class="sd">"""The value each model variable takes in the solution."""</span>
+</span><span id="line-106">        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">)</span></div>
 
-</span><span id="line-103">
-</span><span id="line-104">    <span class="nd">@property</span>
-<div class="viewcode-block" id="ClassicalSolverResult.objective_label">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.objective_label">[documentos]</a>
-</span><span id="line-105">    <span class="k">def</span><span class="w"> </span><span class="nf">objective_label</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-106"><span class="w">        </span><span class="sd">"""The label the objective is stored under in :attr:`results`."""</span>
-</span><span id="line-107">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span></div>
+</span><span id="line-107">
+</span><span id="line-108">    <span class="nd">@property</span>
+<div class="viewcode-block" id="SolverResult.objective_label">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.objective_label">[documentos]</a>
+</span><span id="line-109">    <span class="k">def</span><span class="w"> </span><span class="nf">objective_label</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-110"><span class="w">        </span><span class="sd">"""The label the objective is stored under in :attr:`results`."""</span>
+</span><span id="line-111">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span></div>
 
-</span><span id="line-108">
-</span><span id="line-109">    <span class="nd">@property</span>
-<div class="viewcode-block" id="ClassicalSolverResult.objective">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.objective">[documentos]</a>
-</span><span id="line-110">    <span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Number</span><span class="p">:</span>
-</span><span id="line-111"><span class="w">        </span><span class="sd">"""The value of the model's objective at :attr:`sample`.</span>
 </span><span id="line-112">
-</span><span id="line-113"><span class="sd">        Raises:</span>
-</span><span id="line-114"><span class="sd">            KeyError: if the objective's label is absent from :attr:`results`.</span>
-</span><span id="line-115"><span class="sd">        """</span>
-</span><span id="line-116">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span><span class="p">]</span></div>
+</span><span id="line-113">    <span class="nd">@property</span>
+<div class="viewcode-block" id="SolverResult.objective">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.objective">[documentos]</a>
+</span><span id="line-114">    <span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Number</span><span class="p">:</span>
+</span><span id="line-115"><span class="w">        </span><span class="sd">"""The value of the model's objective at :attr:`sample`.</span>
+</span><span id="line-116">
+</span><span id="line-117"><span class="sd">        Raises:</span>
+</span><span id="line-118"><span class="sd">            KeyError: if the objective's label is absent from :attr:`results`.</span>
+</span><span id="line-119"><span class="sd">        """</span>
+</span><span id="line-120">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span><span class="p">]</span></div>
 
-</span><span id="line-117">
-</span><span id="line-118">    <span class="nd">@property</span>
-<div class="viewcode-block" id="ClassicalSolverResult.constraints">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.constraints">[documentos]</a>
-</span><span id="line-119">    <span class="k">def</span><span class="w"> </span><span class="nf">constraints</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Number</span><span class="p">]:</span>
-</span><span id="line-120"><span class="w">        </span><span class="sd">"""The value of each of the model's constraints at :attr:`sample`, keyed by label.</span>
 </span><span id="line-121">
-</span><span id="line-122"><span class="sd">        A constraint evaluates to zero when it is satisfied, and to its penalty otherwise.</span>
-</span><span id="line-123"><span class="sd">        """</span>
-</span><span id="line-124">        <span class="k">return</span> <span class="p">{</span><span class="n">label</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span><span class="p">}</span></div>
-
+</span><span id="line-122">    <span class="nd">@property</span>
+<div class="viewcode-block" id="SolverResult.constraints">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.constraints">[documentos]</a>
+</span><span id="line-123">    <span class="k">def</span><span class="w"> </span><span class="nf">constraints</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Number</span><span class="p">]:</span>
+</span><span id="line-124"><span class="w">        </span><span class="sd">"""The value of each of the model's constraints at :attr:`sample`, keyed by label.</span>
 </span><span id="line-125">
-</span><span id="line-126">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-127"><span class="w">        </span><span class="sd">"""Return a formatted string representation for debugging."""</span>
-</span><span id="line-128">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"ClassicalSolverResult(objective=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">objective</span><span class="si">}</span><span class="s2">, sample=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="si">}</span><span class="s2">, results=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="si">}</span><span class="s2">)"</span></div>
+</span><span id="line-126"><span class="sd">        A constraint evaluates to zero when it is satisfied, and to its penalty otherwise.</span>
+</span><span id="line-127"><span class="sd">        """</span>
+</span><span id="line-128">        <span class="k">return</span> <span class="p">{</span><span class="n">label</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_objective_label</span><span class="p">}</span></div>
 
 </span><span id="line-129">
-</span><span id="line-130">
+</span><span id="line-130">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-131"><span class="w">        </span><span class="sd">"""Return a formatted string representation for debugging."""</span>
+</span><span id="line-132">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(objective=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">objective</span><span class="si">}</span><span class="s2">, sample=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="si">}</span><span class="s2">, results=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_results</span><span class="si">}</span><span class="s2">)"</span></div>
+
+</span><span id="line-133">
+</span><span id="line-134">
 <div class="viewcode-block" id="ClassicalSolver">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolver">[documentos]</a>
-</span><span id="line-131"><span class="k">class</span><span class="w"> </span><span class="nc">ClassicalSolver</span><span class="p">:</span>
-</span><span id="line-132"><span class="w">    </span><span class="sd">"""Base class for classical solvers."""</span>
-</span><span id="line-133">
+</span><span id="line-135"><span class="k">class</span><span class="w"> </span><span class="nc">ClassicalSolver</span><span class="p">:</span>
+</span><span id="line-136"><span class="w">    </span><span class="sd">"""Base class for classical solvers."""</span>
+</span><span id="line-137">
 <div class="viewcode-block" id="ClassicalSolver.solve">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolver.solve">[documentos]</a>
-</span><span id="line-134">    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ClassicalSolverResult</span><span class="p">:</span>
-</span><span id="line-135"><span class="w">        </span><span class="sd">"""Solve the given model."""</span>
-</span><span id="line-136">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"ClassicalSolver is an abstract base class."</span><span class="p">)</span></div>
+</span><span id="line-138">    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverResult</span><span class="p">:</span>
+</span><span id="line-139"><span class="w">        </span><span class="sd">"""Solve the given model."""</span>
+</span><span id="line-140">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"ClassicalSolver is an abstract base class."</span><span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>
@@ -660,7 +678,7 @@
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../../_static/theme.js?v=49cc6205"></script>
     <script src="../../../../_static/translations.js?v=f85f4cfb"></script>
-    <script src="../../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

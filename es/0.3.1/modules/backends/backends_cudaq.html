@@ -31,7 +31,7 @@
 <link href="../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../_static/QiliSDK_q.png" rel="icon"/>
@@ -148,8 +148,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_variational.html">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -318,18 +318,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../0.4.0/modules/backends/backends_cudaq.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.2/modules/backends/backends_cudaq.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="backends_cudaq.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions">
+<summary class="toctree-l1">versiones anteriores</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.0/modules/backends/backends_cudaq.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.2.1/index.html">0.2.1</a>
 </li>
@@ -438,7 +441,7 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../../code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir" title="qilisdk.functionals.quantum_reservoirs.QuantumReservoir"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantumReservoir</span></code></a></p></td>
 <td><p>🟡</p></td>
-<td><p>CudaqBackend no implementa <code class="xref py py-meth docutils literal notranslate"><span class="pre">Backend._execute_quantum_reservoir</span></code>. Los pasos <code class="docutils literal notranslate"><span class="pre">Circuit</span></code> dentro de la capa del reservorio recaen en una multiplicación unitaria <code class="docutils literal notranslate"><span class="pre">QTensor</span></code> densa en CPU; los pasos <code class="docutils literal notranslate"><span class="pre">Schedule</span></code> siguen utilizando <code class="docutils literal notranslate"><span class="pre">evolve</span></code> de CUDA-Q. Cualquier modelo de ruido adjunto se ignora.</p></td>
+<td><p>The CudaqBackend does not natively implement <code class="xref py py-meth docutils literal notranslate"><span class="pre">Backend._execute_quantum_reservoir</span></code>. Circuit steps inside the reservoir layer fall back to dense <code class="docutils literal notranslate"><span class="pre">QTensor</span></code> unitary multiplication on CPU; <code class="docutils literal notranslate"><span class="pre">Schedule</span></code> steps still use CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">evolve</span></code>. Any attached noise model is ignored.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram" title="qilisdk.functionals.variational_program.VariationalProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a></p></td>
 <td><p>✅</p></td>
@@ -524,7 +527,8 @@
 <ul class="simple">
 <li><p>Para <a class="reference internal" href="../../code/api/qilisdk/functionals/digital_propagation/index.html#qilisdk.functionals.digital_propagation.DigitalPropagation" title="qilisdk.functionals.digital_propagation.DigitalPropagation"><code class="xref py py-class docutils literal notranslate"><span class="pre">DigitalPropagation</span></code></a>, los canales de ruido de qilisdk se traducen a un <code class="docutils literal notranslate"><span class="pre">cudaq.NoiseModel</span></code> (canales de Kraus para ruido estático o derivado del tiempo, perturbaciones de parámetros aplicadas al circuito). Con ruido activado, solo se admite una única <code class="xref py py-class docutils literal notranslate"><span class="pre">SamplingReadout</span></code>.</p></li>
 <li><p>Para <a class="reference internal" href="../../code/api/qilisdk/functionals/analog_evolution/index.html#qilisdk.functionals.analog_evolution.AnalogEvolution" title="qilisdk.functionals.analog_evolution.AnalogEvolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalogEvolution</span></code></a>, los canales de ruido compatibles con Lindblad se convierten en operadores de salto de CUDA-Q y en deltas del Hamiltoniano que se pasan a <code class="docutils literal notranslate"><span class="pre">cudaq.evolve</span></code>.</p></li>
-<li><p>Para <a class="reference internal" href="../../code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir" title="qilisdk.functionals.quantum_reservoirs.QuantumReservoir"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantumReservoir</span></code></a>, la implementación de fallback descarta el modelo de ruido (se emite un aviso en el log).</p></li>
+<li><p>For <a class="reference internal" href="../../code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir" title="qilisdk.functionals.quantum_reservoirs.QuantumReservoir"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantumReservoir</span></code></a>, the fallback
+implementation drops the noise model (a warning is logged).</p></li>
 </ul>
 <p>Ejemplo: un canal despolarizador aplicado a cada puerta de un circuito digital:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">CudaqBackend</span><span class="p">,</span> <span class="n">CudaqSamplingMethod</span>
@@ -584,7 +588,7 @@
 <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
 <script src="../../_static/translations.js?v=f85f4cfb"></script>
-<script src="../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

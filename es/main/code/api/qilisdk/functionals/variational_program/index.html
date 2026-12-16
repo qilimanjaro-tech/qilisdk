@@ -31,7 +31,7 @@
 <link href="../../../../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../../../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../../../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/QiliSDK_q.png" rel="icon"/>
@@ -95,7 +95,7 @@
 <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
 <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -148,8 +148,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../modules/algorithms/algorithms.html">Algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../modules/readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -200,6 +204,13 @@
 <ul class="current">
 <li class="toctree-l1 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../index.html">API Reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
 <li class="toctree-l2 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../index.html">qilisdk<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
+<li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../algorithms/index.html">qilisdk.algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../analog/index.html">qilisdk.analog<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l4"><a class="reference internal" href="../../analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -328,18 +339,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../../../../0.4.0/index.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.2/index.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.1/index.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions">
+<summary class="toctree-l1">versiones anteriores</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.0/index.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.2.1/index.html">0.2.1</a>
 </li>
@@ -394,117 +408,7 @@
 <div id="content" role="main">
 <section id="module-qilisdk.functionals.variational_program">
 <span id="qilisdk-functionals-variational-program"></span><h1>qilisdk.functionals.variational_program<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#module-qilisdk.functionals.variational_program"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h1>
-<section id="classes">
-<h2>Classes<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#classes" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#classes'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h2>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram" title="qilisdk.functionals.variational_program.VariationalProgram"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a></p></td>
-<td><p>Bundle a parameterized functional, optimizer, and cost function into a variational loop.</p></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="module-contents">
-<h2>Module Contents<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#module-contents" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#module-contents'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h2>
-<dl class="py class">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">VariationalProgram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">functional</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../functional/index.html#qilisdk.functionals.functional.PrimitiveFunctional" title="qilisdk.functionals.functional.PrimitiveFunctional"><span class="pre">qilisdk.functionals.functional.PrimitiveFunctional</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimizer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../optimizers/optimizer/index.html#qilisdk.optimizers.optimizer.Optimizer" title="qilisdk.optimizers.optimizer.Optimizer"><span class="pre">qilisdk.optimizers.optimizer.Optimizer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost_function</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../cost_functions/cost_function/index.html#qilisdk.cost_functions.cost_function.CostFunction" title="qilisdk.cost_functions.cost_function.CostFunction"><span class="pre">qilisdk.cost_functions.cost_function.CostFunction</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_intermediate_results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameter_constraints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../core/comparison/index.html#qilisdk.core.comparison.Comparison" title="qilisdk.core.comparison.Comparison"><span class="pre">qilisdk.core.comparison.Comparison</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Bases: <a class="reference internal" href="../functional/index.html#qilisdk.functionals.functional.Functional" title="qilisdk.functionals.functional.Functional"><code class="xref py py-obj docutils literal notranslate"><span class="pre">qilisdk.functionals.functional.Functional</span></code></a></p>
-<p>Bundle a parameterized functional, optimizer, and cost function into a variational loop.</p>
-<p class="rubric">Ejemplo</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.analog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Z</span>
-</span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">QiliSim</span>
-</span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.cost_functions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ObservableCostFunction</span>
-</span><span id="line-4"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital</span><span class="w"> </span><span class="kn">import</span> <span class="n">QAOA</span>
-</span><span id="line-5"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.functionals</span><span class="w"> </span><span class="kn">import</span> <span class="n">DigitalPropagation</span><span class="p">,</span> <span class="n">VariationalProgram</span>
-</span><span id="line-6"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.optimizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SciPyOptimizer</span>
-</span><span id="line-7"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.readout</span><span class="w"> </span><span class="kn">import</span> <span class="n">Readout</span>
-</span><span id="line-8">
-</span><span id="line-9"><span class="n">hamiltonian</span> <span class="o">=</span> <span class="n">Z</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">Z</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">Z</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-</span><span id="line-10"><span class="n">functional</span> <span class="o">=</span> <span class="n">DigitalPropagation</span><span class="p">(</span><span class="n">QAOA</span><span class="p">(</span><span class="n">problem_hamiltonian</span><span class="o">=</span><span class="n">hamiltonian</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
-</span><span id="line-11"><span class="n">optimizer</span> <span class="o">=</span> <span class="n">SciPyOptimizer</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"cobyla"</span><span class="p">)</span>
-</span><span id="line-12"><span class="n">cost_function</span> <span class="o">=</span> <span class="n">ObservableCostFunction</span><span class="p">(</span><span class="n">hamiltonian</span><span class="p">)</span>
-</span><span id="line-13">
-</span><span id="line-14"><span class="n">program</span> <span class="o">=</span> <span class="n">VariationalProgram</span><span class="p">(</span><span class="n">functional</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">cost_function</span><span class="p">)</span>
-</span><span id="line-15"><span class="n">result</span> <span class="o">=</span> <span class="n">QiliSim</span><span class="p">()</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">Readout</span><span class="p">()</span><span class="o">.</span><span class="n">with_sampling</span><span class="p">(</span><span class="n">nshots</span><span class="o">=</span><span class="mi">1000</span><span class="p">))</span>
-</span></code></pre></div>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Parámetros<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>functional</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">PrimitiveFunctional</span></code>) – Parameterized functional to optimize.</p></li>
-<li><p><strong>optimizer</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code>) – Optimization routine controlling parameter updates.</p></li>
-<li><p><strong>cost_function</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">CostFunction</span></code>) – Metric used to evaluate functional executions.</p></li>
-<li><p><strong>store_intermediate_results</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – Persist intermediate executions
-if requested by the optimizer. Defaults to False.</p></li>
-<li><p><strong>parameter_constraints</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">list[Comparison]</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Optional
-constraints on parameter values that are enforced before
-optimizer updates are applied. Defaults to None.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Muestra<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – if the user applies constraints on parameters that are not present in the variational program.
-Or the constraints contain Objects that are not parameters.</p>
-</dd>
-</dl>
-<dl class="py property">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram.functional">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">functional</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../functional/index.html#qilisdk.functionals.functional.PrimitiveFunctional" title="qilisdk.functionals.functional.PrimitiveFunctional"><span class="pre">qilisdk.functionals.functional.PrimitiveFunctional</span></a></em><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram.functional"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram.functional" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram.functional'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Parameterized functional that will be optimised.</p>
-</dd></dl>
-<dl class="py property">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram.optimizer">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">optimizer</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../optimizers/optimizer/index.html#qilisdk.optimizers.optimizer.Optimizer" title="qilisdk.optimizers.optimizer.Optimizer"><span class="pre">qilisdk.optimizers.optimizer.Optimizer</span></a></em><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram.optimizer"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram.optimizer" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram.optimizer'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Optimizer responsible for parameter updates.</p>
-</dd></dl>
-<dl class="py property">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram.cost_function">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cost_function</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../../cost_functions/cost_function/index.html#qilisdk.cost_functions.cost_function.CostFunction" title="qilisdk.cost_functions.cost_function.CostFunction"><span class="pre">qilisdk.cost_functions.cost_function.CostFunction</span></a></em><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram.cost_function"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram.cost_function" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram.cost_function'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Cost function applied to functional results.</p>
-</dd></dl>
-<dl class="py property">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram.store_intermediate_results">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">store_intermediate_results</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram.store_intermediate_results"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram.store_intermediate_results" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram.store_intermediate_results'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Whether intermediate execution data should be stored.</p>
-</dd></dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram.get_constraints">
-<span class="sig-name descname"><span class="pre">get_constraints</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../core/comparison/index.html#qilisdk.core.comparison.Comparison" title="qilisdk.core.comparison.Comparison"><span class="pre">qilisdk.core.comparison.Comparison</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram.get_constraints"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram.get_constraints" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram.get_constraints'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Return variational-program-level constraints plus those from the underlying functional.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Devuelve<span class="colon">:</span></dt>
-<dd class="field-odd"><p><dl class="simple">
-<dt>Combined list of constraints from the</dt><dd><p>program and the wrapped functional.</p>
-</dd>
-</dl>
-</p>
-</dd>
-<dt class="field-even">Tipo del valor devuelto<span class="colon">:</span></dt>
-<dd class="field-even"><p>list[<a class="reference internal" href="../../core/comparison/index.html#qilisdk.core.comparison.Comparison" title="qilisdk.core.comparison.Comparison">Comparison</a>]</p>
-</dd>
-</dl>
-</dd></dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="qilisdk.functionals.variational_program.VariationalProgram.check_parameter_constraints">
-<span class="sig-name descname"><span class="pre">check_parameter_constraints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/functionals/variational_program.html#VariationalProgram.check_parameter_constraints"><span class="viewcode-link"><span class="pre">[fuente]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.functionals.variational_program.VariationalProgram.check_parameter_constraints" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.functionals.variational_program.VariationalProgram.check_parameter_constraints'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
-<dd><p>Return a penalty score indicating how many constraints are violated.</p>
-<p>Each violated constraint adds 100 to the returned score; a fully
-valid parameter set returns 0.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parámetros<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>parameters</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">dict[str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">float]</span></code>) – Proposed parameter values keyed
-by label.</p>
-</dd>
-<dt class="field-even">Devuelve<span class="colon">:</span></dt>
-<dd class="field-even"><p>Cumulative penalty (0 when all constraints are satisfied).</p>
-</dd>
-<dt class="field-odd">Tipo del valor devuelto<span class="colon">:</span></dt>
-<dd class="field-odd"><p>int</p>
-</dd>
-</dl>
-</dd></dl>
-</dd></dl>
-</section>
+<p>Deprecated alias of <a class="reference internal" href="../../algorithms/variational_program/index.html#module-qilisdk.algorithms.variational_program" title="qilisdk.algorithms.variational_program"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qilisdk.algorithms.variational_program</span></code></a>.</p>
 </section>
 </div><div class="flex justify-between items-center pt-6 mt-12 border-t border-border gap-4">
 <div class="mr-auto">
@@ -523,25 +427,7 @@ by label.</p>
 </svg>
 </a>
 </div>
-</div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
-<div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
-<ul>
-<li><a :data-current="activeSection === '#classes'" class="reference internal" href="#classes">Classes</a></li>
-<li><a :data-current="activeSection === '#module-contents'" class="reference internal" href="#module-contents">Module Contents</a><ul>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram"><code class="docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a><ul>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram.functional'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram.functional"><code class="docutils literal notranslate"><span class="pre">VariationalProgram.functional</span></code></a></li>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram.optimizer'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram.optimizer"><code class="docutils literal notranslate"><span class="pre">VariationalProgram.optimizer</span></code></a></li>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram.cost_function'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram.cost_function"><code class="docutils literal notranslate"><span class="pre">VariationalProgram.cost_function</span></code></a></li>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram.store_intermediate_results'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram.store_intermediate_results"><code class="docutils literal notranslate"><span class="pre">VariationalProgram.store_intermediate_results</span></code></a></li>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram.get_constraints'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram.get_constraints"><code class="docutils literal notranslate"><span class="pre">VariationalProgram.get_constraints()</span></code></a></li>
-<li><a :data-current="activeSection === '#qilisdk.functionals.variational_program.VariationalProgram.check_parameter_constraints'" class="reference internal" href="#qilisdk.functionals.variational_program.VariationalProgram.check_parameter_constraints"><code class="docutils literal notranslate"><span class="pre">VariationalProgram.check_parameter_constraints()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</div>
-</aside>
+</div></div>
 </main>
 </div>
 </div><footer class="py-6 border-t border-border md:py-0">
@@ -557,7 +443,7 @@ by label.</p>
 <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../../../../_static/theme.js?v=49cc6205"></script>
 <script src="../../../../../_static/translations.js?v=f85f4cfb"></script>
-<script src="../../../../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

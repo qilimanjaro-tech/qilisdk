@@ -31,7 +31,7 @@
 <link href="../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../_static/QiliSDK_q.png" rel="icon"/>
@@ -148,8 +148,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_overview.html">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_reservoirs.html">Reservoris quàntics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_variational.html">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -317,18 +317,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../0.4.0/modules/core/core_model.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.2/modules/core/core_model.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.1/modules/core/core_model.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions" open="">
+<summary class="toctree-l1">versions anteriors</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="core_model.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.2.1/modules/core/core_model.html">0.2.1</a>
 </li>
@@ -498,7 +501,7 @@
 <blockquote>
 <div><ul class="simple">
 <li><p><a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.random_ising" title="qilisdk.core.model.Model.random_ising"><code class="xref py py-func docutils literal notranslate"><span class="pre">Model.random_ising(num_variables,</span> <span class="pre">edge_probability,</span> <span class="pre">coefficient_range,</span> <span class="pre">label,</span> <span class="pre">seed)</span></code></a> - Construeix un model d’Ising aleatori, completament connectat per defecte.</p></li>
-<li><p><a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.random_knapsack" title="qilisdk.core.model.Model.random_knapsack"><code class="xref py py-func docutils literal notranslate"><span class="pre">Model.random_knapsack(num_items,</span> <span class="pre">value_range,</span> <span class="pre">weight_range,</span> <span class="pre">capacity_ratio,</span> <span class="pre">label,</span> <span class="pre">seed,</span> <span class="pre">lagrange_multiplier)</span></code></a> - Construeix un problema de la motxilla amb valors i pesos aleatoris.</p></li>
+<li><p><a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.random_knapsack" title="qilisdk.core.model.Model.random_knapsack"><code class="xref py py-func docutils literal notranslate"><span class="pre">Model.random_knapsack(num_items,</span> <span class="pre">value_range,</span> <span class="pre">weight_range,</span> <span class="pre">capacity_ratio,</span> <span class="pre">label,</span> <span class="pre">seed,</span> <span class="pre">lagrange_multiplier)</span></code></a> - Constructs a knapsack problem with random values and weights.</p></li>
 <li><p><a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.random_max_cut" title="qilisdk.core.model.Model.random_max_cut"><code class="xref py py-func docutils literal notranslate"><span class="pre">Model.random_max_cut(num_nodes,</span> <span class="pre">edge_probability,</span> <span class="pre">weight_range,</span> <span class="pre">label,</span> <span class="pre">seed)</span></code></a> - Construeix un problema de tall màxim sobre un graf connex aleatori.</p></li>
 <li><p><a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.random_graph_coloring" title="qilisdk.core.model.Model.random_graph_coloring"><code class="xref py py-func docutils literal notranslate"><span class="pre">Model.random_graph_coloring(num_nodes,</span> <span class="pre">num_colors,</span> <span class="pre">edge_probability,</span> <span class="pre">label,</span> <span class="pre">seed,</span> <span class="pre">lagrange_multiplier)</span></code></a> - Construeix un problema de coloració de grafs sobre un graf connex aleatori.</p></li>
 <li><p><a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.random_travelling_salesman" title="qilisdk.core.model.Model.random_travelling_salesman"><code class="xref py py-func docutils literal notranslate"><span class="pre">Model.random_travelling_salesman(num_cities,</span> <span class="pre">edge_probability,</span> <span class="pre">distance_range,</span> <span class="pre">label,</span> <span class="pre">seed,</span> <span class="pre">lagrange_multiplier)</span></code></a> - Construeix un problema del viatjant de comerç amb distàncies aleatòries, sobre un graf complet per defecte.</p></li>
@@ -545,7 +548,7 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/brute_force_solver/index.html#qilisdk.utils.classical_solvers.brute_force_solver.BruteForceSolver" title="qilisdk.utils.classical_solvers.brute_force_solver.BruteForceSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">BruteForceSolver</span></code></a> - Un resolutor de força bruta que avalua totes les solucions possibles.</p></li>
 <li><p><a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/scipy_solver/index.html#qilisdk.utils.classical_solvers.scipy_solver.ScipySolver" title="qilisdk.utils.classical_solvers.scipy_solver.ScipySolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScipySolver</span></code></a> - Un resolutor que utilitza una de les rutines <cite>optimize</cite> de SciPy per trobar una solució.</p></li>
-<li><p><a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/simulated_annealing_solver/index.html#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver" title="qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimulatedAnnealingSolver</span></code></a> - Un resolutor de recuita simulada, implementat completament en C++. Requereix un QUBO, per la qual cosa un model general s’ha de convertir primer amb <a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.to_qubo" title="qilisdk.core.model.Model.to_qubo"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_qubo()</span></code></a>.</p></li>
+<li><p><a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/simulated_annealing_solver/index.html#qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver" title="qilisdk.utils.classical_solvers.simulated_annealing_solver.SimulatedAnnealingSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimulatedAnnealingSolver</span></code></a> - A simulated annealing solver, implemented entirely in C++. It requires a QUBO, so a general model must be converted with <a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.to_qubo" title="qilisdk.core.model.Model.to_qubo"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_qubo()</span></code></a> first.</p></li>
 <li><p><a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/scip_solver/index.html#qilisdk.utils.classical_solvers.scip_solver.ScipSolver" title="qilisdk.utils.classical_solvers.scip_solver.ScipSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScipSolver</span></code></a> - Un embolcall per a SCIP, un resolutor de programació entera mixta. Això requereix l’extra de SCIP (és a dir, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">"qilisdk[scip]"</span></code>).</p></li>
 </ul>
 <p>Es poden utilitzar de la manera següent:</p>
@@ -557,7 +560,8 @@
 </span><span id="line-6"><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
-<p>Cadascun d’ells retorna un <a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult" title="qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClassicalSolverResult</span></code></a>, que exposa la solució trobada:</p>
+<p>Each of them returns a <a class="reference internal" href="../../code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult" title="qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClassicalSolverResult</span></code></a>, which
+exposes the solution found:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">result.objective</span></code> - el valor de l’objectiu del model en la solució</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">result.constraints</span></code> - el valor de cadascuna de les restriccions del model, indexades per la seva etiqueta</p></li>
@@ -612,7 +616,7 @@
 <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
 <script src="../../_static/translations.js?v=5e30842e"></script>
-<script src="../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

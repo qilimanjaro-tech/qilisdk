@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../../_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versiones anteriores</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -523,7 +537,7 @@
 </span><span id="line-43">    <span class="n">Z</span><span class="p">,</span>
 </span><span id="line-44"><span class="p">)</span>
 </span><span id="line-45"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">GateHasNoMatrixError</span>
-</span><span id="line-46"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital.gates</span><span class="w"> </span><span class="kn">import</span> <span class="n">Adjoint</span><span class="p">,</span> <span class="n">Controlled</span><span class="p">,</span> <span class="n">M</span>
+</span><span id="line-46"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital.gates</span><span class="w"> </span><span class="kn">import</span> <span class="n">Adjoint</span><span class="p">,</span> <span class="n">Barrier</span><span class="p">,</span> <span class="n">Controlled</span><span class="p">,</span> <span class="n">M</span>
 </span><span id="line-47">
 </span><span id="line-48"><span class="kn">from</span><span class="w"> </span><span class="nn">.circuit_transpiler_pass</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircuitTranspilerPass</span>
 </span><span id="line-49"><span class="kn">from</span><span class="w"> </span><span class="nn">.numeric_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_EPS</span><span class="p">,</span> <span class="n">_round_float</span><span class="p">,</span> <span class="n">_wrap_angle</span>
@@ -619,7 +633,7 @@
 </span><span id="line-137"><span class="sd">      • `I` is dropped immediately.</span>
 </span><span id="line-138"><span class="sd">      • For symmetric 2Q gates (CZ, SWAP) we normalize the qubit key to an unordered pair</span>
 </span><span id="line-139"><span class="sd">        so CZ(a,b) cancels with CZ(b,a).</span>
-</span><span id="line-140"><span class="sd">      • Measurements (M) are barriers on their qubits.</span>
+</span><span id="line-140"><span class="sd">      • Measurements (M) and barriers block cancellation across them on their qubits.</span>
 </span><span id="line-141"><span class="sd">    """</span>
 </span><span id="line-142">
 </span><span id="line-143">    <span class="c1"># Self-inverse (involution) gate classes we recognize cheaply</span>
@@ -652,8 +666,8 @@
 </span><span id="line-168">                    <span class="n">to_delete</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
 </span><span id="line-169">                    <span class="k">continue</span>
 </span><span id="line-170">
-</span><span id="line-171">                <span class="c1"># Measurements are barriers; they just block</span>
-</span><span id="line-172">                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">M</span><span class="p">):</span>
+</span><span id="line-171">                <span class="c1"># Measurements and barriers just block</span>
+</span><span id="line-172">                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">Barrier</span><span class="p">)):</span>
 </span><span id="line-173">                    <span class="bp">self</span><span class="o">.</span><span class="n">_block_overlapping</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">qubits</span><span class="p">)</span>
 </span><span id="line-174">                    <span class="k">continue</span>
 </span><span id="line-175">
@@ -851,7 +865,7 @@
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../../_static/theme.js?v=49cc6205"></script>
     <script src="../../../../_static/translations.js?v=f85f4cfb"></script>
-    <script src="../../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

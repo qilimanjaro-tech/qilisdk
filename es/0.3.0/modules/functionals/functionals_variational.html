@@ -21,23 +21,23 @@
 <meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
 <meta content="#030711" media="(prefers-color-scheme: dark)" name="theme-color"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="Programas variacionales - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." name="description"/>
-<meta content="Programas variacionales - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." property="og:description"/>
+<meta content="Variational Programs - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." name="description"/>
+<meta content="Variational Programs - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="QiliSDK documentation" property="og:site_name"/>
-<title>Programas variacionales | QiliSDK</title>
-<meta content="Programas variacionales | QiliSDK" property="og:title"/>
-<meta content="Programas variacionales | QiliSDK" name="twitter:title"/>
+<title>Variational Programs | QiliSDK</title>
+<meta content="Variational Programs | QiliSDK" property="og:title"/>
+<meta content="Variational Programs | QiliSDK" name="twitter:title"/>
 <link href="../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../_static/QiliSDK_q.png" rel="icon"/>
 <link href="../../search.html" rel="search" title="Búsqueda"/>
 <link href="../../genindex.html" rel="index" title="Índice"/>
-<link href="functionals_reservoirs.html" rel="next" title="Reservorios cuánticos"/>
+<link href="functionals_reservoirs.html" rel="next" title="Quantum Reservoirs"/>
 <link href="functionals_analog.html" rel="prev" title="Evolución analógica"/>
 </head>
 <body :class="{ 'overflow-hidden': showSidebar }" class="min-h-screen font-sans antialiased bg-background text-foreground" x-data="{ showSidebar: false, showScrollTop: false }">
@@ -148,8 +148,8 @@
 <li class="toctree-l2"><a class="reference internal" href="functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="functionals_reservoirs.html">Reservorios cuánticos</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="functionals_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -317,18 +317,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../0.4.0/index.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.2/modules/functionals/functionals_variational.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.1/modules/functionals/functionals_variational.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions" open="">
+<summary class="toctree-l1">versiones anteriores</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="functionals_variational.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.2.1/modules/functionals/functionals_variational.html">0.2.1</a>
 </li>
@@ -354,7 +357,7 @@
 </p>
 <ul>
 <li class="toctree-l1">
-<a class="reference internal" href="../../../main/modules/functionals/functionals_variational.html">main</a>
+<a class="reference internal" href="../../../main/index.html">main</a>
 </li>
 </ul>
 </nav>
@@ -376,25 +379,44 @@
 </svg>
 </a>
 <div class="mr-1">/</div><a class="hover:text-foreground overflow-hidden text-ellipsis whitespace-nowrap" href="functionals.html">Functionals</a>
-<div class="mr-1">/</div><span aria-current="page" class="font-medium text-foreground overflow-hidden text-ellipsis whitespace-nowrap">Programas variacionales</span>
+<div class="mr-1">/</div><span aria-current="page" class="font-medium text-foreground overflow-hidden text-ellipsis whitespace-nowrap">Variational Programs</span>
 </nav>
 <div id="content" role="main">
 <section id="variational-programs">
-<h1>Programas variacionales<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#variational-programs"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h1>
-<p>El funcional <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram" title="qilisdk.functionals.variational_program.VariationalProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a> reúne los componentes necesarios para un algoritmo cuántico variacional. Acepta un functional primitivo parametrizado, un optimizador y una función de coste. Al llamar a <a class="reference internal" href="../../code/api/qilisdk/backends/backend/index.html#qilisdk.backends.backend.Backend.execute" title="qilisdk.backends.backend.Backend.execute"><code class="xref py py-meth docutils literal notranslate"><span class="pre">execute()</span></code></a>, evalúa el functional repetidamente con parámetros actualizados, alimenta el <a class="reference internal" href="../../code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult" title="qilisdk.functionals.functional_result.FunctionalResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalResult</span></code></a> resultante en la función de coste suministrada y finalmente devuelve un <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult" title="qilisdk.functionals.variational_program_result.VariationalProgramResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgramResult</span></code></a>. Las restricciones de parámetros (desigualdades/igualdades sobre parámetros) se adjuntan en este nivel mediante el argumento <code class="docutils literal notranslate"><span class="pre">parameter_constraints</span></code>; este es el lugar para imponer relaciones como <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;=</span> <span class="pre">phi</span></code> o límites entre parámetros en todos los functionals de QiliSDK. Solo los parámetros marcados como entrenables se optimizan durante este bucle.</p>
-<p><strong>Parámetros</strong></p>
+<h1>Variational Programs<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#variational-programs"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h1>
+<p>The <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram" title="qilisdk.functionals.variational_program.VariationalProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a> functional gathers the pieces required for a
+variational quantum algorithm. It accepts a parameterized primitive functional, an optimizer, and a cost function. When
+you call <a class="reference internal" href="../../code/api/qilisdk/backends/backend/index.html#qilisdk.backends.backend.Backend.execute" title="qilisdk.backends.backend.Backend.execute"><code class="xref py py-meth docutils literal notranslate"><span class="pre">execute()</span></code></a> it evaluates the functional repeatedly with updated
+parameters, feeds the resulting <a class="reference internal" href="../../code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult" title="qilisdk.functionals.functional_result.FunctionalResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalResult</span></code></a> into the supplied
+cost function, and finally returns a <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult" title="qilisdk.functionals.variational_program_result.VariationalProgramResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgramResult</span></code></a>.
+Parameter constraints (inequalities/equalities on parameters) are attached at this level via the <code class="docutils literal notranslate"><span class="pre">parameter_constraints</span></code>
+argument; this is the place to enforce relations like <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;=</span> <span class="pre">phi</span></code> or cross-parameter bounds across all QiliSDK
+functionals.
+Only parameters marked as trainable are optimized during this loop.</p>
+<p><strong>Parameters</strong></p>
 <ul class="simple">
-<li><p><strong>functional</strong> (<a class="reference internal" href="../../code/api/qilisdk/functionals/functional/index.html#qilisdk.functionals.functional.PrimitiveFunctional" title="qilisdk.functionals.functional.PrimitiveFunctional"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrimitiveFunctional</span></code></a>): Primitivo parametrizado a optimizar (por ejemplo, <a class="reference internal" href="../../code/api/qilisdk/functionals/digital_propagation/index.html#qilisdk.functionals.digital_propagation.DigitalPropagation" title="qilisdk.functionals.digital_propagation.DigitalPropagation"><code class="xref py py-class docutils literal notranslate"><span class="pre">DigitalPropagation</span></code></a> o <a class="reference internal" href="../../code/api/qilisdk/functionals/analog_evolution/index.html#qilisdk.functionals.analog_evolution.AnalogEvolution" title="qilisdk.functionals.analog_evolution.AnalogEvolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalogEvolution</span></code></a>).</p></li>
-<li><p><strong>optimizer</strong> (<a class="reference internal" href="../../code/api/qilisdk/optimizers/optimizer/index.html#qilisdk.optimizers.optimizer.Optimizer" title="qilisdk.optimizers.optimizer.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a>): Optimizador clásico que propone nuevos valores de parámetros y opcionalmente almacena los iterados intermedios.</p></li>
-<li><p><strong>cost_function</strong> (<a class="reference internal" href="../../code/api/qilisdk/cost_functions/cost_function/index.html#qilisdk.cost_functions.cost_function.CostFunction" title="qilisdk.cost_functions.cost_function.CostFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">CostFunction</span></code></a>): Objeto que transforma los resultados del functional en un coste escalar; frecuentemente construido a partir de un <a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model" title="qilisdk.core.model.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a>.</p></li>
-<li><p><strong>store_intermediate_results</strong> (bool, opcional): Cuando es True, el optimizador conserva los pasos intermedios, que se exponen mediante <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.intermediate_results" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.intermediate_results"><code class="xref py py-attr docutils literal notranslate"><span class="pre">intermediate_results</span></code></a>.</p></li>
-<li><p><strong>parameter_constraints</strong> (list[<a class="reference internal" href="../../code/api/qilisdk/core/comparison/index.html#qilisdk.core.comparison.Comparison" title="qilisdk.core.comparison.Comparison"><code class="xref py py-class docutils literal notranslate"><span class="pre">Comparison</span></code></a>], opcional): Restricciones sobre los parámetros del functional (p. ej., <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;=</span> <span class="pre">0.5</span></code>) evaluadas antes de cada actualización del optimizador. Este es el punto de entrada admitido para imponer relaciones entre parámetros en QiliSDK.</p></li>
+<li><p><strong>functional</strong> (<a class="reference internal" href="../../code/api/qilisdk/functionals/functional/index.html#qilisdk.functionals.functional.PrimitiveFunctional" title="qilisdk.functionals.functional.PrimitiveFunctional"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrimitiveFunctional</span></code></a>): Parameterized primitive to optimize
+(for instance <a class="reference internal" href="../../code/api/qilisdk/functionals/digital_propagation/index.html#qilisdk.functionals.digital_propagation.DigitalPropagation" title="qilisdk.functionals.digital_propagation.DigitalPropagation"><code class="xref py py-class docutils literal notranslate"><span class="pre">DigitalPropagation</span></code></a> or
+<a class="reference internal" href="../../code/api/qilisdk/functionals/analog_evolution/index.html#qilisdk.functionals.analog_evolution.AnalogEvolution" title="qilisdk.functionals.analog_evolution.AnalogEvolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalogEvolution</span></code></a>).</p></li>
+<li><p><strong>optimizer</strong> (<a class="reference internal" href="../../code/api/qilisdk/optimizers/optimizer/index.html#qilisdk.optimizers.optimizer.Optimizer" title="qilisdk.optimizers.optimizer.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a>): Classical optimizer that proposes new parameter
+values and optionally stores intermediate iterates.</p></li>
+<li><p><strong>cost_function</strong> (<a class="reference internal" href="../../code/api/qilisdk/cost_functions/cost_function/index.html#qilisdk.cost_functions.cost_function.CostFunction" title="qilisdk.cost_functions.cost_function.CostFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">CostFunction</span></code></a>): Object that maps the functional results
+to a scalar cost; frequently constructed from a <a class="reference internal" href="../../code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model" title="qilisdk.core.model.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a>.</p></li>
+<li><p><strong>store_intermediate_results</strong> (bool, optional): When True, the optimizer keeps the intermediate steps, which are
+exposed through <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.intermediate_results" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.intermediate_results"><code class="xref py py-attr docutils literal notranslate"><span class="pre">intermediate_results</span></code></a>.</p></li>
+<li><p><strong>parameter_constraints</strong> (list[<a class="reference internal" href="../../code/api/qilisdk/core/comparison/index.html#qilisdk.core.comparison.Comparison" title="qilisdk.core.comparison.Comparison"><code class="xref py py-class docutils literal notranslate"><span class="pre">Comparison</span></code></a>], optional): Constraints on functional
+parameters (e.g., <code class="docutils literal notranslate"><span class="pre">theta</span> <span class="pre">&gt;=</span> <span class="pre">0.5</span></code>) evaluated before each optimizer update. This is the supported entry point for
+enforcing parameter relations in QiliSDK.</p></li>
 </ul>
-<p><strong>Retorna</strong></p>
+<p><strong>Returns</strong></p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult" title="qilisdk.functionals.variational_program_result.VariationalProgramResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgramResult</span></code></a>: Recupera <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_cost" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_cost"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimal_cost</span></code></a>, <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_parameters" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_parameters"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimal_parameters</span></code></a>, y la salida final del functional empaquetada en <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_execution_results" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_execution_results"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimal_execution_results</span></code></a>.</p></li>
+<li><p><a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult" title="qilisdk.functionals.variational_program_result.VariationalProgramResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgramResult</span></code></a>: Retrieve
+<a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_cost" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_cost"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimal_cost</span></code></a>,
+<a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_parameters" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_parameters"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimal_parameters</span></code></a>,
+and the final functional output packaged in
+<a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_execution_results" title="qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_execution_results"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimal_execution_results</span></code></a>.</p></li>
 </ul>
-<p><strong>Ejemplo de uso (con el backend QiliSim)</strong></p>
+<p><strong>Usage Example (Using QiliSim Backend)</strong></p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 </span><span id="line-2">
 </span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">QiliSim</span>
@@ -440,7 +462,7 @@
 </span><span id="line-43"><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
-<p><strong>Salida</strong></p>
+<p><strong>Output</strong></p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="n">VariationalProgramResult</span><span class="p">(</span>
 </span><span id="line-2">  <span class="n">Optimal</span> <span class="n">Cost</span><span class="o">=-</span><span class="mf">9.0</span><span class="p">,</span>
 </span><span id="line-3">  <span class="n">Optimal</span> <span class="n">Parameters</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">],</span>
@@ -456,7 +478,8 @@
 </span><span id="line-13"><span class="p">)</span>
 </span></code></pre></div>
 </div>
-<p><strong>Ejemplo de Uso 2 (con el Backend QiliSim)</strong> Este ejemplo optimiza un schedule variacional bajo ciertas restricciones de parámetros.</p>
+<p><strong>Usage Example 2 (Using QiliSim Backend)</strong>
+This example optimizes a variational schedule under some parameter constraints.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core.comparison</span><span class="w"> </span><span class="kn">import</span> <span class="n">LT</span><span class="p">,</span> <span class="n">GreaterThan</span>
 </span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.cost_functions.observable_cost_function</span><span class="w"> </span><span class="kn">import</span> <span class="n">ObservableCostFunction</span>
 </span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.functionals</span><span class="w"> </span><span class="kn">import</span> <span class="n">VariationalProgram</span><span class="p">,</span> <span class="n">AnalogEvolution</span>
@@ -526,7 +549,7 @@
 </div>
 <div class="ml-auto">
 <a class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-input hover:bg-accent hover:text-accent-foreground py-2 px-4" href="functionals_reservoirs.html">
-        Reservorios cuánticos
+        Quantum Reservoirs
         <svg class="ml-2 h-4 w-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
 <polyline points="9 18 15 12 9 6"></polyline>
 </svg>
@@ -548,7 +571,7 @@
 <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
 <script src="../../_static/translations.js?v=f85f4cfb"></script>
-<script src="../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

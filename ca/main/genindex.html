@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primers passos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/overview.html">Visió general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Instal·lació</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/quickstart.html">Inici ràpid</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_overview.html">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_reservoirs.html">Reservoris quàntics</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules/algorithms/algorithms_overview.html">Visió general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules/algorithms/algorithms_variational.html">Programes variacionals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules/algorithms/algorithms_reservoirs.html">Reservoris quàntics</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versions anteriors</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../0.2.1/index.html">0.2.1</a>
         </li>
@@ -552,7 +566,7 @@
 </li>
       <li><a href="code/api/qilisdk/analog/schedule/index.html#qilisdk.analog.schedule.Schedule.add_hamiltonian">add_hamiltonian() (mètode Schedule)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.add_inputs_per_layer">add_inputs_per_layer() (mètode QuantumReservoir)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.add_inputs_per_layer">add_inputs_per_layer() (mètode QuantumReservoir)</a>
 </li>
       <li><a href="code/api/qilisdk/core/parameterizable/index.html#qilisdk.core.parameterizable.Parameterizable.add_parameter_constraint">add_parameter_constraint() (mètode Parameterizable)</a>
 </li>
@@ -566,7 +580,11 @@
         <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.adjoint">(mètode QTensor)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/algorithms/algorithm/index.html#qilisdk.algorithms.algorithm.Algorithm">Algorithm (classe a qilisdk.algorithms.algorithm)</a>
+</li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.align_layer">align_layer (atribut CircuitStyle)</a>
+</li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.all_to_all">all_to_all() (mètode de classe TopologyPreset)</a>
 </li>
       <li><a href="code/api/qilisdk/noise/amplitude_damping/index.html#qilisdk.noise.amplitude_damping.AmplitudeDamping.allowed_scopes">allowed_scopes() (mètode de classe AmplitudeDamping)</a>
 
@@ -614,10 +632,10 @@
         <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.anticommutator">(mètode QTensor)</a>
 </li>
       </ul></li>
-      <li><a href="code/api/qilisdk/digital/circuit/index.html#qilisdk.digital.circuit.Circuit.append">append() (mètode Circuit)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="code/api/qilisdk/digital/circuit/index.html#qilisdk.digital.circuit.Circuit.append">append() (mètode Circuit)</a>
+</li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/circuit_transpiler_pass/index.html#qilisdk.digital.circuit_transpiler_passes.circuit_transpiler_pass.CircuitTranspilerPass.append_circuit_to_context">append_circuit_to_context() (mètode CircuitTranspilerPass)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/sabre_layout_pass/index.html#qilisdk.digital.circuit_transpiler_passes.sabre_layout_pass.SabreLayoutPass.apply_layout">apply_layout (atribut SabreLayoutPass)</a>
@@ -731,6 +749,8 @@
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.background">background (atribut Theme)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Barrier">Barrier (classe a qilisdk.digital.gates)</a>
+</li>
       <li><a href="code/api/qilisdk/core/expression/index.html#qilisdk.core.expression.Pow.base">base (propietat Pow)</a>
 </li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.BaseSimulatorConfig">BaseSimulatorConfig (classe a qilisdk.backends.backend_config)</a>
@@ -765,17 +785,25 @@
 </li>
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.Domain.BINARY">BINARY (atribut Domain)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.BinaryVariable">BinaryVariable (classe a qilisdk.core.variables)</a>
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobHandle.bind">bind() (mètode JobHandle)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/noise/bit_flip/index.html#qilisdk.noise.bit_flip.BitFlip">BitFlip (classe a qilisdk.noise.bit_flip)</a>
 </li>
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.Bitwise">Bitwise (classe a qilisdk.core.variables)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.BLACK">BLACK (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.bloch_alpha">bloch_alpha (atribut Theme)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.bloch_color">bloch_color (atribut Theme)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.bloch_line_color">bloch_line_color (atribut Theme)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.bloch_shape">bloch_shape (atribut Theme)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.border">border (atribut Theme)</a>
 </li>
@@ -826,7 +854,7 @@
 </li>
       <li><a href="code/api/qilisdk/core/parameterizable/index.html#qilisdk.core.parameterizable.Parameterizable.check_constraints">check_constraints() (mètode Parameterizable)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram.check_parameter_constraints">check_parameter_constraints() (mètode VariationalProgram)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram.check_parameter_constraints">check_parameter_constraints() (mètode VariationalProgram)</a>
 </li>
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.Bitwise.check_valid">check_valid() (mètode estàtic Bitwise)</a>
 
@@ -846,6 +874,8 @@
         <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.Parameter.check_value">(mètode Parameter)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.christmas">christmas (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
       <li><a href="code/api/qilisdk/functionals/digital_propagation/index.html#qilisdk.functionals.digital_propagation.DigitalPropagation.circuit">circuit (atribut DigitalPropagation)</a>
 
       <ul style="list-style-type:none">
@@ -860,6 +890,8 @@
         <li><a href="code/api/qilisdk/digital/circuit_transpiler/index.html#qilisdk.digital.circuit_transpiler.TranspilerPassResult.circuit">(propietat TranspilerPassResult)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.circuit_start_emoji">circuit_start_emoji (atribut Theme)</a>
+</li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/transpilation_context/index.html#qilisdk.digital.circuit_transpiler_passes.transpilation_context.TranspilationContext.circuits">circuits (atribut TranspilationContext)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle">CircuitStyle (classe a qilisdk.utils.visualization.style)</a>
@@ -871,8 +903,6 @@
       <li><a href="code/api/qilisdk/digital/circuit_transpiler/index.html#qilisdk.digital.circuit_transpiler.CircuitTranspilerResult">CircuitTranspilerResult (classe a qilisdk.digital.circuit_transpiler)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolver">ClassicalSolver (classe a qilisdk.utils.classical_solvers.base_solver)</a>
-</li>
-      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult">ClassicalSolverResult (classe a qilisdk.utils.classical_solvers.base_solver)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/decompose_to_canonical_basis_pass/index.html#qilisdk.digital.circuit_transpiler_passes.decompose_to_canonical_basis_pass.TwoQubitGateBasis.CNOT">CNOT (atribut TwoQubitGateBasis)</a>
 
@@ -887,6 +917,8 @@
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Coefficient">Coefficient (al mòdul qilisdk.analog.hamiltonian)</a>
 </li>
       <li><a href="code/api/qilisdk/core/expression/index.html#qilisdk.core.expression.Mul.coefficient">coefficient() (mètode Mul)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.coefficient_midpoint">coefficient_midpoint (atribut Theme)</a>
 </li>
       <li><a href="code/api/qilisdk/core/interpolator/index.html#qilisdk.core.interpolator.Interpolator.coefficients">coefficients (propietat Interpolator)</a>
 
@@ -911,7 +943,11 @@
       <li><a href="code/api/qilisdk/logging/index.html#qilisdk.logging.SinkConfig.colorize">colorize (atribut SinkConfig)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.colormap">colormap (atribut HamiltonianStyle)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.colormap">(atribut Theme)</a>
 </li>
+      </ul></li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.combine_single_qubit_gates">combine_single_qubit_gates (atribut DigitalMethod)</a>
 </li>
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.commutator">commutator() (mètode Hamiltonian)</a>
@@ -928,10 +964,10 @@
 </li>
       <li><a href="code/api/qilisdk/core/comparison/index.html#qilisdk.core.comparison.ComparisonOperation">ComparisonOperation (classe a qilisdk.core.comparison)</a>
 </li>
-      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobStatus.COMPLETED">COMPLETED (atribut JobStatus)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobStatus.COMPLETED">COMPLETED (atribut JobStatus)</a>
+</li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobInfo.completed_at">completed_at (atribut JobInfo)</a>
 </li>
       <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.Complex">Complex (al mòdul qilisdk.core.qtensor)</a>
@@ -972,10 +1008,10 @@
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Constraint">Constraint (classe a qilisdk.core.model)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.constraints">constraints (propietat ClassicalSolverResult)</a>
+      <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.constraints">constraints (propietat Model)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.constraints">(propietat Model)</a>
+        <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.constraints">(propietat SolverResult)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/circuit_transpiler_pass/index.html#qilisdk.digital.circuit_transpiler_passes.circuit_transpiler_pass.CircuitTranspilerPass.context">context (atribut CircuitTranspilerPass)</a>
@@ -992,6 +1028,8 @@
       </ul></li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.control_r">control_r (atribut CircuitStyle)</a>
 </li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.control_symbol">control_symbol (atribut Theme)</a>
+</li>
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Controlled">Controlled (classe a qilisdk.digital.gates)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.BasicGate.controlled">controlled() (mètode BasicGate)</a>
@@ -1002,7 +1040,7 @@
 </li>
       <li><a href="code/api/qilisdk/optimizers/optimizer_result/index.html#qilisdk.optimizers.optimizer_result.OptimizerIntermediateResult.cost">cost (propietat OptimizerIntermediateResult)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram.cost_function">cost_function (propietat VariationalProgram)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram.cost_function">cost_function (propietat VariationalProgram)</a>
 </li>
       <li><a href="code/api/qilisdk/cost_functions/cost_function/index.html#qilisdk.cost_functions.cost_function.CostFunction">CostFunction (classe a qilisdk.cost_functions.cost_function)</a>
 </li>
@@ -1053,6 +1091,8 @@
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.dark">dark (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.DARK_PINE">DARK_PINE (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
       <li><a href="code/api/qilisdk/experiments/experiment_result/index.html#qilisdk.experiments.experiment_result.ExperimentResult.data">data (atribut ExperimentResult)</a>
 
       <ul style="list-style-type:none">
@@ -1080,6 +1120,10 @@
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/decompose_multi_controlled_gates_pass/index.html#qilisdk.digital.circuit_transpiler_passes.decompose_multi_controlled_gates_pass.DecomposeMultiControlledGatesPass">DecomposeMultiControlledGatesPass (classe a qilisdk.digital.circuit_transpiler_passes.decompose_multi_controlled_gates_pass)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/decompose_to_canonical_basis_pass/index.html#qilisdk.digital.circuit_transpiler_passes.decompose_to_canonical_basis_pass.DecomposeToCanonicalBasisPass">DecomposeToCanonicalBasisPass (classe a qilisdk.digital.circuit_transpiler_passes.decompose_to_canonical_basis_pass)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/decorations/index.html#qilisdk.utils.visualization.decorations.decorate_title">decorate_title() (al mòdul qilisdk.utils.visualization.decorations)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.decorations">decorations (atribut Theme)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler/index.html#qilisdk.digital.circuit_transpiler.CircuitTranspiler.default">default() (mètode de classe CircuitTranspiler)</a>
 </li>
@@ -1238,6 +1282,8 @@
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.E">E (al mòdul qilisdk.readout.readout_result)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.edges">edges (propietat TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.eig">eig() (mètode QTensor)</a>
 
       <ul style="list-style-type:none">
@@ -1251,6 +1297,8 @@
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.elements">elements (propietat Hamiltonian)</a>
 </li>
       <li><a href="code/api/qilisdk/logging/index.html#qilisdk.logging.InterceptHandler.emit">emit() (mètode InterceptHandler)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/decorations/index.html#qilisdk.utils.visualization.decorations.emoji_image">emoji_image() (al mòdul qilisdk.utils.visualization.decorations)</a>
 </li>
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.Bitwise.encode">encode() (mètode estàtic Bitwise)</a>
 
@@ -1348,7 +1396,7 @@
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/core/exceptions/index.html#qilisdk.core.exceptions.EvaluationError">EvaluationError</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.evolution_dynamics">evolution_dynamics (propietat ReservoirLayer)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.evolution_dynamics">evolution_dynamics (propietat ReservoirLayer)</a>
 </li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.AnalogMethod.evolution_method">evolution_method (atribut AnalogMethod)</a>
 </li>
@@ -1537,16 +1585,18 @@
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.frobenius_norm">frobenius_norm() (mètode Hamiltonian)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.from_coupling_map">from_coupling_map() (mètode de classe TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.ReadoutCompositeResults.from_dict">from_dict() (mètode de classe ReadoutCompositeResults)</a>
 </li>
       <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.ExpectationReadoutResult.from_expectations">from_expectations() (mètode de classe ExpectationReadoutResult)</a>
 </li>
       <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.ReadoutCompositeResults.from_list">from_list() (mètode de classe ReadoutCompositeResults)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.from_model">from_model() (mètode de classe ClassicalSolverResult)</a>
+      <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.QUBO.from_model">from_model() (mètode de classe QUBO)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.QUBO.from_model">(mètode de classe QUBO)</a>
+        <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.from_model">(mètode de classe SolverResult)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/utils/openqasm/openqasm2/index.html#qilisdk.utils.openqasm.openqasm2.from_qasm2">from_qasm2() (al mòdul qilisdk.utils.openqasm.openqasm2)</a>
@@ -1569,9 +1619,11 @@
 </li>
       <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.SamplingReadoutResult.from_samples">from_samples() (mètode de classe SamplingReadoutResult)</a>
 </li>
-      <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.ExpectationReadoutResult.from_state">from_state() (mètode de classe ExpectationReadoutResult)</a>
+      <li><a href="code/api/qilisdk/digital/circuit/index.html#qilisdk.digital.circuit.Circuit.from_state">from_state() (mètode de classe Circuit)</a>
 
       <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.ExpectationReadoutResult.from_state">(mètode de classe ExpectationReadoutResult)</a>
+</li>
         <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.SamplingReadoutResult.from_state">(mètode de classe SamplingReadoutResult)</a>
 </li>
         <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.StateTomographyReadoutResult.from_state">(mètode de classe StateTomographyReadoutResult)</a>
@@ -1585,7 +1637,7 @@
 </li>
       <li><a href="code/api/qilisdk/functionals/functional/index.html#qilisdk.functionals.functional.Functional">Functional (classe a qilisdk.functionals.functional)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram.functional">functional (propietat VariationalProgram)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram.functional">functional (propietat VariationalProgram)</a>
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobHandle.functional">functional() (mètode de classe JobHandle)</a>
 </li>
@@ -1683,7 +1735,7 @@
       <li><a href="code/api/qilisdk/core/parameterizable/index.html#qilisdk.core.parameterizable.Parameterizable.get_constraints">get_constraints() (mètode Parameterizable)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram.get_constraints">(mètode VariationalProgram)</a>
+        <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram.get_constraints">(mètode VariationalProgram)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult.get_expectation_values">get_expectation_values() (mètode FunctionalResult)</a>
@@ -1702,10 +1754,10 @@
 </li>
       <li><a href="code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult.get_intermediate_states">get_intermediate_states() (mètode FunctionalResult)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/speqtrum/speqtrum/index.html#qilisdk.speqtrum.speqtrum.SpeQtrum.get_job">get_job() (mètode SpeQtrum)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Gate.get_parameter_bounds">get_parameter_bounds() (mètode Gate)</a>
 
       <ul style="list-style-type:none">
@@ -1786,9 +1838,13 @@
 </li>
       <li><a href="code/api/qilisdk/noise/noise_model/index.html#qilisdk.noise.noise_model.NoiseModel.global_perturbations">global_perturbations (propietat NoiseModel)</a>
 </li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.GOLD">GOLD (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.gpu">gpu (atribut ExecutionConfig)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/schedule_renderers/index.html#qilisdk.utils.visualization.schedule_renderers.MatplotlibScheduleRenderer.gradient_colors">gradient_colors() (mètode MatplotlibScheduleRenderer)</a>
+</li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.graph">graph (propietat TopologyPreset)</a>
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.graph_coloring">graph_coloring() (mètode de classe Model)</a>
 </li>
@@ -1802,6 +1858,8 @@
         <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.grid">(atribut ScheduleStyle)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.grid">grid() (mètode de classe TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.grid_style">grid_style (atribut DatasetStyle)</a>
 
       <ul style="list-style-type:none">
@@ -1839,10 +1897,10 @@
         <li><a href="code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult.has_expectation_values">(mètode FunctionalResult)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult.has_probabilities">has_probabilities() (mètode FunctionalResult)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult.has_samples">has_samples() (mètode FunctionalResult)</a>
 </li>
       <li><a href="code/api/qilisdk/readout/readout_result/index.html#qilisdk.readout.readout_result.has_sampling">has_sampling() (al mòdul qilisdk.readout.readout_result)</a>
@@ -1855,11 +1913,15 @@
 </li>
       <li><a href="code/api/qilisdk/utils/hashing/index.html#qilisdk.utils.hashing.hash">hash() (al mòdul qilisdk.utils.hashing)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.heavy_hex">heavy_hex() (mètode de classe TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.heisenberg">heisenberg() (mètode de classe Hamiltonian)</a>
 </li>
       <li><a href="code/api/qilisdk/ml/datasets/henon/index.html#qilisdk.ml.datasets.henon.HenonMap">HenonMap (classe a qilisdk.ml.datasets.henon)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/schedule_renderers/index.html#qilisdk.utils.visualization.schedule_renderers.MatplotlibScheduleRenderer.hex_to_rgb">hex_to_rgb() (mètode estàtic MatplotlibScheduleRenderer)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.HOLLY_RED">HOLLY_RED (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
   </ul></td>
   </tr>
@@ -1895,20 +1957,20 @@
       <ul style="list-style-type:none">
         <li><a href="code/api/qilisdk/functionals/analog_evolution/index.html#qilisdk.functionals.analog_evolution.AnalogEvolution.initial_state">(propietat AnalogEvolution)</a>
 </li>
-        <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.initial_state">(propietat QuantumReservoir)</a>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.initial_state">(propietat QuantumReservoir)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.InitialState">InitialState (classe a qilisdk.core.qtensor)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.input_encoding">input_encoding (propietat ReservoirLayer)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.input_encoding">input_encoding (propietat ReservoirLayer)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.input_parameter_names">input_parameter_names (propietat QuantumReservoir)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.input_parameter_names">input_parameter_names (propietat QuantumReservoir)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.input_parameter_names">(propietat ReservoirLayer)</a>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.input_parameter_names">(propietat ReservoirLayer)</a>
 </li>
       </ul></li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.input_per_layer">input_per_layer (propietat QuantumReservoir)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.input_per_layer">input_per_layer (propietat QuantumReservoir)</a>
 </li>
       <li><a href="code/api/qilisdk/ml/datasets/dataset/index.html#qilisdk.ml.datasets.dataset.DatasetSample.inputs">inputs (atribut DatasetSample)</a>
 </li>
@@ -1935,7 +1997,7 @@
 </li>
         <li><a href="code/api/qilisdk/optimizers/optimizer_result/index.html#qilisdk.optimizers.optimizer_result.OptimizerResult.intermediate_results">(propietat OptimizerResult)</a>
 </li>
-        <li><a href="code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.intermediate_results">(propietat VariationalProgramResult)</a>
+        <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#qilisdk.algorithms.variational_program_result.VariationalProgramResult.intermediate_results">(propietat VariationalProgramResult)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/utils/visualization/schedule_renderers/index.html#qilisdk.utils.visualization.schedule_renderers.MatplotlibEigenvalueRenderer.intermediate_states">intermediate_states (atribut MatplotlibEigenvalueRenderer)</a>
@@ -2209,6 +2271,8 @@
 </li>
       <li><a href="code/api/qilisdk/noise/representations/index.html#qilisdk.noise.representations.LindbladGenerator">LindbladGenerator (classe a qilisdk.noise.representations)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.line">line() (mètode de classe TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.line_style">line_style (atribut DatasetStyle)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.line_styles">line_styles (atribut ScheduleStyle)</a>
@@ -2302,9 +2366,11 @@
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/schedule_renderers/index.html#qilisdk.utils.visualization.schedule_renderers.MatplotlibScheduleRenderer">MatplotlibScheduleRenderer (classe a qilisdk.utils.visualization.schedule_renderers)</a>
 </li>
-      <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.BasicGate.matrix">matrix (propietat BasicGate)</a>
+      <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Barrier.matrix">matrix (propietat Barrier)</a>
 
       <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.BasicGate.matrix">(propietat BasicGate)</a>
+</li>
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Gate.matrix">(propietat Gate)</a>
 </li>
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.M.matrix">(propietat M)</a>
@@ -2374,9 +2440,19 @@
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.mode">mode (atribut MatplotlibDatasetRenderer)</a>
 </li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ExecuteType.MODEL">MODEL (atribut ExecuteType)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobType.MODEL">(atribut JobType)</a>
+</li>
+      </ul></li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ModelPayload.model">model (atribut ModelPayload)</a>
+</li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model">Model (classe a qilisdk.core.model)</a>
 </li>
       <li><a href="code/api/qilisdk/cost_functions/model_cost_function/index.html#qilisdk.cost_functions.model_cost_function.ModelCostFunction.model">model (propietat ModelCostFunction)</a>
+</li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.JobHandle.model">model() (mètode de classe JobHandle)</a>
 </li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.model_config">model_config (atribut ExecutionConfig)</a>
 
@@ -2388,7 +2464,13 @@
         <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.model_config">(atribut Theme)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ExecutePayload.model_payload">model_payload (atribut ExecutePayload)</a>
+</li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ExecuteResult.model_result">model_result (atribut ExecuteResult)</a>
+</li>
       <li><a href="code/api/qilisdk/cost_functions/model_cost_function/index.html#qilisdk.cost_functions.model_cost_function.ModelCostFunction">ModelCostFunction (classe a qilisdk.cost_functions.model_cost_function)</a>
+</li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ModelPayload">ModelPayload (classe a qilisdk.speqtrum.speqtrum_models)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Modified">Modified (classe a qilisdk.digital.gates)</a>
 </li>
@@ -2397,6 +2479,16 @@
 
       <ul style="list-style-type:none">
         <li><a href="code/api/qilisdk/index.html#module-qilisdk">qilisdk</a>
+</li>
+        <li><a href="code/api/qilisdk/algorithms/index.html#module-qilisdk.algorithms">qilisdk.algorithms</a>
+</li>
+        <li><a href="code/api/qilisdk/algorithms/algorithm/index.html#module-qilisdk.algorithms.algorithm">qilisdk.algorithms.algorithm</a>
+</li>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#module-qilisdk.algorithms.quantum_reservoirs">qilisdk.algorithms.quantum_reservoirs</a>
+</li>
+        <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#module-qilisdk.algorithms.variational_program">qilisdk.algorithms.variational_program</a>
+</li>
+        <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#module-qilisdk.algorithms.variational_program_result">qilisdk.algorithms.variational_program_result</a>
 </li>
         <li><a href="code/api/qilisdk/analog/index.html#module-qilisdk.analog">qilisdk.analog</a>
 </li>
@@ -2634,6 +2726,8 @@
 </li>
         <li><a href="code/api/qilisdk/utils/visualization/dataset_renderers/index.html#module-qilisdk.utils.visualization.dataset_renderers">qilisdk.utils.visualization.dataset_renderers</a>
 </li>
+        <li><a href="code/api/qilisdk/utils/visualization/decorations/index.html#module-qilisdk.utils.visualization.decorations">qilisdk.utils.visualization.decorations</a>
+</li>
         <li><a href="code/api/qilisdk/utils/visualization/hamiltonian_renderers/index.html#module-qilisdk.utils.visualization.hamiltonian_renderers">qilisdk.utils.visualization.hamiltonian_renderers</a>
 </li>
         <li><a href="code/api/qilisdk/utils/visualization/qtensor_renderers/index.html#module-qilisdk.utils.visualization.qtensor_renderers">qilisdk.utils.visualization.qtensor_renderers</a>
@@ -2725,6 +2819,8 @@
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Adjoint.name">name (propietat Adjoint)</a>
 
       <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Barrier.name">(propietat Barrier)</a>
+</li>
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.CNOT.name">(propietat CNOT)</a>
 </li>
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Controlled.name">(propietat Controlled)</a>
@@ -2776,6 +2872,8 @@
 </li>
       <li><a href="code/api/qilisdk/yaml/index.html#qilisdk.yaml.ndarray_representer">ndarray_representer() (al mòdul qilisdk.yaml)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.neighbors">neighbors() (mètode TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/core/comparison/index.html#qilisdk.core.comparison.ComparisonOperation.NEQ">NEQ (atribut ComparisonOperation)</a>
 </li>
       <li><a href="code/api/qilisdk/core/comparison/index.html#qilisdk.core.comparison.NEQ">NEQ() (al mòdul qilisdk.core.comparison)</a>
@@ -2786,7 +2884,9 @@
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.NEUTRAL_200">NEUTRAL_200 (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.NEUTRAL_600">NEUTRAL_600 (al mòdul qilisdk.utils.visualization.themes)</a>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.NEUTRAL_500">NEUTRAL_500 (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.NEUTRAL_700">NEUTRAL_700 (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.NEUTRAL_800">NEUTRAL_800 (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
@@ -2794,15 +2894,17 @@
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.SlackCounter.next">next() (mètode SlackCounter)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.node_radius">node_radius (atribut HamiltonianStyle)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.node_radius">node_radius (atribut HamiltonianStyle)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.node_shape">node_shape (atribut Theme)</a>
+</li>
       <li><a href="code/api/qilisdk/noise/noise/index.html#qilisdk.noise.noise.Noise">Noise (classe a qilisdk.noise.noise)</a>
 </li>
       <li><a href="code/api/qilisdk/noise/noise_model/index.html#qilisdk.noise.noise_model.NoiseModel.noise_config">noise_config (propietat NoiseModel)</a>
 </li>
-      <li><a href="code/api/qilisdk/backends/qutip_backend/index.html#qilisdk.backends.qutip_backend.QutipBackend.noise_model">noise_model (atribut QutipBackend)</a>
+      <li><a href="code/api/qilisdk/backends/backend/index.html#qilisdk.backends.backend.Backend.noise_model">noise_model (propietat Backend)</a>
 </li>
       <li><a href="code/api/qilisdk/noise/noise_abc/index.html#qilisdk.noise.noise_abc.NoiseABC">NoiseABC (classe a qilisdk.noise.noise_abc)</a>
 </li>
@@ -2861,11 +2963,13 @@
 </li>
         <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.nqubits">(propietat QTensor)</a>
 </li>
-        <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.nqubits">(propietat QuantumReservoir)</a>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.nqubits">(propietat QuantumReservoir)</a>
 </li>
-        <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.nqubits">(propietat ReservoirLayer)</a>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.nqubits">(propietat ReservoirLayer)</a>
 </li>
         <li><a href="code/api/qilisdk/analog/schedule/index.html#qilisdk.analog.schedule.Schedule.nqubits">(propietat Schedule)</a>
+</li>
+        <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.nqubits">(propietat TopologyPreset)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/readout/readout/index.html#qilisdk.readout.readout.ExpectationReadout.nshots">nshots (propietat ExpectationReadout)</a>
@@ -2921,13 +3025,13 @@
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Objective">Objective (classe a qilisdk.core.model)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.objective">objective (propietat ClassicalSolverResult)</a>
+      <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.objective">objective (propietat Model)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.objective">(propietat Model)</a>
+        <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.objective">(propietat SolverResult)</a>
 </li>
       </ul></li>
-      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.objective_label">objective_label (propietat ClassicalSolverResult)</a>
+      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.objective_label">objective_label (propietat SolverResult)</a>
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.ObjectiveSense">ObjectiveSense (classe a qilisdk.core.model)</a>
 </li>
@@ -2937,7 +3041,7 @@
 </li>
       <li><a href="code/api/qilisdk/readout/readout/index.html#qilisdk.readout.readout.ExpectationReadout.observables">observables (propietat ExpectationReadout)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.observables_as_qtensor">observables_as_qtensor (propietat ReservoirLayer)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.observables_as_qtensor">observables_as_qtensor (propietat ReservoirLayer)</a>
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.DeviceStatus.OFFLINE">OFFLINE (atribut DeviceStatus)</a>
 </li>
@@ -2961,10 +3065,10 @@
 </li>
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.OneHot">OneHot (classe a qilisdk.core.variables)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.DeviceStatus.ONLINE">ONLINE (atribut DeviceStatus)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/utils/openfermion/openfermion/index.html#qilisdk.utils.openfermion.openfermion.openfermion_to_qilisdk">openfermion_to_qilisdk() (al mòdul qilisdk.utils.openfermion.openfermion)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/openqasm/openqasm2/index.html#qilisdk.utils.openqasm.openqasm2.OPENQASM2_MAP">OPENQASM2_MAP (al mòdul qilisdk.utils.openqasm.openqasm2)</a>
@@ -2978,15 +3082,15 @@
       <li><a href="code/api/qilisdk/optimizers/optimizer_result/index.html#qilisdk.optimizers.optimizer_result.OptimizerResult.optimal_cost">optimal_cost (propietat OptimizerResult)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_cost">(propietat VariationalProgramResult)</a>
+        <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#qilisdk.algorithms.variational_program_result.VariationalProgramResult.optimal_cost">(propietat VariationalProgramResult)</a>
 </li>
       </ul></li>
-      <li><a href="code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_execution_results">optimal_execution_results (propietat VariationalProgramResult)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#qilisdk.algorithms.variational_program_result.VariationalProgramResult.optimal_execution_results">optimal_execution_results (propietat VariationalProgramResult)</a>
 </li>
       <li><a href="code/api/qilisdk/optimizers/optimizer_result/index.html#qilisdk.optimizers.optimizer_result.OptimizerResult.optimal_parameters">optimal_parameters (propietat OptimizerResult)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult.optimal_parameters">(propietat VariationalProgramResult)</a>
+        <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#qilisdk.algorithms.variational_program_result.VariationalProgramResult.optimal_parameters">(propietat VariationalProgramResult)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/optimizers/optimizer/index.html#qilisdk.optimizers.optimizer.Optimizer.optimize">optimize() (mètode Optimizer)</a>
@@ -2997,7 +3101,7 @@
       </ul></li>
       <li><a href="code/api/qilisdk/optimizers/optimizer/index.html#qilisdk.optimizers.optimizer.Optimizer">Optimizer (classe a qilisdk.optimizers.optimizer)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram.optimizer">optimizer (propietat VariationalProgram)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram.optimizer">optimizer (propietat VariationalProgram)</a>
 </li>
       <li><a href="code/api/qilisdk/optimizers/optimizer_result/index.html#qilisdk.optimizers.optimizer_result.OptimizerIntermediateResult">OptimizerIntermediateResult (classe a qilisdk.optimizers.optimizer_result)</a>
 </li>
@@ -3005,9 +3109,17 @@
 </li>
       <li><a href="code/api/qilisdk/ml/datasets/narma/index.html#qilisdk.ml.datasets.narma.NARMA.order">order (propietat NARMA)</a>
 </li>
+      <li><a href="code/api/qilisdk/digital/circuit/index.html#qilisdk.digital.circuit.Circuit.otoc">otoc() (mètode Circuit)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.otoc">(mètode Hamiltonian)</a>
+</li>
+        <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.otoc">(mètode QTensor)</a>
+</li>
+      </ul></li>
       <li><a href="code/api/qilisdk/core/exceptions/index.html#qilisdk.core.exceptions.OutOfBoundsException">OutOfBoundsException</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.output_encoding">output_encoding (propietat ReservoirLayer)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.output_encoding">output_encoding (propietat ReservoirLayer)</a>
 </li>
   </ul></td>
   </tr>
@@ -3118,6 +3230,8 @@
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.U3.phi">(propietat U3)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.PINE_GREEN">PINE_GREEN (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
       <li><a href="code/api/qilisdk/experiments/experiment_result/index.html#qilisdk.experiments.experiment_result.ExperimentResult.plot">plot() (mètode ExperimentResult)</a>
 
       <ul style="list-style-type:none">
@@ -3208,6 +3322,41 @@
 
       <ul style="list-style-type:none">
         <li><a href="code/api/qilisdk/index.html#module-qilisdk">module</a>
+</li>
+      </ul></li>
+      <li>
+    qilisdk.algorithms
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/algorithms/index.html#module-qilisdk.algorithms">module</a>
+</li>
+      </ul></li>
+      <li>
+    qilisdk.algorithms.algorithm
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/algorithms/algorithm/index.html#module-qilisdk.algorithms.algorithm">module</a>
+</li>
+      </ul></li>
+      <li>
+    qilisdk.algorithms.quantum_reservoirs
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#module-qilisdk.algorithms.quantum_reservoirs">module</a>
+</li>
+      </ul></li>
+      <li>
+    qilisdk.algorithms.variational_program
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#module-qilisdk.algorithms.variational_program">module</a>
+</li>
+      </ul></li>
+      <li>
+    qilisdk.algorithms.variational_program_result
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#module-qilisdk.algorithms.variational_program_result">module</a>
 </li>
       </ul></li>
       <li>
@@ -3679,6 +3828,8 @@
         <li><a href="code/api/qilisdk/noise/amplitude_damping/index.html#module-qilisdk.noise.amplitude_damping">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li>
     qilisdk.noise.bit_flip
 
@@ -3686,8 +3837,6 @@
         <li><a href="code/api/qilisdk/noise/bit_flip/index.html#module-qilisdk.noise.bit_flip">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li>
     qilisdk.noise.dephasing
 
@@ -4039,6 +4188,13 @@
 </li>
       </ul></li>
       <li>
+    qilisdk.utils.visualization.decorations
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/utils/visualization/decorations/index.html#module-qilisdk.utils.visualization.decorations">module</a>
+</li>
+      </ul></li>
+      <li>
     qilisdk.utils.visualization.hamiltonian_renderers
 
       <ul style="list-style-type:none">
@@ -4112,7 +4268,7 @@
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ExecutePayload.quantum_reservoir_payload">quantum_reservoir_payload (atribut ExecutePayload)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir">QuantumReservoir (classe a qilisdk.functionals.quantum_reservoirs)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir">QuantumReservoir (classe a qilisdk.algorithms.quantum_reservoirs)</a>
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.QuantumReservoirPayload">QuantumReservoirPayload (classe a qilisdk.speqtrum.speqtrum_models)</a>
 </li>
@@ -4131,8 +4287,12 @@
       <li><a href="code/api/qilisdk/digital/exceptions/index.html#qilisdk.digital.exceptions.QubitOutOfRangeError">QubitOutOfRangeError</a>
 </li>
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Gate.qubits">qubits (propietat Gate)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.qubits">(propietat TopologyPreset)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.qubits_to_reset">qubits_to_reset (propietat ReservoirLayer)</a>
+      </ul></li>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.qubits_to_reset">qubits_to_reset (propietat ReservoirLayer)</a>
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.QUBO">QUBO (classe a qilisdk.core.model)</a>
 </li>
@@ -4209,13 +4369,13 @@
 </li>
       <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/sabre_layout_pass/index.html#qilisdk.digital.circuit_transpiler_passes.sabre_layout_pass.SabreLayoutPass.release_valve_factor">release_valve_factor (atribut SabreLayoutPass)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.reservoir_dynamics">reservoir_dynamics (propietat ReservoirLayer)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.reservoir_dynamics">reservoir_dynamics (propietat ReservoirLayer)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.reservoir_layer">reservoir_layer (propietat QuantumReservoir)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.reservoir_layer">reservoir_layer (propietat QuantumReservoir)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirInput">ReservoirInput (classe a qilisdk.functionals.quantum_reservoirs)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirInput">ReservoirInput (classe a qilisdk.algorithms.quantum_reservoirs)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer">ReservoirLayer (classe a qilisdk.functionals.quantum_reservoirs)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer">ReservoirLayer (classe a qilisdk.algorithms.quantum_reservoirs)</a>
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.SlackCounter.reset_counter">reset_counter() (mètode SlackCounter)</a>
 </li>
@@ -4243,7 +4403,7 @@
       </ul></li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.ResultExtractor">ResultExtractor (al mòdul qilisdk.speqtrum.speqtrum_models)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.results">results (propietat ClassicalSolverResult)</a>
+      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.results">results (propietat SolverResult)</a>
 </li>
       <li><a href="code/api/qilisdk/backends/cudaq_backend/index.html#qilisdk.backends.cudaq_backend.reverse_bits">reverse_bits() (al mòdul qilisdk.backends.cudaq_backend)</a>
 </li>
@@ -4255,6 +4415,8 @@
         <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Constraint.rhs">(propietat Constraint)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset.ring">ring() (mètode de classe TopologyPreset)</a>
+</li>
       <li><a href="code/api/qilisdk/ml/datasets/dataset/index.html#qilisdk.ml.datasets.dataset.rk4_step">rk4_step() (al mòdul qilisdk.ml.datasets.dataset)</a>
 </li>
       <li><a href="code/api/qilisdk/logging/index.html#qilisdk.logging.SinkConfig.rotation">rotation (atribut SinkConfig)</a>
@@ -4321,7 +4483,7 @@
       <li><a href="code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.sample">sample (atribut MatplotlibDatasetRenderer)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.ClassicalSolverResult.sample">(propietat ClassicalSolverResult)</a>
+        <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult.sample">(propietat SolverResult)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.sample">sample() (mètode QTensor)</a>
@@ -4367,6 +4529,8 @@
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/analog/schedule/index.html#qilisdk.analog.schedule.Schedule">Schedule (classe a qilisdk.analog.schedule)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.schedule_emoji">schedule_emoji (atribut Theme)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle">ScheduleStyle (classe a qilisdk.utils.visualization.style)</a>
 </li>
@@ -4418,7 +4582,7 @@
 </li>
       <li><a href="code/api/qilisdk/noise/noise_config/index.html#qilisdk.noise.noise_config.NoiseConfig.set_gate_time">set_gate_time() (mètode NoiseConfig)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.QuantumReservoir.set_inputs_per_layer">set_inputs_per_layer() (mètode QuantumReservoir)</a>
+      <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.QuantumReservoir.set_inputs_per_layer">set_inputs_per_layer() (mètode QuantumReservoir)</a>
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.set_lagrange_multiplier">set_lagrange_multiplier() (mètode Model)</a>
 
@@ -4451,7 +4615,7 @@
 </li>
         <li><a href="code/api/qilisdk/core/parameterizable/index.html#qilisdk.core.parameterizable.Parameterizable.set_parameter_bounds">(mètode Parameterizable)</a>
 </li>
-        <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.set_parameter_bounds">(mètode ReservoirLayer)</a>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.set_parameter_bounds">(mètode ReservoirLayer)</a>
 </li>
         <li><a href="code/api/qilisdk/analog/schedule/index.html#qilisdk.analog.schedule.Schedule.set_parameter_bounds">(mètode Schedule)</a>
 </li>
@@ -4491,7 +4655,7 @@
 </li>
         <li><a href="code/api/qilisdk/core/parameterizable/index.html#qilisdk.core.parameterizable.Parameterizable.set_parameters">(mètode Parameterizable)</a>
 </li>
-        <li><a href="code/api/qilisdk/functionals/quantum_reservoirs/index.html#qilisdk.functionals.quantum_reservoirs.ReservoirLayer.set_parameters">(mètode ReservoirLayer)</a>
+        <li><a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#qilisdk.algorithms.quantum_reservoirs.ReservoirLayer.set_parameters">(mètode ReservoirLayer)</a>
 </li>
         <li><a href="code/api/qilisdk/analog/schedule/index.html#qilisdk.analog.schedule.Schedule.set_parameters">(mètode Schedule)</a>
 </li>
@@ -4506,10 +4670,10 @@
       </ul></li>
       <li><a href="code/api/qilisdk/core/variables/index.html#qilisdk.core.variables.Parameter.set_value">set_value() (mètode Parameter)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/utils/visualization/schedule_renderers/index.html#qilisdk.utils.visualization.schedule_renderers.MatplotlibScheduleRenderer.setup_axes">setup_axes() (mètode MatplotlibScheduleRenderer)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
       <li><a href="code/api/qilisdk/core/qtensor/index.html#qilisdk.core.qtensor.QTensor.shape">shape (propietat QTensor)</a>
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.show">show() (mètode MatplotlibDatasetRenderer)</a>
@@ -4564,6 +4728,12 @@
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.SlackCounter">SlackCounter (classe a qilisdk.core.model)</a>
 </li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.SNOW">SNOW (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.SOFT_MAGENTA">SOFT_MAGENTA (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.SOFT_VIOLET">SOFT_VIOLET (al mòdul qilisdk.utils.visualization.themes)</a>
+</li>
       <li><a href="code/api/qilisdk/utils/classical_solvers/brute_force_solver/index.html#qilisdk.utils.classical_solvers.brute_force_solver.BruteForceSolver.solve">solve() (mètode BruteForceSolver)</a>
 
       <ul style="list-style-type:none">
@@ -4579,6 +4749,8 @@
       <li><a href="code/api/qilisdk/backends/qilisim/index.html#qilisdk.backends.qilisim.QiliSim.solver_params">solver_params (propietat QiliSim)</a>
 </li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.SolverConfigDict">SolverConfigDict (al mòdul qilisdk.backends.backend_config)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/classical_solvers/base_solver/index.html#qilisdk.utils.classical_solvers.base_solver.SolverResult">SolverResult (classe a qilisdk.utils.classical_solvers.base_solver)</a>
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum/index.html#qilisdk.speqtrum.speqtrum.SpeQtrum">SpeQtrum (classe a qilisdk.speqtrum.speqtrum)</a>
 </li>
@@ -4649,7 +4821,7 @@
       <li><a href="code/api/qilisdk/functionals/analog_evolution/index.html#qilisdk.functionals.analog_evolution.AnalogEvolution.store_intermediate_results">store_intermediate_results (atribut AnalogEvolution)</a>
 
       <ul style="list-style-type:none">
-        <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram.store_intermediate_results">(propietat VariationalProgram)</a>
+        <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram.store_intermediate_results">(propietat VariationalProgram)</a>
 </li>
       </ul></li>
       <li><a href="code/api/qilisdk/digital/ansatz/index.html#qilisdk.digital.ansatz.Structure">Structure (al mòdul qilisdk.digital.ansatz)</a>
@@ -4727,9 +4899,11 @@
 </li>
       <li><a href="code/api/qilisdk/core/expression/index.html#qilisdk.core.expression.Tan">Tan (classe a qilisdk.core.expression)</a>
 </li>
-      <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.BasicGate.target_qubits">target_qubits (propietat BasicGate)</a>
+      <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Barrier.target_qubits">target_qubits (propietat Barrier)</a>
 
       <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.BasicGate.target_qubits">(propietat BasicGate)</a>
+</li>
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Exponential.target_qubits">(propietat Exponential)</a>
 </li>
         <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.Gate.target_qubits">(propietat Gate)</a>
@@ -4765,17 +4939,23 @@
       </ul></li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.TExperimentResult">TExperimentResult (al mòdul qilisdk.speqtrum.speqtrum_models)</a>
 </li>
-      <li><a href="code/api/qilisdk/speqtrum/speqtrum/index.html#qilisdk.speqtrum.speqtrum.TFunctionalResult">TFunctionalResult (al mòdul qilisdk.speqtrum.speqtrum)</a>
-</li>
-      <li><a href="code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.TFunctionalResult_co">TFunctionalResult_co (al mòdul qilisdk.functionals.variational_program_result)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#qilisdk.algorithms.variational_program_result.TFunctionalResult_co">TFunctionalResult_co (al mòdul qilisdk.algorithms.variational_program_result)</a>
 
       <ul style="list-style-type:none">
         <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.TFunctionalResult_co">(al mòdul qilisdk.speqtrum.speqtrum_models)</a>
 </li>
       </ul></li>
-      <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.theme">theme (atribut Style)</a>
+      <li><a href="code/api/qilisdk/settings/index.html#qilisdk.settings.QiliSDKSettings.theme">theme (atribut QiliSDKSettings)</a>
+
+      <ul style="list-style-type:none">
+        <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.theme">(atribut Style)</a>
 </li>
+      </ul></li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme">Theme (classe a qilisdk.utils.visualization.themes)</a>
+</li>
+      <li><a href="code/api/qilisdk/settings/index.html#qilisdk.settings.ThemeName">ThemeName (al mòdul qilisdk.settings)</a>
+</li>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.THEMES">THEMES (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
       <li><a href="code/api/qilisdk/digital/gates/index.html#qilisdk.digital.gates.RX.theta">theta (propietat RX)</a>
 
@@ -4911,6 +5091,10 @@
         <li><a href="code/api/qilisdk/digital/circuit_transpiler_passes/sabre_swap_pass/index.html#qilisdk.digital.circuit_transpiler_passes.sabre_swap_pass.SabreSwapPass.topology">(atribut SabreSwapPass)</a>
 </li>
       </ul></li>
+      <li><a href="code/api/qilisdk/digital/types/index.html#qilisdk.digital.types.TopologyLike">TopologyLike (al mòdul qilisdk.digital.types)</a>
+</li>
+      <li><a href="code/api/qilisdk/digital/topology/index.html#qilisdk.digital.topology.TopologyPreset">TopologyPreset (classe a qilisdk.digital.topology)</a>
+</li>
       <li><a href="code/api/qilisdk/core/interpolator/index.html#qilisdk.core.interpolator.Interpolator.total_time">total_time (propietat Interpolator)</a>
 </li>
       <li><a href="code/api/qilisdk/noise/noise_model/index.html#qilisdk.noise.noise_model.TParameterPerturbation">TParameterPerturbation (al mòdul qilisdk.noise.noise_model)</a>
@@ -4946,6 +5130,8 @@
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.transverse_field_ising">transverse_field_ising() (mètode de classe Hamiltonian)</a>
 </li>
       <li><a href="code/api/qilisdk/core/model/index.html#qilisdk.core.model.Model.travelling_salesman">travelling_salesman() (mètode de classe Model)</a>
+</li>
+      <li><a href="code/api/qilisdk/speqtrum/speqtrum/index.html#qilisdk.speqtrum.speqtrum.TResult">TResult (al mòdul qilisdk.speqtrum.speqtrum)</a>
 </li>
       <li><a href="code/api/qilisdk/experiments/experiment_functional/index.html#qilisdk.experiments.experiment_functional.TResult_co">TResult_co (al mòdul qilisdk.experiments.experiment_functional)</a>
 </li>
@@ -5079,11 +5265,11 @@
 </li>
       <li><a href="code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.AnalogMethod.variational_warmups">variational_warmups (atribut AnalogMethod)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram">VariationalProgram (classe a qilisdk.functionals.variational_program)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram">VariationalProgram (classe a qilisdk.algorithms.variational_program)</a>
 </li>
       <li><a href="code/api/qilisdk/speqtrum/speqtrum_models/index.html#qilisdk.speqtrum.speqtrum_models.VariationalProgramPayload">VariationalProgramPayload (classe a qilisdk.speqtrum.speqtrum_models)</a>
 </li>
-      <li><a href="code/api/qilisdk/functionals/variational_program_result/index.html#qilisdk.functionals.variational_program_result.VariationalProgramResult">VariationalProgramResult (classe a qilisdk.functionals.variational_program_result)</a>
+      <li><a href="code/api/qilisdk/algorithms/variational_program_result/index.html#qilisdk.algorithms.variational_program_result.VariationalProgramResult">VariationalProgramResult (classe a qilisdk.algorithms.variational_program_result)</a>
 </li>
       <li><a href="code/api/qilisdk/analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian.vector_norm">vector_norm() (mètode Hamiltonian)</a>
 </li>
@@ -5102,10 +5288,12 @@
 </li>
       <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.WHITE">WHITE (al mòdul qilisdk.utils.visualization.themes)</a>
 </li>
-      <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.wire_label">wire_label (atribut CircuitStyle)</a>
+      <li><a href="code/api/qilisdk/utils/visualization/themes/index.html#qilisdk.utils.visualization.themes.Theme.wire_end_emoji">wire_end_emoji (atribut Theme)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul style="margin-left:0;list-style-type:none">
+      <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.wire_label">wire_label (atribut CircuitStyle)</a>
+</li>
       <li><a href="code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.wire_sep">wire_sep (atribut CircuitStyle)</a>
 </li>
       <li><a href="code/api/qilisdk/readout/readout_spec/index.html#qilisdk.readout.readout_spec.Readout.with_expectation">with_expectation() (mètode Readout)</a>
@@ -5223,7 +5411,7 @@
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="_static/theme.js?v=49cc6205"></script>
     <script src="_static/translations.js?v=5e30842e"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

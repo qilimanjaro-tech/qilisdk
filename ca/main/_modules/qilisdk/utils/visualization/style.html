@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../../_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primers passos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Visió general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/installation.html">Instal·lació</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/quickstart.html">Inici ràpid</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_overview.html">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_reservoirs.html">Reservoris quàntics</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_overview.html">Visió general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_variational.html">Programes variacionals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_reservoirs.html">Reservoris quàntics</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versions anteriors</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -498,773 +512,784 @@
 </span><span id="line-18"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.font_manager</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fm</span>
 </span><span id="line-19"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 </span><span id="line-20">
-</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">.themes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Theme</span><span class="p">,</span> <span class="n">light</span>
+</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_settings</span>
 </span><span id="line-22">
-</span><span id="line-23"><span class="n">_DEFAULT_FONT_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"PlusJakartaSans-SemiBold.ttf"</span>
+</span><span id="line-23"><span class="kn">from</span><span class="w"> </span><span class="nn">.themes</span><span class="w"> </span><span class="kn">import</span> <span class="n">THEMES</span><span class="p">,</span> <span class="n">Theme</span>
 </span><span id="line-24">
-</span><span id="line-25"><span class="c1"># Descriptions of the fields shared by several of the styles below</span>
-</span><span id="line-26"><span class="n">_FIGSIZE_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Figure size in inches (width, height)."</span>
-</span><span id="line-27"><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Whether to use matplotlib's tight_layout for figure spacing."</span>
-</span><span id="line-28"><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Font size for the plot title."</span>
-</span><span id="line-29"><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Font size for legend text."</span>
-</span><span id="line-30"><span class="n">_LEGEND_FRAME_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Whether to draw a frame around the legend."</span>
-</span><span id="line-31">
-</span><span id="line-32">
+</span><span id="line-25"><span class="n">_DEFAULT_FONT_PATH</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"PlusJakartaSans-SemiBold.ttf"</span>
+</span><span id="line-26">
+</span><span id="line-27"><span class="c1"># Descriptions of the fields shared by several of the styles below</span>
+</span><span id="line-28"><span class="n">_FIGSIZE_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Figure size in inches (width, height)."</span>
+</span><span id="line-29"><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Whether to use matplotlib's tight_layout for figure spacing."</span>
+</span><span id="line-30"><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Font size for the plot title."</span>
+</span><span id="line-31"><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Font size for legend text."</span>
+</span><span id="line-32"><span class="n">_LEGEND_FRAME_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Whether to draw a frame around the legend."</span>
+</span><span id="line-33">
+</span><span id="line-34">
 <div class="viewcode-block" id="Style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style">[documents]</a>
-</span><span id="line-33"><span class="k">class</span><span class="w"> </span><span class="nc">Style</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-</span><span id="line-34">    <span class="c1"># --- FontProperties-mapped fields (mirror matplotlib.font_manager.FontProperties) ---</span>
-</span><span id="line-35">    <span class="c1"># If `fontfname` exists, it takes precedence and loads the exact TTF.</span>
+</span><span id="line-35"><span class="k">class</span><span class="w"> </span><span class="nc">Style</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span id="line-36">    <span class="c1"># --- FontProperties-mapped fields (mirror matplotlib.font_manager.FontProperties) ---</span>
+</span><span id="line-37">    <span class="c1"># If `fontfname` exists, it takes precedence and loads the exact TTF.</span>
 <div class="viewcode-block" id="Style.theme">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.theme">[documents]</a>
-</span><span id="line-36">    <span class="n">theme</span><span class="p">:</span> <span class="n">Theme</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">light</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Colour theme."</span><span class="p">)</span></div>
+</span><span id="line-38">    <span class="n">theme</span><span class="p">:</span> <span class="n">Theme</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-39">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">THEMES</span><span class="p">[</span><span class="n">get_settings</span><span class="p">()</span><span class="o">.</span><span class="n">theme</span><span class="p">],</span>
+</span><span id="line-40">        <span class="n">description</span><span class="o">=</span><span class="s2">"Colour theme. Defaults to the one named by the `theme` setting."</span><span class="p">,</span>
+</span><span id="line-41">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontfamily">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontfamily">[documents]</a>
-</span><span id="line-37">    <span class="n">fontfamily</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-38">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font family name(s), e.g. 'Outfit' or ['Outfit', 'DejaVu Sans']."</span>
-</span><span id="line-39">    <span class="p">)</span></div>
+</span><span id="line-42">    <span class="n">fontfamily</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-43">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font family name(s), e.g. 'Outfit' or ['Outfit', 'DejaVu Sans']."</span>
+</span><span id="line-44">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontstyle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontstyle">[documents]</a>
-</span><span id="line-40">    <span class="n">fontstyle</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span> <span class="s2">"italic"</span><span class="p">,</span> <span class="s2">"oblique"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-41">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font style: 'normal', 'italic', or 'oblique'."</span>
-</span><span id="line-42">    <span class="p">)</span></div>
+</span><span id="line-45">    <span class="n">fontstyle</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span> <span class="s2">"italic"</span><span class="p">,</span> <span class="s2">"oblique"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-46">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font style: 'normal', 'italic', or 'oblique'."</span>
+</span><span id="line-47">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontvariant">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontvariant">[documents]</a>
-</span><span id="line-43">    <span class="n">fontvariant</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span> <span class="s2">"small-caps"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-44">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font variant: typically 'normal' or 'small-caps'."</span>
-</span><span id="line-45">    <span class="p">)</span></div>
+</span><span id="line-48">    <span class="n">fontvariant</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span> <span class="s2">"small-caps"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-49">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font variant: typically 'normal' or 'small-caps'."</span>
+</span><span id="line-50">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontweight">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontweight">[documents]</a>
-</span><span id="line-46">    <span class="n">fontweight</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-47">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font weight: 'normal', 'bold', 'light', or numeric (100-900)."</span>
-</span><span id="line-48">    <span class="p">)</span></div>
+</span><span id="line-51">    <span class="n">fontweight</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-52">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font weight: 'normal', 'bold', 'light', or numeric (100-900)."</span>
+</span><span id="line-53">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontstretch">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontstretch">[documents]</a>
-</span><span id="line-49">    <span class="n">fontstretch</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-50">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Width/condensation: 'ultra-condensed'..'ultra-expanded' or numeric."</span>
-</span><span id="line-51">    <span class="p">)</span></div>
+</span><span id="line-54">    <span class="n">fontstretch</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-55">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Width/condensation: 'ultra-condensed'..'ultra-expanded' or numeric."</span>
+</span><span id="line-56">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontsize">[documents]</a>
-</span><span id="line-52">    <span class="n">fontsize</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-53">        <span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size in pt or keywords like 'small', 'medium', 'large'."</span>
-</span><span id="line-54">    <span class="p">)</span></div>
+</span><span id="line-57">    <span class="n">fontsize</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-58">        <span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size in pt or keywords like 'small', 'medium', 'large'."</span>
+</span><span id="line-59">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.fontfname">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.fontfname">[documents]</a>
-</span><span id="line-55">    <span class="n">fontfname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-56">        <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">_DEFAULT_FONT_PATH</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Absolute path to the TTF/OTF file. If present, overrides family."</span>
-</span><span id="line-57">    <span class="p">)</span></div>
+</span><span id="line-60">    <span class="n">fontfname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-61">        <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">_DEFAULT_FONT_PATH</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Absolute path to the TTF/OTF file. If present, overrides family."</span>
+</span><span id="line-62">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.math_fontfamily">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.math_fontfamily">[documents]</a>
-</span><span id="line-58">    <span class="n">math_fontfamily</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Math text family, e.g. 'dejavusans', 'cm', or None."</span><span class="p">)</span></div>
+</span><span id="line-63">    <span class="n">math_fontfamily</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Math text family, e.g. 'dejavusans', 'cm', or None."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.dpi">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.dpi">[documents]</a>
-</span><span id="line-59">    <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Figure DPI."</span><span class="p">)</span></div>
+</span><span id="line-64">    <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Figure DPI."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="Style.title">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.title">[documents]</a>
-</span><span id="line-60">    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Figure title."</span><span class="p">)</span></div>
+</span><span id="line-65">    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Figure title."</span><span class="p">)</span></div>
 
-</span><span id="line-61">
-</span><span id="line-62">    <span class="nd">@property</span>
+</span><span id="line-66">
+</span><span id="line-67">    <span class="nd">@property</span>
 <div class="viewcode-block" id="Style.font">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.font">[documents]</a>
-</span><span id="line-63">    <span class="k">def</span><span class="w"> </span><span class="nf">font</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">fm</span><span class="o">.</span><span class="n">FontProperties</span><span class="p">:</span>
-</span><span id="line-64"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-65"><span class="sd">        Construct a Matplotlib FontProperties from the configured fields.</span>
-</span><span id="line-66"><span class="sd">        If `fontfname` points to a real file, it is used (and overrides family).</span>
-</span><span id="line-67"><span class="sd">        """</span>
-</span><span id="line-68">        <span class="k">return</span> <span class="n">fm</span><span class="o">.</span><span class="n">FontProperties</span><span class="p">(</span>
-</span><span id="line-69">            <span class="n">family</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontfamily</span><span class="p">,</span>
-</span><span id="line-70">            <span class="n">style</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontstyle</span><span class="p">,</span>
-</span><span id="line-71">            <span class="n">variant</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontvariant</span><span class="p">,</span>
-</span><span id="line-72">            <span class="n">weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontweight</span><span class="p">,</span>
-</span><span id="line-73">            <span class="n">stretch</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontstretch</span><span class="p">,</span>
-</span><span id="line-74">            <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontsize</span><span class="p">,</span>
-</span><span id="line-75">            <span class="n">fname</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontfname</span><span class="p">,</span>
-</span><span id="line-76">            <span class="n">math_fontfamily</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">math_fontfamily</span><span class="p">,</span>
-</span><span id="line-77">        <span class="p">)</span></div>
+</span><span id="line-68">    <span class="k">def</span><span class="w"> </span><span class="nf">font</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">fm</span><span class="o">.</span><span class="n">FontProperties</span><span class="p">:</span>
+</span><span id="line-69"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-70"><span class="sd">        Construct a Matplotlib FontProperties from the configured fields.</span>
+</span><span id="line-71"><span class="sd">        If `fontfname` points to a real file, it is used (and overrides family).</span>
+</span><span id="line-72"><span class="sd">        """</span>
+</span><span id="line-73">        <span class="k">return</span> <span class="n">fm</span><span class="o">.</span><span class="n">FontProperties</span><span class="p">(</span>
+</span><span id="line-74">            <span class="n">family</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontfamily</span><span class="p">,</span>
+</span><span id="line-75">            <span class="n">style</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontstyle</span><span class="p">,</span>
+</span><span id="line-76">            <span class="n">variant</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontvariant</span><span class="p">,</span>
+</span><span id="line-77">            <span class="n">weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontweight</span><span class="p">,</span>
+</span><span id="line-78">            <span class="n">stretch</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontstretch</span><span class="p">,</span>
+</span><span id="line-79">            <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontsize</span><span class="p">,</span>
+</span><span id="line-80">            <span class="n">fname</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fontfname</span><span class="p">,</span>
+</span><span id="line-81">            <span class="n">math_fontfamily</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">math_fontfamily</span><span class="p">,</span>
+</span><span id="line-82">        <span class="p">)</span></div>
 </div>
 
-</span><span id="line-78">
-</span><span id="line-79">
+</span><span id="line-83">
+</span><span id="line-84">
 <div class="viewcode-block" id="QTensorStyle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle">[documents]</a>
-</span><span id="line-80"><span class="k">class</span><span class="w"> </span><span class="nc">QTensorStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
-</span><span id="line-81"><span class="w">    </span><span class="sd">"""All visual parameters controlling the appearance of a QTensor plot."""</span>
-</span><span id="line-82">
+</span><span id="line-85"><span class="k">class</span><span class="w"> </span><span class="nc">QTensorStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
+</span><span id="line-86"><span class="w">    </span><span class="sd">"""All visual parameters controlling the appearance of a QTensor plot."""</span>
+</span><span id="line-87">
 <div class="viewcode-block" id="QTensorStyle.sphere_points">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.sphere_points">[documents]</a>
-</span><span id="line-83">    <span class="n">sphere_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-84">        <span class="n">default</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Number of points to use when plotting the Bloch sphere surface."</span>
-</span><span id="line-85">    <span class="p">)</span></div>
+</span><span id="line-88">    <span class="n">sphere_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-89">        <span class="n">default</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Number of points to use when plotting the Bloch sphere surface."</span>
+</span><span id="line-90">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="QTensorStyle.sphere_color">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.sphere_color">[documents]</a>
-</span><span id="line-86">    <span class="n">sphere_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"#1f77b4"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Color for the Bloch sphere surface (hex or named color)."</span><span class="p">)</span></div>
+</span><span id="line-91">    <span class="n">sphere_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-92">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-93">        <span class="n">description</span><span class="o">=</span><span class="s2">"Color for the Bloch sphere surface (hex or named color). None picks one to suit the theme."</span><span class="p">,</span>
+</span><span id="line-94">    <span class="p">)</span></div>
 
-</span><span id="line-87">
+</span><span id="line-95">
 <div class="viewcode-block" id="QTensorStyle.arrow_color">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.arrow_color">[documents]</a>
-</span><span id="line-88">    <span class="n">arrow_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"#1f77b4"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Color for the state vector arrow (hex or named color)."</span><span class="p">)</span></div>
+</span><span id="line-96">    <span class="n">arrow_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-97">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-98">        <span class="n">description</span><span class="o">=</span><span class="s2">"Color for the state vector arrow (hex or named color). None picks one to suit the theme."</span><span class="p">,</span>
+</span><span id="line-99">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="QTensorStyle.arrow_length_ratio">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.arrow_length_ratio">[documents]</a>
-</span><span id="line-89">    <span class="n">arrow_length_ratio</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-90">        <span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
-</span><span id="line-91">        <span class="n">description</span><span class="o">=</span><span class="s2">"Length of the arrow head as a fraction of the arrow length (e.g. 0.1 means the head is 10</span><span class="si">% o</span><span class="s2">f the total arrow length)."</span><span class="p">,</span>
-</span><span id="line-92">    <span class="p">)</span></div>
+</span><span id="line-100">    <span class="n">arrow_length_ratio</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-101">        <span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+</span><span id="line-102">        <span class="n">description</span><span class="o">=</span><span class="s2">"Length of the arrow head as a fraction of the arrow length (e.g. 0.1 means the head is 10</span><span class="si">% o</span><span class="s2">f the total arrow length)."</span><span class="p">,</span>
+</span><span id="line-103">    <span class="p">)</span></div>
 
-</span><span id="line-93">
+</span><span id="line-104">
 <div class="viewcode-block" id="QTensorStyle.draw_center_circle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.draw_center_circle">[documents]</a>
-</span><span id="line-94">    <span class="n">draw_center_circle</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-95">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-96">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw a circle around the centre of the Bloch sphere for reference."</span><span class="p">,</span>
-</span><span id="line-97">    <span class="p">)</span></div>
+</span><span id="line-105">    <span class="n">draw_center_circle</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-106">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-107">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw a circle around the centre of the Bloch sphere for reference."</span><span class="p">,</span>
+</span><span id="line-108">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="QTensorStyle.centre_circle_color">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.centre_circle_color">[documents]</a>
-</span><span id="line-98">    <span class="n">centre_circle_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-99">        <span class="n">default</span><span class="o">=</span><span class="s2">"#1f77b4"</span><span class="p">,</span>
-</span><span id="line-100">        <span class="n">description</span><span class="o">=</span><span class="s2">"Color for a circle drawn around the centre of the Bloch sphere for reference (hex or named color)."</span><span class="p">,</span>
-</span><span id="line-101">    <span class="p">)</span></div>
+</span><span id="line-109">    <span class="n">centre_circle_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-110">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-111">        <span class="n">description</span><span class="o">=</span><span class="s2">"Color for a circle drawn around the centre of the Bloch sphere for reference (hex or named color). None picks one to suit the theme."</span><span class="p">,</span>
+</span><span id="line-112">    <span class="p">)</span></div>
 
-</span><span id="line-102">
+</span><span id="line-113">
 <div class="viewcode-block" id="QTensorStyle.draw_reference_points">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.draw_reference_points">[documents]</a>
-</span><span id="line-103">    <span class="n">draw_reference_points</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-104">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-105">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw reference points (|0⟩, |1⟩, |+⟩, |-⟩, |+i⟩, |-i⟩) on the Bloch sphere for orientation."</span><span class="p">,</span>
-</span><span id="line-106">    <span class="p">)</span></div>
+</span><span id="line-114">    <span class="n">draw_reference_points</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-115">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-116">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw reference points (|0⟩, |1⟩, |+⟩, |-⟩, |+i⟩, |-i⟩) on the Bloch sphere for orientation."</span><span class="p">,</span>
+</span><span id="line-117">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="QTensorStyle.reference_point_distance">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.reference_point_distance">[documents]</a>
-</span><span id="line-107">    <span class="n">reference_point_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-108">        <span class="n">default</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>
-</span><span id="line-109">        <span class="n">description</span><span class="o">=</span><span class="s2">"Distance from the origin to place the reference point labels (|0⟩, |1⟩, etc.) on the Bloch sphere."</span><span class="p">,</span>
-</span><span id="line-110">    <span class="p">)</span></div>
+</span><span id="line-118">    <span class="n">reference_point_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-119">        <span class="n">default</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>
+</span><span id="line-120">        <span class="n">description</span><span class="o">=</span><span class="s2">"Distance from the origin to place the reference point labels (|0⟩, |1⟩, etc.) on the Bloch sphere."</span><span class="p">,</span>
+</span><span id="line-121">    <span class="p">)</span></div>
 
-</span><span id="line-111">
+</span><span id="line-122">
 <div class="viewcode-block" id="QTensorStyle.rotation_style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.QTensorStyle.rotation_style">[documents]</a>
-</span><span id="line-112">    <span class="n">rotation_style</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"azel"</span><span class="p">,</span> <span class="s2">"trackball"</span><span class="p">,</span> <span class="s2">"sphere"</span><span class="p">,</span> <span class="s2">"arcball"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-113">        <span class="n">default</span><span class="o">=</span><span class="s2">"azel"</span><span class="p">,</span>
-</span><span id="line-114">        <span class="n">description</span><span class="o">=</span><span class="s2">"Mouse rotation style for 3D plots."</span><span class="p">,</span>
-</span><span id="line-115">    <span class="p">)</span></div>
+</span><span id="line-123">    <span class="n">rotation_style</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"azel"</span><span class="p">,</span> <span class="s2">"trackball"</span><span class="p">,</span> <span class="s2">"sphere"</span><span class="p">,</span> <span class="s2">"arcball"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-124">        <span class="n">default</span><span class="o">=</span><span class="s2">"azel"</span><span class="p">,</span>
+</span><span id="line-125">        <span class="n">description</span><span class="o">=</span><span class="s2">"Mouse rotation style for 3D plots."</span><span class="p">,</span>
+</span><span id="line-126">    <span class="p">)</span></div>
 </div>
 
-</span><span id="line-116">
-</span><span id="line-117">
+</span><span id="line-127">
+</span><span id="line-128">
 <div class="viewcode-block" id="CircuitStyle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle">[documents]</a>
-</span><span id="line-118"><span class="k">class</span><span class="w"> </span><span class="nc">CircuitStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
-</span><span id="line-119"><span class="w">    </span><span class="sd">"""All visual parameters controlling the appearance of a circuit plot."""</span>
-</span><span id="line-120">
+</span><span id="line-129"><span class="k">class</span><span class="w"> </span><span class="nc">CircuitStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
+</span><span id="line-130"><span class="w">    </span><span class="sd">"""All visual parameters controlling the appearance of a circuit plot."""</span>
+</span><span id="line-131">
 <div class="viewcode-block" id="CircuitStyle.end_wire_ext">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.end_wire_ext">[documents]</a>
-</span><span id="line-121">    <span class="n">end_wire_ext</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Extra space after last layer."</span><span class="p">)</span></div>
+</span><span id="line-132">    <span class="n">end_wire_ext</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Extra space after last layer."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.padding">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.padding">[documents]</a>
-</span><span id="line-122">    <span class="n">padding</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Padding around drawing (inches)."</span><span class="p">)</span></div>
+</span><span id="line-133">    <span class="n">padding</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Padding around drawing (inches)."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.gate_margin">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.gate_margin">[documents]</a>
-</span><span id="line-123">    <span class="n">gate_margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Left/right margin per gate."</span><span class="p">)</span></div>
+</span><span id="line-134">    <span class="n">gate_margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Left/right margin per gate."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.wire_sep">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.wire_sep">[documents]</a>
-</span><span id="line-124">    <span class="n">wire_sep</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Vertical separation of wires."</span><span class="p">)</span></div>
+</span><span id="line-135">    <span class="n">wire_sep</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Vertical separation of wires."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.layer_sep">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.layer_sep">[documents]</a>
-</span><span id="line-125">    <span class="n">layer_sep</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Horizontal separation of layers."</span><span class="p">)</span></div>
+</span><span id="line-136">    <span class="n">layer_sep</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Horizontal separation of layers."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.gate_pad">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.gate_pad">[documents]</a>
-</span><span id="line-126">    <span class="n">gate_pad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Padding around gate text."</span><span class="p">)</span></div>
+</span><span id="line-137">    <span class="n">gate_pad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Padding around gate text."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.label_pad">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.label_pad">[documents]</a>
-</span><span id="line-127">    <span class="n">label_pad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Padding before wire label."</span><span class="p">)</span></div>
+</span><span id="line-138">    <span class="n">label_pad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Padding before wire label."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.bulge">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.bulge">[documents]</a>
-</span><span id="line-128">    <span class="n">bulge</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"round"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Box-style for gate rectangles."</span><span class="p">)</span></div>
+</span><span id="line-139">    <span class="n">bulge</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"round"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Box-style for gate rectangles."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.align_layer">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.align_layer">[documents]</a>
-</span><span id="line-129">    <span class="n">align_layer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Align layers across wires."</span><span class="p">)</span></div>
+</span><span id="line-140">    <span class="n">align_layer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Align layers across wires."</span><span class="p">)</span></div>
 
-</span><span id="line-130">
+</span><span id="line-141">
 <div class="viewcode-block" id="CircuitStyle.wire_label">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.wire_label">[documents]</a>
-</span><span id="line-131">    <span class="n">wire_label</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Custom wire labels."</span><span class="p">)</span></div>
+</span><span id="line-142">    <span class="n">wire_label</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Custom wire labels."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.start_pad">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.start_pad">[documents]</a>
-</span><span id="line-132">    <span class="n">start_pad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-133">        <span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Minimum spacing (inches) before the first layer so wire labels fit."</span>
-</span><span id="line-134">    <span class="p">)</span></div>
+</span><span id="line-143">    <span class="n">start_pad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-144">        <span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Minimum spacing (inches) before the first layer so wire labels fit."</span>
+</span><span id="line-145">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.min_gate_h">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.min_gate_h">[documents]</a>
-</span><span id="line-135">    <span class="n">min_gate_h</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Minimum gate box height (inches)."</span><span class="p">)</span></div>
+</span><span id="line-146">    <span class="n">min_gate_h</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Minimum gate box height (inches)."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.min_gate_w">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.min_gate_w">[documents]</a>
-</span><span id="line-136">    <span class="n">min_gate_w</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Minimum gate box width (inches)."</span><span class="p">)</span></div>
+</span><span id="line-147">    <span class="n">min_gate_w</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Minimum gate box width (inches)."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.connector_r">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.connector_r">[documents]</a>
-</span><span id="line-137">    <span class="n">connector_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-138">        <span class="n">default</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Radius (inches) of small connector dots on multi-target gates."</span>
-</span><span id="line-139">    <span class="p">)</span></div>
+</span><span id="line-148">    <span class="n">connector_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-149">        <span class="n">default</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Radius (inches) of small connector dots on multi-target gates."</span>
+</span><span id="line-150">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.target_r">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.target_r">[documents]</a>
-</span><span id="line-140">    <span class="n">target_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Radius (inches) of ⊕ target circle and SWAP half-width."</span><span class="p">)</span></div>
+</span><span id="line-151">    <span class="n">target_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Radius (inches) of ⊕ target circle and SWAP half-width."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.control_r">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.control_r">[documents]</a>
-</span><span id="line-141">    <span class="n">control_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Radius (inches) of a filled control dot."</span><span class="p">)</span></div>
+</span><span id="line-152">    <span class="n">control_r</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Radius (inches) of a filled control dot."</span><span class="p">)</span></div>
 
-</span><span id="line-142">
+</span><span id="line-153">
 <div class="viewcode-block" id="CircuitStyle.layout">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.layout">[documents]</a>
-</span><span id="line-143">    <span class="n">layout</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span> <span class="s2">"compact"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-144">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span>
-</span><span id="line-145">        <span class="n">description</span><span class="o">=</span><span class="s2">"If 'compact' minimizes the layers to highlight circuit depth, if 'normal' conserves the order of the circuit"</span><span class="p">,</span>
-</span><span id="line-146">    <span class="p">)</span></div>
+</span><span id="line-154">    <span class="n">layout</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">,</span> <span class="s2">"compact"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-155">        <span class="n">default</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">,</span>
+</span><span id="line-156">        <span class="n">description</span><span class="o">=</span><span class="s2">"If 'compact' minimizes the layers to highlight circuit depth, if 'normal' conserves the order of the circuit"</span><span class="p">,</span>
+</span><span id="line-157">    <span class="p">)</span></div>
 
-</span><span id="line-147">
+</span><span id="line-158">
 <div class="viewcode-block" id="CircuitStyle.fold">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.fold">[documents]</a>
-</span><span id="line-148">    <span class="n">fold</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)]</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-149">        <span class="n">default</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
-</span><span id="line-150">        <span class="n">description</span><span class="o">=</span><span class="s2">"How deep circuits are wrapped onto several rows. 'auto' starts a new row whenever the current one would grow past `max_row_width`, an integer puts exactly that many layers on each row, and None draws the whole circuit on a single row."</span><span class="p">,</span>
-</span><span id="line-151">    <span class="p">)</span></div>
+</span><span id="line-159">    <span class="n">fold</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)]</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-160">        <span class="n">default</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+</span><span id="line-161">        <span class="n">description</span><span class="o">=</span><span class="s2">"How deep circuits are wrapped onto several rows. 'auto' starts a new row whenever the current one would grow past `max_row_width`, an integer puts exactly that many layers on each row, and None draws the whole circuit on a single row."</span><span class="p">,</span>
+</span><span id="line-162">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.max_row_width">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.max_row_width">[documents]</a>
-</span><span id="line-152">    <span class="n">max_row_width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-153">        <span class="n">default</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum width (inches) of a row of the circuit when `fold` is 'auto'."</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span>
-</span><span id="line-154">    <span class="p">)</span></div>
+</span><span id="line-163">    <span class="n">max_row_width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-164">        <span class="n">default</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum width (inches) of a row of the circuit when `fold` is 'auto'."</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span>
+</span><span id="line-165">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.row_separation">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.row_separation">[documents]</a>
-</span><span id="line-155">    <span class="n">row_separation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Vertical separation (inches) between wrapped rows."</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span></div>
+</span><span id="line-166">    <span class="n">row_separation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Vertical separation (inches) between wrapped rows."</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.fold_edges">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.fold_edges">[documents]</a>
-</span><span id="line-156">    <span class="n">fold_edges</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dashed"</span><span class="p">,</span> <span class="s2">"closed"</span><span class="p">,</span> <span class="s2">"open"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-157">        <span class="n">default</span><span class="o">=</span><span class="s2">"dashed"</span><span class="p">,</span>
-</span><span id="line-158">        <span class="n">description</span><span class="o">=</span><span class="s2">"How the wires are drawn where a folded circuit breaks off and picks up again. 'dashed' trails them off in dashes, 'closed' joins them with a vertical line, and 'open' leaves them as bare wire ends."</span><span class="p">,</span>
-</span><span id="line-159">    <span class="p">)</span></div>
+</span><span id="line-167">    <span class="n">fold_edges</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dashed"</span><span class="p">,</span> <span class="s2">"closed"</span><span class="p">,</span> <span class="s2">"open"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-168">        <span class="n">default</span><span class="o">=</span><span class="s2">"dashed"</span><span class="p">,</span>
+</span><span id="line-169">        <span class="n">description</span><span class="o">=</span><span class="s2">"How the wires are drawn where a folded circuit breaks off and picks up again. 'dashed' trails them off in dashes, 'closed' joins them with a vertical line, and 'open' leaves them as bare wire ends."</span><span class="p">,</span>
+</span><span id="line-170">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.fold_dash">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.fold_dash">[documents]</a>
-</span><span id="line-160">    <span class="n">fold_dash</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-161">        <span class="n">default</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
-</span><span id="line-162">        <span class="n">description</span><span class="o">=</span><span class="s2">"Length (inches) of the dashed wire drawn at a fold when `fold_edges` is 'dashed'."</span><span class="p">,</span>
-</span><span id="line-163">        <span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-</span><span id="line-164">    <span class="p">)</span></div>
+</span><span id="line-171">    <span class="n">fold_dash</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-172">        <span class="n">default</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+</span><span id="line-173">        <span class="n">description</span><span class="o">=</span><span class="s2">"Length (inches) of the dashed wire drawn at a fold when `fold_edges` is 'dashed'."</span><span class="p">,</span>
+</span><span id="line-174">        <span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+</span><span id="line-175">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="CircuitStyle.max_view_height">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.CircuitStyle.max_view_height">[documents]</a>
-</span><span id="line-165">    <span class="n">max_view_height</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-166">        <span class="n">default</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
-</span><span id="line-167">        <span class="n">description</span><span class="o">=</span><span class="s2">"Height (inches) of the circuit shown when the figure first opens in a window. A taller circuit opens on its first rows and can be panned or zoomed out to reach the rest; a figure saved to file always holds the whole circuit. None opens on the whole circuit."</span><span class="p">,</span>
-</span><span id="line-168">    <span class="p">)</span></div>
+</span><span id="line-176">    <span class="n">max_view_height</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-177">        <span class="n">default</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span>
+<div class="viewcode-block" id="Style.__class_vars__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__class_vars__">[documents]</a>
+</span><span id="line-178">        <span class="n">description</span><span class="o">=</span><span class="s2">"Height (inches) of the circuit shown when the figure first opens in a window. A taller circuit opens on its first rows and can be panned or zoomed out to reach the rest; a figure saved to file always holds the whole circuit. None opens on the whole circuit."</span><span class="p">,</span></div>
+
+</span><span id="line-179">    <span class="p">)</span></div>
 </div>
 
-</span><span id="line-169">
-</span><span id="line-170">
+</span><span id="line-180">
+<div class="viewcode-block" id="Style.__private_attributes__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__private_attributes__">[documents]</a>
+</span><span id="line-181"></div>
+
 <div class="viewcode-block" id="HamiltonianStyle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle">[documents]</a>
-</span><span id="line-171"><span class="k">class</span><span class="w"> </span><span class="nc">HamiltonianStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
-</span><span id="line-172"><span class="w">    </span><span class="sd">"""All visual parameters controlling the appearance of a Hamiltonian interaction graph."""</span>
-</span><span id="line-173">
-</span><span id="line-174">    <span class="c1"># Figure</span>
+</span><span id="line-182"><span class="k">class</span><span class="w"> </span><span class="nc">HamiltonianStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
+</span><span id="line-183"><span class="w">    </span><span class="sd">"""All visual parameters controlling the appearance of a Hamiltonian interaction graph."""</span>
+<div class="viewcode-block" id="Style.__signature__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__signature__">[documents]</a>
+</span><span id="line-184"></div>
+
+</span><span id="line-185">    <span class="c1"># Figure</span>
 <div class="viewcode-block" id="HamiltonianStyle.figsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.figsize">[documents]</a>
-</span><span id="line-175">    <span class="n">figsize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="n">_FIGSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-186">    <span class="n">figsize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="n">_FIGSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.tight_layout">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.tight_layout">[documents]</a>
-</span><span id="line-176">    <span class="n">tight_layout</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span><span class="p">)</span></div>
+<div class="viewcode-block" id="Style.__pydantic_complete__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_complete__">[documents]</a>
+</span><span id="line-187">    <span class="n">tight_layout</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span><span class="p">)</span></div>
+</div>
 
 <div class="viewcode-block" id="HamiltonianStyle.title_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.title_fontsize">[documents]</a>
-</span><span id="line-177">    <span class="n">title_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
-
-<div class="viewcode-block" id="Style.__class_vars__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__class_vars__">[documents]</a>
-</span><span id="line-178"></div>
-
-</span><span id="line-179">    <span class="c1"># Graph layout</span>
-<div class="viewcode-block" id="HamiltonianStyle.layout">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.layout">[documents]</a>
-</span><span id="line-180">    <span class="n">layout</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"spring"</span><span class="p">,</span> <span class="s2">"circular"</span><span class="p">,</span> <span class="s2">"shell"</span><span class="p">,</span> <span class="s2">"spiral"</span><span class="p">,</span> <span class="s2">"random"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-<div class="viewcode-block" id="Style.__private_attributes__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__private_attributes__">[documents]</a>
-</span><span id="line-181">        <span class="n">default</span><span class="o">=</span><span class="s2">"spring"</span><span class="p">,</span></div>
-
-</span><span id="line-182">        <span class="n">description</span><span class="o">=</span><span class="s2">"Rustworkx layout algorithm used to position the qubit nodes."</span><span class="p">,</span>
-</span><span id="line-183">    <span class="p">)</span></div>
-
-<div class="viewcode-block" id="HamiltonianStyle.layout_seed">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.layout_seed">[documents]</a>
-<div class="viewcode-block" id="Style.__signature__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__signature__">[documents]</a>
-</span><span id="line-184">    <span class="n">layout_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Seed for the randomized layouts ('spring' and 'random')."</span><span class="p">)</span></div>
-</div>
-
-<div class="viewcode-block" id="HamiltonianStyle.positions">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.positions">[documents]</a>
-</span><span id="line-185">    <span class="n">positions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-186">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-<div class="viewcode-block" id="Style.__pydantic_complete__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_complete__">[documents]</a>
-</span><span id="line-187">        <span class="n">description</span><span class="o">=</span><span class="s2">"Explicit qubit positions, keyed by qubit index. Overrides `layout` when provided."</span><span class="p">,</span></div>
-
-</span><span id="line-188">    <span class="p">)</span></div>
+</span><span id="line-188">    <span class="n">title_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 </span><span id="line-189">
 <div class="viewcode-block" id="Style.__pydantic_core_schema__">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_core_schema__">[documents]</a>
-</span><span id="line-190">    <span class="c1"># Nodes</span></div>
+</span><span id="line-190">    <span class="c1"># Graph layout</span></div>
 
-<div class="viewcode-block" id="HamiltonianStyle.node_radius">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.node_radius">[documents]</a>
-</span><span id="line-191">    <span class="n">node_radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-192">        <span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+<div class="viewcode-block" id="HamiltonianStyle.layout">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.layout">[documents]</a>
+</span><span id="line-191">    <span class="n">layout</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"spring"</span><span class="p">,</span> <span class="s2">"circular"</span><span class="p">,</span> <span class="s2">"shell"</span><span class="p">,</span> <span class="s2">"spiral"</span><span class="p">,</span> <span class="s2">"random"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-192">        <span class="n">default</span><span class="o">=</span><span class="s2">"spring"</span><span class="p">,</span>
 <div class="viewcode-block" id="Style.__pydantic_custom_init__">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_custom_init__">[documents]</a>
-</span><span id="line-193">        <span class="n">description</span><span class="o">=</span><span class="s2">"Node radius as a fraction of the smallest distance between two nodes in the layout."</span><span class="p">,</span></div>
+</span><span id="line-193">        <span class="n">description</span><span class="o">=</span><span class="s2">"Rustworkx layout algorithm used to position the qubit nodes."</span><span class="p">,</span></div>
 
 </span><span id="line-194">    <span class="p">)</span></div>
 
-<div class="viewcode-block" id="HamiltonianStyle.min_node_radius">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.min_node_radius">[documents]</a>
-</span><span id="line-195">    <span class="n">min_node_radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-196">        <span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Lower bound on the node radius, in normalized layout units."</span>
+<div class="viewcode-block" id="HamiltonianStyle.layout_seed">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.layout_seed">[documents]</a>
+</span><span id="line-195">    <span class="n">layout_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Seed for the randomized layouts ('spring' and 'random')."</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="HamiltonianStyle.positions">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.positions">[documents]</a>
+</span><span id="line-196">    <span class="n">positions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
 <div class="viewcode-block" id="Style.__pydantic_decorators__">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_decorators__">[documents]</a>
-</span><span id="line-197">    <span class="p">)</span></div>
-</div>
+</span><span id="line-197">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span></div>
+
+</span><span id="line-198">        <span class="n">description</span><span class="o">=</span><span class="s2">"Explicit qubit positions, keyed by qubit index. Overrides `layout` when provided."</span><span class="p">,</span>
+</span><span id="line-199">    <span class="p">)</span></div>
+
+</span><span id="line-200">
+<div class="viewcode-block" id="Style.__pydantic_generic_metadata__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_generic_metadata__">[documents]</a>
+</span><span id="line-201">    <span class="c1"># Nodes</span></div>
+
+<div class="viewcode-block" id="HamiltonianStyle.node_radius">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.node_radius">[documents]</a>
+</span><span id="line-202">    <span class="n">node_radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-203">        <span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+</span><span id="line-204">        <span class="n">description</span><span class="o">=</span><span class="s2">"Node radius as a fraction of the smallest distance between two nodes in the layout."</span><span class="p">,</span>
+</span><span id="line-205">    <span class="p">)</span></div>
+
+<div class="viewcode-block" id="HamiltonianStyle.min_node_radius">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.min_node_radius">[documents]</a>
+</span><span id="line-206">    <span class="n">min_node_radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-207">        <span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Lower bound on the node radius, in normalized layout units."</span>
+</span><span id="line-208">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.show_qubit_labels">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_qubit_labels">[documents]</a>
-</span><span id="line-198">    <span class="n">show_qubit_labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to label each node with its qubit index."</span><span class="p">)</span></div>
+<div class="viewcode-block" id="Style.__pydantic_parent_namespace__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_parent_namespace__">[documents]</a>
+</span><span id="line-209">    <span class="n">show_qubit_labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to label each node with its qubit index."</span><span class="p">)</span></div>
+</div>
 
 <div class="viewcode-block" id="HamiltonianStyle.qubit_label_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.qubit_label_fontsize">[documents]</a>
-</span><span id="line-199">    <span class="n">qubit_label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for the qubit index labels."</span><span class="p">)</span></div>
+</span><span id="line-210">    <span class="n">qubit_label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for the qubit index labels."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.show_field_labels">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_field_labels">[documents]</a>
-</span><span id="line-200">    <span class="n">show_field_labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-<div class="viewcode-block" id="Style.__pydantic_generic_metadata__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_generic_metadata__">[documents]</a>
-</span><span id="line-201">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to write the Pauli type inside each local-field slice of a node."</span></div>
+</span><span id="line-211">    <span class="n">show_field_labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+<div class="viewcode-block" id="Style.__pydantic_post_init__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_post_init__">[documents]</a>
+</span><span id="line-212">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to write the Pauli type inside each local-field slice of a node."</span></div>
 
-</span><span id="line-202">    <span class="p">)</span></div>
+</span><span id="line-213">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.field_label_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.field_label_fontsize">[documents]</a>
-</span><span id="line-203">    <span class="n">field_label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for the local-field labels inside the nodes."</span><span class="p">)</span></div>
+</span><span id="line-214">    <span class="n">field_label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for the local-field labels inside the nodes."</span><span class="p">)</span></div>
 
-</span><span id="line-204">
-</span><span id="line-205">    <span class="c1"># Couplings</span>
+<div class="viewcode-block" id="Style.__pydantic_root_model__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_root_model__">[documents]</a>
+</span><span id="line-215"></div>
+
+</span><span id="line-216">    <span class="c1"># Couplings</span>
 <div class="viewcode-block" id="HamiltonianStyle.coupling_linewidth">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.coupling_linewidth">[documents]</a>
-</span><span id="line-206">    <span class="n">coupling_linewidth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Line width of the coupling edges."</span><span class="p">)</span></div>
+</span><span id="line-217">    <span class="n">coupling_linewidth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Line width of the coupling edges."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.coupling_curvature">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.coupling_curvature">[documents]</a>
-</span><span id="line-207">    <span class="n">coupling_curvature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-208">        <span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
-<div class="viewcode-block" id="Style.__pydantic_parent_namespace__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_parent_namespace__">[documents]</a>
-</span><span id="line-209">        <span class="n">description</span><span class="o">=</span><span class="s2">"Curvature offset between parallel edges when several coupling types share the same qubit pair."</span><span class="p">,</span></div>
+<div class="viewcode-block" id="Style.__pydantic_serializer__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_serializer__">[documents]</a>
+</span><span id="line-218">    <span class="n">coupling_curvature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span></div>
 
-</span><span id="line-210">    <span class="p">)</span></div>
+</span><span id="line-219">        <span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+</span><span id="line-220">        <span class="n">description</span><span class="o">=</span><span class="s2">"Curvature offset between parallel edges when several coupling types share the same qubit pair."</span><span class="p">,</span>
+<div class="viewcode-block" id="Style.__pydantic_validator__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_validator__">[documents]</a>
+</span><span id="line-221">    <span class="p">)</span></div>
+</div>
 
 <div class="viewcode-block" id="HamiltonianStyle.coupling_line_styles">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.coupling_line_styles">[documents]</a>
-</span><span id="line-211">    <span class="n">coupling_line_styles</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-<div class="viewcode-block" id="Style.__pydantic_post_init__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_post_init__">[documents]</a>
-</span><span id="line-212">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"ZZ"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"XX"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"YY"</span><span class="p">:</span> <span class="s2">"-."</span><span class="p">,</span> <span class="s2">"XZ"</span><span class="p">:</span> <span class="s2">":"</span><span class="p">,</span> <span class="s2">"ZX"</span><span class="p">:</span> <span class="s2">":"</span><span class="p">},</span></div>
+</span><span id="line-222">    <span class="n">coupling_line_styles</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-223">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"ZZ"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"XX"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"YY"</span><span class="p">:</span> <span class="s2">"-."</span><span class="p">,</span> <span class="s2">"XZ"</span><span class="p">:</span> <span class="s2">":"</span><span class="p">,</span> <span class="s2">"ZX"</span><span class="p">:</span> <span class="s2">":"</span><span class="p">},</span>
+<div class="viewcode-block" id="Style.__pydantic_fields__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_fields__">[documents]</a>
+</span><span id="line-224">        <span class="n">description</span><span class="o">=</span><span class="s2">"Matplotlib line style per coupling type. Types not listed cycle through the remaining styles."</span><span class="p">,</span></div>
 
-</span><span id="line-213">        <span class="n">description</span><span class="o">=</span><span class="s2">"Matplotlib line style per coupling type. Types not listed cycle through the remaining styles."</span><span class="p">,</span>
-</span><span id="line-214">    <span class="p">)</span></div>
+</span><span id="line-225">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.default_coupling_line_styles">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.default_coupling_line_styles">[documents]</a>
-<div class="viewcode-block" id="Style.__pydantic_root_model__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_root_model__">[documents]</a>
-</span><span id="line-215">    <span class="n">default_coupling_line_styles</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span></div>
-
-</span><span id="line-216">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">[</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"-."</span><span class="p">,</span> <span class="s2">":"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))],</span>
-</span><span id="line-217">        <span class="n">description</span><span class="o">=</span><span class="s2">"Line styles cycled through for coupling types missing from `coupling_line_styles`."</span><span class="p">,</span>
-<div class="viewcode-block" id="Style.__pydantic_serializer__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_serializer__">[documents]</a>
-</span><span id="line-218">    <span class="p">)</span></div>
-</div>
+</span><span id="line-226">    <span class="n">default_coupling_line_styles</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-227">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">[</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"-."</span><span class="p">,</span> <span class="s2">":"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))],</span>
+</span><span id="line-228">        <span class="n">description</span><span class="o">=</span><span class="s2">"Line styles cycled through for coupling types missing from `coupling_line_styles`."</span><span class="p">,</span>
+</span><span id="line-229">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.show_coupling_labels">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_coupling_labels">[documents]</a>
-</span><span id="line-219">    <span class="n">show_coupling_labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-220">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<div class="viewcode-block" id="Style.__pydantic_validator__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_validator__">[documents]</a>
-</span><span id="line-221">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to annotate each coupling edge with its Pauli type. Off by default, since the legend already maps line styles to coupling types."</span><span class="p">,</span></div>
-
-</span><span id="line-222">    <span class="p">)</span></div>
-
-<div class="viewcode-block" id="HamiltonianStyle.coupling_label_fontsize">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.coupling_label_fontsize">[documents]</a>
-</span><span id="line-223">    <span class="n">coupling_label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for the coupling type labels."</span><span class="p">)</span></div>
-
-<div class="viewcode-block" id="HamiltonianStyle.show_multi_body">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_multi_body">[documents]</a>
-<div class="viewcode-block" id="Style.__pydantic_fields__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_fields__">[documents]</a>
-</span><span id="line-224">    <span class="n">show_multi_body</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span></div>
-
-</span><span id="line-225">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-226">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw terms acting on three or more qubits as a star-shaped hyperedge."</span><span class="p">,</span>
-</span><span id="line-227">    <span class="p">)</span></div>
-
-</span><span id="line-228">
-</span><span id="line-229">    <span class="c1"># Colour scale</span>
-<div class="viewcode-block" id="HamiltonianStyle.colormap">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.colormap">[documents]</a>
-</span><span id="line-230">    <span class="n">colormap</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-231">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-230">    <span class="n">show_coupling_labels</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-231">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <div class="viewcode-block" id="Style.__pydantic_computed_fields__">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_computed_fields__">[documents]</a>
-</span><span id="line-232">        <span class="n">description</span><span class="o">=</span><span class="s2">"Name of a matplotlib colormap for the coefficient strengths. Defaults to a theme gradient."</span><span class="p">,</span></div>
+</span><span id="line-232">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to annotate each coupling edge with its Pauli type. Off by default, since the legend already maps line styles to coupling types."</span><span class="p">,</span></div>
 
 </span><span id="line-233">    <span class="p">)</span></div>
 
+<div class="viewcode-block" id="HamiltonianStyle.coupling_label_fontsize">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.coupling_label_fontsize">[documents]</a>
+</span><span id="line-234">    <span class="n">coupling_label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for the coupling type labels."</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="HamiltonianStyle.show_multi_body">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_multi_body">[documents]</a>
+</span><span id="line-235">    <span class="n">show_multi_body</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-236">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-237">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw terms acting on three or more qubits as a star-shaped hyperedge."</span><span class="p">,</span>
+</span><span id="line-238">    <span class="p">)</span></div>
+
+</span><span id="line-239">
+</span><span id="line-240">    <span class="c1"># Colour scale</span>
+<div class="viewcode-block" id="HamiltonianStyle.colormap">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.colormap">[documents]</a>
+<div class="viewcode-block" id="Style.__pydantic_extra__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_extra__">[documents]</a>
+</span><span id="line-241">    <span class="n">colormap</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span></div>
+
+</span><span id="line-242">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-243">        <span class="n">description</span><span class="o">=</span><span class="s2">"Name of a matplotlib colormap for the coefficient strengths. Defaults to a theme gradient."</span><span class="p">,</span>
+<div class="viewcode-block" id="Style.__pydantic_fields_set__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_fields_set__">[documents]</a>
+</span><span id="line-244">    <span class="p">)</span></div>
+</div>
+
 <div class="viewcode-block" id="HamiltonianStyle.show_colorbar">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_colorbar">[documents]</a>
-</span><span id="line-234">    <span class="n">show_colorbar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw the coefficient strength colour bar."</span><span class="p">)</span></div>
+</span><span id="line-245">    <span class="n">show_colorbar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw the coefficient strength colour bar."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.colorbar_shrink">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.colorbar_shrink">[documents]</a>
-</span><span id="line-235">    <span class="n">colorbar_shrink</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Fraction of the axes height taken up by the colour bar."</span><span class="p">)</span></div>
+</span><span id="line-246">    <span class="n">colorbar_shrink</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Fraction of the axes height taken up by the colour bar."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.colorbar_label">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.colorbar_label">[documents]</a>
-</span><span id="line-236">    <span class="n">colorbar_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-237">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Label of the colour bar. Defaults to 'coefficient' (or '|coefficient|')."</span>
-</span><span id="line-238">    <span class="p">)</span></div>
+<div class="viewcode-block" id="Style.__pydantic_private__">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_private__">[documents]</a>
+</span><span id="line-247">    <span class="n">colorbar_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span></div>
+
+</span><span id="line-248">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Label of the colour bar. Defaults to 'coefficient' (or '|coefficient|')."</span>
+</span><span id="line-249">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.separate_color_scales">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.separate_color_scales">[documents]</a>
-</span><span id="line-239">    <span class="n">separate_color_scales</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-240">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<div class="viewcode-block" id="Style.__pydantic_extra__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_extra__">[documents]</a>
-</span><span id="line-241">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether local fields and couplings get their own colour scale (and colour bar) instead of a shared one."</span><span class="p">,</span></div>
+</span><span id="line-250">    <span class="n">separate_color_scales</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-251">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="line-252">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether local fields and couplings get their own colour scale (and colour bar) instead of a shared one."</span><span class="p">,</span>
+</span><span id="line-253">    <span class="p">)</span></div>
 
-</span><span id="line-242">    <span class="p">)</span></div>
-
-</span><span id="line-243">
-<div class="viewcode-block" id="Style.__pydantic_fields_set__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_fields_set__">[documents]</a>
-</span><span id="line-244">    <span class="c1"># Legend</span></div>
-
+</span><span id="line-254">
+</span><span id="line-255">    <span class="c1"># Legend</span>
 <div class="viewcode-block" id="HamiltonianStyle.show_legend">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_legend">[documents]</a>
-</span><span id="line-245">    <span class="n">show_legend</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-246">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw a legend mapping coupling types to their line style."</span>
-<div class="viewcode-block" id="Style.__pydantic_private__">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.Style.__pydantic_private__">[documents]</a>
-</span><span id="line-247">    <span class="p">)</span></div>
-</div>
+</span><span id="line-256">    <span class="n">show_legend</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-257">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to draw a legend mapping coupling types to their line style."</span>
+</span><span id="line-258">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.legend_loc">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.legend_loc">[documents]</a>
-</span><span id="line-248">    <span class="n">legend_loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Location of the coupling type legend."</span><span class="p">)</span></div>
+</span><span id="line-259">    <span class="n">legend_loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Location of the coupling type legend."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.legend_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.legend_fontsize">[documents]</a>
-</span><span id="line-249">    <span class="n">legend_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-260">    <span class="n">legend_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="HamiltonianStyle.legend_frame">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.legend_frame">[documents]</a>
-</span><span id="line-250">    <span class="n">legend_frame</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FRAME_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-261">    <span class="n">legend_frame</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FRAME_DESCRIPTION</span><span class="p">)</span></div>
 
-</span><span id="line-251">
-</span><span id="line-252">    <span class="c1"># Misc</span>
+</span><span id="line-262">
+</span><span id="line-263">    <span class="c1"># Misc</span>
 <div class="viewcode-block" id="HamiltonianStyle.show_identity_offset">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.HamiltonianStyle.show_identity_offset">[documents]</a>
-</span><span id="line-253">    <span class="n">show_identity_offset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-254">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to annotate the constant (identity) energy offset of the Hamiltonian."</span>
-</span><span id="line-255">    <span class="p">)</span></div>
+</span><span id="line-264">    <span class="n">show_identity_offset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-265">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to annotate the constant (identity) energy offset of the Hamiltonian."</span>
+</span><span id="line-266">    <span class="p">)</span></div>
 </div>
 
-</span><span id="line-256">
-</span><span id="line-257">
+</span><span id="line-267">
+</span><span id="line-268">
 <div class="viewcode-block" id="ScheduleStyle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle">[documents]</a>
-</span><span id="line-258"><span class="k">class</span><span class="w"> </span><span class="nc">ScheduleStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
-</span><span id="line-259"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-260"><span class="sd">    Customization options for matplotlib schedule plots, with theme support.</span>
-</span><span id="line-261"><span class="sd">    """</span>
-</span><span id="line-262">
-</span><span id="line-263">    <span class="c1"># Figure and axes</span>
+</span><span id="line-269"><span class="k">class</span><span class="w"> </span><span class="nc">ScheduleStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
+</span><span id="line-270"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-271"><span class="sd">    Customization options for matplotlib schedule plots, with theme support.</span>
+</span><span id="line-272"><span class="sd">    """</span>
+</span><span id="line-273">
+</span><span id="line-274">    <span class="c1"># Figure and axes</span>
 <div class="viewcode-block" id="ScheduleStyle.figsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.figsize">[documents]</a>
-</span><span id="line-264">    <span class="n">figsize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="n">_FIGSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-275">    <span class="n">figsize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="n">_FIGSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.grid">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.grid">[documents]</a>
-</span><span id="line-265">    <span class="n">grid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to show grid lines on the plot."</span><span class="p">)</span></div>
+</span><span id="line-276">    <span class="n">grid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to show grid lines on the plot."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.grid_style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.grid_style">[documents]</a>
-</span><span id="line-266">    <span class="n">grid_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-267">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#e0e0e0"</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
-</span><span id="line-268">        <span class="n">description</span><span class="o">=</span><span class="s2">"Style dictionary for grid lines (linestyle, color, alpha, etc.)."</span><span class="p">,</span>
-</span><span id="line-269">    <span class="p">)</span></div>
+</span><span id="line-277">    <span class="n">grid_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-278">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
+</span><span id="line-279">        <span class="n">description</span><span class="o">=</span><span class="s2">"Style dictionary for grid lines (linestyle, color, alpha, etc.). Without a color, the theme picks one."</span><span class="p">,</span>
+</span><span id="line-280">    <span class="p">)</span></div>
 
-</span><span id="line-270">
-</span><span id="line-271">    <span class="c1"># Title and labels</span>
+</span><span id="line-281">
+</span><span id="line-282">    <span class="c1"># Title and labels</span>
 <div class="viewcode-block" id="ScheduleStyle.title_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.title_fontsize">[documents]</a>
-</span><span id="line-272">    <span class="n">title_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-283">    <span class="n">title_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.xlabel">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.xlabel">[documents]</a>
-</span><span id="line-273">    <span class="n">xlabel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Label for the x-axis."</span><span class="p">)</span></div>
+</span><span id="line-284">    <span class="n">xlabel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Label for the x-axis."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.ylabel">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.ylabel">[documents]</a>
-</span><span id="line-274">    <span class="n">ylabel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"coefficient value"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Label for the y-axis."</span><span class="p">)</span></div>
+</span><span id="line-285">    <span class="n">ylabel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"coefficient value"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Label for the y-axis."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.label_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.label_fontsize">[documents]</a>
-</span><span id="line-275">    <span class="n">label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for axis labels."</span><span class="p">)</span></div>
+</span><span id="line-286">    <span class="n">label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for axis labels."</span><span class="p">)</span></div>
 
-</span><span id="line-276">
-</span><span id="line-277">    <span class="c1"># Legend</span>
+</span><span id="line-287">
+</span><span id="line-288">    <span class="c1"># Legend</span>
 <div class="viewcode-block" id="ScheduleStyle.legend_loc">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.legend_loc">[documents]</a>
-</span><span id="line-278">    <span class="n">legend_loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-279">        <span class="n">default</span><span class="o">=</span><span class="s2">"best"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Location of the legend (matplotlib string, e.g. 'best', 'upper right')."</span>
-</span><span id="line-280">    <span class="p">)</span></div>
+</span><span id="line-289">    <span class="n">legend_loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-290">        <span class="n">default</span><span class="o">=</span><span class="s2">"best"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Location of the legend (matplotlib string, e.g. 'best', 'upper right')."</span>
+</span><span id="line-291">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.legend_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.legend_fontsize">[documents]</a>
-</span><span id="line-281">    <span class="n">legend_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-292">    <span class="n">legend_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.legend_frame">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.legend_frame">[documents]</a>
-</span><span id="line-282">    <span class="n">legend_frame</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FRAME_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-293">    <span class="n">legend_frame</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FRAME_DESCRIPTION</span><span class="p">)</span></div>
 
-</span><span id="line-283">
-</span><span id="line-284">    <span class="c1"># Line style</span>
+</span><span id="line-294">
+</span><span id="line-295">    <span class="c1"># Line style</span>
 <div class="viewcode-block" id="ScheduleStyle.line_styles">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.line_styles">[documents]</a>
-</span><span id="line-285">    <span class="n">line_styles</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-286">        <span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span>
-</span><span id="line-287">        <span class="n">description</span><span class="o">=</span><span class="s2">"Custom line style dictionary for each Hamiltonian (e.g. {label: {color, linestyle, linewidth}})."</span><span class="p">,</span>
-</span><span id="line-288">    <span class="p">)</span></div>
+</span><span id="line-296">    <span class="n">line_styles</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-297">        <span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span>
+</span><span id="line-298">        <span class="n">description</span><span class="o">=</span><span class="s2">"Custom line style dictionary for each Hamiltonian (e.g. {label: {color, linestyle, linewidth}})."</span><span class="p">,</span>
+</span><span id="line-299">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.default_line_style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.default_line_style">[documents]</a>
-</span><span id="line-289">    <span class="n">default_line_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-290">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"linewidth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
-</span><span id="line-291">        <span class="n">description</span><span class="o">=</span><span class="s2">"Default line style for Hamiltonians not in line_styles."</span><span class="p">,</span>
-</span><span id="line-292">    <span class="p">)</span></div>
+</span><span id="line-300">    <span class="n">default_line_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-301">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"linewidth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
+</span><span id="line-302">        <span class="n">description</span><span class="o">=</span><span class="s2">"Default line style for Hamiltonians not in line_styles."</span><span class="p">,</span>
+</span><span id="line-303">    <span class="p">)</span></div>
 
-</span><span id="line-293">
-</span><span id="line-294">    <span class="c1"># Marker style</span>
+</span><span id="line-304">
+</span><span id="line-305">    <span class="c1"># Marker style</span>
 <div class="viewcode-block" id="ScheduleStyle.marker">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.marker">[documents]</a>
-</span><span id="line-295">    <span class="n">marker</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-296">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Matplotlib marker style for data points (e.g. 'o', 's', None for no marker)."</span>
-</span><span id="line-297">    <span class="p">)</span></div>
+</span><span id="line-306">    <span class="n">marker</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-307">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Matplotlib marker style for data points (e.g. 'o', 's', None for no marker)."</span>
+</span><span id="line-308">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.marker_size">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.marker_size">[documents]</a>
-</span><span id="line-298">    <span class="n">marker_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Size of markers if used."</span><span class="p">)</span></div>
+</span><span id="line-309">    <span class="n">marker_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Size of markers if used."</span><span class="p">)</span></div>
 
-</span><span id="line-299">
-</span><span id="line-300">    <span class="c1"># Ticks</span>
+</span><span id="line-310">
+</span><span id="line-311">    <span class="c1"># Ticks</span>
 <div class="viewcode-block" id="ScheduleStyle.xtick_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.xtick_fontsize">[documents]</a>
-</span><span id="line-301">    <span class="n">xtick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for x-axis tick labels."</span><span class="p">)</span></div>
+</span><span id="line-312">    <span class="n">xtick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for x-axis tick labels."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.ytick_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.ytick_fontsize">[documents]</a>
-</span><span id="line-302">    <span class="n">ytick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for y-axis tick labels."</span><span class="p">)</span></div>
+</span><span id="line-313">    <span class="n">ytick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for y-axis tick labels."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="ScheduleStyle.tick_color">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.tick_color">[documents]</a>
-</span><span id="line-303">    <span class="n">tick_color</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-304">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Color for tick labels (None uses theme.on_background)."</span>
-</span><span id="line-305">    <span class="p">)</span></div>
+</span><span id="line-314">    <span class="n">tick_color</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-315">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Color for tick labels (None uses theme.on_background)."</span>
+</span><span id="line-316">    <span class="p">)</span></div>
 
-</span><span id="line-306">
-</span><span id="line-307">    <span class="c1"># Misc</span>
+</span><span id="line-317">
+</span><span id="line-318">    <span class="c1"># Misc</span>
 <div class="viewcode-block" id="ScheduleStyle.tight_layout">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.ScheduleStyle.tight_layout">[documents]</a>
-</span><span id="line-308">    <span class="n">tight_layout</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-319">    <span class="n">tight_layout</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span><span class="p">)</span></div>
 </div>
 
-</span><span id="line-309">
-</span><span id="line-310">
+</span><span id="line-320">
+</span><span id="line-321">
 <div class="viewcode-block" id="DatasetStyle">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle">[documents]</a>
-</span><span id="line-311"><span class="k">class</span><span class="w"> </span><span class="nc">DatasetStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
-</span><span id="line-312"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-313"><span class="sd">    Customization options for matplotlib dataset plots, with theme support.</span>
-</span><span id="line-314">
-</span><span id="line-315"><span class="sd">    Controls only the *appearance* of a dataset plot (theme, fonts, colours,</span>
-</span><span id="line-316"><span class="sd">    grid, markers, ...). The *kind* of plot (``"1d"``, ``"2d"`` or ``"3d"``) is</span>
-</span><span id="line-317"><span class="sd">    selected separately via the ``style`` argument of :meth:`Dataset.draw`.</span>
-</span><span id="line-318"><span class="sd">    """</span>
-</span><span id="line-319">
-</span><span id="line-320">    <span class="c1"># Figure and axes</span>
+</span><span id="line-322"><span class="k">class</span><span class="w"> </span><span class="nc">DatasetStyle</span><span class="p">(</span><span class="n">Style</span><span class="p">):</span>
+</span><span id="line-323"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-324"><span class="sd">    Customization options for matplotlib dataset plots, with theme support.</span>
+</span><span id="line-325">
+</span><span id="line-326"><span class="sd">    Controls only the *appearance* of a dataset plot (theme, fonts, colours,</span>
+</span><span id="line-327"><span class="sd">    grid, markers, ...). The *kind* of plot (``"1d"``, ``"2d"`` or ``"3d"``) is</span>
+</span><span id="line-328"><span class="sd">    selected separately via the ``style`` argument of :meth:`Dataset.draw`.</span>
+</span><span id="line-329"><span class="sd">    """</span>
+</span><span id="line-330">
+</span><span id="line-331">    <span class="c1"># Figure and axes</span>
 <div class="viewcode-block" id="DatasetStyle.figsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.figsize">[documents]</a>
-</span><span id="line-321">    <span class="n">figsize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="n">_FIGSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-332">    <span class="n">figsize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="n">_FIGSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.grid">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.grid">[documents]</a>
-</span><span id="line-322">    <span class="n">grid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to show grid lines on the plot."</span><span class="p">)</span></div>
+</span><span id="line-333">    <span class="n">grid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to show grid lines on the plot."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.grid_style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.grid_style">[documents]</a>
-</span><span id="line-323">    <span class="n">grid_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-324">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#e0e0e0"</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
-</span><span id="line-325">        <span class="n">description</span><span class="o">=</span><span class="s2">"Style dictionary for grid lines (linestyle, color, alpha, etc.)."</span><span class="p">,</span>
-</span><span id="line-326">    <span class="p">)</span></div>
+</span><span id="line-334">    <span class="n">grid_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-335">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
+</span><span id="line-336">        <span class="n">description</span><span class="o">=</span><span class="s2">"Style dictionary for grid lines (linestyle, color, alpha, etc.). Without a color, the theme picks one."</span><span class="p">,</span>
+</span><span id="line-337">    <span class="p">)</span></div>
 
-</span><span id="line-327">
-</span><span id="line-328">    <span class="c1"># Title and labels</span>
+</span><span id="line-338">
+</span><span id="line-339">    <span class="c1"># Title and labels</span>
 <div class="viewcode-block" id="DatasetStyle.title_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.title_fontsize">[documents]</a>
-</span><span id="line-329">    <span class="n">title_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-340">    <span class="n">title_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TITLE_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.label_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.label_fontsize">[documents]</a>
-</span><span id="line-330">    <span class="n">label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for axis labels."</span><span class="p">)</span></div>
+</span><span id="line-341">    <span class="n">label_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for axis labels."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.xlabel">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.xlabel">[documents]</a>
-</span><span id="line-331">    <span class="n">xlabel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-332">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Override for the x-axis label (None uses a sensible default)."</span>
-</span><span id="line-333">    <span class="p">)</span></div>
+</span><span id="line-342">    <span class="n">xlabel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-343">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Override for the x-axis label (None uses a sensible default)."</span>
+</span><span id="line-344">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.ylabel">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.ylabel">[documents]</a>
-</span><span id="line-334">    <span class="n">ylabel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-335">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Override for the y-axis label (None uses a sensible default)."</span>
-</span><span id="line-336">    <span class="p">)</span></div>
+</span><span id="line-345">    <span class="n">ylabel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-346">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Override for the y-axis label (None uses a sensible default)."</span>
+</span><span id="line-347">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.zlabel">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.zlabel">[documents]</a>
-</span><span id="line-337">    <span class="n">zlabel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-338">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Override for the z-axis label (None uses a sensible default)."</span>
-</span><span id="line-339">    <span class="p">)</span></div>
+</span><span id="line-348">    <span class="n">zlabel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-349">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Override for the z-axis label (None uses a sensible default)."</span>
+</span><span id="line-350">    <span class="p">)</span></div>
 
-</span><span id="line-340">
-</span><span id="line-341">    <span class="c1"># Legend</span>
+</span><span id="line-351">
+</span><span id="line-352">    <span class="c1"># Legend</span>
 <div class="viewcode-block" id="DatasetStyle.legend_loc">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.legend_loc">[documents]</a>
-</span><span id="line-342">    <span class="n">legend_loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-343">        <span class="n">default</span><span class="o">=</span><span class="s2">"best"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Location of the legend (matplotlib string, e.g. 'best', 'upper right')."</span>
-</span><span id="line-344">    <span class="p">)</span></div>
+</span><span id="line-353">    <span class="n">legend_loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-354">        <span class="n">default</span><span class="o">=</span><span class="s2">"best"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Location of the legend (matplotlib string, e.g. 'best', 'upper right')."</span>
+</span><span id="line-355">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.legend_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.legend_fontsize">[documents]</a>
-</span><span id="line-345">    <span class="n">legend_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-356">    <span class="n">legend_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FONTSIZE_DESCRIPTION</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.legend_frame">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.legend_frame">[documents]</a>
-</span><span id="line-346">    <span class="n">legend_frame</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FRAME_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-357">    <span class="n">legend_frame</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_LEGEND_FRAME_DESCRIPTION</span><span class="p">)</span></div>
 
-</span><span id="line-347">
-</span><span id="line-348">    <span class="c1"># Trajectory rendering</span>
+</span><span id="line-358">
+</span><span id="line-359">    <span class="c1"># Trajectory rendering</span>
 <div class="viewcode-block" id="DatasetStyle.trajectory_style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.trajectory_style">[documents]</a>
-</span><span id="line-349">    <span class="n">trajectory_style</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"scatter"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-350">        <span class="n">default</span><span class="o">=</span><span class="s2">"scatter"</span><span class="p">,</span>
-</span><span id="line-351">        <span class="n">description</span><span class="o">=</span><span class="s2">"How to render 2-D/3-D phase portraits: 'scatter' (points coloured by time) or 'line'."</span><span class="p">,</span>
-</span><span id="line-352">    <span class="p">)</span></div>
+</span><span id="line-360">    <span class="n">trajectory_style</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"scatter"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-361">        <span class="n">default</span><span class="o">=</span><span class="s2">"scatter"</span><span class="p">,</span>
+</span><span id="line-362">        <span class="n">description</span><span class="o">=</span><span class="s2">"How to render 2-D/3-D phase portraits: 'scatter' (points coloured by time) or 'line'."</span><span class="p">,</span>
+</span><span id="line-363">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.line_style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.line_style">[documents]</a>
-</span><span id="line-353">    <span class="n">line_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-354">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"linewidth"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">},</span>
-</span><span id="line-355">        <span class="n">description</span><span class="o">=</span><span class="s2">"Line style used for 1-D series and 'line' trajectories."</span><span class="p">,</span>
-</span><span id="line-356">    <span class="p">)</span></div>
+</span><span id="line-364">    <span class="n">line_style</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-365">        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"linewidth"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">},</span>
+</span><span id="line-366">        <span class="n">description</span><span class="o">=</span><span class="s2">"Line style used for 1-D series and 'line' trajectories."</span><span class="p">,</span>
+</span><span id="line-367">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.marker">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.marker">[documents]</a>
-</span><span id="line-357">    <span class="n">marker</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-358">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Matplotlib marker for 1-D series data points (e.g. 'o', None for no marker)."</span>
-</span><span id="line-359">    <span class="p">)</span></div>
+</span><span id="line-368">    <span class="n">marker</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-369">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Matplotlib marker for 1-D series data points (e.g. 'o', None for no marker)."</span>
+</span><span id="line-370">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.marker_size">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.marker_size">[documents]</a>
-</span><span id="line-360">    <span class="n">marker_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Marker size for 1-D series markers."</span><span class="p">)</span></div>
+</span><span id="line-371">    <span class="n">marker_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Marker size for 1-D series markers."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.point_size">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.point_size">[documents]</a>
-</span><span id="line-361">    <span class="n">point_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Point size (area) for scatter trajectories."</span><span class="p">)</span></div>
+</span><span id="line-372">    <span class="n">point_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Point size (area) for scatter trajectories."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.color_by_time">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.color_by_time">[documents]</a>
-</span><span id="line-362">    <span class="n">color_by_time</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-363">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Colour 2-D/3-D scatter trajectories by time index using a theme gradient."</span>
-</span><span id="line-364">    <span class="p">)</span></div>
+</span><span id="line-373">    <span class="n">color_by_time</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-374">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Colour 2-D/3-D scatter trajectories by time index using a theme gradient."</span>
+</span><span id="line-375">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.colorbar">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.colorbar">[documents]</a>
-</span><span id="line-365">    <span class="n">colorbar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Show a colour bar for time when colouring trajectories by time."</span><span class="p">)</span></div>
+</span><span id="line-376">    <span class="n">colorbar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Show a colour bar for time when colouring trajectories by time."</span><span class="p">)</span></div>
 
-</span><span id="line-366">
-</span><span id="line-367">    <span class="c1"># Delay embedding</span>
+</span><span id="line-377">
+</span><span id="line-378">    <span class="c1"># Delay embedding</span>
 <div class="viewcode-block" id="DatasetStyle.delay">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.delay">[documents]</a>
-</span><span id="line-368">    <span class="n">delay</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-369">        <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span id="line-370">        <span class="n">description</span><span class="o">=</span><span class="s2">"Delay (in samples) used to embed lower-dimensional series into a 2-D/3-D phase portrait."</span><span class="p">,</span>
-</span><span id="line-371">    <span class="p">)</span></div>
+</span><span id="line-379">    <span class="n">delay</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-380">        <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span id="line-381">        <span class="n">description</span><span class="o">=</span><span class="s2">"Delay (in samples) used to embed lower-dimensional series into a 2-D/3-D phase portrait."</span><span class="p">,</span>
+</span><span id="line-382">    <span class="p">)</span></div>
 
-</span><span id="line-372">
-</span><span id="line-373">    <span class="c1"># Ticks</span>
+</span><span id="line-383">
+</span><span id="line-384">    <span class="c1"># Ticks</span>
 <div class="viewcode-block" id="DatasetStyle.xtick_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.xtick_fontsize">[documents]</a>
-</span><span id="line-374">    <span class="n">xtick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for x-axis tick labels."</span><span class="p">)</span></div>
+</span><span id="line-385">    <span class="n">xtick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for x-axis tick labels."</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="DatasetStyle.ytick_fontsize">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.ytick_fontsize">[documents]</a>
-</span><span id="line-375">    <span class="n">ytick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for y-axis tick labels."</span><span class="p">)</span></div>
+</span><span id="line-386">    <span class="n">ytick_fontsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Font size for y-axis tick labels."</span><span class="p">)</span></div>
 
-</span><span id="line-376">
-</span><span id="line-377">    <span class="c1"># Misc</span>
+</span><span id="line-387">
+</span><span id="line-388">    <span class="c1"># Misc</span>
 <div class="viewcode-block" id="DatasetStyle.tight_layout">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/style/index.html#qilisdk.utils.visualization.style.DatasetStyle.tight_layout">[documents]</a>
-</span><span id="line-378">    <span class="n">tight_layout</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span><span class="p">)</span></div>
+</span><span id="line-389">    <span class="n">tight_layout</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_TIGHT_LAYOUT_DESCRIPTION</span><span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>
@@ -1286,7 +1311,7 @@
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../../_static/theme.js?v=49cc6205"></script>
     <script src="../../../../_static/translations.js?v=5e30842e"></script>
-    <script src="../../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

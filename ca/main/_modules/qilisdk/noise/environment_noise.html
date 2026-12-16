@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primers passos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started/overview.html">Visió general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../getting_started/installation.html">Instal·lació</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../getting_started/quickstart.html">Inici ràpid</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_overview.html">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_reservoirs.html">Reservoris quàntics</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/algorithms/algorithms_overview.html">Visió general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/algorithms/algorithms_variational.html">Programes variacionals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/algorithms/algorithms_reservoirs.html">Reservoris quàntics</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versions anteriors</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -558,207 +572,212 @@
 </span><span id="line-73"><span class="sd">    Example:</span>
 </span><span id="line-74"><span class="sd">        .. code-block:: python</span>
 </span><span id="line-75">
-</span><span id="line-76"><span class="sd">            nm = NoiseModel()</span>
-</span><span id="line-77"><span class="sd">            nm.add(</span>
-</span><span id="line-78"><span class="sd">                EnvironmentNoise(</span>
-</span><span id="line-79"><span class="sd">                    n_environment_qubits=1,</span>
-</span><span id="line-80"><span class="sd">                    couplings=[(2 * np.pi * 20e3, PauliZ(0), PauliX(0))],</span>
-</span><span id="line-81"><span class="sd">                    environment_noise={0: [AmplitudeDamping(t1=1e-3)]},</span>
-</span><span id="line-82"><span class="sd">                )</span>
-</span><span id="line-83"><span class="sd">            )</span>
-</span><span id="line-84"><span class="sd">    """</span>
-</span><span id="line-85">
-</span><span id="line-86">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="line-87">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="line-88">        <span class="o">*</span><span class="p">,</span>
-</span><span id="line-89">        <span class="n">n_environment_qubits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span id="line-90">        <span class="n">couplings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Coupling</span><span class="p">],</span>
-</span><span id="line-91">        <span class="n">environment_hamiltonian</span><span class="p">:</span> <span class="n">Hamiltonian</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-92">        <span class="n">environment_noise</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Noise</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-93">        <span class="n">environment_state</span><span class="p">:</span> <span class="n">QTensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-94">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-95"><span class="w">        </span><span class="sd">"""Args:</span>
-</span><span id="line-96"><span class="sd">            n_environment_qubits (int): Number of environment qubits (must be &gt; 0).</span>
-</span><span id="line-97"><span class="sd">            couplings (list[Coupling]): Interaction terms ``strength * P_sys (x) P_env``.</span>
-</span><span id="line-98"><span class="sd">            environment_hamiltonian (Hamiltonian | None): Free environment Hamiltonian on local indices.</span>
-</span><span id="line-99"><span class="sd">            environment_noise (dict[int, list[Noise]] | None): Markovian noise on each environment qubit,</span>
-</span><span id="line-100"><span class="sd">                reusing the existing noise types. Each must have a static Lindblad form (e.g.</span>
-</span><span id="line-101"><span class="sd">                AmplitudeDamping, Dephasing), since an environment qubit has no gate duration to</span>
-</span><span id="line-102"><span class="sd">                derive rates from.</span>
-</span><span id="line-103"><span class="sd">            environment_state (QTensor | None): Initial environment ket or density matrix. Defaults to ``|0...0&gt;``.</span>
-</span><span id="line-104">
-</span><span id="line-105"><span class="sd">        Raises:</span>
-</span><span id="line-106"><span class="sd">            ValueError: If n_environment_qubits is not positive, any environment index is out of range,</span>
-</span><span id="line-107"><span class="sd">                any environment noise has no static Lindblad form, or the environment state has the</span>
-</span><span id="line-108"><span class="sd">                wrong dimension or is not a normalized ket or valid density matrix.</span>
-</span><span id="line-109"><span class="sd">        """</span>
-</span><span id="line-110">        <span class="k">if</span> <span class="n">n_environment_qubits</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-111">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_environment_qubits must be &gt; 0, got </span><span class="si">{</span><span class="n">n_environment_qubits</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-</span><span id="line-112">        <span class="n">environment_operators</span> <span class="o">=</span> <span class="p">[</span><span class="n">env_op</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">env_op</span> <span class="ow">in</span> <span class="n">couplings</span><span class="p">]</span>
-</span><span id="line-113">        <span class="k">if</span> <span class="n">environment_hamiltonian</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-114">            <span class="n">environment_operators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">environment_hamiltonian</span><span class="p">)</span>
-</span><span id="line-115">        <span class="n">indices</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">environment_noise</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">_qubits</span><span class="p">(</span><span class="n">op</span><span class="p">)</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">environment_operators</span><span class="p">))</span>
-</span><span id="line-116">        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="n">n_environment_qubits</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">):</span>
-</span><span id="line-117">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-118">                <span class="sa">f</span><span class="s2">"Environment qubit index out of range for </span><span class="si">{</span><span class="n">n_environment_qubits</span><span class="si">}</span><span class="s2"> environment qubits: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
-</span><span id="line-119">            <span class="p">)</span>
-</span><span id="line-120">        <span class="k">for</span> <span class="n">noises</span> <span class="ow">in</span> <span class="p">(</span><span class="n">environment_noise</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-</span><span id="line-121">            <span class="k">for</span> <span class="n">noise</span> <span class="ow">in</span> <span class="n">noises</span><span class="p">:</span>
-</span><span id="line-122">                <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">noise</span><span class="p">,</span> <span class="n">SupportsStaticLindblad</span><span class="p">):</span>
-</span><span id="line-123">                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Environment noise must have a static Lindblad form, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">noise</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-</span><span id="line-124">        <span class="k">if</span> <span class="n">environment_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">environment_state</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">2</span><span class="o">**</span><span class="n">n_environment_qubits</span><span class="p">:</span>
-</span><span id="line-125">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-126">                <span class="sa">f</span><span class="s2">"Environment state dimension </span><span class="si">{</span><span class="n">environment_state</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> does not match "</span>
-</span><span id="line-127">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_environment_qubits</span><span class="si">}</span><span class="s2"> environment qubits."</span>
-</span><span id="line-128">            <span class="p">)</span>
-</span><span id="line-129">        <span class="k">if</span> <span class="n">environment_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
-</span><span id="line-130">            <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">environment_state</span><span class="o">.</span><span class="n">norm</span><span class="p">(),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">get_settings</span><span class="p">()</span><span class="o">.</span><span class="n">atol</span><span class="p">)</span>
-</span><span id="line-131">            <span class="k">if</span> <span class="n">environment_state</span><span class="o">.</span><span class="n">is_ket</span><span class="p">()</span>
-</span><span id="line-132">            <span class="k">else</span> <span class="n">environment_state</span><span class="o">.</span><span class="n">is_density_matrix</span><span class="p">()</span>
-</span><span id="line-133">        <span class="p">):</span>
-</span><span id="line-134">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Environment state must be a normalized ket or a valid density matrix."</span><span class="p">)</span>
-</span><span id="line-135">        <span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span> <span class="o">=</span> <span class="n">n_environment_qubits</span>
-</span><span id="line-136">        <span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">couplings</span><span class="p">)</span>
-</span><span id="line-137">        <span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span> <span class="o">=</span> <span class="n">environment_hamiltonian</span>
-</span><span id="line-138">        <span class="bp">self</span><span class="o">.</span><span class="n">_environment_noise</span> <span class="o">=</span> <span class="p">{</span><span class="n">index</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">noises</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">noises</span> <span class="ow">in</span> <span class="p">(</span><span class="n">environment_noise</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-</span><span id="line-139">        <span class="bp">self</span><span class="o">.</span><span class="n">_environment_state</span> <span class="o">=</span> <span class="n">environment_state</span>
-</span><span id="line-140">
-</span><span id="line-141">    <span class="nd">@property</span>
+</span><span id="line-76"><span class="sd">            import numpy as np</span>
+</span><span id="line-77">
+</span><span id="line-78"><span class="sd">            from qilisdk.analog import PauliX, PauliZ</span>
+</span><span id="line-79"><span class="sd">            from qilisdk.noise import AmplitudeDamping, EnvironmentNoise, NoiseModel</span>
+</span><span id="line-80">
+</span><span id="line-81"><span class="sd">            nm = NoiseModel()</span>
+</span><span id="line-82"><span class="sd">            nm.add(</span>
+</span><span id="line-83"><span class="sd">                EnvironmentNoise(</span>
+</span><span id="line-84"><span class="sd">                    n_environment_qubits=1,</span>
+</span><span id="line-85"><span class="sd">                    couplings=[(2 * np.pi * 20e3, PauliZ(0), PauliX(0))],</span>
+</span><span id="line-86"><span class="sd">                    environment_noise={0: [AmplitudeDamping(t1=1e-3)]},</span>
+</span><span id="line-87"><span class="sd">                )</span>
+</span><span id="line-88"><span class="sd">            )</span>
+</span><span id="line-89"><span class="sd">    """</span>
+</span><span id="line-90">
+</span><span id="line-91">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="line-92">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="line-93">        <span class="o">*</span><span class="p">,</span>
+</span><span id="line-94">        <span class="n">n_environment_qubits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span id="line-95">        <span class="n">couplings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Coupling</span><span class="p">],</span>
+</span><span id="line-96">        <span class="n">environment_hamiltonian</span><span class="p">:</span> <span class="n">Hamiltonian</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-97">        <span class="n">environment_noise</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Noise</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-98">        <span class="n">environment_state</span><span class="p">:</span> <span class="n">QTensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-99">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-100"><span class="w">        </span><span class="sd">"""Args:</span>
+</span><span id="line-101"><span class="sd">            n_environment_qubits (int): Number of environment qubits (must be &gt; 0).</span>
+</span><span id="line-102"><span class="sd">            couplings (list[Coupling]): Interaction terms ``strength * P_sys (x) P_env``.</span>
+</span><span id="line-103"><span class="sd">            environment_hamiltonian (Hamiltonian | None): Free environment Hamiltonian on local indices.</span>
+</span><span id="line-104"><span class="sd">            environment_noise (dict[int, list[Noise]] | None): Markovian noise on each environment qubit,</span>
+</span><span id="line-105"><span class="sd">                reusing the existing noise types. Each must have a static Lindblad form (e.g.</span>
+</span><span id="line-106"><span class="sd">                AmplitudeDamping, Dephasing), since an environment qubit has no gate duration to</span>
+</span><span id="line-107"><span class="sd">                derive rates from.</span>
+</span><span id="line-108"><span class="sd">            environment_state (QTensor | None): Initial environment ket or density matrix. Defaults to ``|0...0&gt;``.</span>
+</span><span id="line-109">
+</span><span id="line-110"><span class="sd">        Raises:</span>
+</span><span id="line-111"><span class="sd">            ValueError: If n_environment_qubits is not positive, any environment index is out of range,</span>
+</span><span id="line-112"><span class="sd">                any environment noise has no static Lindblad form, or the environment state has the</span>
+</span><span id="line-113"><span class="sd">                wrong dimension or is not a normalized ket or valid density matrix.</span>
+</span><span id="line-114"><span class="sd">        """</span>
+</span><span id="line-115">        <span class="k">if</span> <span class="n">n_environment_qubits</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-116">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_environment_qubits must be &gt; 0, got </span><span class="si">{</span><span class="n">n_environment_qubits</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+</span><span id="line-117">        <span class="n">environment_operators</span> <span class="o">=</span> <span class="p">[</span><span class="n">env_op</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">env_op</span> <span class="ow">in</span> <span class="n">couplings</span><span class="p">]</span>
+</span><span id="line-118">        <span class="k">if</span> <span class="n">environment_hamiltonian</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-119">            <span class="n">environment_operators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">environment_hamiltonian</span><span class="p">)</span>
+</span><span id="line-120">        <span class="n">indices</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">environment_noise</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">_qubits</span><span class="p">(</span><span class="n">op</span><span class="p">)</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">environment_operators</span><span class="p">))</span>
+</span><span id="line-121">        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="n">n_environment_qubits</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">):</span>
+</span><span id="line-122">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-123">                <span class="sa">f</span><span class="s2">"Environment qubit index out of range for </span><span class="si">{</span><span class="n">n_environment_qubits</span><span class="si">}</span><span class="s2"> environment qubits: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+</span><span id="line-124">            <span class="p">)</span>
+</span><span id="line-125">        <span class="k">for</span> <span class="n">noises</span> <span class="ow">in</span> <span class="p">(</span><span class="n">environment_noise</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+</span><span id="line-126">            <span class="k">for</span> <span class="n">noise</span> <span class="ow">in</span> <span class="n">noises</span><span class="p">:</span>
+</span><span id="line-127">                <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">noise</span><span class="p">,</span> <span class="n">SupportsStaticLindblad</span><span class="p">):</span>
+</span><span id="line-128">                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Environment noise must have a static Lindblad form, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">noise</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+</span><span id="line-129">        <span class="k">if</span> <span class="n">environment_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">environment_state</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">2</span><span class="o">**</span><span class="n">n_environment_qubits</span><span class="p">:</span>
+</span><span id="line-130">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-131">                <span class="sa">f</span><span class="s2">"Environment state dimension </span><span class="si">{</span><span class="n">environment_state</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> does not match "</span>
+</span><span id="line-132">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_environment_qubits</span><span class="si">}</span><span class="s2"> environment qubits."</span>
+</span><span id="line-133">            <span class="p">)</span>
+</span><span id="line-134">        <span class="k">if</span> <span class="n">environment_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
+</span><span id="line-135">            <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">environment_state</span><span class="o">.</span><span class="n">norm</span><span class="p">(),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">get_settings</span><span class="p">()</span><span class="o">.</span><span class="n">atol</span><span class="p">)</span>
+</span><span id="line-136">            <span class="k">if</span> <span class="n">environment_state</span><span class="o">.</span><span class="n">is_ket</span><span class="p">()</span>
+</span><span id="line-137">            <span class="k">else</span> <span class="n">environment_state</span><span class="o">.</span><span class="n">is_density_matrix</span><span class="p">()</span>
+</span><span id="line-138">        <span class="p">):</span>
+</span><span id="line-139">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Environment state must be a normalized ket or a valid density matrix."</span><span class="p">)</span>
+</span><span id="line-140">        <span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span> <span class="o">=</span> <span class="n">n_environment_qubits</span>
+</span><span id="line-141">        <span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">couplings</span><span class="p">)</span>
+</span><span id="line-142">        <span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span> <span class="o">=</span> <span class="n">environment_hamiltonian</span>
+</span><span id="line-143">        <span class="bp">self</span><span class="o">.</span><span class="n">_environment_noise</span> <span class="o">=</span> <span class="p">{</span><span class="n">index</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">noises</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">noises</span> <span class="ow">in</span> <span class="p">(</span><span class="n">environment_noise</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span id="line-144">        <span class="bp">self</span><span class="o">.</span><span class="n">_environment_state</span> <span class="o">=</span> <span class="n">environment_state</span>
+</span><span id="line-145">
+</span><span id="line-146">    <span class="nd">@property</span>
 <div class="viewcode-block" id="EnvironmentNoise.n_environment_qubits">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.n_environment_qubits">[documents]</a>
-</span><span id="line-142">    <span class="k">def</span><span class="w"> </span><span class="nf">n_environment_qubits</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="line-143"><span class="w">        </span><span class="sd">"""Return the number of environment qubits.</span>
-</span><span id="line-144">
-</span><span id="line-145"><span class="sd">        Returns:</span>
-</span><span id="line-146"><span class="sd">            int: The number of environment qubits.</span>
-</span><span id="line-147"><span class="sd">        """</span>
-</span><span id="line-148">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span></div>
-
+</span><span id="line-147">    <span class="k">def</span><span class="w"> </span><span class="nf">n_environment_qubits</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-148"><span class="w">        </span><span class="sd">"""Return the number of environment qubits.</span>
 </span><span id="line-149">
-</span><span id="line-150">    <span class="nd">@property</span>
+</span><span id="line-150"><span class="sd">        Returns:</span>
+</span><span id="line-151"><span class="sd">            int: The number of environment qubits.</span>
+</span><span id="line-152"><span class="sd">        """</span>
+</span><span id="line-153">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span></div>
+
+</span><span id="line-154">
+</span><span id="line-155">    <span class="nd">@property</span>
 <div class="viewcode-block" id="EnvironmentNoise.couplings">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.couplings">[documents]</a>
-</span><span id="line-151">    <span class="k">def</span><span class="w"> </span><span class="nf">couplings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Coupling</span><span class="p">]:</span>
-</span><span id="line-152"><span class="w">        </span><span class="sd">"""Return the system-environment coupling terms.</span>
-</span><span id="line-153">
-</span><span id="line-154"><span class="sd">        Returns:</span>
-</span><span id="line-155"><span class="sd">            list[Coupling]: The ``(strength, system operator, environment operator)`` terms.</span>
-</span><span id="line-156"><span class="sd">        """</span>
-</span><span id="line-157">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span></div>
-
+</span><span id="line-156">    <span class="k">def</span><span class="w"> </span><span class="nf">couplings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Coupling</span><span class="p">]:</span>
+</span><span id="line-157"><span class="w">        </span><span class="sd">"""Return the system-environment coupling terms.</span>
 </span><span id="line-158">
-</span><span id="line-159">    <span class="nd">@property</span>
+</span><span id="line-159"><span class="sd">        Returns:</span>
+</span><span id="line-160"><span class="sd">            list[Coupling]: The ``(strength, system operator, environment operator)`` terms.</span>
+</span><span id="line-161"><span class="sd">        """</span>
+</span><span id="line-162">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span></div>
+
+</span><span id="line-163">
+</span><span id="line-164">    <span class="nd">@property</span>
 <div class="viewcode-block" id="EnvironmentNoise.environment_hamiltonian">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.environment_hamiltonian">[documents]</a>
-</span><span id="line-160">    <span class="k">def</span><span class="w"> </span><span class="nf">environment_hamiltonian</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Hamiltonian</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-161"><span class="w">        </span><span class="sd">"""Return the free environment Hamiltonian, on local environment indices.</span>
-</span><span id="line-162">
-</span><span id="line-163"><span class="sd">        Returns:</span>
-</span><span id="line-164"><span class="sd">            Hamiltonian | None: The environment Hamiltonian, if any.</span>
-</span><span id="line-165"><span class="sd">        """</span>
-</span><span id="line-166">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span></div>
-
+</span><span id="line-165">    <span class="k">def</span><span class="w"> </span><span class="nf">environment_hamiltonian</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Hamiltonian</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-166"><span class="w">        </span><span class="sd">"""Return the free environment Hamiltonian, on local environment indices.</span>
 </span><span id="line-167">
-</span><span id="line-168">    <span class="nd">@property</span>
+</span><span id="line-168"><span class="sd">        Returns:</span>
+</span><span id="line-169"><span class="sd">            Hamiltonian | None: The environment Hamiltonian, if any.</span>
+</span><span id="line-170"><span class="sd">        """</span>
+</span><span id="line-171">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span></div>
+
+</span><span id="line-172">
+</span><span id="line-173">    <span class="nd">@property</span>
 <div class="viewcode-block" id="EnvironmentNoise.environment_noise">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.environment_noise">[documents]</a>
-</span><span id="line-169">    <span class="k">def</span><span class="w"> </span><span class="nf">environment_noise</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Noise</span><span class="p">]]:</span>
-</span><span id="line-170"><span class="w">        </span><span class="sd">"""Return the Markovian noise acting on each environment qubit.</span>
-</span><span id="line-171">
-</span><span id="line-172"><span class="sd">        Returns:</span>
-</span><span id="line-173"><span class="sd">            dict[int, list[Noise]]: Local environment qubit index -&gt; noise sources.</span>
-</span><span id="line-174"><span class="sd">        """</span>
-</span><span id="line-175">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_noise</span></div>
-
+</span><span id="line-174">    <span class="k">def</span><span class="w"> </span><span class="nf">environment_noise</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Noise</span><span class="p">]]:</span>
+</span><span id="line-175"><span class="w">        </span><span class="sd">"""Return the Markovian noise acting on each environment qubit.</span>
 </span><span id="line-176">
-</span><span id="line-177">    <span class="nd">@property</span>
+</span><span id="line-177"><span class="sd">        Returns:</span>
+</span><span id="line-178"><span class="sd">            dict[int, list[Noise]]: Local environment qubit index -&gt; noise sources.</span>
+</span><span id="line-179"><span class="sd">        """</span>
+</span><span id="line-180">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_noise</span></div>
+
+</span><span id="line-181">
+</span><span id="line-182">    <span class="nd">@property</span>
 <div class="viewcode-block" id="EnvironmentNoise.environment_state">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.environment_state">[documents]</a>
-</span><span id="line-178">    <span class="k">def</span><span class="w"> </span><span class="nf">environment_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">QTensor</span><span class="p">:</span>
-</span><span id="line-179"><span class="w">        </span><span class="sd">"""Return the initial environment state.</span>
-</span><span id="line-180">
-</span><span id="line-181"><span class="sd">        Returns:</span>
-</span><span id="line-182"><span class="sd">            QTensor: The initial environment state, ``|0...0&gt;`` if none was given.</span>
-</span><span id="line-183"><span class="sd">        """</span>
-</span><span id="line-184">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-185">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_state</span>
-</span><span id="line-186">        <span class="k">return</span> <span class="n">ket</span><span class="p">(</span><span class="o">*</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span><span class="p">))</span></div>
+</span><span id="line-183">    <span class="k">def</span><span class="w"> </span><span class="nf">environment_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">QTensor</span><span class="p">:</span>
+</span><span id="line-184"><span class="w">        </span><span class="sd">"""Return the initial environment state.</span>
+</span><span id="line-185">
+</span><span id="line-186"><span class="sd">        Returns:</span>
+</span><span id="line-187"><span class="sd">            QTensor: The initial environment state, ``|0...0&gt;`` if none was given.</span>
+</span><span id="line-188"><span class="sd">        """</span>
+</span><span id="line-189">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-190">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_state</span>
+</span><span id="line-191">        <span class="k">return</span> <span class="n">ket</span><span class="p">(</span><span class="o">*</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span><span class="p">))</span></div>
 
-</span><span id="line-187">
+</span><span id="line-192">
 <div class="viewcode-block" id="EnvironmentNoise.as_hamiltonian_with_environment">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.as_hamiltonian_with_environment">[documents]</a>
-</span><span id="line-188">    <span class="k">def</span><span class="w"> </span><span class="nf">as_hamiltonian_with_environment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nqubits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Hamiltonian</span><span class="p">:</span>
-</span><span id="line-189"><span class="w">        </span><span class="sd">"""Return the coupling plus environment Hamiltonian on the enlarged register.</span>
-</span><span id="line-190">
-</span><span id="line-191"><span class="sd">        Environment qubit ``j`` is placed at index ``nqubits + offset + j``, so several environments</span>
-</span><span id="line-192"><span class="sd">        can be stacked by accumulating ``offset``.</span>
-</span><span id="line-193">
-</span><span id="line-194"><span class="sd">        Args:</span>
-</span><span id="line-195"><span class="sd">            nqubits (int): Number of system qubits.</span>
-</span><span id="line-196"><span class="sd">            offset (int): Number of environment qubits already placed by previous environments.</span>
-</span><span id="line-197">
-</span><span id="line-198"><span class="sd">        Returns:</span>
-</span><span id="line-199"><span class="sd">            Hamiltonian: The static Hamiltonian acting on the system and this environment.</span>
-</span><span id="line-200">
-</span><span id="line-201"><span class="sd">        Raises:</span>
-</span><span id="line-202"><span class="sd">            ValueError: If a coupling acts on a system qubit outside the ``nqubits`` system qubits.</span>
-</span><span id="line-203"><span class="sd">        """</span>
-</span><span id="line-204">        <span class="n">shift</span> <span class="o">=</span> <span class="n">nqubits</span> <span class="o">+</span> <span class="n">offset</span>
-</span><span id="line-205">        <span class="n">terms</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-206">        <span class="k">for</span> <span class="n">strength</span><span class="p">,</span> <span class="n">system_op</span><span class="p">,</span> <span class="n">environment_op</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span><span class="p">:</span>
-</span><span id="line-207">            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">qubit</span> <span class="o">&gt;=</span> <span class="n">nqubits</span> <span class="k">for</span> <span class="n">qubit</span> <span class="ow">in</span> <span class="n">_qubits</span><span class="p">(</span><span class="n">system_op</span><span class="p">)):</span>
-</span><span id="line-208">                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Coupling acts on system qubits </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_qubits</span><span class="p">(</span><span class="n">system_op</span><span class="p">))</span><span class="si">}</span><span class="s2"> of only </span><span class="si">{</span><span class="n">nqubits</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-</span><span id="line-209">            <span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">strength</span> <span class="o">*</span> <span class="n">_shifted</span><span class="p">(</span><span class="n">system_op</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">_shifted</span><span class="p">(</span><span class="n">environment_op</span><span class="p">,</span> <span class="n">shift</span><span class="p">))</span>
-</span><span id="line-210">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-211">            <span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_shifted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span><span class="p">,</span> <span class="n">shift</span><span class="p">))</span>
-</span><span id="line-212">        <span class="k">return</span> <span class="n">Hamiltonian</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span></div>
+</span><span id="line-193">    <span class="k">def</span><span class="w"> </span><span class="nf">as_hamiltonian_with_environment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nqubits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Hamiltonian</span><span class="p">:</span>
+</span><span id="line-194"><span class="w">        </span><span class="sd">"""Return the coupling plus environment Hamiltonian on the enlarged register.</span>
+</span><span id="line-195">
+</span><span id="line-196"><span class="sd">        Environment qubit ``j`` is placed at index ``nqubits + offset + j``, so several environments</span>
+</span><span id="line-197"><span class="sd">        can be stacked by accumulating ``offset``.</span>
+</span><span id="line-198">
+</span><span id="line-199"><span class="sd">        Args:</span>
+</span><span id="line-200"><span class="sd">            nqubits (int): Number of system qubits.</span>
+</span><span id="line-201"><span class="sd">            offset (int): Number of environment qubits already placed by previous environments.</span>
+</span><span id="line-202">
+</span><span id="line-203"><span class="sd">        Returns:</span>
+</span><span id="line-204"><span class="sd">            Hamiltonian: The static Hamiltonian acting on the system and this environment.</span>
+</span><span id="line-205">
+</span><span id="line-206"><span class="sd">        Raises:</span>
+</span><span id="line-207"><span class="sd">            ValueError: If a coupling acts on a system qubit outside the ``nqubits`` system qubits.</span>
+</span><span id="line-208"><span class="sd">        """</span>
+</span><span id="line-209">        <span class="n">shift</span> <span class="o">=</span> <span class="n">nqubits</span> <span class="o">+</span> <span class="n">offset</span>
+</span><span id="line-210">        <span class="n">terms</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-211">        <span class="k">for</span> <span class="n">strength</span><span class="p">,</span> <span class="n">system_op</span><span class="p">,</span> <span class="n">environment_op</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span><span class="p">:</span>
+</span><span id="line-212">            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">qubit</span> <span class="o">&gt;=</span> <span class="n">nqubits</span> <span class="k">for</span> <span class="n">qubit</span> <span class="ow">in</span> <span class="n">_qubits</span><span class="p">(</span><span class="n">system_op</span><span class="p">)):</span>
+</span><span id="line-213">                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Coupling acts on system qubits </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_qubits</span><span class="p">(</span><span class="n">system_op</span><span class="p">))</span><span class="si">}</span><span class="s2"> of only </span><span class="si">{</span><span class="n">nqubits</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+</span><span id="line-214">            <span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">strength</span> <span class="o">*</span> <span class="n">_shifted</span><span class="p">(</span><span class="n">system_op</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">_shifted</span><span class="p">(</span><span class="n">environment_op</span><span class="p">,</span> <span class="n">shift</span><span class="p">))</span>
+</span><span id="line-215">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-216">            <span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_shifted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_environment_hamiltonian</span><span class="p">,</span> <span class="n">shift</span><span class="p">))</span>
+</span><span id="line-217">        <span class="k">return</span> <span class="n">Hamiltonian</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span></div>
 
-</span><span id="line-213">
+</span><span id="line-218">
 <div class="viewcode-block" id="EnvironmentNoise.as_lindblad_with_environment">
 <a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.as_lindblad_with_environment">[documents]</a>
-</span><span id="line-214">    <span class="k">def</span><span class="w"> </span><span class="nf">as_lindblad_with_environment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nqubits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LindbladGenerator</span><span class="p">:</span>
-</span><span id="line-215"><span class="w">        </span><span class="sd">"""Return the jump operators of the environment noise on the enlarged register.</span>
-</span><span id="line-216">
-</span><span id="line-217"><span class="sd">        Args:</span>
-</span><span id="line-218"><span class="sd">            nqubits (int): Number of system qubits.</span>
-</span><span id="line-219"><span class="sd">            offset (int): Number of environment qubits already placed by previous environments.</span>
-</span><span id="line-220">
-</span><span id="line-221"><span class="sd">        Returns:</span>
-</span><span id="line-222"><span class="sd">            LindbladGenerator: Jump operators on qubits ``0 .. nqubits + offset + n_environment_qubits - 1``,</span>
-</span><span id="line-223"><span class="sd">                acting on this environment's qubits.</span>
-</span><span id="line-224">
-</span><span id="line-225"><span class="sd">        Raises:</span>
-</span><span id="line-226"><span class="sd">            ValueError: If an environment noise has a jump operator that is not single-qubit.</span>
-</span><span id="line-227"><span class="sd">        """</span>
-</span><span id="line-228">        <span class="n">jump_operators</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">QTensor</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-229">        <span class="n">rates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Rate</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-230">        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">noises</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_noise</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-231">            <span class="n">before</span> <span class="o">=</span> <span class="n">identity</span><span class="p">(</span><span class="n">nqubits</span> <span class="o">+</span> <span class="n">offset</span> <span class="o">+</span> <span class="n">j</span><span class="p">)</span>
-</span><span id="line-232">            <span class="n">after</span> <span class="o">=</span> <span class="n">identity</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">j</span><span class="p">)</span>
-</span><span id="line-233">            <span class="k">for</span> <span class="n">noise</span> <span class="ow">in</span> <span class="n">noises</span><span class="p">:</span>
-</span><span id="line-234">                <span class="n">generator</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"SupportsStaticLindblad"</span><span class="p">,</span> <span class="n">noise</span><span class="p">)</span><span class="o">.</span><span class="n">as_lindblad</span><span class="p">()</span>
-</span><span id="line-235">                <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">operator</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">generator</span><span class="o">.</span><span class="n">jump_operators</span><span class="p">):</span>
-</span><span id="line-236">                    <span class="k">if</span> <span class="n">operator</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
-</span><span id="line-237">                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-238">                            <span class="sa">f</span><span class="s2">"Environment noise jump operators must be single-qubit, got </span><span class="si">{</span><span class="n">operator</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">."</span>
-</span><span id="line-239">                        <span class="p">)</span>
-</span><span id="line-240">                    <span class="n">jump_operators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tensor_prod</span><span class="p">([</span><span class="n">before</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">after</span><span class="p">]))</span>
-</span><span id="line-241">                    <span class="n">rates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">generator</span><span class="o">.</span><span class="n">rates</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">generator</span><span class="o">.</span><span class="n">rates</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
-</span><span id="line-242">        <span class="k">return</span> <span class="n">LindbladGenerator</span><span class="p">(</span><span class="n">jump_operators</span><span class="o">=</span><span class="n">jump_operators</span><span class="p">,</span> <span class="n">rates</span><span class="o">=</span><span class="n">rates</span><span class="p">)</span></div>
-
-</span><span id="line-243">
-</span><span id="line-244">    <span class="nd">@classmethod</span>
-<div class="viewcode-block" id="EnvironmentNoise.allowed_scopes">
-<a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.allowed_scopes">[documents]</a>
-</span><span id="line-245">    <span class="k">def</span><span class="w"> </span><span class="nf">allowed_scopes</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">AttachmentScope</span><span class="p">]:</span>
-</span><span id="line-246">        <span class="c1"># Couplings name system qubits explicitly and the environment evolves continuously, not per gate</span>
-</span><span id="line-247">        <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">AttachmentScope</span><span class="o">.</span><span class="n">GLOBAL</span><span class="p">})</span></div>
+</span><span id="line-219">    <span class="k">def</span><span class="w"> </span><span class="nf">as_lindblad_with_environment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nqubits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LindbladGenerator</span><span class="p">:</span>
+</span><span id="line-220"><span class="w">        </span><span class="sd">"""Return the jump operators of the environment noise on the enlarged register.</span>
+</span><span id="line-221">
+</span><span id="line-222"><span class="sd">        Args:</span>
+</span><span id="line-223"><span class="sd">            nqubits (int): Number of system qubits.</span>
+</span><span id="line-224"><span class="sd">            offset (int): Number of environment qubits already placed by previous environments.</span>
+</span><span id="line-225">
+</span><span id="line-226"><span class="sd">        Returns:</span>
+</span><span id="line-227"><span class="sd">            LindbladGenerator: Jump operators on qubits ``0 .. nqubits + offset + n_environment_qubits - 1``,</span>
+</span><span id="line-228"><span class="sd">                acting on this environment's qubits.</span>
+</span><span id="line-229">
+</span><span id="line-230"><span class="sd">        Raises:</span>
+</span><span id="line-231"><span class="sd">            ValueError: If an environment noise has a jump operator that is not single-qubit.</span>
+</span><span id="line-232"><span class="sd">        """</span>
+</span><span id="line-233">        <span class="n">jump_operators</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">QTensor</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-234">        <span class="n">rates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Rate</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-235">        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">noises</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment_noise</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-236">            <span class="n">before</span> <span class="o">=</span> <span class="n">identity</span><span class="p">(</span><span class="n">nqubits</span> <span class="o">+</span> <span class="n">offset</span> <span class="o">+</span> <span class="n">j</span><span class="p">)</span>
+</span><span id="line-237">            <span class="n">after</span> <span class="o">=</span> <span class="n">identity</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">j</span><span class="p">)</span>
+</span><span id="line-238">            <span class="k">for</span> <span class="n">noise</span> <span class="ow">in</span> <span class="n">noises</span><span class="p">:</span>
+</span><span id="line-239">                <span class="n">generator</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"SupportsStaticLindblad"</span><span class="p">,</span> <span class="n">noise</span><span class="p">)</span><span class="o">.</span><span class="n">as_lindblad</span><span class="p">()</span>
+</span><span id="line-240">                <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">operator</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">generator</span><span class="o">.</span><span class="n">jump_operators</span><span class="p">):</span>
+</span><span id="line-241">                    <span class="k">if</span> <span class="n">operator</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+</span><span id="line-242">                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-243">                            <span class="sa">f</span><span class="s2">"Environment noise jump operators must be single-qubit, got </span><span class="si">{</span><span class="n">operator</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">."</span>
+</span><span id="line-244">                        <span class="p">)</span>
+</span><span id="line-245">                    <span class="n">jump_operators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tensor_prod</span><span class="p">([</span><span class="n">before</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">after</span><span class="p">]))</span>
+</span><span id="line-246">                    <span class="n">rates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">generator</span><span class="o">.</span><span class="n">rates</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">generator</span><span class="o">.</span><span class="n">rates</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+</span><span id="line-247">        <span class="k">return</span> <span class="n">LindbladGenerator</span><span class="p">(</span><span class="n">jump_operators</span><span class="o">=</span><span class="n">jump_operators</span><span class="p">,</span> <span class="n">rates</span><span class="o">=</span><span class="n">rates</span><span class="p">)</span></div>
 
 </span><span id="line-248">
-</span><span id="line-249">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-250">        <span class="k">return</span> <span class="p">(</span>
-</span><span id="line-251">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">(n_environment_qubits=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span><span class="si">}</span><span class="s2">, couplings=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span><span class="si">}</span><span class="s2">)"</span>
-</span><span id="line-252">        <span class="p">)</span></div>
+</span><span id="line-249">    <span class="nd">@classmethod</span>
+<div class="viewcode-block" id="EnvironmentNoise.allowed_scopes">
+<a class="viewcode-back" href="../../../code/api/qilisdk/noise/environment_noise/index.html#qilisdk.noise.environment_noise.EnvironmentNoise.allowed_scopes">[documents]</a>
+</span><span id="line-250">    <span class="k">def</span><span class="w"> </span><span class="nf">allowed_scopes</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">AttachmentScope</span><span class="p">]:</span>
+</span><span id="line-251">        <span class="c1"># Couplings name system qubits explicitly and the environment evolves continuously, not per gate</span>
+</span><span id="line-252">        <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">AttachmentScope</span><span class="o">.</span><span class="n">GLOBAL</span><span class="p">})</span></div>
+
+</span><span id="line-253">
+</span><span id="line-254">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-255">        <span class="k">return</span> <span class="p">(</span>
+</span><span id="line-256">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">(n_environment_qubits=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_environment_qubits</span><span class="si">}</span><span class="s2">, couplings=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_couplings</span><span class="si">}</span><span class="s2">)"</span>
+</span><span id="line-257">        <span class="p">)</span></div>
 
 </span></code></pre></div>
     </div><div class="flex justify-between items-center pt-6 mt-12 border-t border-border gap-4">
@@ -779,7 +798,7 @@
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../_static/theme.js?v=49cc6205"></script>
     <script src="../../../_static/translations.js?v=5e30842e"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

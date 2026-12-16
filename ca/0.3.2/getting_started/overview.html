@@ -21,17 +21,17 @@
 <meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
 <meta content="#030711" media="(prefers-color-scheme: dark)" name="theme-color"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="Overview - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." name="description"/>
-<meta content="Overview - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." property="og:description"/>
+<meta content="Visió general - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." name="description"/>
+<meta content="Visió general - QiliSDK is an open-source Python framework for writing digital and analog quantum algorithms and executing them across multiple quantum backends." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="QiliSDK documentation" property="og:site_name"/>
-<title>Overview | QiliSDK</title>
-<meta content="Overview | QiliSDK" property="og:title"/>
-<meta content="Overview | QiliSDK" name="twitter:title"/>
+<title>Visió general | QiliSDK</title>
+<meta content="Visió general | QiliSDK" property="og:title"/>
+<meta content="Visió general | QiliSDK" name="twitter:title"/>
 <link href="../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../_static/QiliSDK_q.png" rel="icon"/>
@@ -95,7 +95,7 @@
 <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
 <p class="caption" role="heading"><span class="caption-text">Primers passos</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Overview</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Visió general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Instal·lació</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Inici ràpid</a></li>
 </ul>
@@ -148,8 +148,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_overview.html">Visió general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_digital.html">Propagació digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_analog.html">Evolució analògica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_variational.html">Programes variacionals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_reservoirs.html">Reservoris quàntics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_variational.html">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/functionals/functionals_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../modules/readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -328,18 +328,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../0.4.0/getting_started/overview.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="overview.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../0.3.1/index.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions">
+<summary class="toctree-l1">versions anteriors</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../0.3.0/index.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../0.2.1/index.html">0.2.1</a>
 </li>
@@ -386,33 +389,24 @@
 <path d="M240 856h120V616h240v240h120V496L480 316 240 496v360Zm-80 80V456l320-240 320 240v480H520V696h-80v240H160Zm320-350Z"></path>
 </svg>
 </a>
-<div class="mr-1">/</div><span aria-current="page" class="font-medium text-foreground overflow-hidden text-ellipsis whitespace-nowrap">Overview</span>
+<div class="mr-1">/</div><span aria-current="page" class="font-medium text-foreground overflow-hidden text-ellipsis whitespace-nowrap">Visió general</span>
 </nav>
 <div id="content" role="main">
 <section id="overview">
-<h1>Overview<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#overview"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h1>
-<p>Welcome to <strong>QiliSDK</strong>, a unified Python framework for developing
-and running a variety of quantum algorithms (digital, analog and hybrid) across a variety
-of backends (CPU, GPU, and QPU).</p>
-<p>QiliSDK is split into several modules, which is easiest to
-visualize via the following diagram:</p>
+<h1>Visió general<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#overview"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></h1>
+<p>Benvingut a <strong>QiliSDK</strong>, un framework unificat de Python per desenvolupar i executar una gran varietat d’algorismes quàntics (digitals, analògics i híbrids) en una gran varietat de backends (CPU, GPU i QPU).</p>
+<p>QiliSDK es divideix en diversos mòduls, que es visualitzen més fàcilment amb el diagrama següent:</p>
 <img alt="../_images/the_diagram.png" class="align-center" src="../_images/the_diagram.png"/>
-<p>First, users define the things from the top row: their Circuit and Gates (for digital jobs)
-or their Hamiltonian and Schedule (for analog jobs). Both of these can be combined with the
-things from the Core module, like QTensors, Variables and Expressions to create
-Parameterized Circuits and Hamiltonians. A Readout should also be specified: whether the
-user wants samples, expectations values, or even a full statevector.</p>
+<p>Primer, els usuaris defineixen els elements de la fila superior: el seu Circuit i les seves Gates (per a treballs digitals) o el seu Hamiltonian i Schedule (per a treballs analògics). Tots dos es poden combinar amb els elements del mòdul Core, com ara QTensors, Variables i Expressions, per crear Circuits i Hamiltonians parametritzats. També s’ha d’especificar un Readout: si l’usuari vol mostres, valors esperats o fins i tot el vector d’estat complet.</p>
 <dl>
-<dt>Then, the user defines the job using one of our Functionals:</dt><dd><ul class="simple">
-<li><p>DigitalPropagation for circuit simulation</p></li>
-<li><p>AnalogEvolution for analog simulation</p></li>
-<li><p>QuantumReservoirs for quantum reservoir computing</p></li>
-<li><p>VariationalProgram, which can be combined with any of the above to create a variational workflow</p></li>
+<dt>A continuació, l’usuari defineix el treball amb un dels nostres Functionals:</dt><dd><ul class="simple">
+<li><p>DigitalPropagation per a la simulació de circuits</p></li>
+<li><p>AnalogEvolution per a la simulació analògica</p></li>
+<li><p>QuantumReservoirs per a la computació amb reservoris quàntics</p></li>
+<li><p>VariationalProgram, que es pot combinar amb qualsevol dels anteriors per crear un flux de treball variacional</p></li>
 </ul>
-<p>Finally, the user chooses the Backend to run the job on, which can be
-for CPU (QiliSim), GPU (QiliSim or CudaqBackend), or QPU (SpeQtrum).</p>
-<p>To get started, first check out the <a class="reference internal" href="installation.html"><span class="doc">Instal·lació</span></a> guide to install QiliSDK,
-then the <a class="reference internal" href="quickstart.html"><span class="doc">Inici ràpid</span></a> guide to jump straight in to some examples.</p>
+<p>Finalment, l’usuari tria el Backend on executar el treball, que pot ser per a CPU (QiliSim), GPU (QiliSim o CudaqBackend) o QPU (SpeQtrum).</p>
+<p>Per començar, consulteu primer la guia <a class="reference internal" href="installation.html"><span class="doc">Instal·lació</span></a> per instal·lar QiliSDK i després la guia <a class="reference internal" href="quickstart.html"><span class="doc">Inici ràpid</span></a> per passar directament a alguns exemples.</p>
 </dd>
 </dl>
 </section>
@@ -449,7 +443,7 @@ then the <a class="reference internal" href="quickstart.html"><span class="doc">
 <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../_static/theme.js?v=49cc6205"></script>
 <script src="../_static/translations.js?v=5e30842e"></script>
-<script src="../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

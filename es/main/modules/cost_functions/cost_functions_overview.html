@@ -31,7 +31,7 @@
 <link href="../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../_static/QiliSDK_q.png" rel="icon"/>
@@ -95,7 +95,7 @@
 <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
 <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -148,8 +148,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../algorithms/algorithms.html">Algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l2"><a class="reference internal" href="../algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -200,6 +204,13 @@
 <ul>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../code/api/index.html">API Reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l2" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../code/api/qilisdk/index.html">qilisdk<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l4"><a class="reference internal" href="../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../code/api/qilisdk/analog/index.html">qilisdk.analog<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l4"><a class="reference internal" href="../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -328,18 +339,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../0.4.0/modules/cost_functions/cost_functions_overview.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.2/modules/cost_functions/cost_functions_overview.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.1/modules/cost_functions/cost_functions_overview.html">0.3.1</a>
 </li>
+</ul>
+<details class="older-versions">
+<summary class="toctree-l1">versiones anteriores</summary>
+<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.3.0/modules/cost_functions/cost_functions_overview.html">0.3.0</a>
 </li>
-</ul>
-<details class="older-versions">
-<summary class="toctree-l1">older versions</summary>
-<ul>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../0.2.1/modules/cost_functions/cost_functions_overview.html">0.2.1</a>
 </li>
@@ -395,7 +409,7 @@
 <p>El módulo <a class="reference internal" href="../../code/api/qilisdk/cost_functions/index.html#module-qilisdk.cost_functions" title="qilisdk.cost_functions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cost_functions</span></code></a> convierte las salidas brutas devueltas por los funcionales en valores escalares únicos que los optimizadores pueden minimizar. Cada función de coste inspecciona el <a class="reference internal" href="../../code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult" title="qilisdk.functionals.functional_result.FunctionalResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalResult</span></code></a> producido por un backend y evalúa una métrica específica del problema, como el valor esperado de un observable o la energía de un modelo de optimización abstracto.</p>
 <p>Las funciones de coste se utilizan para:</p>
 <ul class="simple">
-<li><p>puntuar iteraciones intermedias dentro de un <a class="reference internal" href="../../code/api/qilisdk/functionals/variational_program/index.html#qilisdk.functionals.variational_program.VariationalProgram" title="qilisdk.functionals.variational_program.VariationalProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a></p></li>
+<li><p>puntuar iteraciones intermedias dentro de un <a class="reference internal" href="../../code/api/qilisdk/algorithms/variational_program/index.html#qilisdk.algorithms.variational_program.VariationalProgram" title="qilisdk.algorithms.variational_program.VariationalProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariationalProgram</span></code></a></p></li>
 <li><p>post-procesar muestras de <a class="reference internal" href="../../code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult" title="qilisdk.functionals.functional_result.FunctionalResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalResult</span></code></a> en costes significativos</p></li>
 <li><p>traducir estados de <a class="reference internal" href="../../code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult" title="qilisdk.functionals.functional_result.FunctionalResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalResult</span></code></a> en valores esperados</p></li>
 </ul>
@@ -412,31 +426,32 @@
 <p>Los flujos de trabajo variacionales combinan un <a class="reference internal" href="../../code/api/qilisdk/functionals/functional/index.html#qilisdk.functionals.functional.Functional" title="qilisdk.functionals.functional.Functional"><code class="xref py py-class docutils literal notranslate"><span class="pre">Functional</span></code></a> parametrizado, un optimizador clásico y una <a class="reference internal" href="../../code/api/qilisdk/cost_functions/cost_function/index.html#qilisdk.cost_functions.cost_function.CostFunction" title="qilisdk.cost_functions.cost_function.CostFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">CostFunction</span></code></a>. En cada iteración del optimizador, el backend ejecuta el funcional, obtiene un objeto <a class="reference internal" href="../../code/api/qilisdk/functionals/functional_result/index.html#qilisdk.functionals.functional_result.FunctionalResult" title="qilisdk.functionals.functional_result.FunctionalResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalResult</span></code></a> y lo introduce en la función de coste configurada para obtener el escalar que impulsa el bucle de optimización.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">QiliSim</span>
 </span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.cost_functions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCostFunction</span>
-</span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.functionals</span><span class="w"> </span><span class="kn">import</span> <span class="n">VariationalProgram</span><span class="p">,</span> <span class="n">DigitalPropagation</span>
-</span><span id="line-4"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.readout</span><span class="w"> </span><span class="kn">import</span> <span class="n">Readout</span>
-</span><span id="line-5"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.optimizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SciPyOptimizer</span>
-</span><span id="line-6"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital</span><span class="w"> </span><span class="kn">import</span> <span class="n">Circuit</span><span class="p">,</span> <span class="n">RX</span>
-</span><span id="line-7"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">BinaryVariable</span><span class="p">,</span> <span class="n">Model</span>
-</span><span id="line-8">
-</span><span id="line-9"><span class="n">param</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)</span>
-</span><span id="line-10"><span class="n">ansatz</span> <span class="o">=</span> <span class="n">Circuit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="line-11"><span class="n">ansatz</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">RX</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">theta</span><span class="o">=</span><span class="n">param</span><span class="p">))</span>
-</span><span id="line-12">
-</span><span id="line-13"><span class="c1"># Build a toy knapsack-like model</span>
-</span><span id="line-14"><span class="n">b0</span> <span class="o">=</span> <span class="n">BinaryVariable</span><span class="p">(</span><span class="s2">"b0"</span><span class="p">)</span>
-</span><span id="line-15"><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="s2">"toy"</span><span class="p">)</span>
-</span><span id="line-16"><span class="n">model</span><span class="o">.</span><span class="n">set_objective</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">b0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"obj"</span><span class="p">)</span>
-</span><span id="line-17">
-</span><span id="line-18"><span class="n">variational_program</span> <span class="o">=</span> <span class="n">VariationalProgram</span><span class="p">(</span>
-</span><span id="line-19">    <span class="n">functional</span><span class="o">=</span><span class="n">DigitalPropagation</span><span class="p">(</span><span class="n">ansatz</span><span class="p">),</span>
-</span><span id="line-20">    <span class="n">optimizer</span><span class="o">=</span><span class="n">SciPyOptimizer</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"Powell"</span><span class="p">),</span>
-</span><span id="line-21">    <span class="n">cost_function</span><span class="o">=</span><span class="n">ModelCostFunction</span><span class="p">(</span><span class="n">model</span><span class="p">),</span>
-</span><span id="line-22"><span class="p">)</span>
-</span><span id="line-23">
-</span><span id="line-24"><span class="n">backend</span> <span class="o">=</span> <span class="n">QiliSim</span><span class="p">()</span>
-</span><span id="line-25"><span class="n">result</span> <span class="o">=</span> <span class="n">backend</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">variational_program</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">Readout</span><span class="p">()</span><span class="o">.</span><span class="n">with_sampling</span><span class="p">(</span><span class="n">nshots</span><span class="o">=</span><span class="mi">1000</span><span class="p">))</span>
-</span><span id="line-26"><span class="nb">print</span><span class="p">(</span><span class="s2">"Optimal parameters:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">optimal_parameters</span><span class="p">)</span>
-</span><span id="line-27"><span class="nb">print</span><span class="p">(</span><span class="s2">"Optimal cost:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">optimal_cost</span><span class="p">)</span>
+</span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">VariationalProgram</span>
+</span><span id="line-4"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.functionals</span><span class="w"> </span><span class="kn">import</span> <span class="n">DigitalPropagation</span>
+</span><span id="line-5"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.readout</span><span class="w"> </span><span class="kn">import</span> <span class="n">Readout</span>
+</span><span id="line-6"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.optimizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SciPyOptimizer</span>
+</span><span id="line-7"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital</span><span class="w"> </span><span class="kn">import</span> <span class="n">Circuit</span><span class="p">,</span> <span class="n">RX</span>
+</span><span id="line-8"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">BinaryVariable</span><span class="p">,</span> <span class="n">Model</span>
+</span><span id="line-9">
+</span><span id="line-10"><span class="n">param</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)</span>
+</span><span id="line-11"><span class="n">ansatz</span> <span class="o">=</span> <span class="n">Circuit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="line-12"><span class="n">ansatz</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">RX</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">theta</span><span class="o">=</span><span class="n">param</span><span class="p">))</span>
+</span><span id="line-13">
+</span><span id="line-14"><span class="c1"># Build a toy knapsack-like model</span>
+</span><span id="line-15"><span class="n">b0</span> <span class="o">=</span> <span class="n">BinaryVariable</span><span class="p">(</span><span class="s2">"b0"</span><span class="p">)</span>
+</span><span id="line-16"><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="s2">"toy"</span><span class="p">)</span>
+</span><span id="line-17"><span class="n">model</span><span class="o">.</span><span class="n">set_objective</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">b0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"obj"</span><span class="p">)</span>
+</span><span id="line-18">
+</span><span id="line-19"><span class="n">variational_program</span> <span class="o">=</span> <span class="n">VariationalProgram</span><span class="p">(</span>
+</span><span id="line-20">    <span class="n">functional</span><span class="o">=</span><span class="n">DigitalPropagation</span><span class="p">(</span><span class="n">ansatz</span><span class="p">),</span>
+</span><span id="line-21">    <span class="n">optimizer</span><span class="o">=</span><span class="n">SciPyOptimizer</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"Powell"</span><span class="p">),</span>
+</span><span id="line-22">    <span class="n">cost_function</span><span class="o">=</span><span class="n">ModelCostFunction</span><span class="p">(</span><span class="n">model</span><span class="p">),</span>
+</span><span id="line-23"><span class="p">)</span>
+</span><span id="line-24">
+</span><span id="line-25"><span class="n">backend</span> <span class="o">=</span> <span class="n">QiliSim</span><span class="p">()</span>
+</span><span id="line-26"><span class="n">result</span> <span class="o">=</span> <span class="n">backend</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">variational_program</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">Readout</span><span class="p">()</span><span class="o">.</span><span class="n">with_sampling</span><span class="p">(</span><span class="n">nshots</span><span class="o">=</span><span class="mi">1000</span><span class="p">))</span>
+</span><span id="line-27"><span class="nb">print</span><span class="p">(</span><span class="s2">"Optimal parameters:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">optimal_parameters</span><span class="p">)</span>
+</span><span id="line-28"><span class="nb">print</span><span class="p">(</span><span class="s2">"Optimal cost:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">optimal_cost</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
 <p>Cambiar la función de coste le permite explorar definiciones alternativas del objetivo sin modificar el funcional en sí. Por ejemplo, puede comenzar con <a class="reference internal" href="../../code/api/qilisdk/cost_functions/observable_cost_function/index.html#qilisdk.cost_functions.observable_cost_function.ObservableCostFunction" title="qilisdk.cost_functions.observable_cost_function.ObservableCostFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">ObservableCostFunction</span></code></a> para reproducir una expectativa de energía inspirada en la física y luego probar <a class="reference internal" href="../../code/api/qilisdk/cost_functions/model_cost_function/index.html#qilisdk.cost_functions.model_cost_function.ModelCostFunction" title="qilisdk.cost_functions.model_cost_function.ModelCostFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelCostFunction</span></code></a> para incluir penalizaciones por restricciones de un problema combinatorio.</p>
@@ -482,7 +497,7 @@
 <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
 <script src="../../_static/translations.js?v=f85f4cfb"></script>
-<script src="../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
 </body>
 </html>

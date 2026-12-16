@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../_static/QiliSDK_q.png" />
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_overview.html">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_digital.html">Digital Propagation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_analog.html">Analog Evolution</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_variational.html">Variational Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../modules/functionals/functionals_reservoirs.html">Quantum Reservoirs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/algorithms/algorithms_overview.html">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/algorithms/algorithms_variational.html">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/algorithms/algorithms_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,13 +401,13 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../0.3.1/index.html">0.3.1</a>
-      </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../0.3.0/index.html">0.3.0</a>
       </li>
     </ul>
 
@@ -404,6 +415,9 @@
     <details class="older-versions">
       <summary class="toctree-l1">older versions</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -853,357 +867,358 @@
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.model_config">[docs]</a>
 </span><span id="line-301">    <span class="n">model_config</span> <span class="o">=</span> <span class="n">PydanticConfigDict</span><span class="p">(</span><span class="n">validate_default</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
+</span><span id="line-302">    <span class="c1"># 0 means "use all cores"</span>
 <div class="viewcode-block" id="ExecutionConfig.num_threads">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.num_threads">[docs]</a>
-</span><span id="line-302">    <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-303">        <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-304">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-305">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
-</span><span id="line-306">        <span class="n">description</span><span class="o">=</span><span class="p">(</span><span class="s2">"Number of CPU threads used for simulation. If set to 0, all available cores are selected."</span><span class="p">),</span>
-</span><span id="line-307">    <span class="p">)</span>  <span class="c1"># 0 means "use all cores"</span></div>
+</span><span id="line-303">    <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-304">        <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-305">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-306">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
+</span><span id="line-307">        <span class="n">description</span><span class="o">=</span><span class="p">(</span><span class="s2">"Number of CPU threads used for simulation. If set to 0, all available cores are selected."</span><span class="p">),</span>
+</span><span id="line-308">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ExecutionConfig.seed">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.seed">[docs]</a>
-</span><span id="line-308">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-309">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="line-310">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-311">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
-</span><span id="line-312">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-</span><span id="line-313">            <span class="sa">f</span><span class="s2">"Initial random seed used by the simulator, between 0 and </span><span class="si">{</span><span class="n">INT32_MAX</span><span class="si">}</span><span class="s2">. If `None`, a random seed is generated. Each execution derives its own sub-seed from this."</span>
-</span><span id="line-314">        <span class="p">),</span>
-</span><span id="line-315">    <span class="p">)</span></div>
+</span><span id="line-309">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-310">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-311">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-312">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
+</span><span id="line-313">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+</span><span id="line-314">            <span class="sa">f</span><span class="s2">"Initial random seed used by the simulator, between 0 and </span><span class="si">{</span><span class="n">INT32_MAX</span><span class="si">}</span><span class="s2">. If `None`, a random seed is generated. Each execution derives its own sub-seed from this."</span>
+</span><span id="line-315">        <span class="p">),</span>
+</span><span id="line-316">    <span class="p">)</span></div>
 
-</span><span id="line-316">    <span class="c1"># None means Monte-Carlo disabled</span>
+</span><span id="line-317">    <span class="c1"># None means Monte-Carlo disabled</span>
 <div class="viewcode-block" id="ExecutionConfig.monte_carlo">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.monte_carlo">[docs]</a>
-</span><span id="line-317">    <span class="n">monte_carlo</span><span class="p">:</span> <span class="n">MonteCarloConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-318">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="line-319">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-</span><span id="line-320">            <span class="s2">"Monte Carlo configuration. If `None`, Monte Carlo is disabled and deterministic evolution is used."</span>
-</span><span id="line-321">        <span class="p">),</span>
-</span><span id="line-322">    <span class="p">)</span></div>
+</span><span id="line-318">    <span class="n">monte_carlo</span><span class="p">:</span> <span class="n">MonteCarloConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-319">        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-320">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+</span><span id="line-321">            <span class="s2">"Monte Carlo configuration. If `None`, Monte Carlo is disabled and deterministic evolution is used."</span>
+</span><span id="line-322">        <span class="p">),</span>
+</span><span id="line-323">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ExecutionConfig.measurement_collapse">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.measurement_collapse">[docs]</a>
-</span><span id="line-323">    <span class="n">measurement_collapse</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-324">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span id="line-325">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-</span><span id="line-326">            <span class="s2">"Whether to apply state collapse immediately after measurements. If `False`, measurements are recorded but the state is not collapsed."</span>
-</span><span id="line-327">        <span class="p">),</span>
-</span><span id="line-328">    <span class="p">)</span></div>
+</span><span id="line-324">    <span class="n">measurement_collapse</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-325">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="line-326">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+</span><span id="line-327">            <span class="s2">"Whether to apply state collapse immediately after measurements. If `False`, measurements are recorded but the state is not collapsed."</span>
+</span><span id="line-328">        <span class="p">),</span>
+</span><span id="line-329">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ExecutionConfig.normalize_state">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.normalize_state">[docs]</a>
-</span><span id="line-329">    <span class="n">normalize_state</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-330">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-331">        <span class="n">description</span><span class="o">=</span><span class="p">(</span><span class="s2">"Whether to normalize the quantum state during simulation"</span><span class="p">),</span>
-</span><span id="line-332">    <span class="p">)</span></div>
+</span><span id="line-330">    <span class="n">normalize_state</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-331">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-332">        <span class="n">description</span><span class="o">=</span><span class="p">(</span><span class="s2">"Whether to normalize the quantum state during simulation"</span><span class="p">),</span>
+</span><span id="line-333">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="ExecutionConfig.gpu">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.gpu">[docs]</a>
-</span><span id="line-333">    <span class="n">gpu</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-334">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span id="line-335">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-</span><span id="line-336">            <span class="s2">"Whether to use GPU acceleration for simulation. If `True`, the simulator will attempt to use available GPU resources for the methods that support it."</span>
-</span><span id="line-337">        <span class="p">),</span>
-</span><span id="line-338">    <span class="p">)</span></div>
+</span><span id="line-334">    <span class="n">gpu</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-335">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="line-336">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+</span><span id="line-337">            <span class="s2">"Whether to use GPU acceleration for simulation. If `True`, the simulator will attempt to use available GPU resources for the methods that support it."</span>
+</span><span id="line-338">        <span class="p">),</span>
+</span><span id="line-339">    <span class="p">)</span></div>
 
-</span><span id="line-339">
+</span><span id="line-340">
 <div class="viewcode-block" id="ExecutionConfig.get_config">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.ExecutionConfig.get_config">[docs]</a>
-</span><span id="line-340">    <span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverConfigDict</span><span class="p">:</span>
-</span><span id="line-341"><span class="w">        </span><span class="sd">"""Return execution settings with resolved defaults."""</span>
-</span><span id="line-342">        <span class="n">d</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-343">            <span class="s2">"num_threads"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_threads</span><span class="p">,</span>
-</span><span id="line-344">            <span class="s2">"seed"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>  <span class="c1"># defensive</span>
-</span><span id="line-345">            <span class="s2">"monte_carlo"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">monte_carlo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-346">            <span class="s2">"measurement_collapse"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">measurement_collapse</span><span class="p">,</span>
-</span><span id="line-347">            <span class="s2">"normalize_state"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalize_state</span><span class="p">,</span>
-</span><span id="line-348">            <span class="s2">"gpu"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu</span><span class="p">,</span>
-</span><span id="line-349">        <span class="p">}</span>
-</span><span id="line-350">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">monte_carlo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-351">            <span class="n">d</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">monte_carlo</span><span class="o">.</span><span class="n">get_config</span><span class="p">())</span>
-</span><span id="line-352">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-353">            <span class="n">d</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"num_monte_carlo_trajectories"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span>
-</span><span id="line-354">        <span class="k">return</span> <span class="n">d</span></div>
+</span><span id="line-341">    <span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverConfigDict</span><span class="p">:</span>
+</span><span id="line-342"><span class="w">        </span><span class="sd">"""Return execution settings with resolved defaults."""</span>
+</span><span id="line-343">        <span class="n">d</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-344">            <span class="s2">"num_threads"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_threads</span><span class="p">,</span>
+</span><span id="line-345">            <span class="s2">"seed"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>  <span class="c1"># defensive</span>
+</span><span id="line-346">            <span class="s2">"monte_carlo"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">monte_carlo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-347">            <span class="s2">"measurement_collapse"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">measurement_collapse</span><span class="p">,</span>
+</span><span id="line-348">            <span class="s2">"normalize_state"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalize_state</span><span class="p">,</span>
+</span><span id="line-349">            <span class="s2">"gpu"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu</span><span class="p">,</span>
+</span><span id="line-350">        <span class="p">}</span>
+</span><span id="line-351">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">monte_carlo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-352">            <span class="n">d</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">monte_carlo</span><span class="o">.</span><span class="n">get_config</span><span class="p">())</span>
+</span><span id="line-353">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-354">            <span class="n">d</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"num_monte_carlo_trajectories"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span>
+</span><span id="line-355">        <span class="k">return</span> <span class="n">d</span></div>
 
-</span><span id="line-355">
-</span><span id="line-356">    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"num_threads"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
-</span><span id="line-357">    <span class="nd">@classmethod</span>
-</span><span id="line-358">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_num_threads</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="line-359">        <span class="k">if</span> <span class="n">num_threads</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-360">            <span class="n">resolved</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">(</span><span class="n">logical</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span>
-</span><span id="line-361">            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[BackendConfig] num_threads=0 requested, resolved to </span><span class="si">{}</span><span class="s2"> physical cores"</span><span class="p">,</span> <span class="n">resolved</span><span class="p">)</span>
-</span><span id="line-362">            <span class="k">return</span> <span class="n">resolved</span>
-</span><span id="line-363">        <span class="k">return</span> <span class="n">num_threads</span>
-</span><span id="line-364">
-</span><span id="line-365">    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
-</span><span id="line-366">    <span class="nd">@classmethod</span>
-</span><span id="line-367">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_seed</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="line-368">        <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-369">            <span class="n">generated</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">randbelow</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-</span><span id="line-370">            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[BackendConfig] No seed provided, generated random seed </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">generated</span><span class="p">)</span>
-</span><span id="line-371">            <span class="k">return</span> <span class="n">generated</span>
-</span><span id="line-372">        <span class="k">return</span> <span class="n">seed</span></div>
+</span><span id="line-356">
+</span><span id="line-357">    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"num_threads"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+</span><span id="line-358">    <span class="nd">@classmethod</span>
+</span><span id="line-359">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_num_threads</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-360">        <span class="k">if</span> <span class="n">num_threads</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-361">            <span class="n">resolved</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">(</span><span class="n">logical</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span>
+</span><span id="line-362">            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[BackendConfig] num_threads=0 requested, resolved to </span><span class="si">{}</span><span class="s2"> physical cores"</span><span class="p">,</span> <span class="n">resolved</span><span class="p">)</span>
+</span><span id="line-363">            <span class="k">return</span> <span class="n">resolved</span>
+</span><span id="line-364">        <span class="k">return</span> <span class="n">num_threads</span>
+</span><span id="line-365">
+</span><span id="line-366">    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+</span><span id="line-367">    <span class="nd">@classmethod</span>
+</span><span id="line-368">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_seed</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-369">        <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-370">            <span class="n">generated</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">randbelow</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+</span><span id="line-371">            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[BackendConfig] No seed provided, generated random seed </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">generated</span><span class="p">)</span>
+</span><span id="line-372">            <span class="k">return</span> <span class="n">generated</span>
+</span><span id="line-373">        <span class="k">return</span> <span class="n">seed</span></div>
 
-</span><span id="line-373">
 </span><span id="line-374">
-</span><span id="line-375"><span class="c1"># ----------------------------</span>
-</span><span id="line-376"><span class="c1"># Digital config</span>
-</span><span id="line-377"><span class="c1"># ----------------------------</span>
-</span><span id="line-378">
+</span><span id="line-375">
+</span><span id="line-376"><span class="c1"># ----------------------------</span>
+</span><span id="line-377"><span class="c1"># Digital config</span>
+</span><span id="line-378"><span class="c1"># ----------------------------</span>
 </span><span id="line-379">
+</span><span id="line-380">
 <div class="viewcode-block" id="DigitalMethod">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod">[docs]</a>
-</span><span id="line-380"><span class="k">class</span><span class="w"> </span><span class="nc">DigitalMethod</span><span class="p">(</span><span class="n">BaseSimulatorConfig</span><span class="p">):</span>
-</span><span id="line-381"><span class="w">    </span><span class="sd">"""Configuration for digital-circuit simulation options.</span>
-</span><span id="line-382">
-</span><span id="line-383"><span class="sd">    Preferred constructors:</span>
-</span><span id="line-384"><span class="sd">        - :meth:`statevector` for standard state-vector simulation settings.</span>
-</span><span id="line-385">
-</span><span id="line-386"><span class="sd">    Args:</span>
-</span><span id="line-387"><span class="sd">        max_cache_size (int): Maximum number of cached gate</span>
-</span><span id="line-388"><span class="sd">            representations used by the digital simulator. Defaults to</span>
-</span><span id="line-389"><span class="sd">            ``1000``.</span>
-</span><span id="line-390"><span class="sd">        normalize_after_each_gate (bool): Whether to normalize the</span>
-</span><span id="line-391"><span class="sd">            statevector after each gate application to mitigate numerical</span>
-</span><span id="line-392"><span class="sd">            errors at the cost of increased runtime. Defaults to ``True``.</span>
-</span><span id="line-393"><span class="sd">        combine_single_qubit_gates (bool): Whether to combine consecutive</span>
-</span><span id="line-394"><span class="sd">            single-qubit gates into a single operation to reduce overhead</span>
-</span><span id="line-395"><span class="sd">            at the cost of increased memory usage. Defaults to ``True``.</span>
-</span><span id="line-396"><span class="sd">        fuse_gates (bool): Whether to fuse runs of adjacent gates acting on a</span>
-</span><span id="line-397"><span class="sd">            small set of qubits into a single dense multi-qubit operation. This</span>
-</span><span id="line-398"><span class="sd">            reduces the number of passes over the statevector (the memory</span>
-</span><span id="line-399"><span class="sd">            bandwidth bottleneck for large qubit counts) at the cost of extra</span>
-</span><span id="line-400"><span class="sd">            arithmetic per fused block. Supersedes ``combine_single_qubit_gates``</span>
-</span><span id="line-401"><span class="sd">            when enabled, and applies to the matrix-free statevector path</span>
-</span><span id="line-402"><span class="sd">            (disabled automatically when a noise model is present) and to the</span>
-</span><span id="line-403"><span class="sd">            MPS path, where blocks span at most two qubits. Defaults to ``True``.</span>
-</span><span id="line-404"><span class="sd">        max_fused_qubits (int): Maximum number of qubits a single fused block may</span>
-</span><span id="line-405"><span class="sd">            span. Larger values fuse more aggressively but build larger dense</span>
-</span><span id="line-406"><span class="sd">            matrices (``2**max_fused_qubits`` square). Defaults to ``4``.</span>
-</span><span id="line-407"><span class="sd">        matrix_free (bool): Whether to use the matrix-free implementation</span>
-</span><span id="line-408"><span class="sd">            for statevector simulation. Defaults to ``True``.</span>
-</span><span id="line-409"><span class="sd">    """</span>
-</span><span id="line-410">
+</span><span id="line-381"><span class="k">class</span><span class="w"> </span><span class="nc">DigitalMethod</span><span class="p">(</span><span class="n">BaseSimulatorConfig</span><span class="p">):</span>
+</span><span id="line-382"><span class="w">    </span><span class="sd">"""Configuration for digital-circuit simulation options.</span>
+</span><span id="line-383">
+</span><span id="line-384"><span class="sd">    Preferred constructors:</span>
+</span><span id="line-385"><span class="sd">        - :meth:`statevector` for standard state-vector simulation settings.</span>
+</span><span id="line-386">
+</span><span id="line-387"><span class="sd">    Args:</span>
+</span><span id="line-388"><span class="sd">        max_cache_size (int): Maximum number of cached gate</span>
+</span><span id="line-389"><span class="sd">            representations used by the digital simulator. Defaults to</span>
+</span><span id="line-390"><span class="sd">            ``1000``.</span>
+</span><span id="line-391"><span class="sd">        normalize_after_each_gate (bool): Whether to normalize the</span>
+</span><span id="line-392"><span class="sd">            statevector after each gate application to mitigate numerical</span>
+</span><span id="line-393"><span class="sd">            errors at the cost of increased runtime. Defaults to ``True``.</span>
+</span><span id="line-394"><span class="sd">        combine_single_qubit_gates (bool): Whether to combine consecutive</span>
+</span><span id="line-395"><span class="sd">            single-qubit gates into a single operation to reduce overhead</span>
+</span><span id="line-396"><span class="sd">            at the cost of increased memory usage. Defaults to ``True``.</span>
+</span><span id="line-397"><span class="sd">        fuse_gates (bool): Whether to fuse runs of adjacent gates acting on a</span>
+</span><span id="line-398"><span class="sd">            small set of qubits into a single dense multi-qubit operation. This</span>
+</span><span id="line-399"><span class="sd">            reduces the number of passes over the statevector (the memory</span>
+</span><span id="line-400"><span class="sd">            bandwidth bottleneck for large qubit counts) at the cost of extra</span>
+</span><span id="line-401"><span class="sd">            arithmetic per fused block. Supersedes ``combine_single_qubit_gates``</span>
+</span><span id="line-402"><span class="sd">            when enabled, and applies to the matrix-free statevector path</span>
+</span><span id="line-403"><span class="sd">            (disabled automatically when a noise model is present) and to the</span>
+</span><span id="line-404"><span class="sd">            MPS path, where blocks span at most two qubits. Defaults to ``True``.</span>
+</span><span id="line-405"><span class="sd">        max_fused_qubits (int): Maximum number of qubits a single fused block may</span>
+</span><span id="line-406"><span class="sd">            span. Larger values fuse more aggressively but build larger dense</span>
+</span><span id="line-407"><span class="sd">            matrices (``2**max_fused_qubits`` square). Defaults to ``4``.</span>
+</span><span id="line-408"><span class="sd">        matrix_free (bool): Whether to use the matrix-free implementation</span>
+</span><span id="line-409"><span class="sd">            for statevector simulation. Defaults to ``True``.</span>
+</span><span id="line-410"><span class="sd">    """</span>
+</span><span id="line-411">
 <div class="viewcode-block" id="DigitalMethod.digital_method">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.digital_method">[docs]</a>
-</span><span id="line-411">    <span class="n">digital_method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"statevector"</span><span class="p">,</span> <span class="s2">"statevector_matrix_free"</span><span class="p">,</span> <span class="s2">"stabilizer"</span><span class="p">,</span> <span class="s2">"mps"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-412">        <span class="n">default</span><span class="o">=</span><span class="s2">"statevector_matrix_free"</span><span class="p">,</span>
-</span><span id="line-413">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-</span><span id="line-414">            <span class="s2">"Digital simulation method to use: 'statevector', 'statevector_matrix_free', 'stabilizer', or 'mps'. "</span>
-</span><span id="line-415">            <span class="s2">"This is set automatically by the preferred constructors like `statevector`."</span>
-</span><span id="line-416">        <span class="p">),</span>
-</span><span id="line-417">    <span class="p">)</span></div>
+</span><span id="line-412">    <span class="n">digital_method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"statevector"</span><span class="p">,</span> <span class="s2">"statevector_matrix_free"</span><span class="p">,</span> <span class="s2">"stabilizer"</span><span class="p">,</span> <span class="s2">"mps"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-413">        <span class="n">default</span><span class="o">=</span><span class="s2">"statevector_matrix_free"</span><span class="p">,</span>
+</span><span id="line-414">        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+</span><span id="line-415">            <span class="s2">"Digital simulation method to use: 'statevector', 'statevector_matrix_free', 'stabilizer', or 'mps'. "</span>
+</span><span id="line-416">            <span class="s2">"This is set automatically by the preferred constructors like `statevector`."</span>
+</span><span id="line-417">        <span class="p">),</span>
+</span><span id="line-418">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.max_cache_size">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.max_cache_size">[docs]</a>
-</span><span id="line-418">    <span class="n">max_cache_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-419">        <span class="n">default</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-</span><span id="line-420">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-421">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
-</span><span id="line-422">        <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum number of cached gate representations used by the digital simulator."</span><span class="p">,</span>
-</span><span id="line-423">    <span class="p">)</span></div>
+</span><span id="line-419">    <span class="n">max_cache_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-420">        <span class="n">default</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+</span><span id="line-421">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-422">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
+</span><span id="line-423">        <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum number of cached gate representations used by the digital simulator."</span><span class="p">,</span>
+</span><span id="line-424">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.normalize_after_each_gate">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.normalize_after_each_gate">[docs]</a>
-</span><span id="line-424">    <span class="n">normalize_after_each_gate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-425">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span id="line-426">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to normalize the statevector after each gate application to mitigate numerical errors at the cost of increased runtime."</span><span class="p">,</span>
-</span><span id="line-427">    <span class="p">)</span></div>
+</span><span id="line-425">    <span class="n">normalize_after_each_gate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-426">        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="line-427">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to normalize the statevector after each gate application to mitigate numerical errors at the cost of increased runtime."</span><span class="p">,</span>
+</span><span id="line-428">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.combine_single_qubit_gates">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.combine_single_qubit_gates">[docs]</a>
-</span><span id="line-428">    <span class="n">combine_single_qubit_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-429">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-430">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to combine consecutive single-qubit gates into a single operation to reduce overhead at the cost of increased memory usage."</span><span class="p">,</span>
-</span><span id="line-431">    <span class="p">)</span></div>
+</span><span id="line-429">    <span class="n">combine_single_qubit_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-430">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-431">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to combine consecutive single-qubit gates into a single operation to reduce overhead at the cost of increased memory usage."</span><span class="p">,</span>
+</span><span id="line-432">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.fuse_gates">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.fuse_gates">[docs]</a>
-</span><span id="line-432">    <span class="n">fuse_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-433">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-434">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to fuse runs of adjacent gates on a small set of qubits into a single dense multi-qubit operation to reduce passes over the statevector. Applies to the matrix-free statevector and MPS paths."</span><span class="p">,</span>
-</span><span id="line-435">    <span class="p">)</span></div>
+</span><span id="line-433">    <span class="n">fuse_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-434">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-435">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to fuse runs of adjacent gates on a small set of qubits into a single dense multi-qubit operation to reduce passes over the statevector. Applies to the matrix-free statevector and MPS paths."</span><span class="p">,</span>
+</span><span id="line-436">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.max_fused_qubits">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.max_fused_qubits">[docs]</a>
-</span><span id="line-436">    <span class="n">max_fused_qubits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-437">        <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-438">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-439">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
-</span><span id="line-440">        <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum number of qubits a single fused block may span. 0 (the default) selects the depth automatically from the qubit count."</span><span class="p">,</span>
-</span><span id="line-441">    <span class="p">)</span></div>
+</span><span id="line-437">    <span class="n">max_fused_qubits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-438">        <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-439">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-440">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
+</span><span id="line-441">        <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum number of qubits a single fused block may span. 0 (the default) selects the depth automatically from the qubit count."</span><span class="p">,</span>
+</span><span id="line-442">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.matrix_free">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.matrix_free">[docs]</a>
-</span><span id="line-442">    <span class="n">matrix_free</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-443">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="line-444">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to use the matrix-free implementation for statevector simulation."</span><span class="p">,</span>
-</span><span id="line-445">    <span class="p">)</span></div>
+</span><span id="line-443">    <span class="n">matrix_free</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-444">        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="line-445">        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether to use the matrix-free implementation for statevector simulation."</span><span class="p">,</span>
+</span><span id="line-446">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.stabilizer_max_states">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.stabilizer_max_states">[docs]</a>
-</span><span id="line-446">    <span class="n">stabilizer_max_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-447">        <span class="n">default</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
-</span><span id="line-448">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-449">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
-</span><span id="line-450">        <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum number of stabilizer states to track when using the stabilizer digital simulation method. Set to zero for unlimited."</span><span class="p">,</span>
-</span><span id="line-451">    <span class="p">)</span></div>
+</span><span id="line-447">    <span class="n">stabilizer_max_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-448">        <span class="n">default</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+</span><span id="line-449">        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-450">        <span class="n">le</span><span class="o">=</span><span class="n">INT32_MAX</span><span class="p">,</span>
+</span><span id="line-451">        <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum number of stabilizer states to track when using the stabilizer digital simulation method. Set to zero for unlimited."</span><span class="p">,</span>
+</span><span id="line-452">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.mps_max_bond_dimension">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.mps_max_bond_dimension">[docs]</a>
-</span><span id="line-452">    <span class="n">mps_max_bond_dimension</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-453">        <span class="n">default</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
-</span><span id="line-454">        <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-</span><span id="line-455">        <span class="n">description</span><span class="o">=</span><span class="s2">"Largest bond dimension kept when using the MPS digital simulation method. Larger values are more accurate but cost memory and runtime."</span><span class="p">,</span>
-</span><span id="line-456">    <span class="p">)</span></div>
+</span><span id="line-453">    <span class="n">mps_max_bond_dimension</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-454">        <span class="n">default</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+</span><span id="line-455">        <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span id="line-456">        <span class="n">description</span><span class="o">=</span><span class="s2">"Largest bond dimension kept when using the MPS digital simulation method. Larger values are more accurate but cost memory and runtime."</span><span class="p">,</span>
+</span><span id="line-457">    <span class="p">)</span></div>
 
 <div class="viewcode-block" id="DigitalMethod.mps_truncation_cutoff">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.mps_truncation_cutoff">[docs]</a>
-</span><span id="line-457">    <span class="n">mps_truncation_cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-</span><span id="line-458">        <span class="n">default</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span>
-</span><span id="line-459">        <span class="n">ge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-</span><span id="line-460">        <span class="n">lt</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
-</span><span id="line-461">        <span class="n">description</span><span class="o">=</span><span class="s2">"Singular values smaller than this fraction of the largest are discarded when using the MPS digital simulation method."</span><span class="p">,</span>
-</span><span id="line-462">    <span class="p">)</span></div>
+</span><span id="line-458">    <span class="n">mps_truncation_cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+</span><span id="line-459">        <span class="n">default</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span>
+</span><span id="line-460">        <span class="n">ge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+</span><span id="line-461">        <span class="n">lt</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+</span><span id="line-462">        <span class="n">description</span><span class="o">=</span><span class="s2">"Singular values smaller than this fraction of the largest are discarded when using the MPS digital simulation method."</span><span class="p">,</span>
+</span><span id="line-463">    <span class="p">)</span></div>
 
-</span><span id="line-463">
+</span><span id="line-464">
 <div class="viewcode-block" id="DigitalMethod.get_config">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.get_config">[docs]</a>
-</span><span id="line-464">    <span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverConfigDict</span><span class="p">:</span>
-</span><span id="line-465"><span class="w">        </span><span class="sd">"""Return digital simulation settings in backend-compatible key names."""</span>
-</span><span id="line-466">        <span class="n">d</span><span class="p">:</span> <span class="n">SolverConfigDict</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-467">            <span class="s2">"max_cache_size"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_cache_size</span><span class="p">,</span>
-</span><span id="line-468">            <span class="s2">"digital_method"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">digital_method</span><span class="p">,</span>
-</span><span id="line-469">            <span class="s2">"normalize_after_each_gate"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalize_after_each_gate</span><span class="p">,</span>
-</span><span id="line-470">            <span class="s2">"combine_single_qubit_gates"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">combine_single_qubit_gates</span><span class="p">,</span>
-</span><span id="line-471">            <span class="s2">"fuse_gates"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">fuse_gates</span><span class="p">,</span>
-</span><span id="line-472">            <span class="s2">"max_fused_qubits"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_fused_qubits</span><span class="p">,</span>
-</span><span id="line-473">            <span class="s2">"stabilizer_max_states"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stabilizer_max_states</span><span class="p">,</span>
-</span><span id="line-474">            <span class="s2">"mps_max_bond_dimension"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">mps_max_bond_dimension</span><span class="p">,</span>
-</span><span id="line-475">            <span class="s2">"mps_truncation_cutoff"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">mps_truncation_cutoff</span><span class="p">,</span>
-</span><span id="line-476">        <span class="p">}</span>
-</span><span id="line-477">        <span class="k">return</span> <span class="n">d</span></div>
+</span><span id="line-465">    <span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverConfigDict</span><span class="p">:</span>
+</span><span id="line-466"><span class="w">        </span><span class="sd">"""Return digital simulation settings in backend-compatible key names."""</span>
+</span><span id="line-467">        <span class="n">d</span><span class="p">:</span> <span class="n">SolverConfigDict</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-468">            <span class="s2">"max_cache_size"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_cache_size</span><span class="p">,</span>
+</span><span id="line-469">            <span class="s2">"digital_method"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">digital_method</span><span class="p">,</span>
+</span><span id="line-470">            <span class="s2">"normalize_after_each_gate"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalize_after_each_gate</span><span class="p">,</span>
+</span><span id="line-471">            <span class="s2">"combine_single_qubit_gates"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">combine_single_qubit_gates</span><span class="p">,</span>
+</span><span id="line-472">            <span class="s2">"fuse_gates"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">fuse_gates</span><span class="p">,</span>
+</span><span id="line-473">            <span class="s2">"max_fused_qubits"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_fused_qubits</span><span class="p">,</span>
+</span><span id="line-474">            <span class="s2">"stabilizer_max_states"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stabilizer_max_states</span><span class="p">,</span>
+</span><span id="line-475">            <span class="s2">"mps_max_bond_dimension"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">mps_max_bond_dimension</span><span class="p">,</span>
+</span><span id="line-476">            <span class="s2">"mps_truncation_cutoff"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">mps_truncation_cutoff</span><span class="p">,</span>
+</span><span id="line-477">        <span class="p">}</span>
+</span><span id="line-478">        <span class="k">return</span> <span class="n">d</span></div>
 
-</span><span id="line-478">
-</span><span id="line-479">    <span class="nd">@classmethod</span>
+</span><span id="line-479">
+</span><span id="line-480">    <span class="nd">@classmethod</span>
 <div class="viewcode-block" id="DigitalMethod.statevector">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.statevector">[docs]</a>
-</span><span id="line-480">    <span class="k">def</span><span class="w"> </span><span class="nf">statevector</span><span class="p">(</span>
-</span><span id="line-481">        <span class="bp">cls</span><span class="p">,</span>
-</span><span id="line-482">        <span class="o">*</span><span class="p">,</span>
-</span><span id="line-483">        <span class="n">max_cache_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
-</span><span id="line-484">        <span class="n">normalize_after_each_gate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-485">        <span class="n">matrix_free</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-486">        <span class="n">combine_single_qubit_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-487">        <span class="n">fuse_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-488">        <span class="n">max_fused_qubits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span id="line-489">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DigitalMethod</span><span class="p">:</span>
-</span><span id="line-490"><span class="w">        </span><span class="sd">"""Build the standard statevector simulation configuration.</span>
-</span><span id="line-491">
-</span><span id="line-492"><span class="sd">        Args:</span>
-</span><span id="line-493"><span class="sd">            max_cache_size (int): Maximum number of cached gate representations used by the digital simulator.</span>
-</span><span id="line-494"><span class="sd">                Defaults to ``1000``.</span>
-</span><span id="line-495"><span class="sd">            normalize_after_each_gate (bool): Whether to normalize the statevector after each gate application to</span>
-</span><span id="line-496"><span class="sd">                mitigate numerical errors at the cost of increased runtime. Defaults to ``False``.</span>
-</span><span id="line-497"><span class="sd">            matrix_free (bool): Whether to use the matrix-free implementation for statevector simulation.</span>
-</span><span id="line-498"><span class="sd">                Defaults to ``True``.</span>
-</span><span id="line-499"><span class="sd">            combine_single_qubit_gates (bool): Whether to combine consecutive single-qubit gates into a single operation.</span>
-</span><span id="line-500"><span class="sd">                Defaults to ``True``.</span>
-</span><span id="line-501"><span class="sd">            fuse_gates (bool): Whether to fuse runs of adjacent gates on a small set of qubits into a single dense</span>
-</span><span id="line-502"><span class="sd">                multi-qubit operation (matrix-free statevector path only). Defaults to ``True``.</span>
-</span><span id="line-503"><span class="sd">            max_fused_qubits (int): Maximum number of qubits a single fused block may span. ``0`` (the default)</span>
-</span><span id="line-504"><span class="sd">                selects the depth automatically from the qubit count.</span>
-</span><span id="line-505">
-</span><span id="line-506"><span class="sd">        Returns:</span>
-</span><span id="line-507"><span class="sd">            DigitalMethod: Configured statevector digital configuration.</span>
-</span><span id="line-508"><span class="sd">        """</span>
-</span><span id="line-509">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-</span><span id="line-510">            <span class="s2">"[BackendConfig] Configuring statevector digital method (max_cache_size=</span><span class="si">{}</span><span class="s2">, matrix_free=</span><span class="si">{}</span><span class="s2">, "</span>
-</span><span id="line-511">            <span class="s2">"normalize_after_each_gate=</span><span class="si">{}</span><span class="s2">, combine_single_qubit_gates=</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span>
-</span><span id="line-512">            <span class="n">max_cache_size</span><span class="p">,</span>
-</span><span id="line-513">            <span class="n">matrix_free</span><span class="p">,</span>
-</span><span id="line-514">            <span class="n">normalize_after_each_gate</span><span class="p">,</span>
-</span><span id="line-515">            <span class="n">combine_single_qubit_gates</span><span class="p">,</span>
-</span><span id="line-516">        <span class="p">)</span>
-</span><span id="line-517">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-</span><span id="line-518">            <span class="n">digital_method</span><span class="o">=</span><span class="s2">"statevector_matrix_free"</span> <span class="k">if</span> <span class="n">matrix_free</span> <span class="k">else</span> <span class="s2">"statevector"</span><span class="p">,</span>
-</span><span id="line-519">            <span class="n">max_cache_size</span><span class="o">=</span><span class="n">max_cache_size</span><span class="p">,</span>
-</span><span id="line-520">            <span class="n">normalize_after_each_gate</span><span class="o">=</span><span class="n">normalize_after_each_gate</span><span class="p">,</span>
-</span><span id="line-521">            <span class="n">combine_single_qubit_gates</span><span class="o">=</span><span class="n">combine_single_qubit_gates</span><span class="p">,</span>
-</span><span id="line-522">            <span class="n">fuse_gates</span><span class="o">=</span><span class="n">fuse_gates</span><span class="p">,</span>
-</span><span id="line-523">            <span class="n">max_fused_qubits</span><span class="o">=</span><span class="n">max_fused_qubits</span><span class="p">,</span>
-</span><span id="line-524">            <span class="n">matrix_free</span><span class="o">=</span><span class="n">matrix_free</span><span class="p">,</span>
-</span><span id="line-525">        <span class="p">)</span></div>
+</span><span id="line-481">    <span class="k">def</span><span class="w"> </span><span class="nf">statevector</span><span class="p">(</span>
+</span><span id="line-482">        <span class="bp">cls</span><span class="p">,</span>
+</span><span id="line-483">        <span class="o">*</span><span class="p">,</span>
+</span><span id="line-484">        <span class="n">max_cache_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+</span><span id="line-485">        <span class="n">normalize_after_each_gate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-486">        <span class="n">matrix_free</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-487">        <span class="n">combine_single_qubit_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-488">        <span class="n">fuse_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-489">        <span class="n">max_fused_qubits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="line-490">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DigitalMethod</span><span class="p">:</span>
+</span><span id="line-491"><span class="w">        </span><span class="sd">"""Build the standard statevector simulation configuration.</span>
+</span><span id="line-492">
+</span><span id="line-493"><span class="sd">        Args:</span>
+</span><span id="line-494"><span class="sd">            max_cache_size (int): Maximum number of cached gate representations used by the digital simulator.</span>
+</span><span id="line-495"><span class="sd">                Defaults to ``1000``.</span>
+</span><span id="line-496"><span class="sd">            normalize_after_each_gate (bool): Whether to normalize the statevector after each gate application to</span>
+</span><span id="line-497"><span class="sd">                mitigate numerical errors at the cost of increased runtime. Defaults to ``False``.</span>
+</span><span id="line-498"><span class="sd">            matrix_free (bool): Whether to use the matrix-free implementation for statevector simulation.</span>
+</span><span id="line-499"><span class="sd">                Defaults to ``True``.</span>
+</span><span id="line-500"><span class="sd">            combine_single_qubit_gates (bool): Whether to combine consecutive single-qubit gates into a single operation.</span>
+</span><span id="line-501"><span class="sd">                Defaults to ``True``.</span>
+</span><span id="line-502"><span class="sd">            fuse_gates (bool): Whether to fuse runs of adjacent gates on a small set of qubits into a single dense</span>
+</span><span id="line-503"><span class="sd">                multi-qubit operation (matrix-free statevector path only). Defaults to ``True``.</span>
+</span><span id="line-504"><span class="sd">            max_fused_qubits (int): Maximum number of qubits a single fused block may span. ``0`` (the default)</span>
+</span><span id="line-505"><span class="sd">                selects the depth automatically from the qubit count.</span>
+</span><span id="line-506">
+</span><span id="line-507"><span class="sd">        Returns:</span>
+</span><span id="line-508"><span class="sd">            DigitalMethod: Configured statevector digital configuration.</span>
+</span><span id="line-509"><span class="sd">        """</span>
+</span><span id="line-510">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+</span><span id="line-511">            <span class="s2">"[BackendConfig] Configuring statevector digital method (max_cache_size=</span><span class="si">{}</span><span class="s2">, matrix_free=</span><span class="si">{}</span><span class="s2">, "</span>
+</span><span id="line-512">            <span class="s2">"normalize_after_each_gate=</span><span class="si">{}</span><span class="s2">, combine_single_qubit_gates=</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span>
+</span><span id="line-513">            <span class="n">max_cache_size</span><span class="p">,</span>
+</span><span id="line-514">            <span class="n">matrix_free</span><span class="p">,</span>
+</span><span id="line-515">            <span class="n">normalize_after_each_gate</span><span class="p">,</span>
+</span><span id="line-516">            <span class="n">combine_single_qubit_gates</span><span class="p">,</span>
+</span><span id="line-517">        <span class="p">)</span>
+</span><span id="line-518">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+</span><span id="line-519">            <span class="n">digital_method</span><span class="o">=</span><span class="s2">"statevector_matrix_free"</span> <span class="k">if</span> <span class="n">matrix_free</span> <span class="k">else</span> <span class="s2">"statevector"</span><span class="p">,</span>
+</span><span id="line-520">            <span class="n">max_cache_size</span><span class="o">=</span><span class="n">max_cache_size</span><span class="p">,</span>
+</span><span id="line-521">            <span class="n">normalize_after_each_gate</span><span class="o">=</span><span class="n">normalize_after_each_gate</span><span class="p">,</span>
+</span><span id="line-522">            <span class="n">combine_single_qubit_gates</span><span class="o">=</span><span class="n">combine_single_qubit_gates</span><span class="p">,</span>
+</span><span id="line-523">            <span class="n">fuse_gates</span><span class="o">=</span><span class="n">fuse_gates</span><span class="p">,</span>
+</span><span id="line-524">            <span class="n">max_fused_qubits</span><span class="o">=</span><span class="n">max_fused_qubits</span><span class="p">,</span>
+</span><span id="line-525">            <span class="n">matrix_free</span><span class="o">=</span><span class="n">matrix_free</span><span class="p">,</span>
+</span><span id="line-526">        <span class="p">)</span></div>
 
-</span><span id="line-526">
-</span><span id="line-527">    <span class="nd">@classmethod</span>
+</span><span id="line-527">
+</span><span id="line-528">    <span class="nd">@classmethod</span>
 <div class="viewcode-block" id="DigitalMethod.mps">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.mps">[docs]</a>
-</span><span id="line-528">    <span class="k">def</span><span class="w"> </span><span class="nf">mps</span><span class="p">(</span>
-</span><span id="line-529">        <span class="bp">cls</span><span class="p">,</span>
-</span><span id="line-530">        <span class="n">max_bond_dimension</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span>
-</span><span id="line-531">        <span class="n">truncation_cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-7</span><span class="p">,</span>
-</span><span id="line-532">        <span class="n">combine_single_qubit_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-533">        <span class="n">fuse_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-534">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DigitalMethod</span><span class="p">:</span>
-</span><span id="line-535"><span class="w">        </span><span class="sd">"""Return a matrix-product-state simulation configuration.</span>
-</span><span id="line-536">
-</span><span id="line-537"><span class="sd">        The circuit is applied gate by gate to an MPS, whose memory cost grows with the</span>
-</span><span id="line-538"><span class="sd">        entanglement the circuit generates and only linearly with the qubit count. The only</span>
-</span><span id="line-539"><span class="sd">        approximation is the truncation after each two-qubit gate, and the total weight</span>
-</span><span id="line-540"><span class="sd">        discarded is reported as a warning when it exceeds 1%.</span>
-</span><span id="line-541">
-</span><span id="line-542"><span class="sd">        Mid-circuit measurements are reported as intermediate results, but cannot collapse</span>
-</span><span id="line-543"><span class="sd">        the state, so ``measurement_collapse`` is ignored with a warning. Noise models are</span>
-</span><span id="line-544"><span class="sd">        limited to readout error and parameter perturbations.</span>
-</span><span id="line-545">
-</span><span id="line-546"><span class="sd">        Args:</span>
-</span><span id="line-547"><span class="sd">            max_bond_dimension (int): Largest bond dimension to keep. Circuits whose</span>
-</span><span id="line-548"><span class="sd">                entanglement stays below this are simulated exactly.</span>
-</span><span id="line-549"><span class="sd">            truncation_cutoff (float): Singular values below this fraction of the largest</span>
-</span><span id="line-550"><span class="sd">                are discarded regardless of the bond dimension. Must be in ``[0, 1)``.</span>
-</span><span id="line-551"><span class="sd">            combine_single_qubit_gates (bool): Whether to combine consecutive single-qubit gates into a single</span>
-</span><span id="line-552"><span class="sd">                operation. Defaults to ``True``.</span>
-</span><span id="line-553"><span class="sd">            fuse_gates (bool): Whether to fuse runs of adjacent gates into a single dense operation. An MPS applies</span>
-</span><span id="line-554"><span class="sd">                one- and two-qubit gates only, so blocks never span more than a pair and there is no depth to tune,</span>
-</span><span id="line-555"><span class="sd">                but fusing a distant pair means routing it with swaps once instead of once per gate in the block.</span>
-</span><span id="line-556"><span class="sd">                Defaults to ``True``.</span>
-</span><span id="line-557">
-</span><span id="line-558"><span class="sd">        Returns:</span>
-</span><span id="line-559"><span class="sd">            DigitalMethod: Configured MPS digital configuration.</span>
-</span><span id="line-560"><span class="sd">        """</span>
-</span><span id="line-561">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-</span><span id="line-562">            <span class="s2">"[BackendConfig] Configuring MPS digital method (max_bond_dimension=</span><span class="si">{}</span><span class="s2">, truncation_cutoff=</span><span class="si">{}</span><span class="s2">, "</span>
-</span><span id="line-563">            <span class="s2">"combine_single_qubit_gates=</span><span class="si">{}</span><span class="s2">, fuse_gates=</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span>
-</span><span id="line-564">            <span class="n">max_bond_dimension</span><span class="p">,</span>
-</span><span id="line-565">            <span class="n">truncation_cutoff</span><span class="p">,</span>
-</span><span id="line-566">            <span class="n">combine_single_qubit_gates</span><span class="p">,</span>
-</span><span id="line-567">            <span class="n">fuse_gates</span><span class="p">,</span>
-</span><span id="line-568">        <span class="p">)</span>
-</span><span id="line-569">        <span class="k">return</span> <span class="n">DigitalMethod</span><span class="p">(</span>
-</span><span id="line-570">            <span class="n">digital_method</span><span class="o">=</span><span class="s2">"mps"</span><span class="p">,</span>
-</span><span id="line-571">            <span class="n">mps_max_bond_dimension</span><span class="o">=</span><span class="n">max_bond_dimension</span><span class="p">,</span>
-</span><span id="line-572">            <span class="n">mps_truncation_cutoff</span><span class="o">=</span><span class="n">truncation_cutoff</span><span class="p">,</span>
-</span><span id="line-573">            <span class="n">combine_single_qubit_gates</span><span class="o">=</span><span class="n">combine_single_qubit_gates</span><span class="p">,</span>
-</span><span id="line-574">            <span class="n">fuse_gates</span><span class="o">=</span><span class="n">fuse_gates</span><span class="p">,</span>
-</span><span id="line-575">        <span class="p">)</span></div>
+</span><span id="line-529">    <span class="k">def</span><span class="w"> </span><span class="nf">mps</span><span class="p">(</span>
+</span><span id="line-530">        <span class="bp">cls</span><span class="p">,</span>
+</span><span id="line-531">        <span class="n">max_bond_dimension</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span>
+</span><span id="line-532">        <span class="n">truncation_cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-7</span><span class="p">,</span>
+</span><span id="line-533">        <span class="n">combine_single_qubit_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-534">        <span class="n">fuse_gates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-535">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DigitalMethod</span><span class="p">:</span>
+</span><span id="line-536"><span class="w">        </span><span class="sd">"""Return a matrix-product-state simulation configuration.</span>
+</span><span id="line-537">
+</span><span id="line-538"><span class="sd">        The circuit is applied gate by gate to an MPS, whose memory cost grows with the</span>
+</span><span id="line-539"><span class="sd">        entanglement the circuit generates and only linearly with the qubit count. The only</span>
+</span><span id="line-540"><span class="sd">        approximation is the truncation after each two-qubit gate, and the total weight</span>
+</span><span id="line-541"><span class="sd">        discarded is reported as a warning when it exceeds 1%.</span>
+</span><span id="line-542">
+</span><span id="line-543"><span class="sd">        Mid-circuit measurements are reported as intermediate results, but cannot collapse</span>
+</span><span id="line-544"><span class="sd">        the state, so ``measurement_collapse`` is ignored with a warning. Noise models are</span>
+</span><span id="line-545"><span class="sd">        limited to readout error and parameter perturbations.</span>
+</span><span id="line-546">
+</span><span id="line-547"><span class="sd">        Args:</span>
+</span><span id="line-548"><span class="sd">            max_bond_dimension (int): Largest bond dimension to keep. Circuits whose</span>
+</span><span id="line-549"><span class="sd">                entanglement stays below this are simulated exactly.</span>
+</span><span id="line-550"><span class="sd">            truncation_cutoff (float): Singular values below this fraction of the largest</span>
+</span><span id="line-551"><span class="sd">                are discarded regardless of the bond dimension. Must be in ``[0, 1)``.</span>
+</span><span id="line-552"><span class="sd">            combine_single_qubit_gates (bool): Whether to combine consecutive single-qubit gates into a single</span>
+</span><span id="line-553"><span class="sd">                operation. Defaults to ``True``.</span>
+</span><span id="line-554"><span class="sd">            fuse_gates (bool): Whether to fuse runs of adjacent gates into a single dense operation. An MPS applies</span>
+</span><span id="line-555"><span class="sd">                one- and two-qubit gates only, so blocks never span more than a pair and there is no depth to tune,</span>
+</span><span id="line-556"><span class="sd">                but fusing a distant pair means routing it with swaps once instead of once per gate in the block.</span>
+</span><span id="line-557"><span class="sd">                Defaults to ``True``.</span>
+</span><span id="line-558">
+</span><span id="line-559"><span class="sd">        Returns:</span>
+</span><span id="line-560"><span class="sd">            DigitalMethod: Configured MPS digital configuration.</span>
+</span><span id="line-561"><span class="sd">        """</span>
+</span><span id="line-562">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+</span><span id="line-563">            <span class="s2">"[BackendConfig] Configuring MPS digital method (max_bond_dimension=</span><span class="si">{}</span><span class="s2">, truncation_cutoff=</span><span class="si">{}</span><span class="s2">, "</span>
+</span><span id="line-564">            <span class="s2">"combine_single_qubit_gates=</span><span class="si">{}</span><span class="s2">, fuse_gates=</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span>
+</span><span id="line-565">            <span class="n">max_bond_dimension</span><span class="p">,</span>
+</span><span id="line-566">            <span class="n">truncation_cutoff</span><span class="p">,</span>
+</span><span id="line-567">            <span class="n">combine_single_qubit_gates</span><span class="p">,</span>
+</span><span id="line-568">            <span class="n">fuse_gates</span><span class="p">,</span>
+</span><span id="line-569">        <span class="p">)</span>
+</span><span id="line-570">        <span class="k">return</span> <span class="n">DigitalMethod</span><span class="p">(</span>
+</span><span id="line-571">            <span class="n">digital_method</span><span class="o">=</span><span class="s2">"mps"</span><span class="p">,</span>
+</span><span id="line-572">            <span class="n">mps_max_bond_dimension</span><span class="o">=</span><span class="n">max_bond_dimension</span><span class="p">,</span>
+</span><span id="line-573">            <span class="n">mps_truncation_cutoff</span><span class="o">=</span><span class="n">truncation_cutoff</span><span class="p">,</span>
+</span><span id="line-574">            <span class="n">combine_single_qubit_gates</span><span class="o">=</span><span class="n">combine_single_qubit_gates</span><span class="p">,</span>
+</span><span id="line-575">            <span class="n">fuse_gates</span><span class="o">=</span><span class="n">fuse_gates</span><span class="p">,</span>
+</span><span id="line-576">        <span class="p">)</span></div>
 
-</span><span id="line-576">
-</span><span id="line-577">    <span class="nd">@classmethod</span>
+</span><span id="line-577">
+</span><span id="line-578">    <span class="nd">@classmethod</span>
 <div class="viewcode-block" id="DigitalMethod.stabilizer">
 <a class="viewcode-back" href="../../../code/api/qilisdk/backends/backend_config/index.html#qilisdk.backends.backend_config.DigitalMethod.stabilizer">[docs]</a>
-</span><span id="line-578">    <span class="k">def</span><span class="w"> </span><span class="nf">stabilizer</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">max_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DigitalMethod</span><span class="p">:</span>
-</span><span id="line-579"><span class="w">        </span><span class="sd">"""Return a stabilizer-based simulation configuration.</span>
-</span><span id="line-580">
-</span><span id="line-581"><span class="sd">        Args:</span>
-</span><span id="line-582"><span class="sd">            max_states (int): Maximum number of stabilizer states to track. Set to zero for unlimited.</span>
-</span><span id="line-583"><span class="sd">        """</span>
-</span><span id="line-584">        <span class="k">return</span> <span class="n">DigitalMethod</span><span class="p">(</span>
-</span><span id="line-585">            <span class="n">digital_method</span><span class="o">=</span><span class="s2">"stabilizer"</span><span class="p">,</span>
-</span><span id="line-586">            <span class="n">stabilizer_max_states</span><span class="o">=</span><span class="n">max_states</span><span class="p">,</span>
-</span><span id="line-587">        <span class="p">)</span></div>
+</span><span id="line-579">    <span class="k">def</span><span class="w"> </span><span class="nf">stabilizer</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">max_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DigitalMethod</span><span class="p">:</span>
+</span><span id="line-580"><span class="w">        </span><span class="sd">"""Return a stabilizer-based simulation configuration.</span>
+</span><span id="line-581">
+</span><span id="line-582"><span class="sd">        Args:</span>
+</span><span id="line-583"><span class="sd">            max_states (int): Maximum number of stabilizer states to track. Set to zero for unlimited.</span>
+</span><span id="line-584"><span class="sd">        """</span>
+</span><span id="line-585">        <span class="k">return</span> <span class="n">DigitalMethod</span><span class="p">(</span>
+</span><span id="line-586">            <span class="n">digital_method</span><span class="o">=</span><span class="s2">"stabilizer"</span><span class="p">,</span>
+</span><span id="line-587">            <span class="n">stabilizer_max_states</span><span class="o">=</span><span class="n">max_states</span><span class="p">,</span>
+</span><span id="line-588">        <span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>
@@ -1224,7 +1239,7 @@
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../_static/theme.js?v=49cc6205"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

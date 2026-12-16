@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../../_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versiones anteriores</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -503,496 +517,503 @@
 </span><span id="line-23"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearSegmentedColormap</span>
 </span><span id="line-24"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.figure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Figure</span>
 </span><span id="line-25">
-</span><span id="line-26"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.utils.visualization.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetStyle</span>
-</span><span id="line-27">
-</span><span id="line-28"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span id="line-29">    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
-</span><span id="line-30">
-</span><span id="line-31">    <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
-</span><span id="line-32">
-</span><span id="line-33">    <span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.ml.datasets.dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetSample</span>
-</span><span id="line-34">
-</span><span id="line-35">    <span class="c1"># An array to plot, optionally paired with a label for the axis or line. A transform may return any number of these.</span>
+</span><span id="line-26"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.utils.visualization.decorations</span><span class="w"> </span><span class="kn">import</span> <span class="n">decorate_title</span>
+</span><span id="line-27"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.utils.visualization.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetStyle</span>
+</span><span id="line-28">
+</span><span id="line-29"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span id="line-30">    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
+</span><span id="line-31">
+</span><span id="line-32">    <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
+</span><span id="line-33">
+</span><span id="line-34">    <span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.ml.datasets.dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetSample</span>
+</span><span id="line-35">
+</span><span id="line-36">    <span class="c1"># An array to plot, optionally paired with a label for the axis or line. A transform may return any number of these.</span>
 <div class="viewcode-block" id="Channel">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.Channel">[documentos]</a>
-</span><span id="line-36">    <span class="n">Channel</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span></div>
+</span><span id="line-37">    <span class="n">Channel</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span></div>
 
-</span><span id="line-37">
-</span><span id="line-38">    <span class="c1"># A callable that takes the full series and returns a sequence of channels to plot.</span>
-</span><span id="line-39">    <span class="n">Transform</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Channel</span><span class="p">]]</span>
-</span><span id="line-40">
-</span><span id="line-41"><span class="n">_VALID_STYLES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"1d"</span><span class="p">,</span> <span class="s2">"2d"</span><span class="p">,</span> <span class="s2">"3d"</span><span class="p">)</span>
-</span><span id="line-42"><span class="n">_MODE_NDIM</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"2d"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"3d"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span>
-</span><span id="line-43"><span class="n">_MIN_2D_COMPONENTS</span> <span class="o">=</span> <span class="mi">2</span>
-</span><span id="line-44"><span class="n">_MIN_3D_COMPONENTS</span> <span class="o">=</span> <span class="mi">3</span>
-</span><span id="line-45"><span class="n">_MAX_SERIES_NDIM</span> <span class="o">=</span> <span class="mi">2</span>
-</span><span id="line-46"><span class="n">_LABELLED_CHANNEL_LEN</span> <span class="o">=</span> <span class="mi">2</span>
-</span><span id="line-47">
+</span><span id="line-38">
+</span><span id="line-39">    <span class="c1"># A callable that takes the full series and returns a sequence of channels to plot.</span>
+</span><span id="line-40">    <span class="n">Transform</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Channel</span><span class="p">]]</span>
+</span><span id="line-41">
+</span><span id="line-42"><span class="n">_VALID_STYLES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"1d"</span><span class="p">,</span> <span class="s2">"2d"</span><span class="p">,</span> <span class="s2">"3d"</span><span class="p">)</span>
+</span><span id="line-43"><span class="n">_MODE_NDIM</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"2d"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"3d"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span>
+</span><span id="line-44"><span class="n">_MIN_2D_COMPONENTS</span> <span class="o">=</span> <span class="mi">2</span>
+</span><span id="line-45"><span class="n">_MIN_3D_COMPONENTS</span> <span class="o">=</span> <span class="mi">3</span>
+</span><span id="line-46"><span class="n">_MAX_SERIES_NDIM</span> <span class="o">=</span> <span class="mi">2</span>
+</span><span id="line-47"><span class="n">_LABELLED_CHANNEL_LEN</span> <span class="o">=</span> <span class="mi">2</span>
 </span><span id="line-48">
+</span><span id="line-49">
 <div class="viewcode-block" id="MatplotlibDatasetRenderer">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer">[documentos]</a>
-</span><span id="line-49"><span class="k">class</span><span class="w"> </span><span class="nc">MatplotlibDatasetRenderer</span><span class="p">:</span>
-</span><span id="line-50"><span class="w">    </span><span class="sd">"""Render a dataset sample using matplotlib, with theme support.</span>
-</span><span id="line-51">
-</span><span id="line-52"><span class="sd">    This is the common drawing class shared by every dataset's</span>
-</span><span id="line-53"><span class="sd">    :meth:`~qilisdk.ml.datasets.dataset.Dataset.draw` method. The series to plot</span>
-</span><span id="line-54"><span class="sd">    is taken either from a :class:`~qilisdk.ml.datasets.dataset.DatasetSample`</span>
-</span><span id="line-55"><span class="sd">    (whose ``inputs`` are used) or from a raw array, so that a single component</span>
-</span><span id="line-56"><span class="sd">    of a sample -- or any series of the same shape -- can be plotted directly.</span>
-</span><span id="line-57">
-</span><span id="line-58"><span class="sd">    What is drawn on each axis is decided by a *transform*: a callable mapping</span>
-</span><span id="line-59"><span class="sd">    the full ``(n_points, n_components)`` series to the coordinates to plot. A</span>
-</span><span id="line-60"><span class="sd">    transform returns the channels for the current mode -- two arrays for a</span>
-</span><span id="line-61"><span class="sd">    ``"2d"`` view, three for ``"3d"``, or any number of lines for ``"1d"`` --</span>
-</span><span id="line-62"><span class="sd">    each optionally paired with an axis label. It is free to reshape, slice or</span>
-</span><span id="line-63"><span class="sd">    delay-embed the data rather than merely selecting columns, so the view is</span>
-</span><span id="line-64"><span class="sd">    fully general: e.g. ``lambda d: [("x", d[:, 0]), ("z", d[:, 2])]`` picks the</span>
-</span><span id="line-65"><span class="sd">    Lorenz ``x``--``z`` plane, and ``lambda d: [("P(t)", d[17:, 0]),</span>
-</span><span id="line-66"><span class="sd">    ("P(t-17)", d[:-17, 0])]`` builds a delay embedding. When no transform is</span>
-</span><span id="line-67"><span class="sd">    given, a sensible default is used per mode:</span>
-</span><span id="line-68">
-</span><span id="line-69"><span class="sd">    * ``"1d"`` -- every component plotted against the sample index.</span>
-</span><span id="line-70"><span class="sd">    * ``"2d"`` -- the first two components; a one-dimensional series is</span>
-</span><span id="line-71"><span class="sd">      delay-embedded as ``x(t)`` vs ``x(t + delay)``.</span>
-</span><span id="line-72"><span class="sd">    * ``"3d"`` -- the first three components; lower-dimensional series are</span>
-</span><span id="line-73"><span class="sd">      delay-embedded.</span>
-</span><span id="line-74"><span class="sd">    """</span>
-</span><span id="line-75">
-</span><span id="line-76">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="line-77">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="line-78">        <span class="n">sample</span><span class="p">:</span> <span class="n">DatasetSample</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
-</span><span id="line-79">        <span class="n">style</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1d"</span><span class="p">,</span>
-</span><span id="line-80">        <span class="o">*</span><span class="p">,</span>
-</span><span id="line-81">        <span class="n">config</span><span class="p">:</span> <span class="n">DatasetStyle</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-82">        <span class="n">labels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-83">        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-84">        <span class="n">transform</span><span class="p">:</span> <span class="n">Transform</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-85">        <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-86">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-87"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-88"><span class="sd">        Initialize a renderer for a dataset sample.</span>
-</span><span id="line-89">
-</span><span id="line-90"><span class="sd">        Args:</span>
-</span><span id="line-91"><span class="sd">            sample (DatasetSample | NDArray[np.floating[Any]]): The sample to plot, or a raw array holding the series itself, one row per time step.</span>
-</span><span id="line-92"><span class="sd">            style (str): The plot mode, one of ``"1d"``, ``"2d"`` or ``"3d"``. Defaults to ``"1d"``.</span>
-</span><span id="line-93"><span class="sd">            config (DatasetStyle | None): Optional style configuration. Defaults to ``None`` (use dataset defaults).</span>
-</span><span id="line-94"><span class="sd">            labels (tuple[str, ...] | None): Optional labels for the components of the series. Defaults to ``None`` (use dataset defaults).</span>
-</span><span id="line-95"><span class="sd">            title (str | None): Optional title for the plot. Defaults to ``None`` (use dataset defaults).</span>
-</span><span id="line-96"><span class="sd">            transform (Transform | None): Optional callable mapping the full series to the coordinates to plot. Defaults to ``None`` (use dataset defaults).</span>
-</span><span id="line-97"><span class="sd">            ax (plt.Axes | None): Optional Matplotlib Axes to draw on. Defaults to ``None`` (create a new figure and axes).</span>
-</span><span id="line-98">
-</span><span id="line-99"><span class="sd">        Raises:</span>
-</span><span id="line-100"><span class="sd">            ValueError: If ``style`` is not one of ``"1d"``, ``"2d"``, or ``"3d"``.</span>
-</span><span id="line-101"><span class="sd">        """</span>
-</span><span id="line-102">        <span class="k">if</span> <span class="n">style</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VALID_STYLES</span><span class="p">:</span>
-</span><span id="line-103">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"style must be one of </span><span class="si">{</span><span class="n">_VALID_STYLES</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">style</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+</span><span id="line-50"><span class="k">class</span><span class="w"> </span><span class="nc">MatplotlibDatasetRenderer</span><span class="p">:</span>
+</span><span id="line-51"><span class="w">    </span><span class="sd">"""Render a dataset sample using matplotlib, with theme support.</span>
+</span><span id="line-52">
+</span><span id="line-53"><span class="sd">    This is the common drawing class shared by every dataset's</span>
+</span><span id="line-54"><span class="sd">    :meth:`~qilisdk.ml.datasets.dataset.Dataset.draw` method. The series to plot</span>
+</span><span id="line-55"><span class="sd">    is taken either from a :class:`~qilisdk.ml.datasets.dataset.DatasetSample`</span>
+</span><span id="line-56"><span class="sd">    (whose ``inputs`` are used) or from a raw array, so that a single component</span>
+</span><span id="line-57"><span class="sd">    of a sample -- or any series of the same shape -- can be plotted directly.</span>
+</span><span id="line-58">
+</span><span id="line-59"><span class="sd">    What is drawn on each axis is decided by a *transform*: a callable mapping</span>
+</span><span id="line-60"><span class="sd">    the full ``(n_points, n_components)`` series to the coordinates to plot. A</span>
+</span><span id="line-61"><span class="sd">    transform returns the channels for the current mode -- two arrays for a</span>
+</span><span id="line-62"><span class="sd">    ``"2d"`` view, three for ``"3d"``, or any number of lines for ``"1d"`` --</span>
+</span><span id="line-63"><span class="sd">    each optionally paired with an axis label. It is free to reshape, slice or</span>
+</span><span id="line-64"><span class="sd">    delay-embed the data rather than merely selecting columns, so the view is</span>
+</span><span id="line-65"><span class="sd">    fully general: e.g. ``lambda d: [("x", d[:, 0]), ("z", d[:, 2])]`` picks the</span>
+</span><span id="line-66"><span class="sd">    Lorenz ``x``--``z`` plane, and ``lambda d: [("P(t)", d[17:, 0]),</span>
+</span><span id="line-67"><span class="sd">    ("P(t-17)", d[:-17, 0])]`` builds a delay embedding. When no transform is</span>
+</span><span id="line-68"><span class="sd">    given, a sensible default is used per mode:</span>
+</span><span id="line-69">
+</span><span id="line-70"><span class="sd">    * ``"1d"`` -- every component plotted against the sample index.</span>
+</span><span id="line-71"><span class="sd">    * ``"2d"`` -- the first two components; a one-dimensional series is</span>
+</span><span id="line-72"><span class="sd">      delay-embedded as ``x(t)`` vs ``x(t + delay)``.</span>
+</span><span id="line-73"><span class="sd">    * ``"3d"`` -- the first three components; lower-dimensional series are</span>
+</span><span id="line-74"><span class="sd">      delay-embedded.</span>
+</span><span id="line-75"><span class="sd">    """</span>
+</span><span id="line-76">
+</span><span id="line-77">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="line-78">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="line-79">        <span class="n">sample</span><span class="p">:</span> <span class="n">DatasetSample</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
+</span><span id="line-80">        <span class="n">style</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1d"</span><span class="p">,</span>
+</span><span id="line-81">        <span class="o">*</span><span class="p">,</span>
+</span><span id="line-82">        <span class="n">config</span><span class="p">:</span> <span class="n">DatasetStyle</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-83">        <span class="n">labels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-84">        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-85">        <span class="n">transform</span><span class="p">:</span> <span class="n">Transform</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-86">        <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-87">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-88"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-89"><span class="sd">        Initialize a renderer for a dataset sample.</span>
+</span><span id="line-90">
+</span><span id="line-91"><span class="sd">        Args:</span>
+</span><span id="line-92"><span class="sd">            sample (DatasetSample | NDArray[np.floating[Any]]): The sample to plot, or a raw array holding the series itself, one row per time step.</span>
+</span><span id="line-93"><span class="sd">            style (str): The plot mode, one of ``"1d"``, ``"2d"`` or ``"3d"``. Defaults to ``"1d"``.</span>
+</span><span id="line-94"><span class="sd">            config (DatasetStyle | None): Optional style configuration. Defaults to ``None`` (use dataset defaults).</span>
+</span><span id="line-95"><span class="sd">            labels (tuple[str, ...] | None): Optional labels for the components of the series. Defaults to ``None`` (use dataset defaults).</span>
+</span><span id="line-96"><span class="sd">            title (str | None): Optional title for the plot. Defaults to ``None`` (use dataset defaults).</span>
+</span><span id="line-97"><span class="sd">            transform (Transform | None): Optional callable mapping the full series to the coordinates to plot. Defaults to ``None`` (use dataset defaults).</span>
+</span><span id="line-98"><span class="sd">            ax (plt.Axes | None): Optional Matplotlib Axes to draw on. Defaults to ``None`` (create a new figure and axes).</span>
+</span><span id="line-99">
+</span><span id="line-100"><span class="sd">        Raises:</span>
+</span><span id="line-101"><span class="sd">            ValueError: If ``style`` is not one of ``"1d"``, ``"2d"``, or ``"3d"``.</span>
+</span><span id="line-102"><span class="sd">        """</span>
+</span><span id="line-103">        <span class="k">if</span> <span class="n">style</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VALID_STYLES</span><span class="p">:</span>
+</span><span id="line-104">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"style must be one of </span><span class="si">{</span><span class="n">_VALID_STYLES</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">style</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.sample">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.sample">[documentos]</a>
-</span><span id="line-104">        <span class="bp">self</span><span class="o">.</span><span class="n">sample</span> <span class="o">=</span> <span class="n">sample</span></div>
+</span><span id="line-105">        <span class="bp">self</span><span class="o">.</span><span class="n">sample</span> <span class="o">=</span> <span class="n">sample</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.mode">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.mode">[documentos]</a>
-</span><span id="line-105">        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">style</span></div>
+</span><span id="line-106">        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">style</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.style">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.style">[documentos]</a>
-</span><span id="line-106">        <span class="bp">self</span><span class="o">.</span><span class="n">style</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="n">DatasetStyle</span><span class="p">()</span></div>
+</span><span id="line-107">        <span class="bp">self</span><span class="o">.</span><span class="n">style</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="n">DatasetStyle</span><span class="p">()</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.labels">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.labels">[documentos]</a>
-</span><span id="line-107">        <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">labels</span></div>
+</span><span id="line-108">        <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">labels</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.title">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.title">[documentos]</a>
-</span><span id="line-108">        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span></div>
+</span><span id="line-109">        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.transform">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.transform">[documentos]</a>
-</span><span id="line-109">        <span class="bp">self</span><span class="o">.</span><span class="n">transform</span> <span class="o">=</span> <span class="n">transform</span></div>
+</span><span id="line-110">        <span class="bp">self</span><span class="o">.</span><span class="n">transform</span> <span class="o">=</span> <span class="n">transform</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.series">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.series">[documentos]</a>
-</span><span id="line-110">        <span class="bp">self</span><span class="o">.</span><span class="n">series</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_as_matrix</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span></div>
+</span><span id="line-111">        <span class="bp">self</span><span class="o">.</span><span class="n">series</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_as_matrix</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.ax">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.ax">[documentos]</a>
-</span><span id="line-111">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_axes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="p">)</span></div>
+</span><span id="line-112">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_axes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="p">)</span></div>
 
-</span><span id="line-112">
-</span><span id="line-113">    <span class="nd">@staticmethod</span>
-</span><span id="line-114">    <span class="k">def</span><span class="w"> </span><span class="nf">_as_matrix</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n">DatasetSample</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">[</span><span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-</span><span id="line-115"><span class="w">        </span><span class="sd">"""Make the series to plot into a 2-D array.</span>
-</span><span id="line-116">
-</span><span id="line-117"><span class="sd">        Accepts either a :class:`~qilisdk.ml.datasets.dataset.DatasetSample` (in</span>
-</span><span id="line-118"><span class="sd">        which case its ``inputs`` are plotted) or a raw array holding the series</span>
-</span><span id="line-119"><span class="sd">        itself, one row per time step.</span>
-</span><span id="line-120">
-</span><span id="line-121"><span class="sd">        Args:</span>
-</span><span id="line-122"><span class="sd">            sample (DatasetSample | NDArray[np.floating[Any]]): The sample or raw series.</span>
-</span><span id="line-123">
-</span><span id="line-124"><span class="sd">        Returns:</span>
-</span><span id="line-125"><span class="sd">            NDArray[np.float64]: The series shaped ``(n_points, n_components)``.</span>
-</span><span id="line-126">
-</span><span id="line-127"><span class="sd">        Raises:</span>
-</span><span id="line-128"><span class="sd">            ValueError: If the series is empty or has more than two dimensions.</span>
-</span><span id="line-129"><span class="sd">        """</span>
-</span><span id="line-130">        <span class="n">inputs</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">inputs</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="s2">"inputs"</span><span class="p">)</span> <span class="k">else</span> <span class="n">sample</span>
-</span><span id="line-131">        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-</span><span id="line-132">        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="n">_MAX_SERIES_NDIM</span><span class="p">:</span>
-</span><span id="line-133">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-134">                <span class="sa">f</span><span class="s2">"series must be at most </span><span class="si">{</span><span class="n">_MAX_SERIES_NDIM</span><span class="si">}</span><span class="s2">-dimensional (n_points, n_components), got shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">."</span>
-</span><span id="line-135">            <span class="p">)</span>
-</span><span id="line-136">        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="line-137">            <span class="n">arr</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-</span><span id="line-138">        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-139">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"series is empty, nothing to plot."</span><span class="p">)</span>
-</span><span id="line-140">        <span class="k">return</span> <span class="n">arr</span>
-</span><span id="line-141">
-</span><span id="line-142">    <span class="k">def</span><span class="w"> </span><span class="nf">_cmap</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearSegmentedColormap</span><span class="p">:</span>
-</span><span id="line-143"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-144"><span class="sd">        Build a colormap for coloring points by time, from the theme's primary to accent color.</span>
-</span><span id="line-145">
-</span><span id="line-146"><span class="sd">        Returns:</span>
-</span><span id="line-147"><span class="sd">            LinearSegmentedColormap: The colormap for time-based coloring.</span>
-</span><span id="line-148"><span class="sd">        """</span>
-</span><span id="line-149">        <span class="n">theme</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span>
-</span><span id="line-150">        <span class="k">return</span> <span class="n">LinearSegmentedColormap</span><span class="o">.</span><span class="n">from_list</span><span class="p">(</span><span class="s2">"qili_time"</span><span class="p">,</span> <span class="p">[</span><span class="n">theme</span><span class="o">.</span><span class="n">primary</span><span class="p">,</span> <span class="n">theme</span><span class="o">.</span><span class="n">accent</span><span class="p">])</span>
-</span><span id="line-151">
-</span><span id="line-152">    <span class="nd">@staticmethod</span>
-</span><span id="line-153">    <span class="k">def</span><span class="w"> </span><span class="nf">_hex_to_rgb</span><span class="p">(</span><span class="n">hex_color</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-</span><span id="line-154"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-155"><span class="sd">        Convert a hex color string to an RGB tuple.</span>
-</span><span id="line-156">
-</span><span id="line-157"><span class="sd">        Args:</span>
-</span><span id="line-158"><span class="sd">            hex_color (str): The hex color string (e.g., ``"#RRGGBB"``).</span>
-</span><span id="line-159">
-</span><span id="line-160"><span class="sd">        Returns:</span>
-</span><span id="line-161"><span class="sd">            tuple[int, ...]: The corresponding RGB tuple.</span>
-</span><span id="line-162"><span class="sd">        """</span>
-</span><span id="line-163">        <span class="n">hex_color</span> <span class="o">=</span> <span class="n">hex_color</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span>
-</span><span id="line-164">        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">hex_color</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-</span><span id="line-165">
-</span><span id="line-166">    <span class="nd">@staticmethod</span>
-</span><span id="line-167">    <span class="k">def</span><span class="w"> </span><span class="nf">_rgb_to_hex</span><span class="p">(</span><span class="n">rgb</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-168"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-169"><span class="sd">        Convert an RGB tuple to a hex color string.</span>
-</span><span id="line-170">
-</span><span id="line-171"><span class="sd">        Args:</span>
-</span><span id="line-172"><span class="sd">            rgb (tuple[int, ...]): The RGB tuple (e.g., ``(255, 0, 0)``).</span>
-</span><span id="line-173">
-</span><span id="line-174"><span class="sd">        Returns:</span>
-</span><span id="line-175"><span class="sd">            str: The corresponding hex color string (e.g., ``"#RRGGBB"``).</span>
-</span><span id="line-176"><span class="sd">        """</span>
-</span><span id="line-177">        <span class="k">return</span> <span class="s2">"#</span><span class="si">{:02x}{:02x}{:02x}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">rgb</span><span class="p">)</span>
-</span><span id="line-178">
-</span><span id="line-179">    <span class="k">def</span><span class="w"> </span><span class="nf">_gradient_colors</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="line-180"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-181"><span class="sd">        Generate a list of colors forming a gradient from the theme's primary to accent color.</span>
-</span><span id="line-182">
-</span><span id="line-183"><span class="sd">        Args:</span>
-</span><span id="line-184"><span class="sd">            n (int): The number of colors to generate.</span>
-</span><span id="line-185">
-</span><span id="line-186"><span class="sd">        Returns:</span>
-</span><span id="line-187"><span class="sd">            list[str]: A list of hex color strings forming the gradient.</span>
-</span><span id="line-188"><span class="sd">        """</span>
-</span><span id="line-189">        <span class="n">start</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hex_to_rgb</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">primary</span><span class="p">)</span>
-</span><span id="line-190">        <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hex_to_rgb</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">accent</span><span class="p">)</span>
-</span><span id="line-191">        <span class="n">colors</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-192">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-</span><span id="line-193">            <span class="n">ratio</span> <span class="o">=</span> <span class="n">i</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-</span><span id="line-194">            <span class="n">rgb</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">end</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">*</span> <span class="n">ratio</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
-</span><span id="line-195">            <span class="n">colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rgb_to_hex</span><span class="p">(</span><span class="n">rgb</span><span class="p">))</span>
-</span><span id="line-196">        <span class="k">return</span> <span class="n">colors</span>
-</span><span id="line-197">
-</span><span id="line-198">    <span class="k">def</span><span class="w"> </span><span class="nf">_embed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dims</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]:</span>
-</span><span id="line-199"><span class="w">        </span><span class="sd">"""Delay-embed the first component into ``dims`` coordinates.</span>
-</span><span id="line-200">
-</span><span id="line-201"><span class="sd">        Args:</span>
-</span><span id="line-202"><span class="sd">            dims (int): Number of embedding coordinates to produce.</span>
-</span><span id="line-203">
-</span><span id="line-204"><span class="sd">        Returns:</span>
-</span><span id="line-205"><span class="sd">            list[NDArray[np.float64]]: One equal-length array per coordinate,</span>
-</span><span id="line-206"><span class="sd">            successively shifted by the configured delay.</span>
-</span><span id="line-207">
-</span><span id="line-208"><span class="sd">        Raises:</span>
-</span><span id="line-209"><span class="sd">            ValueError: If the series is too short for the requested embedding.</span>
-</span><span id="line-210"><span class="sd">        """</span>
-</span><span id="line-211">        <span class="n">lag</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span>
-</span><span id="line-212">        <span class="n">col</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
-</span><span id="line-213">        <span class="n">span</span> <span class="o">=</span> <span class="p">(</span><span class="n">dims</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">lag</span>
-</span><span id="line-214">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">span</span><span class="p">:</span>
-</span><span id="line-215">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-216">                <span class="sa">f</span><span class="s2">"series of length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">col</span><span class="p">)</span><span class="si">}</span><span class="s2"> is too short for a </span><span class="si">{</span><span class="n">dims</span><span class="si">}</span><span class="s2">-D delay embedding with delay </span><span class="si">{</span><span class="n">lag</span><span class="si">}</span><span class="s2">."</span>
-</span><span id="line-217">            <span class="p">)</span>
-</span><span id="line-218">        <span class="n">stop</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="o">-</span> <span class="n">span</span>
-</span><span id="line-219">        <span class="k">return</span> <span class="p">[</span><span class="n">col</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="n">lag</span> <span class="p">:</span> <span class="n">i</span> <span class="o">*</span> <span class="n">lag</span> <span class="o">+</span> <span class="n">stop</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dims</span><span class="p">)]</span>
-</span><span id="line-220">
-</span><span id="line-221">    <span class="k">def</span><span class="w"> </span><span class="nf">_component_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">embedded</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">lag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-222"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-223"><span class="sd">        Build a label for a component of the series, either from the dataset's</span>
-</span><span id="line-224"><span class="sd">        component labels or by default naming.</span>
-</span><span id="line-225">
-</span><span id="line-226"><span class="sd">        Args:</span>
-</span><span id="line-227"><span class="sd">            index (int): The index of the component.</span>
-</span><span id="line-228"><span class="sd">            embedded (bool): Whether the component is part of a delay embedding.</span>
-</span><span id="line-229"><span class="sd">            lag (int): The delay used for embedding, in sampled points.</span>
-</span><span id="line-230">
-</span><span id="line-231"><span class="sd">        Returns:</span>
-</span><span id="line-232"><span class="sd">            str: The label for the component, e.g. ``"x(t)"``, ``"x(t + 5)"``, or a dataset-provided label.</span>
-</span><span id="line-233"><span class="sd">        """</span>
-</span><span id="line-234">        <span class="n">base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="k">else</span> <span class="s2">"x"</span>
-</span><span id="line-235">        <span class="k">if</span> <span class="n">embedded</span><span class="p">:</span>
-</span><span id="line-236">            <span class="k">if</span> <span class="n">index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-237">                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">(t)"</span>
-</span><span id="line-238">            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">(t + </span><span class="si">{</span><span class="n">index</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">lag</span><span class="si">}</span><span class="s2">)"</span>
-</span><span id="line-239">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="ow">and</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">):</span>
-</span><span id="line-240">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
-</span><span id="line-241">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-242">
+</span><span id="line-113">
+</span><span id="line-114">    <span class="nd">@staticmethod</span>
+</span><span id="line-115">    <span class="k">def</span><span class="w"> </span><span class="nf">_as_matrix</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n">DatasetSample</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">[</span><span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+</span><span id="line-116"><span class="w">        </span><span class="sd">"""Make the series to plot into a 2-D array.</span>
+</span><span id="line-117">
+</span><span id="line-118"><span class="sd">        Accepts either a :class:`~qilisdk.ml.datasets.dataset.DatasetSample` (in</span>
+</span><span id="line-119"><span class="sd">        which case its ``inputs`` are plotted) or a raw array holding the series</span>
+</span><span id="line-120"><span class="sd">        itself, one row per time step.</span>
+</span><span id="line-121">
+</span><span id="line-122"><span class="sd">        Args:</span>
+</span><span id="line-123"><span class="sd">            sample (DatasetSample | NDArray[np.floating[Any]]): The sample or raw series.</span>
+</span><span id="line-124">
+</span><span id="line-125"><span class="sd">        Returns:</span>
+</span><span id="line-126"><span class="sd">            NDArray[np.float64]: The series shaped ``(n_points, n_components)``.</span>
+</span><span id="line-127">
+</span><span id="line-128"><span class="sd">        Raises:</span>
+</span><span id="line-129"><span class="sd">            ValueError: If the series is empty or has more than two dimensions.</span>
+</span><span id="line-130"><span class="sd">        """</span>
+</span><span id="line-131">        <span class="n">inputs</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">inputs</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="s2">"inputs"</span><span class="p">)</span> <span class="k">else</span> <span class="n">sample</span>
+</span><span id="line-132">        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+</span><span id="line-133">        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="n">_MAX_SERIES_NDIM</span><span class="p">:</span>
+</span><span id="line-134">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-135">                <span class="sa">f</span><span class="s2">"series must be at most </span><span class="si">{</span><span class="n">_MAX_SERIES_NDIM</span><span class="si">}</span><span class="s2">-dimensional (n_points, n_components), got shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">."</span>
+</span><span id="line-136">            <span class="p">)</span>
+</span><span id="line-137">        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="line-138">            <span class="n">arr</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</span><span id="line-139">        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-140">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"series is empty, nothing to plot."</span><span class="p">)</span>
+</span><span id="line-141">        <span class="k">return</span> <span class="n">arr</span>
+</span><span id="line-142">
+</span><span id="line-143">    <span class="k">def</span><span class="w"> </span><span class="nf">_cmap</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearSegmentedColormap</span><span class="p">:</span>
+</span><span id="line-144"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-145"><span class="sd">        Build a colormap for coloring points by time, from the theme's primary to accent color.</span>
+</span><span id="line-146">
+</span><span id="line-147"><span class="sd">        Returns:</span>
+</span><span id="line-148"><span class="sd">            LinearSegmentedColormap: The colormap for time-based coloring.</span>
+</span><span id="line-149"><span class="sd">        """</span>
+</span><span id="line-150">        <span class="n">theme</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span>
+</span><span id="line-151">        <span class="k">return</span> <span class="n">LinearSegmentedColormap</span><span class="o">.</span><span class="n">from_list</span><span class="p">(</span><span class="s2">"qili_time"</span><span class="p">,</span> <span class="p">[</span><span class="n">theme</span><span class="o">.</span><span class="n">primary</span><span class="p">,</span> <span class="n">theme</span><span class="o">.</span><span class="n">accent</span><span class="p">])</span>
+</span><span id="line-152">
+</span><span id="line-153">    <span class="nd">@staticmethod</span>
+</span><span id="line-154">    <span class="k">def</span><span class="w"> </span><span class="nf">_hex_to_rgb</span><span class="p">(</span><span class="n">hex_color</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+</span><span id="line-155"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-156"><span class="sd">        Convert a hex color string to an RGB tuple.</span>
+</span><span id="line-157">
+</span><span id="line-158"><span class="sd">        Args:</span>
+</span><span id="line-159"><span class="sd">            hex_color (str): The hex color string (e.g., ``"#RRGGBB"``).</span>
+</span><span id="line-160">
+</span><span id="line-161"><span class="sd">        Returns:</span>
+</span><span id="line-162"><span class="sd">            tuple[int, ...]: The corresponding RGB tuple.</span>
+</span><span id="line-163"><span class="sd">        """</span>
+</span><span id="line-164">        <span class="n">hex_color</span> <span class="o">=</span> <span class="n">hex_color</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span>
+</span><span id="line-165">        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">hex_color</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+</span><span id="line-166">
+</span><span id="line-167">    <span class="nd">@staticmethod</span>
+</span><span id="line-168">    <span class="k">def</span><span class="w"> </span><span class="nf">_rgb_to_hex</span><span class="p">(</span><span class="n">rgb</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-169"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-170"><span class="sd">        Convert an RGB tuple to a hex color string.</span>
+</span><span id="line-171">
+</span><span id="line-172"><span class="sd">        Args:</span>
+</span><span id="line-173"><span class="sd">            rgb (tuple[int, ...]): The RGB tuple (e.g., ``(255, 0, 0)``).</span>
+</span><span id="line-174">
+</span><span id="line-175"><span class="sd">        Returns:</span>
+</span><span id="line-176"><span class="sd">            str: The corresponding hex color string (e.g., ``"#RRGGBB"``).</span>
+</span><span id="line-177"><span class="sd">        """</span>
+</span><span id="line-178">        <span class="k">return</span> <span class="s2">"#</span><span class="si">{:02x}{:02x}{:02x}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">rgb</span><span class="p">)</span>
+</span><span id="line-179">
+</span><span id="line-180">    <span class="k">def</span><span class="w"> </span><span class="nf">_gradient_colors</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="line-181"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-182"><span class="sd">        Generate a list of colors forming a gradient from the theme's primary to accent color.</span>
+</span><span id="line-183">
+</span><span id="line-184"><span class="sd">        Args:</span>
+</span><span id="line-185"><span class="sd">            n (int): The number of colors to generate.</span>
+</span><span id="line-186">
+</span><span id="line-187"><span class="sd">        Returns:</span>
+</span><span id="line-188"><span class="sd">            list[str]: A list of hex color strings forming the gradient.</span>
+</span><span id="line-189"><span class="sd">        """</span>
+</span><span id="line-190">        <span class="n">start</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hex_to_rgb</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">primary</span><span class="p">)</span>
+</span><span id="line-191">        <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hex_to_rgb</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">accent</span><span class="p">)</span>
+</span><span id="line-192">        <span class="n">colors</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-193">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+</span><span id="line-194">            <span class="n">ratio</span> <span class="o">=</span> <span class="n">i</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</span><span id="line-195">            <span class="n">rgb</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">end</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">*</span> <span class="n">ratio</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</span><span id="line-196">            <span class="n">colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rgb_to_hex</span><span class="p">(</span><span class="n">rgb</span><span class="p">))</span>
+</span><span id="line-197">        <span class="k">return</span> <span class="n">colors</span>
+</span><span id="line-198">
+</span><span id="line-199">    <span class="k">def</span><span class="w"> </span><span class="nf">_embed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dims</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]:</span>
+</span><span id="line-200"><span class="w">        </span><span class="sd">"""Delay-embed the first component into ``dims`` coordinates.</span>
+</span><span id="line-201">
+</span><span id="line-202"><span class="sd">        Args:</span>
+</span><span id="line-203"><span class="sd">            dims (int): Number of embedding coordinates to produce.</span>
+</span><span id="line-204">
+</span><span id="line-205"><span class="sd">        Returns:</span>
+</span><span id="line-206"><span class="sd">            list[NDArray[np.float64]]: One equal-length array per coordinate,</span>
+</span><span id="line-207"><span class="sd">            successively shifted by the configured delay.</span>
+</span><span id="line-208">
+</span><span id="line-209"><span class="sd">        Raises:</span>
+</span><span id="line-210"><span class="sd">            ValueError: If the series is too short for the requested embedding.</span>
+</span><span id="line-211"><span class="sd">        """</span>
+</span><span id="line-212">        <span class="n">lag</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span>
+</span><span id="line-213">        <span class="n">col</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+</span><span id="line-214">        <span class="n">span</span> <span class="o">=</span> <span class="p">(</span><span class="n">dims</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">lag</span>
+</span><span id="line-215">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">span</span><span class="p">:</span>
+</span><span id="line-216">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-217">                <span class="sa">f</span><span class="s2">"series of length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">col</span><span class="p">)</span><span class="si">}</span><span class="s2"> is too short for a </span><span class="si">{</span><span class="n">dims</span><span class="si">}</span><span class="s2">-D delay embedding with delay </span><span class="si">{</span><span class="n">lag</span><span class="si">}</span><span class="s2">."</span>
+</span><span id="line-218">            <span class="p">)</span>
+</span><span id="line-219">        <span class="n">stop</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">col</span><span class="p">)</span> <span class="o">-</span> <span class="n">span</span>
+</span><span id="line-220">        <span class="k">return</span> <span class="p">[</span><span class="n">col</span><span class="p">[</span><span class="n">i</span> <span class="o">*</span> <span class="n">lag</span> <span class="p">:</span> <span class="n">i</span> <span class="o">*</span> <span class="n">lag</span> <span class="o">+</span> <span class="n">stop</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dims</span><span class="p">)]</span>
+</span><span id="line-221">
+</span><span id="line-222">    <span class="k">def</span><span class="w"> </span><span class="nf">_component_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">embedded</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">lag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-223"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-224"><span class="sd">        Build a label for a component of the series, either from the dataset's</span>
+</span><span id="line-225"><span class="sd">        component labels or by default naming.</span>
+</span><span id="line-226">
+</span><span id="line-227"><span class="sd">        Args:</span>
+</span><span id="line-228"><span class="sd">            index (int): The index of the component.</span>
+</span><span id="line-229"><span class="sd">            embedded (bool): Whether the component is part of a delay embedding.</span>
+</span><span id="line-230"><span class="sd">            lag (int): The delay used for embedding, in sampled points.</span>
+</span><span id="line-231">
+</span><span id="line-232"><span class="sd">        Returns:</span>
+</span><span id="line-233"><span class="sd">            str: The label for the component, e.g. ``"x(t)"``, ``"x(t + 5)"``, or a dataset-provided label.</span>
+</span><span id="line-234"><span class="sd">        """</span>
+</span><span id="line-235">        <span class="n">base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="k">else</span> <span class="s2">"x"</span>
+</span><span id="line-236">        <span class="k">if</span> <span class="n">embedded</span><span class="p">:</span>
+</span><span id="line-237">            <span class="k">if</span> <span class="n">index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-238">                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">(t)"</span>
+</span><span id="line-239">            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">(t + </span><span class="si">{</span><span class="n">index</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">lag</span><span class="si">}</span><span class="s2">)"</span>
+</span><span id="line-240">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="ow">and</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">):</span>
+</span><span id="line-241">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+</span><span id="line-242">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-243">
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.plot">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.plot">[documentos]</a>
-</span><span id="line-243">    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-244"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-245"><span class="sd">        Render the sample onto the renderer's axes.</span>
-</span><span id="line-246">
-</span><span id="line-247"><span class="sd">        Args:</span>
-</span><span id="line-248"><span class="sd">            ax (plt.Axes | None): Optional Matplotlib Axes to draw on. If not provided, the renderer's own axes are used.</span>
-</span><span id="line-249"><span class="sd">        """</span>
-</span><span id="line-250">        <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-251">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span> <span class="o">=</span> <span class="n">ax</span>
-</span><span id="line-252">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[DatasetRenderer] Rendering sample as </span><span class="si">{}</span><span class="s2"> (</span><span class="si">{}</span><span class="s2"> points)"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">))</span>
-</span><span id="line-253">        <span class="n">channels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_channels</span><span class="p">()</span>
-</span><span id="line-254">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"1d"</span><span class="p">:</span>
-</span><span id="line-255">            <span class="bp">self</span><span class="o">.</span><span class="n">_plot_lines</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
-</span><span id="line-256">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-257">            <span class="bp">self</span><span class="o">.</span><span class="n">_plot_trajectory</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
-</span><span id="line-258">        <span class="bp">self</span><span class="o">.</span><span class="n">_setup_axes</span><span class="p">()</span>
-</span><span id="line-259">        <span class="n">plt</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span></div>
+</span><span id="line-244">    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-245"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-246"><span class="sd">        Render the sample onto the renderer's axes.</span>
+</span><span id="line-247">
+</span><span id="line-248"><span class="sd">        Args:</span>
+</span><span id="line-249"><span class="sd">            ax (plt.Axes | None): Optional Matplotlib Axes to draw on. If not provided, the renderer's own axes are used.</span>
+</span><span id="line-250"><span class="sd">        """</span>
+</span><span id="line-251">        <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-252">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span> <span class="o">=</span> <span class="n">ax</span>
+</span><span id="line-253">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[DatasetRenderer] Rendering sample as </span><span class="si">{}</span><span class="s2"> (</span><span class="si">{}</span><span class="s2"> points)"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">))</span>
+</span><span id="line-254">        <span class="n">channels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_channels</span><span class="p">()</span>
+</span><span id="line-255">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"1d"</span><span class="p">:</span>
+</span><span id="line-256">            <span class="bp">self</span><span class="o">.</span><span class="n">_plot_lines</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+</span><span id="line-257">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-258">            <span class="bp">self</span><span class="o">.</span><span class="n">_plot_trajectory</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+</span><span id="line-259">        <span class="bp">self</span><span class="o">.</span><span class="n">_setup_axes</span><span class="p">()</span>
+</span><span id="line-260">        <span class="n">plt</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span></div>
 
-</span><span id="line-260">
-</span><span id="line-261">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]:</span>
-</span><span id="line-262"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-263"><span class="sd">        Run the transform (or the per-mode default) and validate its output.</span>
-</span><span id="line-264">
-</span><span id="line-265"><span class="sd">        Returns:</span>
-</span><span id="line-266"><span class="sd">            list[tuple[str, NDArray[np.float64]]]: The labelled coordinate arrays</span>
-</span><span id="line-267"><span class="sd">            to plot -- one per line for ``"1d"``, or one per axis for ``"2d"``/``"3d"``.</span>
-</span><span id="line-268">
-</span><span id="line-269"><span class="sd">        Raises:</span>
-</span><span id="line-270"><span class="sd">            ValueError: If the transform yields the wrong number of channels for</span>
-</span><span id="line-271"><span class="sd">                the mode, or trajectory coordinates of unequal length.</span>
-</span><span id="line-272"><span class="sd">        """</span>
-</span><span id="line-273">        <span class="n">raw</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">))</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_channels</span><span class="p">()</span>
-</span><span id="line-274">        <span class="n">channels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalise_channels</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
-</span><span id="line-275">
-</span><span id="line-276">        <span class="n">expected</span> <span class="o">=</span> <span class="n">_MODE_NDIM</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">)</span>
-</span><span id="line-277">        <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
-</span><span id="line-278">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-279">                <span class="sa">f</span><span class="s2">"a </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="si">}</span><span class="s2"> plot needs exactly </span><span class="si">{</span><span class="n">expected</span><span class="si">}</span><span class="s2"> coordinates, but the transform returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
-</span><span id="line-280">            <span class="p">)</span>
-</span><span id="line-281">        <span class="k">if</span> <span class="ow">not</span> <span class="n">channels</span><span class="p">:</span>
-</span><span id="line-282">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the transform returned no channels to plot."</span><span class="p">)</span>
-</span><span id="line-283">        <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">({</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">})</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="line-284">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the transform returned coordinates of unequal length."</span><span class="p">)</span>
-</span><span id="line-285">        <span class="k">return</span> <span class="n">channels</span>
-</span><span id="line-286">
-</span><span id="line-287">    <span class="k">def</span><span class="w"> </span><span class="nf">_default_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]:</span>
-</span><span id="line-288"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-289"><span class="sd">        Build the default channels for the current mode from the raw series.</span>
-</span><span id="line-290">
-</span><span id="line-291"><span class="sd">        Returns:</span>
-</span><span id="line-292"><span class="sd">            list[tuple[str, NDArray[np.float64]]]: Every component as a line for</span>
-</span><span id="line-293"><span class="sd">            ``"1d"``; otherwise the first components (or a delay embedding of a</span>
-</span><span id="line-294"><span class="sd">            one-dimensional series), one labelled array per axis.</span>
-</span><span id="line-295"><span class="sd">        """</span>
-</span><span id="line-296">        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-</span><span id="line-297">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"1d"</span><span class="p">:</span>
-</span><span id="line-298">            <span class="k">return</span> <span class="p">[</span>
-</span><span id="line-299">                <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_component_label</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">embedded</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
-</span><span id="line-300">            <span class="p">]</span>
-</span><span id="line-301">        <span class="n">dims</span> <span class="o">=</span> <span class="n">_MODE_NDIM</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">]</span>
-</span><span id="line-302">        <span class="n">min_components</span> <span class="o">=</span> <span class="n">_MIN_2D_COMPONENTS</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"2d"</span> <span class="k">else</span> <span class="n">_MIN_3D_COMPONENTS</span>
-</span><span id="line-303">        <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="n">min_components</span><span class="p">:</span>
-</span><span id="line-304">            <span class="n">coords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embed</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
-</span><span id="line-305">            <span class="k">return</span> <span class="p">[</span>
-</span><span id="line-306">                <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_component_label</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">embedded</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">)),</span> <span class="n">coords</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
-</span><span id="line-307">            <span class="p">]</span>
-</span><span id="line-308">        <span class="k">return</span> <span class="p">[</span>
-</span><span id="line-309">            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_component_label</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">embedded</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
-</span><span id="line-310">        <span class="p">]</span>
-</span><span id="line-311">
-</span><span id="line-312">    <span class="k">def</span><span class="w"> </span><span class="nf">_normalise_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Channel</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]:</span>
-</span><span id="line-313"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-314"><span class="sd">        Coerce a transform's output to ``(label, values)`` pairs.</span>
-</span><span id="line-315">
-</span><span id="line-316"><span class="sd">        Each item is either a ``(label, array)`` pair or a bare array, which is</span>
-</span><span id="line-317"><span class="sd">        then labelled positionally from the dataset's component labels.</span>
-</span><span id="line-318">
-</span><span id="line-319"><span class="sd">        Args:</span>
-</span><span id="line-320"><span class="sd">            raw (Sequence[Channel]): The raw channels returned by a transform.</span>
-</span><span id="line-321">
-</span><span id="line-322"><span class="sd">        Returns:</span>
-</span><span id="line-323"><span class="sd">            list[tuple[str, NDArray[np.float64]]]: The labelled coordinate arrays.</span>
-</span><span id="line-324"><span class="sd">        """</span>
-</span><span id="line-325">        <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-326">        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
-</span><span id="line-327">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="o">==</span> <span class="n">_LABELLED_CHANNEL_LEN</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-328">                <span class="n">label</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">item</span>
-</span><span id="line-329">            <span class="k">else</span><span class="p">:</span>
-</span><span id="line-330">                <span class="n">values</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"NDArray[np.float64]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
-</span><span id="line-331">                <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="ow">and</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-332">            <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)))</span>
-</span><span id="line-333">        <span class="k">return</span> <span class="n">channels</span>
-</span><span id="line-334">
-</span><span id="line-335">    <span class="k">def</span><span class="w"> </span><span class="nf">_plot_lines</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-336"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-337"><span class="sd">        Plot a set of lines on the renderer's axes, one per channel.</span>
-</span><span id="line-338">
-</span><span id="line-339"><span class="sd">        Args:</span>
-</span><span id="line-340"><span class="sd">            channels (list[tuple[str, NDArray[np.float64]]]): The labelled coordinate arrays to plot, one per line.</span>
-</span><span id="line-341"><span class="sd">        """</span>
-</span><span id="line-342">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
-</span><span id="line-343">        <span class="n">colors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gradient_colors</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">))</span>
-</span><span id="line-344">        <span class="n">line_style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">line_style</span><span class="p">)</span>
-</span><span id="line-345">        <span class="n">line_style</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span id="line-346">        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">channels</span><span class="p">):</span>
-</span><span id="line-347">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
-</span><span id="line-348">                <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)),</span>
-</span><span id="line-349">                <span class="n">values</span><span class="p">,</span>
-</span><span id="line-350">                <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
-</span><span id="line-351">                <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-</span><span id="line-352">                <span class="n">marker</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">marker</span><span class="p">,</span>
-</span><span id="line-353">                <span class="n">markersize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">marker_size</span><span class="p">,</span>
-</span><span id="line-354">                <span class="o">**</span><span class="n">line_style</span><span class="p">,</span>
-</span><span id="line-355">            <span class="p">)</span>
-</span><span id="line-356">        <span class="bp">self</span><span class="o">.</span><span class="n">_xlabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">xlabel</span> <span class="ow">or</span> <span class="s2">"step"</span>
-</span><span id="line-357">        <span class="bp">self</span><span class="o">.</span><span class="n">_ylabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">ylabel</span> <span class="ow">or</span> <span class="s2">"value"</span>
-</span><span id="line-358">        <span class="bp">self</span><span class="o">.</span><span class="n">_show_legend</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-359">
-</span><span id="line-360">    <span class="k">def</span><span class="w"> </span><span class="nf">_plot_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-361"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-362"><span class="sd">        Plot a trajectory on the renderer's axes, using the first two or three channels as coordinates.</span>
-</span><span id="line-363">
-</span><span id="line-364"><span class="sd">        Args:</span>
-</span><span id="line-365"><span class="sd">            channels (list[tuple[str, NDArray[np.float64]]]): The labelled coordinate arrays to plot, one per axis.</span>
-</span><span id="line-366"><span class="sd">        """</span>
-</span><span id="line-367">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
-</span><span id="line-368">        <span class="bp">self</span><span class="o">.</span><span class="n">_xlabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">xlabel</span> <span class="ow">or</span> <span class="n">channels</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-369">        <span class="bp">self</span><span class="o">.</span><span class="n">_ylabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">ylabel</span> <span class="ow">or</span> <span class="n">channels</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-370">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"3d"</span><span class="p">:</span>
-</span><span id="line-371">            <span class="bp">self</span><span class="o">.</span><span class="n">_zlabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">zlabel</span> <span class="ow">or</span> <span class="n">channels</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-372">        <span class="bp">self</span><span class="o">.</span><span class="n">_draw_coords</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">values</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">))</span>
-</span><span id="line-373">        <span class="bp">self</span><span class="o">.</span><span class="n">_show_legend</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="line-374">
-</span><span id="line-375">    <span class="k">def</span><span class="w"> </span><span class="nf">_draw_coords</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-376"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-377"><span class="sd">        Draw the trajectory on the axes, either as a line or a scatter plot.</span>
-</span><span id="line-378">
-</span><span id="line-379"><span class="sd">        Args:</span>
-</span><span id="line-380"><span class="sd">            coords (tuple[NDArray[np.float64], ...]): The coordinate arrays to plot, one per axis.</span>
-</span><span id="line-381"><span class="sd">        """</span>
-</span><span id="line-382">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
-</span><span id="line-383">        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-</span><span id="line-384">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">trajectory_style</span> <span class="o">==</span> <span class="s2">"line"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">style</span><span class="o">.</span><span class="n">color_by_time</span><span class="p">:</span>
-</span><span id="line-385">            <span class="n">color</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">primary</span>
-</span><span id="line-386">            <span class="n">line_style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">line_style</span><span class="p">)</span>
-</span><span id="line-387">            <span class="n">line_style</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span id="line-388">            <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">trajectory_style</span> <span class="o">==</span> <span class="s2">"line"</span><span class="p">:</span>
-</span><span id="line-389">                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">coords</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="o">**</span><span class="n">line_style</span><span class="p">)</span>
-</span><span id="line-390">            <span class="k">else</span><span class="p">:</span>
-</span><span id="line-391">                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">coords</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">point_size</span><span class="p">)</span>
-</span><span id="line-392">            <span class="k">return</span>
-</span><span id="line-393">        <span class="n">scatter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">coords</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">cmap</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_cmap</span><span class="p">(),</span> <span class="n">s</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">point_size</span><span class="p">)</span>
-</span><span id="line-394">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">colorbar</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="s2">"figure"</span><span class="p">):</span>
-</span><span id="line-395">            <span class="n">cbar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">scatter</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
-</span><span id="line-396">            <span class="n">cbar</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">on_background</span><span class="p">)</span>
-</span><span id="line-397">            <span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_tick_params</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">on_background</span><span class="p">)</span>
-</span><span id="line-398">            <span class="n">plt</span><span class="o">.</span><span class="n">setp</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">getp</span><span class="p">(</span><span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">axes</span><span class="p">,</span> <span class="s2">"yticklabels"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">on_background</span><span class="p">)</span>
-</span><span id="line-399">
-</span><span id="line-400">    <span class="k">def</span><span class="w"> </span><span class="nf">_setup_axes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-401"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-402"><span class="sd">        Configure the axes with titles, labels, grid, and legend according to the style and theme.</span>
-</span><span id="line-403"><span class="sd">        """</span>
-</span><span id="line-404">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
-</span><span id="line-405">        <span class="n">theme</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">theme</span>
-</span><span id="line-406">        <span class="n">text_color</span> <span class="o">=</span> <span class="n">theme</span><span class="o">.</span><span class="n">on_background</span>
-</span><span id="line-407">
-</span><span id="line-408">        <span class="n">facecolor</span> <span class="o">=</span> <span class="n">theme</span><span class="o">.</span><span class="n">background</span>
-</span><span id="line-409">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="n">facecolor</span><span class="p">)</span>
-</span><span id="line-410">        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="s2">"figure"</span><span class="p">):</span>
-</span><span id="line-411">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="n">facecolor</span><span class="p">)</span>
-</span><span id="line-412">
-</span><span id="line-413">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">grid</span><span class="p">:</span>
-</span><span id="line-414">            <span class="n">grid_style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">grid_style</span><span class="p">)</span>
-</span><span id="line-415">            <span class="k">if</span> <span class="s2">"color"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">grid_style</span><span class="p">:</span>
-</span><span id="line-416">                <span class="n">grid_style</span><span class="p">[</span><span class="s2">"color"</span><span class="p">]</span> <span class="o">=</span> <span class="n">theme</span><span class="o">.</span><span class="n">surface_muted</span>
-</span><span id="line-417">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="o">**</span><span class="n">grid_style</span><span class="p">)</span>
-</span><span id="line-418">
-</span><span id="line-419">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
-</span><span id="line-420">            <span class="n">style</span><span class="o">.</span><span class="n">title</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="ow">or</span> <span class="s2">"Dataset"</span><span class="p">,</span>
-</span><span id="line-421">            <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">title_fontsize</span><span class="p">,</span>
-</span><span id="line-422">            <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span>
-</span><span id="line-423">            <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span><span class="p">,</span>
-</span><span id="line-424">        <span class="p">)</span>
-</span><span id="line-425">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_xlabel</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">label_fontsize</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span> <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span><span class="p">)</span>
-</span><span id="line-426">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ylabel</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">label_fontsize</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span> <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span><span class="p">)</span>
-</span><span id="line-427">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">xtick_fontsize</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">text_color</span><span class="p">)</span>
-</span><span id="line-428">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">ytick_fontsize</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">text_color</span><span class="p">)</span>
-</span><span id="line-429">
-</span><span id="line-430">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"3d"</span><span class="p">:</span>
-</span><span id="line-431">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_zlabel</span><span class="p">(</span>  <span class="c1"># ty:ignore[unresolved-attribute]</span>
-</span><span id="line-432">                <span class="bp">self</span><span class="o">.</span><span class="n">_zlabel</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">label_fontsize</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span> <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span>
-</span><span id="line-433">            <span class="p">)</span>
-</span><span id="line-434">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">ytick_fontsize</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">text_color</span><span class="p">)</span>  <span class="c1"># ty:ignore[invalid-argument-type]</span>
-</span><span id="line-435">
-</span><span id="line-436">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_show_legend"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span id="line-437">            <span class="n">leg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
-</span><span id="line-438">                <span class="n">loc</span><span class="o">=</span><span class="n">cast</span><span class="p">(</span><span class="s2">"Any"</span><span class="p">,</span> <span class="n">style</span><span class="o">.</span><span class="n">legend_loc</span><span class="p">),</span>
-</span><span id="line-439">                <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">legend_fontsize</span><span class="p">,</span>
-</span><span id="line-440">                <span class="n">frameon</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">legend_frame</span><span class="p">,</span>
-</span><span id="line-441">                <span class="n">facecolor</span><span class="o">=</span><span class="n">theme</span><span class="o">.</span><span class="n">surface</span><span class="p">,</span>
-</span><span id="line-442">                <span class="n">edgecolor</span><span class="o">=</span><span class="n">theme</span><span class="o">.</span><span class="n">border</span><span class="p">,</span>
-</span><span id="line-443">            <span class="p">)</span>
-</span><span id="line-444">            <span class="k">if</span> <span class="n">leg</span><span class="p">:</span>
-</span><span id="line-445">                <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">leg</span><span class="o">.</span><span class="n">get_texts</span><span class="p">():</span>
-</span><span id="line-446">                    <span class="n">text</span><span class="o">.</span><span class="n">set_color</span><span class="p">(</span><span class="n">theme</span><span class="o">.</span><span class="n">on_surface</span><span class="p">)</span>
-</span><span id="line-447">
-</span><span id="line-448">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">:</span>
-</span><span id="line-449">            <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-</span><span id="line-450">
+</span><span id="line-261">
+</span><span id="line-262">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]:</span>
+</span><span id="line-263"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-264"><span class="sd">        Run the transform (or the per-mode default) and validate its output.</span>
+</span><span id="line-265">
+</span><span id="line-266"><span class="sd">        Returns:</span>
+</span><span id="line-267"><span class="sd">            list[tuple[str, NDArray[np.float64]]]: The labelled coordinate arrays</span>
+</span><span id="line-268"><span class="sd">            to plot -- one per line for ``"1d"``, or one per axis for ``"2d"``/``"3d"``.</span>
+</span><span id="line-269">
+</span><span id="line-270"><span class="sd">        Raises:</span>
+</span><span id="line-271"><span class="sd">            ValueError: If the transform yields the wrong number of channels for</span>
+</span><span id="line-272"><span class="sd">                the mode, or trajectory coordinates of unequal length.</span>
+</span><span id="line-273"><span class="sd">        """</span>
+</span><span id="line-274">        <span class="n">raw</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">))</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_channels</span><span class="p">()</span>
+</span><span id="line-275">        <span class="n">channels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalise_channels</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+</span><span id="line-276">
+</span><span id="line-277">        <span class="n">expected</span> <span class="o">=</span> <span class="n">_MODE_NDIM</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">)</span>
+</span><span id="line-278">        <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
+</span><span id="line-279">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-280">                <span class="sa">f</span><span class="s2">"a </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="si">}</span><span class="s2"> plot needs exactly </span><span class="si">{</span><span class="n">expected</span><span class="si">}</span><span class="s2"> coordinates, but the transform returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+</span><span id="line-281">            <span class="p">)</span>
+</span><span id="line-282">        <span class="k">if</span> <span class="ow">not</span> <span class="n">channels</span><span class="p">:</span>
+</span><span id="line-283">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the transform returned no channels to plot."</span><span class="p">)</span>
+</span><span id="line-284">        <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">({</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">})</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="line-285">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the transform returned coordinates of unequal length."</span><span class="p">)</span>
+</span><span id="line-286">        <span class="k">return</span> <span class="n">channels</span>
+</span><span id="line-287">
+</span><span id="line-288">    <span class="k">def</span><span class="w"> </span><span class="nf">_default_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]:</span>
+</span><span id="line-289"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-290"><span class="sd">        Build the default channels for the current mode from the raw series.</span>
+</span><span id="line-291">
+</span><span id="line-292"><span class="sd">        Returns:</span>
+</span><span id="line-293"><span class="sd">            list[tuple[str, NDArray[np.float64]]]: Every component as a line for</span>
+</span><span id="line-294"><span class="sd">            ``"1d"``; otherwise the first components (or a delay embedding of a</span>
+</span><span id="line-295"><span class="sd">            one-dimensional series), one labelled array per axis.</span>
+</span><span id="line-296"><span class="sd">        """</span>
+</span><span id="line-297">        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span id="line-298">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"1d"</span><span class="p">:</span>
+</span><span id="line-299">            <span class="k">return</span> <span class="p">[</span>
+</span><span id="line-300">                <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_component_label</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">embedded</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+</span><span id="line-301">            <span class="p">]</span>
+</span><span id="line-302">        <span class="n">dims</span> <span class="o">=</span> <span class="n">_MODE_NDIM</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">]</span>
+</span><span id="line-303">        <span class="n">min_components</span> <span class="o">=</span> <span class="n">_MIN_2D_COMPONENTS</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"2d"</span> <span class="k">else</span> <span class="n">_MIN_3D_COMPONENTS</span>
+</span><span id="line-304">        <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="n">min_components</span><span class="p">:</span>
+</span><span id="line-305">            <span class="n">coords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embed</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
+</span><span id="line-306">            <span class="k">return</span> <span class="p">[</span>
+</span><span id="line-307">                <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_component_label</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">embedded</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">)),</span> <span class="n">coords</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
+</span><span id="line-308">            <span class="p">]</span>
+</span><span id="line-309">        <span class="k">return</span> <span class="p">[</span>
+</span><span id="line-310">            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_component_label</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">embedded</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">delay</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">series</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
+</span><span id="line-311">        <span class="p">]</span>
+</span><span id="line-312">
+</span><span id="line-313">    <span class="k">def</span><span class="w"> </span><span class="nf">_normalise_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Channel</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]:</span>
+</span><span id="line-314"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-315"><span class="sd">        Coerce a transform's output to ``(label, values)`` pairs.</span>
+</span><span id="line-316">
+</span><span id="line-317"><span class="sd">        Each item is either a ``(label, array)`` pair or a bare array, which is</span>
+</span><span id="line-318"><span class="sd">        then labelled positionally from the dataset's component labels.</span>
+</span><span id="line-319">
+</span><span id="line-320"><span class="sd">        Args:</span>
+</span><span id="line-321"><span class="sd">            raw (Sequence[Channel]): The raw channels returned by a transform.</span>
+</span><span id="line-322">
+</span><span id="line-323"><span class="sd">        Returns:</span>
+</span><span id="line-324"><span class="sd">            list[tuple[str, NDArray[np.float64]]]: The labelled coordinate arrays.</span>
+</span><span id="line-325"><span class="sd">        """</span>
+</span><span id="line-326">        <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-327">        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+</span><span id="line-328">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="o">==</span> <span class="n">_LABELLED_CHANNEL_LEN</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-329">                <span class="n">label</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">item</span>
+</span><span id="line-330">            <span class="k">else</span><span class="p">:</span>
+</span><span id="line-331">                <span class="n">values</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"NDArray[np.float64]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+</span><span id="line-332">                <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="ow">and</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-333">            <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)))</span>
+</span><span id="line-334">        <span class="k">return</span> <span class="n">channels</span>
+</span><span id="line-335">
+</span><span id="line-336">    <span class="k">def</span><span class="w"> </span><span class="nf">_plot_lines</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-337"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-338"><span class="sd">        Plot a set of lines on the renderer's axes, one per channel.</span>
+</span><span id="line-339">
+</span><span id="line-340"><span class="sd">        Args:</span>
+</span><span id="line-341"><span class="sd">            channels (list[tuple[str, NDArray[np.float64]]]): The labelled coordinate arrays to plot, one per line.</span>
+</span><span id="line-342"><span class="sd">        """</span>
+</span><span id="line-343">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
+</span><span id="line-344">        <span class="n">colors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gradient_colors</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">))</span>
+</span><span id="line-345">        <span class="n">line_style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">line_style</span><span class="p">)</span>
+</span><span id="line-346">        <span class="n">line_style</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="line-347">        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">channels</span><span class="p">):</span>
+</span><span id="line-348">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+</span><span id="line-349">                <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)),</span>
+</span><span id="line-350">                <span class="n">values</span><span class="p">,</span>
+</span><span id="line-351">                <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+</span><span id="line-352">                <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
+</span><span id="line-353">                <span class="n">marker</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">marker</span><span class="p">,</span>
+</span><span id="line-354">                <span class="n">markersize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">marker_size</span><span class="p">,</span>
+</span><span id="line-355">                <span class="o">**</span><span class="n">line_style</span><span class="p">,</span>
+</span><span id="line-356">            <span class="p">)</span>
+</span><span id="line-357">        <span class="bp">self</span><span class="o">.</span><span class="n">_xlabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">xlabel</span> <span class="ow">or</span> <span class="s2">"step"</span>
+</span><span id="line-358">        <span class="bp">self</span><span class="o">.</span><span class="n">_ylabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">ylabel</span> <span class="ow">or</span> <span class="s2">"value"</span>
+</span><span id="line-359">        <span class="bp">self</span><span class="o">.</span><span class="n">_show_legend</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-360">
+</span><span id="line-361">    <span class="k">def</span><span class="w"> </span><span class="nf">_plot_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-362"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-363"><span class="sd">        Plot a trajectory on the renderer's axes, using the first two or three channels as coordinates.</span>
+</span><span id="line-364">
+</span><span id="line-365"><span class="sd">        Args:</span>
+</span><span id="line-366"><span class="sd">            channels (list[tuple[str, NDArray[np.float64]]]): The labelled coordinate arrays to plot, one per axis.</span>
+</span><span id="line-367"><span class="sd">        """</span>
+</span><span id="line-368">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
+</span><span id="line-369">        <span class="bp">self</span><span class="o">.</span><span class="n">_xlabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">xlabel</span> <span class="ow">or</span> <span class="n">channels</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-370">        <span class="bp">self</span><span class="o">.</span><span class="n">_ylabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">ylabel</span> <span class="ow">or</span> <span class="n">channels</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-371">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"3d"</span><span class="p">:</span>
+</span><span id="line-372">            <span class="bp">self</span><span class="o">.</span><span class="n">_zlabel</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">zlabel</span> <span class="ow">or</span> <span class="n">channels</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-373">        <span class="bp">self</span><span class="o">.</span><span class="n">_draw_coords</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">values</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">))</span>
+</span><span id="line-374">        <span class="bp">self</span><span class="o">.</span><span class="n">_show_legend</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="line-375">
+</span><span id="line-376">    <span class="k">def</span><span class="w"> </span><span class="nf">_draw_coords</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-377"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-378"><span class="sd">        Draw the trajectory on the axes, either as a line or a scatter plot.</span>
+</span><span id="line-379">
+</span><span id="line-380"><span class="sd">        Args:</span>
+</span><span id="line-381"><span class="sd">            coords (tuple[NDArray[np.float64], ...]): The coordinate arrays to plot, one per axis.</span>
+</span><span id="line-382"><span class="sd">        """</span>
+</span><span id="line-383">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
+</span><span id="line-384">        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span id="line-385">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">trajectory_style</span> <span class="o">==</span> <span class="s2">"line"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">style</span><span class="o">.</span><span class="n">color_by_time</span><span class="p">:</span>
+</span><span id="line-386">            <span class="n">color</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">primary</span>
+</span><span id="line-387">            <span class="n">line_style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">line_style</span><span class="p">)</span>
+</span><span id="line-388">            <span class="n">line_style</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="line-389">            <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">trajectory_style</span> <span class="o">==</span> <span class="s2">"line"</span><span class="p">:</span>
+</span><span id="line-390">                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">coords</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="o">**</span><span class="n">line_style</span><span class="p">)</span>
+</span><span id="line-391">            <span class="k">else</span><span class="p">:</span>
+</span><span id="line-392">                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">coords</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">point_size</span><span class="p">)</span>
+</span><span id="line-393">            <span class="k">return</span>
+</span><span id="line-394">        <span class="n">scatter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">coords</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">cmap</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_cmap</span><span class="p">(),</span> <span class="n">s</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">point_size</span><span class="p">)</span>
+</span><span id="line-395">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">colorbar</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="s2">"figure"</span><span class="p">):</span>
+</span><span id="line-396">            <span class="n">cbar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">scatter</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</span><span id="line-397">            <span class="n">cbar</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">on_background</span><span class="p">)</span>
+</span><span id="line-398">            <span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_tick_params</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">on_background</span><span class="p">)</span>
+</span><span id="line-399">            <span class="n">plt</span><span class="o">.</span><span class="n">setp</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">getp</span><span class="p">(</span><span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">axes</span><span class="p">,</span> <span class="s2">"yticklabels"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">on_background</span><span class="p">)</span>
+</span><span id="line-400">
+</span><span id="line-401">    <span class="k">def</span><span class="w"> </span><span class="nf">_setup_axes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-402"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-403"><span class="sd">        Configure the axes with titles, labels, grid, and legend according to the style and theme.</span>
+</span><span id="line-404"><span class="sd">        """</span>
+</span><span id="line-405">        <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style</span>
+</span><span id="line-406">        <span class="n">theme</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">theme</span>
+</span><span id="line-407">        <span class="n">text_color</span> <span class="o">=</span> <span class="n">theme</span><span class="o">.</span><span class="n">on_background</span>
+</span><span id="line-408">
+</span><span id="line-409">        <span class="n">facecolor</span> <span class="o">=</span> <span class="n">theme</span><span class="o">.</span><span class="n">background</span>
+</span><span id="line-410">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="n">facecolor</span><span class="p">)</span>
+</span><span id="line-411">        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="s2">"figure"</span><span class="p">):</span>
+</span><span id="line-412">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="n">facecolor</span><span class="p">)</span>
+</span><span id="line-413">        <span class="k">for</span> <span class="n">spine</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+</span><span id="line-414">            <span class="n">spine</span><span class="o">.</span><span class="n">set_edgecolor</span><span class="p">(</span><span class="n">theme</span><span class="o">.</span><span class="n">border</span><span class="p">)</span>
+</span><span id="line-415">
+</span><span id="line-416">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">grid</span><span class="p">:</span>
+</span><span id="line-417">            <span class="n">grid_style</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">grid_style</span><span class="p">)</span>
+</span><span id="line-418">            <span class="k">if</span> <span class="s2">"color"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">grid_style</span><span class="p">:</span>
+</span><span id="line-419">                <span class="n">grid_style</span><span class="p">[</span><span class="s2">"color"</span><span class="p">]</span> <span class="o">=</span> <span class="n">theme</span><span class="o">.</span><span class="n">surface</span>
+</span><span id="line-420">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="o">**</span><span class="n">grid_style</span><span class="p">)</span>
+</span><span id="line-421">
+</span><span id="line-422">        <span class="n">title</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+</span><span id="line-423">            <span class="n">style</span><span class="o">.</span><span class="n">title</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="ow">or</span> <span class="s2">"Dataset"</span><span class="p">,</span>
+</span><span id="line-424">            <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">title_fontsize</span><span class="p">,</span>
+</span><span id="line-425">            <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span>
+</span><span id="line-426">            <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span><span class="p">,</span>
+</span><span id="line-427">        <span class="p">)</span>
+</span><span id="line-428">        <span class="n">decorate_title</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">theme</span><span class="p">)</span>
+</span><span id="line-429">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_xlabel</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">label_fontsize</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span> <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span><span class="p">)</span>
+</span><span id="line-430">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ylabel</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">label_fontsize</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span> <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span><span class="p">)</span>
+</span><span id="line-431">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">xtick_fontsize</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">text_color</span><span class="p">)</span>
+</span><span id="line-432">        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">ytick_fontsize</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">text_color</span><span class="p">)</span>
+</span><span id="line-433">
+</span><span id="line-434">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"3d"</span><span class="p">:</span>
+</span><span id="line-435">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_zlabel</span><span class="p">(</span>  <span class="c1"># ty:ignore[missing-attribute]</span>
+</span><span id="line-436">                <span class="bp">self</span><span class="o">.</span><span class="n">_zlabel</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">label_fontsize</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span> <span class="n">fontproperties</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">font</span>
+</span><span id="line-437">            <span class="p">)</span>
+</span><span id="line-438">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">ytick_fontsize</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">text_color</span><span class="p">)</span>  <span class="c1"># ty:ignore[invalid-argument-type]</span>
+</span><span id="line-439">
+</span><span id="line-440">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_show_legend"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span id="line-441">            <span class="n">leg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+</span><span id="line-442">                <span class="n">loc</span><span class="o">=</span><span class="n">cast</span><span class="p">(</span><span class="s2">"Any"</span><span class="p">,</span> <span class="n">style</span><span class="o">.</span><span class="n">legend_loc</span><span class="p">),</span>
+</span><span id="line-443">                <span class="n">fontsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">legend_fontsize</span><span class="p">,</span>
+</span><span id="line-444">                <span class="n">frameon</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">legend_frame</span><span class="p">,</span>
+</span><span id="line-445">                <span class="n">facecolor</span><span class="o">=</span><span class="n">theme</span><span class="o">.</span><span class="n">surface</span><span class="p">,</span>
+</span><span id="line-446">                <span class="n">edgecolor</span><span class="o">=</span><span class="n">theme</span><span class="o">.</span><span class="n">border</span><span class="p">,</span>
+</span><span id="line-447">            <span class="p">)</span>
+</span><span id="line-448">            <span class="k">if</span> <span class="n">leg</span><span class="p">:</span>
+</span><span id="line-449">                <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">leg</span><span class="o">.</span><span class="n">get_texts</span><span class="p">():</span>
+</span><span id="line-450">                    <span class="n">text</span><span class="o">.</span><span class="n">set_color</span><span class="p">(</span><span class="n">theme</span><span class="o">.</span><span class="n">on_surface</span><span class="p">)</span>
+</span><span id="line-451">
+</span><span id="line-452">        <span class="k">if</span> <span class="n">style</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">:</span>
+</span><span id="line-453">            <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</span><span id="line-454">
 <div class="viewcode-block" id="MatplotlibDatasetRenderer.save">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.save">[documentos]</a>
-</span><span id="line-451">    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-452"><span class="w">        </span><span class="sd">"""Save the current figure to disk (format inferred from the extension)."""</span>
-</span><span id="line-453">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[DatasetRenderer] Saving figure to </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
-</span><span id="line-454">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="p">,</span> <span class="n">Figure</span><span class="p">):</span>
-</span><span id="line-455">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span></div>
-
-</span><span id="line-456">
-<div class="viewcode-block" id="MatplotlibDatasetRenderer.show">
-<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.show">[documentos]</a>
-</span><span id="line-457">    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># ruff: ignore[no-self-use]</span>
-</span><span id="line-458"><span class="w">        </span><span class="sd">"""Show the current figure."""</span>
-</span><span id="line-459">        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+</span><span id="line-455">    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-456"><span class="w">        </span><span class="sd">"""Save the current figure to disk (format inferred from the extension)."""</span>
+</span><span id="line-457">        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"[DatasetRenderer] Saving figure to </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+</span><span id="line-458">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="p">,</span> <span class="n">Figure</span><span class="p">):</span>
+</span><span id="line-459">            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span></div>
 
 </span><span id="line-460">
-</span><span id="line-461">    <span class="nd">@staticmethod</span>
-</span><span id="line-462">    <span class="k">def</span><span class="w"> </span><span class="nf">_make_axes</span><span class="p">(</span><span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">style</span><span class="p">:</span> <span class="n">DatasetStyle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">:</span>
-</span><span id="line-463"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-464"><span class="sd">        Create a new figure and axes appropriate for the requested plot mode.</span>
-</span><span id="line-465">
-</span><span id="line-466"><span class="sd">        Args:</span>
-</span><span id="line-467"><span class="sd">            mode (str): The plot mode, one of ``"1d"``, ``"2d"`` or ``"3d"``.</span>
-</span><span id="line-468"><span class="sd">            style (DatasetStyle): Style configuration (for figure size and DPI).</span>
+<div class="viewcode-block" id="MatplotlibDatasetRenderer.show">
+<a class="viewcode-back" href="../../../../code/api/qilisdk/utils/visualization/dataset_renderers/index.html#qilisdk.utils.visualization.dataset_renderers.MatplotlibDatasetRenderer.show">[documentos]</a>
+</span><span id="line-461">    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># ruff: ignore[no-self-use]</span>
+</span><span id="line-462"><span class="w">        </span><span class="sd">"""Show the current figure."""</span>
+</span><span id="line-463">        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+
+</span><span id="line-464">
+</span><span id="line-465">    <span class="nd">@staticmethod</span>
+</span><span id="line-466">    <span class="k">def</span><span class="w"> </span><span class="nf">_make_axes</span><span class="p">(</span><span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">style</span><span class="p">:</span> <span class="n">DatasetStyle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">:</span>
+</span><span id="line-467"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-468"><span class="sd">        Create a new figure and axes appropriate for the requested plot mode.</span>
 </span><span id="line-469">
-</span><span id="line-470"><span class="sd">        Returns:</span>
-</span><span id="line-471"><span class="sd">            plt.Axes: A newly created Matplotlib Axes (3-D projection for ``"3d"``).</span>
-</span><span id="line-472"><span class="sd">        """</span>
-</span><span id="line-473">        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"3d"</span><span class="p">:</span>
-</span><span id="line-474">            <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">figsize</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">dpi</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">background</span><span class="p">)</span>
-</span><span id="line-475">            <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"plt.Axes"</span><span class="p">,</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">111</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="s2">"3d"</span><span class="p">))</span>
-</span><span id="line-476">        <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">figsize</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">dpi</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">background</span><span class="p">)</span>
-</span><span id="line-477">        <span class="k">return</span> <span class="n">ax</span></div>
+</span><span id="line-470"><span class="sd">        Args:</span>
+</span><span id="line-471"><span class="sd">            mode (str): The plot mode, one of ``"1d"``, ``"2d"`` or ``"3d"``.</span>
+</span><span id="line-472"><span class="sd">            style (DatasetStyle): Style configuration (for figure size and DPI).</span>
+</span><span id="line-473">
+</span><span id="line-474"><span class="sd">        Returns:</span>
+</span><span id="line-475"><span class="sd">            plt.Axes: A newly created Matplotlib Axes (3-D projection for ``"3d"``).</span>
+</span><span id="line-476"><span class="sd">        """</span>
+</span><span id="line-477">        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"3d"</span><span class="p">:</span>
+</span><span id="line-478">            <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">figsize</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">dpi</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">background</span><span class="p">)</span>
+</span><span id="line-479">            <span class="c1"># 3D axes only take the colours of their panes and grid from the settings they are made with</span>
+</span><span id="line-480">            <span class="n">panes</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"axes3d.</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s2">axis.panecolor"</span><span class="p">:</span> <span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">surface_muted</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="s2">"xyz"</span><span class="p">}</span>
+</span><span id="line-481">            <span class="k">with</span> <span class="n">plt</span><span class="o">.</span><span class="n">rc_context</span><span class="p">({</span><span class="o">**</span><span class="n">panes</span><span class="p">,</span> <span class="s2">"grid.color"</span><span class="p">:</span> <span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">surface</span><span class="p">}):</span>  <span class="c1"># ty:ignore[invalid-argument-type]</span>
+</span><span id="line-482">                <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"plt.Axes"</span><span class="p">,</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">111</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="s2">"3d"</span><span class="p">))</span>
+</span><span id="line-483">        <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">figsize</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">dpi</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="n">style</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">background</span><span class="p">)</span>
+</span><span id="line-484">        <span class="k">return</span> <span class="n">ax</span></div>
 
 </span></code></pre></div>
     </div><div class="flex justify-between items-center pt-6 mt-12 border-t border-border gap-4">
@@ -1013,7 +1034,7 @@
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../../_static/theme.js?v=49cc6205"></script>
     <script src="../../../../_static/translations.js?v=f85f4cfb"></script>
-    <script src="../../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

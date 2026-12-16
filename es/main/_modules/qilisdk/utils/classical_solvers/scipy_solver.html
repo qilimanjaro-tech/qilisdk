@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="../../../../_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="../../../../_static/QiliSDK_q.png" />
@@ -148,7 +148,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -201,8 +201,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../modules/readout/readout.html">Readout</a><ul>
@@ -253,6 +257,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -390,20 +401,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../../../../../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../../../../../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versiones anteriores</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../../../../../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../../../../../0.2.1/index.html">0.2.1</a>
         </li>
@@ -498,7 +512,7 @@
 </span><span id="line-18"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core.variables</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseVariable</span><span class="p">,</span> <span class="n">BinaryVariable</span><span class="p">,</span> <span class="n">Domain</span><span class="p">,</span> <span class="n">RealNumber</span><span class="p">,</span> <span class="n">SpinVariable</span><span class="p">,</span> <span class="n">Variable</span>
 </span><span id="line-19"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.optimizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SciPyOptimizer</span>
 </span><span id="line-20">
-</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">.base_solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassicalSolver</span><span class="p">,</span> <span class="n">ClassicalSolverResult</span><span class="p">,</span> <span class="n">_assert_real</span><span class="p">,</span> <span class="n">_variable_bounds</span>
+</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">.base_solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassicalSolver</span><span class="p">,</span> <span class="n">SolverResult</span><span class="p">,</span> <span class="n">_assert_real</span><span class="p">,</span> <span class="n">_variable_bounds</span>
 </span><span id="line-22">
 </span><span id="line-23">
 </span><span id="line-24"><span class="k">def</span><span class="w"> </span><span class="nf">_decode_value</span><span class="p">(</span><span class="n">variable</span><span class="p">:</span> <span class="n">BaseVariable</span><span class="p">,</span> <span class="n">parameter</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RealNumber</span><span class="p">:</span>
@@ -566,14 +580,14 @@
 </span><span id="line-78">
 <div class="viewcode-block" id="ScipySolver.solve">
 <a class="viewcode-back" href="../../../../code/api/qilisdk/utils/classical_solvers/scipy_solver/index.html#qilisdk.utils.classical_solvers.scipy_solver.ScipySolver.solve">[documentos]</a>
-</span><span id="line-79">    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ClassicalSolverResult</span><span class="p">:</span>
+</span><span id="line-79">    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverResult</span><span class="p">:</span>
 </span><span id="line-80"><span class="w">        </span><span class="sd">"""Solve the given model by minimizing its objective with SciPy.</span>
 </span><span id="line-81">
 </span><span id="line-82"><span class="sd">        Args:</span>
 </span><span id="line-83"><span class="sd">            model: The ``Model`` instance to solve.</span>
 </span><span id="line-84">
 </span><span id="line-85"><span class="sd">        Returns:</span>
-</span><span id="line-86"><span class="sd">            ClassicalSolverResult: the results of the optimization, including the objective value and best solution.</span>
+</span><span id="line-86"><span class="sd">            SolverResult: the results of the optimization, including the objective value and best solution.</span>
 </span><span id="line-87">
 </span><span id="line-88"><span class="sd">        Raises:</span>
 </span><span id="line-89"><span class="sd">            ValueError: if the model contains a variable that is not a BinaryVariable, a</span>
@@ -612,7 +626,7 @@
 </span><span id="line-122">
 </span><span id="line-123">        <span class="c1"># Return the best results</span>
 </span><span id="line-124">        <span class="n">best_sample</span> <span class="o">=</span> <span class="n">build_sample</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">optimal_parameters</span><span class="p">)</span>
-</span><span id="line-125">        <span class="k">return</span> <span class="n">ClassicalSolverResult</span><span class="o">.</span><span class="n">from_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">best_sample</span><span class="p">)</span></div>
+</span><span id="line-125">        <span class="k">return</span> <span class="n">SolverResult</span><span class="o">.</span><span class="n">from_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">best_sample</span><span class="p">)</span></div>
 </div>
 
 </span></code></pre></div>
@@ -634,7 +648,7 @@
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="../../../../_static/theme.js?v=49cc6205"></script>
     <script src="../../../../_static/translations.js?v=f85f4cfb"></script>
-    <script src="../../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>

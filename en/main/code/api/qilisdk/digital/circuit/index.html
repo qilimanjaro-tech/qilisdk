@@ -31,7 +31,7 @@
 <link href="../../../../../_static/pygments.css?v=af2a1b69" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/graphviz.css?v=4ae1632d" rel="stylesheet" type="text/css"/>
-<link href="../../../../../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../../../../../_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/custom.css?v=901373fb" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
 <link href="../../../../../_static/QiliSDK_q.png" rel="icon"/>
@@ -148,8 +148,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_overview.html">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_digital.html">Digital Propagation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_analog.html">Analog Evolution</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_variational.html">Variational Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/functionals/functionals_reservoirs.html">Quantum Reservoirs</a></li>
+</ul>
+</li>
+<li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../modules/algorithms/algorithms.html">Algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_overview.html">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_variational.html">Variational Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../modules/algorithms/algorithms_reservoirs.html">Quantum Reservoirs</a></li>
 </ul>
 </li>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../../../modules/readout/readout.html">Readout<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
@@ -200,6 +204,13 @@
 <ul class="current">
 <li class="toctree-l1 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../../index.html">API Reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
 <li class="toctree-l2 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../index.html">qilisdk<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
+<li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../algorithms/index.html">qilisdk.algorithms<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../../analog/index.html">qilisdk.analog<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l4"><a class="reference internal" href="../../analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -328,18 +339,21 @@
 </p>
 <ul>
 <li class="toctree-l1">
+<a class="reference internal" href="../../../../../../0.4.0/index.html">0.4.0</a>
+</li>
+<li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.2/index.html">0.3.2</a>
 </li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.3.1/index.html">0.3.1</a>
 </li>
-<li class="toctree-l1">
-<a class="reference internal" href="../../../../../../0.3.0/index.html">0.3.0</a>
-</li>
 </ul>
 <details class="older-versions">
 <summary class="toctree-l1">older versions</summary>
 <ul>
+<li class="toctree-l1">
+<a class="reference internal" href="../../../../../../0.3.0/index.html">0.3.0</a>
+</li>
 <li class="toctree-l1">
 <a class="reference internal" href="../../../../../../0.2.1/index.html">0.2.1</a>
 </li>
@@ -578,6 +592,7 @@ of this circuit stay shared between the corresponding gates of the copy.</p>
 <dt class="sig sig-object py" id="qilisdk.digital.circuit.Circuit.to_matrix">
 <span class="sig-name descname"><span class="pre">to_matrix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/circuit.html#Circuit.to_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.circuit.Circuit.to_matrix" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.circuit.Circuit.to_matrix'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
 <dd><p>Return the full unitary matrix representation of the circuit.</p>
+<p>Barriers have no effect on the state, so they are skipped.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="../exceptions/index.html#qilisdk.digital.exceptions.GateHasNoMatrixError" title="qilisdk.digital.exceptions.GateHasNoMatrixError"><strong>GateHasNoMatrixError</strong></a> – if any gate does not define a matrix (e.g., measurement).</p>
@@ -589,8 +604,46 @@ of this circuit stay shared between the corresponding gates of the copy.</p>
 <span class="sig-name descname"><span class="pre">to_qtensor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">qilisdk.core.QTensor</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/circuit.html#Circuit.to_qtensor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.circuit.Circuit.to_qtensor" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.circuit.Circuit.to_qtensor'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
 <dd></dd></dl>
 <dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.circuit.Circuit.otoc">
+<span class="sig-name descname"><span class="pre">otoc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.core.QTensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../../analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian" title="qilisdk.analog.hamiltonian.Hamiltonian"><span class="pre">qilisdk.analog.hamiltonian.Hamiltonian</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.core.QTensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../../analog/hamiltonian/index.html#qilisdk.analog.hamiltonian.Hamiltonian" title="qilisdk.analog.hamiltonian.Hamiltonian"><span class="pre">qilisdk.analog.hamiltonian.Hamiltonian</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.core.QTensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">complex</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/circuit.html#Circuit.otoc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.circuit.Circuit.otoc" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.circuit.Circuit.otoc'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Compute the out-of-time-ordered correlator (OTOC) for the evolution implemented by this circuit.</p>
+<p>With <span class="math notranslate nohighlight">\(U\)</span> the circuit unitary and <span class="math notranslate nohighlight">\(W(t) = U^\dagger W U\)</span>, the OTOC is
+<span class="math notranslate nohighlight">\(F = \langle W(t)^\dagger V^\dagger W(t) V \rangle\)</span>, evaluated in <code class="docutils literal notranslate"><span class="pre">state</span></code> or at infinite
+temperature when <code class="docutils literal notranslate"><span class="pre">state</span></code> is None. See <a class="reference internal" href="../../core/qtensor/index.html#qilisdk.core.qtensor.QTensor.otoc" title="qilisdk.core.qtensor.QTensor.otoc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">QTensor.otoc</span></code></a> for the
+definition and interpretation. To follow <span class="math notranslate nohighlight">\(F\)</span> in time, call this on circuits of increasing depth.</p>
+<p>The calculation is exact and builds the dense circuit unitary, so it is intended for small circuits. Parameterized
+gates use their current parameter values.</p>
+<p class="rubric">Example</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.analog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Z</span>
+</span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital</span><span class="w"> </span><span class="kn">import</span> <span class="n">CNOT</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">Circuit</span>
+</span><span id="line-3">
+</span><span id="line-4"><span class="n">circuit</span> <span class="o">=</span> <span class="n">Circuit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="line-5"><span class="n">circuit</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">H</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+</span><span id="line-6"><span class="n">circuit</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">CNOT</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</span><span id="line-7"><span class="c1"># W(t) = U† Z(1) U = X(0) Z(1) anticommutes with V = Z(0), so F = -1</span>
+</span><span id="line-8"><span class="n">F</span> <span class="o">=</span> <span class="n">circuit</span><span class="o">.</span><span class="n">otoc</span><span class="p">(</span><span class="n">w</span><span class="o">=</span><span class="n">Z</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">v</span><span class="o">=</span><span class="n">Z</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>w</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">QTensor</span> <span class="pre">|</span> <span class="pre">Hamiltonian</span></code>) – The operator <span class="math notranslate nohighlight">\(W\)</span> evolved in time. A Hamiltonian is expanded to the circuit’s qubits.</p></li>
+<li><p><strong>v</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">QTensor</span> <span class="pre">|</span> <span class="pre">Hamiltonian</span></code>) – The static probe operator <span class="math notranslate nohighlight">\(V\)</span>. A Hamiltonian is expanded to the circuit’s qubits.</p></li>
+<li><p><strong>state</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">QTensor</span> <span class="pre">|</span> <span class="pre">None</span></code>) – A ket or density matrix to evaluate the OTOC in. If None, the infinite-temperature
+OTOC is returned.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The OTOC value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>complex</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
 <dt class="sig sig-object py" id="qilisdk.digital.circuit.Circuit.draw">
-<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.utils.visualization.CircuitStyle</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CircuitStyle()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filepath</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/circuit.html#Circuit.draw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.circuit.Circuit.draw" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.circuit.Circuit.draw'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.utils.visualization.CircuitStyle</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filepath</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/circuit.html#Circuit.draw"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.circuit.Circuit.draw" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.circuit.Circuit.draw'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
 <dd><p>Render this circuit with Matplotlib and optionally save it to a file.</p>
 <p>The circuit is rendered using the provided style configuration. If <code class="docutils literal notranslate"><span class="pre">filepath</span></code> is
 given, the resulting figure is saved to disk (the output format is inferred
@@ -598,7 +651,7 @@ from the file extension, e.g. <code class="docutils literal notranslate"><span c
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>style</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">CircuitStyle</span></code>) – Visual style configuration applied to the plot.
+<li><p><strong>style</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">CircuitStyle</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Visual style configuration applied to the plot.
 If not provided, the default <code class="xref py py-class docutils literal notranslate"><span class="pre">CircuitStyle</span></code> is used.</p></li>
 <li><p><strong>filepath</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Destination file path for the rendered figure.
 If <code class="docutils literal notranslate"><span class="pre">None</span></code>, the figure is not saved.</p></li>
@@ -629,6 +682,46 @@ The global <code class="xref py py-mod docutils literal notranslate"><span class
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>ValueError</strong> – If it is not possible to generate a full random circuit with the provided parameters</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="qilisdk.digital.circuit.Circuit.from_state">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">qilisdk.core.QTensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="reference internal" href="../../../../../_modules/qilisdk/digital/circuit.html#Circuit.from_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#qilisdk.digital.circuit.Circuit.from_state" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#qilisdk.digital.circuit.Circuit.from_state'"><svg height="1em" viewbox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path></svg></a></dt>
+<dd><p>Build a circuit that prepares <code class="docutils literal notranslate"><span class="pre">state</span></code> from the all-zero state <code class="docutils literal notranslate"><span class="pre">|0...0&gt;</span></code>.</p>
+<p>The circuit uses only <code class="xref py py-class docutils literal notranslate"><span class="pre">RY</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">RZ</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">CNOT</span></code> gates, following the uniformly controlled
+rotation construction of Möttönen et al., “Transformation of quantum states using uniformly controlled
+rotations” (quant-ph/0407010). First a cascade of <code class="docutils literal notranslate"><span class="pre">RY</span></code> rotations sets the amplitude magnitudes, qubit by
+qubit from qubit 0, then a cascade of <code class="docutils literal notranslate"><span class="pre">RZ</span></code> rotations sets their relative phases. Preparing a generic
+<code class="docutils literal notranslate"><span class="pre">n</span></code>-qubit state takes at most <code class="docutils literal notranslate"><span class="pre">2**(n+1)</span> <span class="pre">-</span> <span class="pre">4</span></code> CNOTs; rotations with a zero angle are left out, along with
+the CNOTs they make redundant, so product states need fewer gates. A state whose amplitudes are real up to a
+global phase needs no <code class="docutils literal notranslate"><span class="pre">RZ</span></code> cascade at all, as the signs are set by the last qubit’s <code class="docutils literal notranslate"><span class="pre">RY</span></code> rotations, which
+halves the CNOT count to at most <code class="docutils literal notranslate"><span class="pre">2**n</span> <span class="pre">-</span> <span class="pre">2</span></code>.</p>
+<p>The phase cascade runs from the last qubit to the first: <code class="docutils literal notranslate"><span class="pre">diag(e^{i</span> <span class="pre">w0},</span> <span class="pre">e^{i</span> <span class="pre">w1})</span></code> on qubit <code class="docutils literal notranslate"><span class="pre">k</span></code> equals
+<code class="docutils literal notranslate"><span class="pre">RZ(w1</span> <span class="pre">-</span> <span class="pre">w0)</span></code> times a phase <code class="docutils literal notranslate"><span class="pre">(w0</span> <span class="pre">+</span> <span class="pre">w1)</span> <span class="pre">/</span> <span class="pre">2</span></code> that is left on qubits <code class="docutils literal notranslate"><span class="pre">0..k-1</span></code>. Phases of zero amplitudes are
+free, so a pair with a single nonzero amplitude of phase <code class="docutils literal notranslate"><span class="pre">w</span></code> can take any <code class="docutils literal notranslate"><span class="pre">RZ</span></code> angle <code class="docutils literal notranslate"><span class="pre">d</span></code>, provided the
+phase left behind is <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">+</span> <span class="pre">d</span> <span class="pre">/</span> <span class="pre">2</span></code> (or <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">-</span> <span class="pre">d</span> <span class="pre">/</span> <span class="pre">2</span></code>); <code class="docutils literal notranslate"><span class="pre">d</span></code> is chosen to match another pair, which lets
+rotations that would otherwise be controlled collapse into fewer gates.</p>
+<p class="rubric">Example</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">QTensor</span>
+</span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">qilisdk.digital</span><span class="w"> </span><span class="kn">import</span> <span class="n">Circuit</span>
+</span><span id="line-3">
+</span><span id="line-4"><span class="n">state</span> <span class="o">=</span> <span class="n">QTensor</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</span><span id="line-5"><span class="n">circuit</span> <span class="o">=</span> <span class="n">Circuit</span><span class="o">.</span><span class="n">from_state</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>state</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">QTensor</span></code>) – The ket to prepare. An unnormalized ket is normalized, with a warning.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A circuit whose action on <code class="docutils literal notranslate"><span class="pre">|0...0&gt;</span></code> is <code class="docutils literal notranslate"><span class="pre">state</span></code> up to a global phase.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qilisdk.digital.circuit.Circuit" title="qilisdk.digital.circuit.Circuit">Circuit</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">state</span></code> is not a ket, or is the zero vector.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -671,8 +764,10 @@ The global <code class="xref py py-mod docutils literal notranslate"><span class
 <li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.copy'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.copy"><code class="docutils literal notranslate"><span class="pre">Circuit.copy()</span></code></a></li>
 <li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.to_matrix'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.to_matrix"><code class="docutils literal notranslate"><span class="pre">Circuit.to_matrix()</span></code></a></li>
 <li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.to_qtensor'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.to_qtensor"><code class="docutils literal notranslate"><span class="pre">Circuit.to_qtensor()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.otoc'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.otoc"><code class="docutils literal notranslate"><span class="pre">Circuit.otoc()</span></code></a></li>
 <li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.draw'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.draw"><code class="docutils literal notranslate"><span class="pre">Circuit.draw()</span></code></a></li>
 <li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.random'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.random"><code class="docutils literal notranslate"><span class="pre">Circuit.random()</span></code></a></li>
+<li><a :data-current="activeSection === '#qilisdk.digital.circuit.Circuit.from_state'" class="reference internal" href="#qilisdk.digital.circuit.Circuit.from_state"><code class="docutils literal notranslate"><span class="pre">Circuit.from_state()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -694,7 +789,9 @@ The global <code class="xref py py-mod docutils literal notranslate"><span class
 <script src="../../../../../_static/doctools.js?v=9bcbadda"></script>
 <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
 <script defer="defer" src="../../../../../_static/theme.js?v=49cc6205"></script>
-<script src="../../../../../_static/design-tabs.js?v=f930bc37"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../_static/design-tabs.js?v=fcb327ea"></script>
 <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+<script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+<script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
 </html>

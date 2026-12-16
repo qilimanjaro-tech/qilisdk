@@ -33,7 +33,7 @@
   <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=af2a1b69" />
   <link rel="stylesheet" type="text/css" href="_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-  <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   <link rel="stylesheet" type="text/css" href="_static/custom.css?v=901373fb" />
   <link rel="stylesheet" type="text/css" href="_static/awesome-sphinx-design.css?v=b41b1d54" />
   <link rel="icon" href="_static/QiliSDK_q.png" />
@@ -151,7 +151,7 @@
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
   <p class="caption" role="heading"><span class="caption-text">Primeros pasos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="getting_started/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/overview.html">Visión general</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Instalación</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started/quickstart.html">Inicio rápido</a></li>
 </ul>
@@ -204,8 +204,12 @@
 <li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_overview.html">Descripción general</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_digital.html">Propagación digital</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_analog.html">Evolución analógica</a></li>
-<li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_variational.html">Programas variacionales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="modules/functionals/functionals_reservoirs.html">Reservorios cuánticos</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="modules/algorithms/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules/algorithms/algorithms_overview.html">Visión general</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules/algorithms/algorithms_variational.html">Programas variacionales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules/algorithms/algorithms_reservoirs.html">Reservorios cuánticos</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules/readout/readout.html">Readout</a><ul>
@@ -256,6 +260,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="code/api/index.html">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="code/api/qilisdk/index.html">qilisdk</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="code/api/qilisdk/algorithms/index.html">qilisdk.algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/algorithm/index.html">qilisdk.algorithms.algorithm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html">qilisdk.algorithms.quantum_reservoirs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/variational_program/index.html">qilisdk.algorithms.variational_program</a></li>
+<li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/algorithms/variational_program_result/index.html">qilisdk.algorithms.variational_program_result</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="code/api/qilisdk/analog/index.html">qilisdk.analog</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/analog/exceptions/index.html">qilisdk.analog.exceptions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="code/api/qilisdk/analog/hamiltonian/index.html">qilisdk.analog.hamiltonian</a></li>
@@ -393,20 +404,23 @@
     </p>
     <ul>
       <li class="toctree-l1">
+        <a class="reference internal" href="../0.4.0/index.html">0.4.0</a>
+      </li>
+      <li class="toctree-l1">
         <a class="reference internal" href="../0.3.2/index.html">0.3.2</a>
       </li>
       <li class="toctree-l1">
         <a class="reference internal" href="../0.3.1/index.html">0.3.1</a>
       </li>
-      <li class="toctree-l1">
-        <a class="reference internal" href="../0.3.0/index.html">0.3.0</a>
-      </li>
     </ul>
 
     
     <details class="older-versions">
-      <summary class="toctree-l1">older versions</summary>
+      <summary class="toctree-l1">versiones anteriores</summary>
       <ul>
+        <li class="toctree-l1">
+          <a class="reference internal" href="../0.3.0/index.html">0.3.0</a>
+        </li>
         <li class="toctree-l1">
           <a class="reference internal" href="../0.2.1/index.html">0.2.1</a>
         </li>
@@ -470,6 +484,31 @@
               id="toggle-1" style="display: none" alt="-" /></td>
        <td>
        <a href="code/api/qilisdk/index.html#module-qilisdk"><code class="xref">qilisdk</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="code/api/qilisdk/algorithms/index.html#module-qilisdk.algorithms"><code class="xref">qilisdk.algorithms</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="code/api/qilisdk/algorithms/algorithm/index.html#module-qilisdk.algorithms.algorithm"><code class="xref">qilisdk.algorithms.algorithm</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="code/api/qilisdk/algorithms/quantum_reservoirs/index.html#module-qilisdk.algorithms.quantum_reservoirs"><code class="xref">qilisdk.algorithms.quantum_reservoirs</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="code/api/qilisdk/algorithms/variational_program/index.html#module-qilisdk.algorithms.variational_program"><code class="xref">qilisdk.algorithms.variational_program</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="code/api/qilisdk/algorithms/variational_program_result/index.html#module-qilisdk.algorithms.variational_program_result"><code class="xref">qilisdk.algorithms.variational_program_result</code></a></td><td>
        <em></em></td></tr>
      <tr class="cg-1">
        <td></td>
@@ -1064,6 +1103,11 @@
      <tr class="cg-1">
        <td></td>
        <td>&#160;&#160;&#160;
+       <a href="code/api/qilisdk/utils/visualization/decorations/index.html#module-qilisdk.utils.visualization.decorations"><code class="xref">qilisdk.utils.visualization.decorations</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
        <a href="code/api/qilisdk/utils/visualization/hamiltonian_renderers/index.html#module-qilisdk.utils.visualization.hamiltonian_renderers"><code class="xref">qilisdk.utils.visualization.hamiltonian_renderers</code></a></td><td>
        <em></em></td></tr>
      <tr class="cg-1">
@@ -1110,7 +1154,7 @@
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script defer="defer" src="_static/theme.js?v=49cc6205"></script>
     <script src="_static/translations.js?v=f85f4cfb"></script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     
 </body>
