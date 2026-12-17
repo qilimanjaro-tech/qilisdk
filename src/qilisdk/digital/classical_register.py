@@ -97,10 +97,19 @@ class Bit:
     Args:
         register (ClassicalRegister): The register the bit belongs to.
         index (int): The position of the bit in the register.
+
+    Raises:
+        BitOutOfRangeError: If the register has no bit at that position.
     """
 
     register: ClassicalRegister
     index: int
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.index < self.register.nbits:
+            raise BitOutOfRangeError(
+                f"Bit {self.index} is outside the register '{self.register.name}' of {self.register.nbits} bits."
+            )
 
     def __repr__(self) -> str:
         return f"{self.register.name}[{self.index}]"

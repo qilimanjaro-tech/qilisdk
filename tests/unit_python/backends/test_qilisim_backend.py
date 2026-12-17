@@ -621,15 +621,40 @@ def test_samples_are_the_classical_registers(method, expand_samples, expected):
     for readout in (result, result.readout_results, result.sampling):
         assert readout.get_samples(register="flag") == {flag: count}
         assert readout.get_samples(register="default") == {default: count}
-        assert readout.get_register_names() == ["flag", "default"]
+        assert [register.name for register in readout.get_classical_registers()] == ["flag", "default"]
 
 
-def test_register_names_are_those_of_each_block_of_measurements():
+@pytest.mark.parametrize(("expand_samples", "flag"), [(True, "_1"), (False, "1")])
+def test_samples_of_a_register_or_bit(expand_samples, flag):
+    register = ClassicalRegister(2, "flag")
     circuit = Circuit(2)
-    circuit.add([M(0, onto=ClassicalRegister(1, "middle")), X(1), M(1, onto=ClassicalRegister(1, "final"))])
+    circuit.add([X(1), M(0), M(1, onto=register[1])])
+    result = _execute(circuit, expand_samples)
+    assert result.get_samples(register) == {flag: 100}
+    assert result.get_samples(register[1]) == {"1": 100}
+    assert result.get_samples(circuit.get_classical_register(index=0)) == {"0": 100}
+    loaded = deserialize(serialize(result))
+    assert loaded.get_classical_registers() == result.get_classical_registers() == circuit.classical_registers
+    assert loaded.get_samples(register[1]) == {"1": 100}
+
+
+def test_samples_of_an_unwritten_bit():
+    register = ClassicalRegister(2, "flag")
+    circuit = Circuit(1)
+    circuit.add(M(0, onto=register[1]))
+    assert _execute(circuit).get_samples(register[0]) == {"_": 100}
+    result = _execute(circuit, expand_samples=False)
+    with pytest.raises(ValueError, match=r"do not include flag\[0\], only the bits \[flag\[1\]\]"):
+        result.get_samples(register[0])
+
+
+def test_classical_registers_are_those_of_each_block_of_measurements():
+    middle, final = ClassicalRegister(1, "middle"), ClassicalRegister(1, "final")
+    circuit = Circuit(2)
+    circuit.add([M(0, onto=middle), X(1), M(1, onto=final)])
     result = _execute(circuit)
-    assert result.get_register_names() == ["final"]
-    assert [step.get_register_names() for step in result.intermediate_results] == [["middle"]]
+    assert result.get_classical_registers() == (final,)
+    assert [step.get_classical_registers() for step in result.intermediate_results] == [(middle,)]
 
 
 def test_samples_of_one_register_are_summed_over_the_others():
@@ -642,7 +667,7 @@ def test_samples_of_one_register_are_summed_over_the_others():
 
 def test_samples_of_a_missing_register_raise():
     result = _execute(Circuit(1))
-    with pytest.raises(ValueError, match="no classical register 'flag'"):
+    with pytest.raises(ValueError, match="do not include 'flag'"):
         result.get_samples("flag")
 
 

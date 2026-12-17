@@ -25,6 +25,7 @@ from loguru import logger
 
 from qilisdk.core import QTensor, expect_val
 from qilisdk.core.result import Result
+from qilisdk.digital.classical_register import DEFAULT_REGISTER, ClassicalRegister
 from qilisdk.settings import get_settings
 from qilisdk.yaml import yaml
 
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from qilisdk.core.types import Number
+    from qilisdk.digital.classical_register import Bit
 
 
 NORMALIZATION_TOLERANCE = 1e-8
@@ -103,8 +105,8 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
             is provided.
     """
 
-    # Names of the classical registers in the samples, in order
-    _registers: tuple[str, ...] = ("default",)
+    # Classical bit that each character of the samples stands for, or None for the default register
+    _bits: tuple[Bit, ...] | None = None
     # Outcomes of the qubits, before they were arranged into classical registers
     _qubit_samples: dict[str, int] | None = None
     _qubit_probabilities: dict[str, float] | None = None
@@ -292,37 +294,52 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
         """dict[str, int]: Mapping of measured bitstring to count."""
         return self._samples
 
-    def get_samples(self, register: str | None = None) -> dict[str, int]:
+    def get_samples(self, register: str | ClassicalRegister | Bit | None = None) -> dict[str, int]:
         """Return the samples, optionally of a single classical register.
 
         Args:
-            register (str | None): Name of the classical register to keep, summing over the outcomes of any others.
-                Defaults to None, for all of them, separated by spaces in the order the circuit first uses them.
+            register (str | ClassicalRegister | Bit | None): The classical register to keep, or its name, or one of its
+                bits, summing over the outcomes of any others. Defaults to None, for all of the registers, separated by
+                spaces in the order the circuit first uses them.
 
         Returns:
             dict[str, int]: Mapping of measured bitstring to count.
 
         Raises:
-            ValueError: If the samples do not include the register.
+            ValueError: If the samples do not include the register or bit.
         """
         if register is None:
             return self._samples
-        if register not in self._registers:
-            raise ValueError(f"The samples have no classical register '{register}', only {list(self._registers)}.")
-        index = self._registers.index(register)
+        bits = self._sampled_bits()
+        positions = [i for i, bit in enumerate(bits) if register in {bit, bit.register, bit.register.name}]
+        if not positions:
+            raise ValueError(f"The samples do not include {register!r}, only the bits {list(bits)}.")
         samples: dict[str, int] = {}
         for bitstring, count in self._samples.items():
-            key = bitstring.split(" ")[index]
+            outcomes = bitstring.replace(" ", "")
+            key = "".join(outcomes[i] for i in positions)
             samples[key] = samples.get(key, 0) + count
         return samples
 
-    def get_register_names(self) -> list[str]:
-        """Return the names of the classical registers in the samples.
+    def get_classical_registers(self) -> tuple[ClassicalRegister, ...]:
+        """Return the classical registers in the samples.
 
         Returns:
-            list[str]: The names, in the order in which the registers appear in each bitstring.
+            tuple[ClassicalRegister, ...]: The registers, in the order in which they appear in each bitstring.
         """
-        return list(self._registers)
+        return tuple(dict.fromkeys(bit.register for bit in self._sampled_bits()))
+
+    def _sampled_bits(self) -> tuple[Bit, ...]:
+        """Return the classical bit that each character of the samples stands for, ignoring spaces.
+
+        Returns:
+            tuple[Bit, ...]: The bits, which are those of the ``"default"`` register if the samples were not
+                arranged into registers.
+        """
+        if self._bits is not None:
+            return self._bits
+        nbits = len(next(iter(self._samples), ""))
+        return tuple(ClassicalRegister(nbits, DEFAULT_REGISTER)) if nbits else ()
 
     @property
     def probabilities(self) -> dict[str, float]:
@@ -661,16 +678,19 @@ class ReadoutCompositeResults(Result, Generic[S, E, T]):
 
     @overload
     def get_samples(
-        self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any], register: str | None = None
+        self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any],
+        register: str | ClassicalRegister | Bit | None = None,
     ) -> dict[str, int]: ...
     @overload
-    def get_samples(self: ReadoutCompositeResults[None, Any, Any], register: str | None = None) -> Never: ...
-    def get_samples(self, register: str | None = None) -> dict[str, int]:
+    def get_samples(
+        self: ReadoutCompositeResults[None, Any, Any], register: str | ClassicalRegister | Bit | None = None
+    ) -> Never: ...
+    def get_samples(self, register: str | ClassicalRegister | Bit | None = None) -> dict[str, int]:
         """Return the sampling results as a bitstring-to-count mapping.
 
         Args:
-            register (str | None): Name of the only classical register to return the samples of. Defaults to None,
-                for all of them, separated by spaces.
+            register (str | ClassicalRegister | Bit | None): The only classical register to return the samples of, or
+                its name, or one of its bits. Defaults to None, for all of the registers, separated by spaces.
 
         Returns:
             dict[str, int]: Mapping of measured bitstring to count.
@@ -683,21 +703,25 @@ class ReadoutCompositeResults(Result, Generic[S, E, T]):
         raise ValueError("Can't find samples because no SamplingReadoutResult is present in this composite.")
 
     @overload
-    def get_register_names(self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any]) -> list[str]: ...
+    def get_classical_registers(
+        self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any],
+    ) -> tuple[ClassicalRegister, ...]: ...
     @overload
-    def get_register_names(self: ReadoutCompositeResults[None, Any, Any]) -> Never: ...
-    def get_register_names(self) -> list[str]:
-        """Return the names of the classical registers in the samples.
+    def get_classical_registers(self: ReadoutCompositeResults[None, Any, Any]) -> Never: ...
+    def get_classical_registers(self) -> tuple[ClassicalRegister, ...]:
+        """Return the classical registers in the samples.
 
         Returns:
-            list[str]: The names, in the order in which the registers appear in each bitstring.
+            tuple[ClassicalRegister, ...]: The registers, in the order in which they appear in each bitstring.
 
         Raises:
             ValueError: If no sampling results are present.
         """
         if self.sampling is not None:
-            return self.sampling.get_register_names()
-        raise ValueError("Can't find register names because no SamplingReadoutResult is present in this composite.")
+            return self.sampling.get_classical_registers()
+        raise ValueError(
+            "Can't find classical registers because no SamplingReadoutResult is present in this composite."
+        )
 
     @overload
     def get_probabilities(

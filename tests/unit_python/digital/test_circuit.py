@@ -1116,6 +1116,13 @@ def test_classical_register_rejects_missing_bits(index):
         register[index]
 
 
+@pytest.mark.parametrize("index", [-1, 3])
+def test_bit_rejects_positions_outside_its_register(index):
+    register = ClassicalRegister(nbits=3, name="data")
+    with pytest.raises(BitOutOfRangeError, match="outside the register 'data' of 3 bits"):
+        Bit(register, index)
+
+
 @pytest.mark.parametrize(
     ("nbits", "name", "match"), [(0, "data", "at least one bit"), (1, "my data", "identifier"), (1, "", "identifier")]
 )

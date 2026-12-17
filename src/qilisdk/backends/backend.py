@@ -214,11 +214,9 @@ class Backend(ABC):
         measured = sorted({q for gate in measurements for q in gate.target_qubits})
         expanded = len(next(iter(sampling.samples), "")) == circuit.nqubits
         position = {q: q if expanded else i for i, q in enumerate(measured)}
+        shown = [[bit for bit in register if expand_samples or bit in sources] for register in registers]
         # Bits that are not written read the "_" appended to each bitstring
-        positions = [
-            [position.get(sources.get(bit, -1), -1) for bit in register if expand_samples or bit in sources]
-            for register in registers
-        ]
+        positions = [[position.get(sources.get(bit, -1), -1) for bit in bits] for bits in shown]
         samples: dict[str, int] = {}
         probabilities: dict[str, float] = {}
         for bitstring, count in sampling.samples.items():
@@ -232,7 +230,7 @@ class Backend(ABC):
         sampling._qubit_probabilities = sampling.probabilities  # ruff: ignore[private-member-access]
         sampling._samples = samples  # ruff: ignore[private-member-access]
         sampling._probabilities = probabilities  # ruff: ignore[private-member-access]
-        sampling._registers = tuple(register.name for register in registers)  # ruff: ignore[private-member-access]
+        sampling._bits = tuple(bit for bits in shown for bit in bits)  # ruff: ignore[private-member-access]
 
     def _execute_digital_propagation(
         self, functional: DigitalPropagation, readout: list[ReadoutMethod]
