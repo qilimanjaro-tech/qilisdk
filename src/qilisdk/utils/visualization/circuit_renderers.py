@@ -288,11 +288,9 @@ class MatplotlibCircuitRenderer:
         widths: list[float] = []
         for layer in sorted(self._layer_gate_mapping):
             width = 0.0
-            has_barrier = False
-            for gate in self._layer_gate_mapping[layer].values():
-                if isinstance(gate, Barrier):
-                    has_barrier = True
-                    continue
+            layer_gates = self._layer_gate_mapping[layer].values()
+            has_barrier = any(isinstance(gate, Barrier) for gate in layer_gates)
+            for gate in [gate for gate in layer_gates if not isinstance(gate, Barrier)]:
                 if isinstance(gate, M) and self._nbits:
                     self._inline_measures.setdefault(layer, []).append(
                         (gate.target_qubits[0], self._measure_bits[id(gate)])

@@ -1298,48 +1298,47 @@ class OpenQasmParser:
         default_is_implicit = default.nbits == circuit.nqubits and all(
             gate.uses_default_bits or all(bit.register != default for bit in gate.bits) for gate in measurements
         )
+        other_registers = [register for register in circuit.classical_registers if register != default]
         reserved: list[str] = [*_QASM3_RESERVED_NAMES.split()]
         if default_is_implicit and default in circuit.classical_registers:
             # A register with this name and size would be read back as the default one, merging the two
             reserved.extend(
                 register.name
-                for register in circuit.classical_registers
-                if register != default and from_qasm_name(register.name, register.nbits, circuit.nqubits) == default
+                for register in other_registers
+                if from_qasm_name(register.name, register.nbits, circuit.nqubits) == default
             )
         bit_names = to_qasm_names(
-            [register for register in circuit.classical_registers if register != default or not default_is_implicit],
+            other_registers if default_is_implicit else circuit.classical_registers,
             reserved,
             r"\w+",
         )
-        for register, name in bit_names.items():
-            qasm3 += f"bit[{register.nbits}] {name};\n"
+        qasm3 += "".join([f"bit[{register.nbits}] {name};\n" for register, name in bit_names.items()])
         for gate in circuit.gates:
             logger.trace("[OpenQASM3] Exporting gate {} on qubits {}", gate.name, gate.qubits)
             if isinstance(gate, M):
                 if default_is_implicit and gate.uses_default_bits:
                     qasm3 += "measure q[" + ",".join([str(qb) for qb in gate.qubits]) + "];\n"
                     continue
-                for qb, bit in zip(gate.qubits, gate.bits):
-                    qasm3 += f"{bit_names[bit.register]}[{bit.index}] = measure q[{qb}];\n"
+                qasm3 += "".join(
+                    [
+                        f"{bit_names[bit.register]}[{bit.index}] = measure q[{qb}];\n"
+                        for qb, bit in zip(gate.qubits, gate.bits)
+                    ]
+                )
                 continue
             if isinstance(gate, Barrier):
-                if gate.qubits == tuple(range(circuit.nqubits)):
-                    qasm3 += "barrier q;\n"
-                else:
-                    qasm3 += "barrier " + ", ".join([f"q[{qb}]" for qb in gate.qubits]) + ";\n"
+                covers_all = gate.qubits == tuple(range(circuit.nqubits))
+                qasm3 += f"barrier {'q' if covers_all else ', '.join([f'q[{qb}]' for qb in gate.qubits])};\n"
                 continue
             # Controls and adjoints are written out as OpenQASM 3.0 modifiers on the gate they wrap
             base_gate: Gate = gate
-            modifiers: list[str] = []
+            qasm_modifier_str = ""
             control_qubits: tuple[int, ...] = ()
             while isinstance(base_gate, (Controlled, Adjoint)):
-                if isinstance(base_gate, Controlled):
-                    # A Controlled gate holds the control qubits of the gate it wraps as well as its own
-                    num_own_controls = len(base_gate.control_qubits) - len(base_gate.basic_gate.control_qubits)
-                    modifiers.extend(["ctrl @"] * num_own_controls)
-                    control_qubits += base_gate.control_qubits[:num_own_controls]
-                else:
-                    modifiers.append("inv @")
+                # Both hold the control qubits of the gate they wrap, and only a Controlled gate adds its own to them
+                num_own_controls = len(base_gate.control_qubits) - len(base_gate.basic_gate.control_qubits)
+                qasm_modifier_str += "ctrl @ " * num_own_controls or "inv @ "
+                control_qubits += base_gate.control_qubits[:num_own_controls]
                 base_gate = base_gate.basic_gate
             qasm_gate_name = _OPENQASM3_NAMES.get(type(base_gate))
             if qasm_gate_name is None:
@@ -1347,7 +1346,6 @@ class OpenQasmParser:
             qasm_parameter_str = ""
             if base_gate.is_parameterized:
                 qasm_parameter_str = "(" + ", ".join([str(param) for param in base_gate.get_parameter_values()]) + ")"
-            qasm_modifier_str = "".join([f"{modifier} " for modifier in modifiers])
             qasm_qubits_str = ", ".join([f"q[{qb}]" for qb in control_qubits + base_gate.qubits])
             qasm3 += f"{qasm_modifier_str}{qasm_gate_name}{qasm_parameter_str} {qasm_qubits_str};\n"
         return qasm3.strip()
