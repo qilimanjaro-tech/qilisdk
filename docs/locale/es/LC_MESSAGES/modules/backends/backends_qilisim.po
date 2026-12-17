@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:2
+#: ../../modules/backends/backends_qilisim.rst:2
 msgid "QiliSim"
 msgstr "QiliSim"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:14
+#: ../../modules/backends/backends_qilisim.rst:14
 msgid ""
 "The **QiliSim** backend is the default CPU simulator developed by "
 "Qilimanjaro and written in C++. It implements every primitive functional "
@@ -37,11 +37,11 @@ msgstr ""
 " de ejecución y se incluye con la instalación principal de ``qilisdk`` — "
 "no requiere dependencias ni hardware adicionales."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:19
+#: ../../modules/backends/backends_qilisim.rst:19
 msgid "Installation"
 msgstr "Instalación"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:21
+#: ../../modules/backends/backends_qilisim.rst:21
 msgid ""
 "QiliSim is bundled with the core ``qilisdk`` installation, so no extra "
 "package is required."
@@ -49,15 +49,15 @@ msgstr ""
 "QiliSim se incluye con la instalación principal de ``qilisdk``, por lo "
 "que no se necesita ningún paquete adicional."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:25
+#: ../../modules/backends/backends_qilisim.rst:25
 msgid "Quick start"
 msgstr "Inicio rápido"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:49
+#: ../../modules/backends/backends_qilisim.rst:49
 msgid "Functional support"
 msgstr "Soporte de funcionales"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:51
+#: ../../modules/backends/backends_qilisim.rst:51
 msgid ""
 "QiliSim natively supports all primitive functionals through dedicated C++"
 " routines:"
@@ -65,31 +65,31 @@ msgstr ""
 "QiliSim soporta de forma nativa todos los funcionales primitivos mediante"
 " rutinas dedicadas en C++:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:57
+#: ../../modules/backends/backends_qilisim.rst:57
 msgid "Functional"
 msgstr "Funcional"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:58
+#: ../../modules/backends/backends_qilisim.rst:58
 msgid "Support"
 msgstr "Soporte"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:59
+#: ../../modules/backends/backends_qilisim.rst:59
 msgid "Notes"
 msgstr "Notas"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:60
+#: ../../modules/backends/backends_qilisim.rst:60
 msgid ":class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`"
 msgstr ":class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:61
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:64
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:67
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:70
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:387
+#: ../../modules/backends/backends_qilisim.rst:61
+#: ../../modules/backends/backends_qilisim.rst:64
+#: ../../modules/backends/backends_qilisim.rst:67
+#: ../../modules/backends/backends_qilisim.rst:70
+#: ../../modules/backends/backends_qilisim.rst:387
 msgid "|y|"
 msgstr "|y|"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:62
+#: ../../modules/backends/backends_qilisim.rst:62
 msgid ""
 "Statevector-based simulation, configurable via "
 ":class:`~qilisdk.backends.backend_config.DigitalMethod`."
@@ -97,11 +97,11 @@ msgstr ""
 "Simulación basada en vector de estado, configurable mediante "
 ":class:`~qilisdk.backends.backend_config.DigitalMethod`."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:63
+#: ../../modules/backends/backends_qilisim.rst:63
 msgid ":class:`~qilisdk.functionals.analog_evolution.AnalogEvolution`"
 msgstr ":class:`~qilisdk.functionals.analog_evolution.AnalogEvolution`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:65
+#: ../../modules/backends/backends_qilisim.rst:65
 msgid ""
 "Multiple integration schemes, configurable via "
 ":class:`~qilisdk.backends.backend_config.AnalogMethod`."
@@ -109,11 +109,11 @@ msgstr ""
 "Múltiples esquemas de integración, configurables mediante "
 ":class:`~qilisdk.backends.backend_config.AnalogMethod`."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:66
-msgid ":class:`~qilisdk.functionals.quantum_reservoirs.QuantumReservoir`"
-msgstr ":class:`~qilisdk.functionals.quantum_reservoirs.QuantumReservoir`"
+#: ../../modules/backends/backends_qilisim.rst:66
+msgid ":class:`~qilisdk.algorithms.quantum_reservoirs.QuantumReservoir`"
+msgstr ":class:`~qilisdk.algorithms.quantum_reservoirs.QuantumReservoir`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:68
+#: ../../modules/backends/backends_qilisim.rst:68
 msgid ""
 "Native C++ implementation; supports both Circuit and Schedule reservoir "
 "steps."
@@ -121,21 +121,21 @@ msgstr ""
 "Implementación nativa en C++; soporta tanto pasos Circuit como Schedule "
 "del reservorio."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:69
-msgid ":class:`~qilisdk.functionals.variational_program.VariationalProgram`"
-msgstr ":class:`~qilisdk.functionals.variational_program.VariationalProgram`"
+#: ../../modules/backends/backends_qilisim.rst:69
+msgid ":class:`~qilisdk.algorithms.variational_program.VariationalProgram`"
+msgstr ":class:`~qilisdk.algorithms.variational_program.VariationalProgram`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:71
+#: ../../modules/backends/backends_qilisim.rst:71
 msgid "Reuses the primitive functional handlers above for each optimization step."
 msgstr ""
 "Reutiliza los manejadores de funcionales primitivos anteriores en cada "
 "paso de optimización."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:78
+#: ../../modules/backends/backends_qilisim.rst:78
 msgid "Configuration"
 msgstr "Configuración"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:80
+#: ../../modules/backends/backends_qilisim.rst:80
 msgid ""
 "QiliSim is configured at construction time through three orthogonal "
 "sections, all defined in :mod:`qilisdk.backends.backend_config`:"
@@ -144,7 +144,7 @@ msgstr ""
 "secciones ortogonales, todas definidas en "
 ":mod:`qilisdk.backends.backend_config`:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:83
+#: ../../modules/backends/backends_qilisim.rst:83
 msgid ""
 ":class:`~qilisdk.backends.backend_config.AnalogMethod` — chooses the "
 "analog time-evolution scheme and its hyperparameters."
@@ -152,7 +152,7 @@ msgstr ""
 ":class:`~qilisdk.backends.backend_config.AnalogMethod` — elige el esquema"
 " de evolución temporal analógica y sus hiperparámetros."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:85
+#: ../../modules/backends/backends_qilisim.rst:85
 msgid ""
 ":class:`~qilisdk.backends.backend_config.DigitalMethod` — chooses the "
 "digital simulation strategy and its hyperparameters."
@@ -160,7 +160,7 @@ msgstr ""
 ":class:`~qilisdk.backends.backend_config.DigitalMethod` — elige la "
 "estrategia de simulación digital y sus hiperparámetros."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:87
+#: ../../modules/backends/backends_qilisim.rst:87
 msgid ""
 ":class:`~qilisdk.backends.backend_config.ExecutionConfig` — global "
 "execution controls (threads, random seed, Monte Carlo trajectories, "
@@ -170,11 +170,11 @@ msgstr ""
 "globales de ejecución (hilos, semilla aleatoria, trayectorias de Monte "
 "Carlo, comportamiento del colapso de medición)."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:115
+#: ../../modules/backends/backends_qilisim.rst:115
 msgid "If any argument is omitted, QiliSim falls back to:"
 msgstr "Si se omite algún argumento, QiliSim recurre a:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:117
+#: ../../modules/backends/backends_qilisim.rst:117
 msgid ""
 ":meth:`AnalogMethod.integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>` (matrix-free "
@@ -184,7 +184,7 @@ msgstr ""
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>` (RK4 sin "
 "matriz),"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:119
+#: ../../modules/backends/backends_qilisim.rst:119
 msgid ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`,"
@@ -192,7 +192,7 @@ msgstr ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`,"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:120
+#: ../../modules/backends/backends_qilisim.rst:120
 msgid ""
 "a default :class:`~qilisdk.backends.backend_config.ExecutionConfig` (all "
 "cores, random seed, Monte Carlo disabled)."
@@ -200,11 +200,11 @@ msgstr ""
 "un :class:`~qilisdk.backends.backend_config.ExecutionConfig` por defecto "
 "(todos los núcleos, semilla aleatoria, Monte Carlo desactivado)."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:124
+#: ../../modules/backends/backends_qilisim.rst:124
 msgid "Analog simulation methods"
 msgstr "Métodos de simulación analógica"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:126
+#: ../../modules/backends/backends_qilisim.rst:126
 msgid ""
 "Use the classmethods of "
 ":class:`~qilisdk.backends.backend_config.AnalogMethod` to choose how the "
@@ -214,19 +214,19 @@ msgstr ""
 ":class:`~qilisdk.backends.backend_config.AnalogMethod` para elegir cómo "
 "se integra el schedule:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:133
+#: ../../modules/backends/backends_qilisim.rst:133
 msgid "Constructor"
 msgstr "Constructor"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:134
+#: ../../modules/backends/backends_qilisim.rst:134
 msgid "Underlying scheme"
 msgstr "Esquema subyacente"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:135
+#: ../../modules/backends/backends_qilisim.rst:135
 msgid "When to use it"
 msgstr "Cuándo utilizarlo"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:136
+#: ../../modules/backends/backends_qilisim.rst:136
 msgid ""
 ":meth:`AnalogMethod.integrator(matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
@@ -234,11 +234,11 @@ msgstr ""
 ":meth:`AnalogMethod.integrator(matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:137
+#: ../../modules/backends/backends_qilisim.rst:137
 msgid "RK4"
 msgstr "RK4"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:138
+#: ../../modules/backends/backends_qilisim.rst:138
 msgid ""
 "Default. Fixed-step Runge-Kutta 4. matrix-free is faster for sparse "
 "Hamiltonians."
@@ -246,8 +246,8 @@ msgstr ""
 "Por defecto. Runge-Kutta 4 con paso fijo. Sin matriz es más rápido para "
 "Hamiltonianos dispersos."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:139
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:386
+#: ../../modules/backends/backends_qilisim.rst:139
+#: ../../modules/backends/backends_qilisim.rst:386
 msgid ""
 ":meth:`AnalogMethod.variational_annealing() "
 "<qilisdk.backends.backend_config.AnalogMethod.variational_annealing>`"
@@ -255,11 +255,11 @@ msgstr ""
 ":meth:`AnalogMethod.variational_annealing() "
 "<qilisdk.backends.backend_config.AnalogMethod.variational_annealing>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:140
+#: ../../modules/backends/backends_qilisim.rst:140
 msgid "Variational annealing"
 msgstr "Recocido variacional"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:141
+#: ../../modules/backends/backends_qilisim.rst:141
 msgid ""
 "Only available for X to Z annealing schedules. Can be used to simulate "
 "large (i.e. 60+ qubits) systems at the cost of accuracy. Set `order=1` "
@@ -272,7 +272,7 @@ msgstr ""
 "Aumentar los calentamientos también puede mejorar la precisión a costa "
 "del tiempo."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:142
+#: ../../modules/backends/backends_qilisim.rst:142
 msgid ""
 ":meth:`AnalogMethod.adaptive_integrator(tol=1e-2) "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
@@ -280,11 +280,11 @@ msgstr ""
 ":meth:`AnalogMethod.adaptive_integrator(tol=1e-2) "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:143
+#: ../../modules/backends/backends_qilisim.rst:143
 msgid "Dormand-Prince RK4/5"
 msgstr "Dormand-Prince RK4/5"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:144
+#: ../../modules/backends/backends_qilisim.rst:144
 msgid ""
 "Adaptive step size; ``tol`` bounds the fidelity error between the RK4 and"
 " RK5 estimates."
@@ -292,7 +292,7 @@ msgstr ""
 "Tamaño de paso adaptativo; ``tol`` acota el error de fidelidad entre las "
 "estimaciones RK4 y RK5."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:145
+#: ../../modules/backends/backends_qilisim.rst:145
 msgid ""
 ":meth:`AnalogMethod.arnoldi(dim=10, num_substeps=1, matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
@@ -300,11 +300,11 @@ msgstr ""
 ":meth:`AnalogMethod.arnoldi(dim=10, num_substeps=1, matrix_free=True) "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:146
+#: ../../modules/backends/backends_qilisim.rst:146
 msgid "Krylov / Arnoldi"
 msgstr "Krylov / Arnoldi"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:147
+#: ../../modules/backends/backends_qilisim.rst:147
 msgid ""
 "Can offer decent scaling for large sparse Hamiltonians; tune ``dim`` for "
 "the Krylov subspace size."
@@ -312,8 +312,8 @@ msgstr ""
 "Puede ofrecer un escalado decente para Hamiltonianos dispersos grandes; "
 "ajuste ``dim`` para el tamaño del subespacio de Krylov."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:148
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:378
+#: ../../modules/backends/backends_qilisim.rst:148
+#: ../../modules/backends/backends_qilisim.rst:378
 msgid ""
 ":meth:`AnalogMethod.direct() "
 "<qilisdk.backends.backend_config.AnalogMethod.direct>`"
@@ -321,25 +321,25 @@ msgstr ""
 ":meth:`AnalogMethod.direct() "
 "<qilisdk.backends.backend_config.AnalogMethod.direct>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:149
+#: ../../modules/backends/backends_qilisim.rst:149
 msgid "Matrix exponential"
 msgstr "Exponencial de matriz"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:150
+#: ../../modules/backends/backends_qilisim.rst:150
 msgid "Reference scheme for small systems; cost grows quickly with qubit count."
 msgstr ""
 "Esquema de referencia para sistemas pequeños; el coste crece rápidamente "
 "con el número de qubits."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:152
+#: ../../modules/backends/backends_qilisim.rst:152
 msgid "Example, using the adaptive integrator:"
 msgstr "Ejemplo, utilizando el integrador adaptativo:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:161
+#: ../../modules/backends/backends_qilisim.rst:161
 msgid "Digital simulation methods"
 msgstr "Métodos de simulación digital"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:163
+#: ../../modules/backends/backends_qilisim.rst:163
 msgid ""
 "There are currently four digital simulation methods available. The first "
 "is a statevector simulator, which can be configured through the options:"
@@ -348,25 +348,25 @@ msgstr ""
 "primero es un simulador de vector de estado, que se puede configurar "
 "mediante las opciones:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:169
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:198
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:219
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:255
+#: ../../modules/backends/backends_qilisim.rst:169
+#: ../../modules/backends/backends_qilisim.rst:198
+#: ../../modules/backends/backends_qilisim.rst:219
+#: ../../modules/backends/backends_qilisim.rst:255
 msgid "Option"
 msgstr "Opción"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:170
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:199
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:220
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:256
+#: ../../modules/backends/backends_qilisim.rst:170
+#: ../../modules/backends/backends_qilisim.rst:199
+#: ../../modules/backends/backends_qilisim.rst:220
+#: ../../modules/backends/backends_qilisim.rst:256
 msgid "Meaning"
 msgstr "Significado"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:171
+#: ../../modules/backends/backends_qilisim.rst:171
 msgid "``matrix_free``"
 msgstr "``matrix_free``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:172
+#: ../../modules/backends/backends_qilisim.rst:172
 msgid ""
 "Apply gates directly to the statevector instead of building dense "
 "matrices. Default ``True``."
@@ -374,23 +374,23 @@ msgstr ""
 "Aplica las puertas directamente al vector de estado en lugar de construir"
 " matrices densas. Por defecto ``True``."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:173
+#: ../../modules/backends/backends_qilisim.rst:173
 msgid "``max_cache_size``"
 msgstr "``max_cache_size``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:174
+#: ../../modules/backends/backends_qilisim.rst:174
 msgid "Maximum number of precomputed gate matrices cached between executions."
 msgstr ""
 "Número máximo de matrices de puerta precomputadas almacenadas en caché "
 "entre ejecuciones."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:175
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:225
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:265
+#: ../../modules/backends/backends_qilisim.rst:175
+#: ../../modules/backends/backends_qilisim.rst:225
+#: ../../modules/backends/backends_qilisim.rst:265
 msgid "``combine_single_qubit_gates``"
 msgstr "``combine_single_qubit_gates``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:176
+#: ../../modules/backends/backends_qilisim.rst:176
 msgid ""
 "Merge adjacent single-qubit gates into a single operation before "
 "propagating. Disabled if gate-specific noise is used."
@@ -398,11 +398,11 @@ msgstr ""
 "Fusiona puertas de un solo qubit adyacentes en una única operación antes "
 "de propagar. Desactivado si se utiliza ruido específico de puerta."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:177
+#: ../../modules/backends/backends_qilisim.rst:177
 msgid "``normalize_after_each_gate``"
 msgstr "``normalize_after_each_gate``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:178
+#: ../../modules/backends/backends_qilisim.rst:178
 msgid ""
 "Renormalize the statevector after each gate to mitigate numerical drift, "
 "at a runtime cost."
@@ -410,7 +410,7 @@ msgstr ""
 "Renormaliza el vector de estado tras cada puerta para mitigar la deriva "
 "numérica, con un coste de tiempo de ejecución."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:191
+#: ../../modules/backends/backends_qilisim.rst:191
 msgid ""
 "The second is a stabilizer simulator, which can efficiently simulate "
 "circuits composed of Clifford gates and Pauli measurements, at the cost "
@@ -422,11 +422,11 @@ msgstr ""
 "Pauli, a costa de ser más lento si el circuito contiene muchas puertas "
 "no-Clifford. Tiene las siguientes opciones:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:200
+#: ../../modules/backends/backends_qilisim.rst:200
 msgid "``max_states``"
 msgstr "``max_states``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:201
+#: ../../modules/backends/backends_qilisim.rst:201
 msgid ""
 "Maximum number of terms in the stabilizer sum. Increasing this can "
 "improve accuracy at the cost of memory and runtime."
@@ -434,7 +434,7 @@ msgstr ""
 "Número máximo de términos en la suma de estabilizadores. Aumentarlo puede"
 " mejorar la precisión a costa de memoria y tiempo de ejecución."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:211
+#: ../../modules/backends/backends_qilisim.rst:211
 msgid ""
 "The third is a matrix product state simulator, which represents the state"
 " as a chain of tensors truncated after each two-qubit gate. Its cost "
@@ -449,12 +449,12 @@ msgstr ""
 "circuitos poco entrelazantes sobre muchos qubits son baratos. Admite "
 "puertas de uno y dos qubits, y tiene las siguientes opciones:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:221
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:257
+#: ../../modules/backends/backends_qilisim.rst:221
+#: ../../modules/backends/backends_qilisim.rst:257
 msgid "``max_bond_dimension``"
 msgstr "``max_bond_dimension``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:222
+#: ../../modules/backends/backends_qilisim.rst:222
 msgid ""
 "Largest bond dimension kept. Circuits whose entanglement stays below this"
 " are simulated exactly, otherwise the state is approximate."
@@ -463,18 +463,18 @@ msgstr ""
 "entrelazamiento se mantiene por debajo de este valor se simulan de forma "
 "exacta; en caso contrario, el estado es aproximado."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:223
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:259
+#: ../../modules/backends/backends_qilisim.rst:223
+#: ../../modules/backends/backends_qilisim.rst:259
 msgid "``truncation_cutoff``"
 msgstr "``truncation_cutoff``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:224
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:260
+#: ../../modules/backends/backends_qilisim.rst:224
+#: ../../modules/backends/backends_qilisim.rst:260
 msgid "Singular values below this fraction of the largest are discarded."
 msgstr "Se descartan los valores singulares por debajo de esta fracción del mayor."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:226
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:266
+#: ../../modules/backends/backends_qilisim.rst:226
+#: ../../modules/backends/backends_qilisim.rst:266
 msgid ""
 "Whether to combine consecutive single-qubit gates on the same qubit into "
 "one operation."
@@ -482,18 +482,18 @@ msgstr ""
 "Si se combinan en una única operación las puertas de un solo qubit "
 "consecutivas sobre el mismo qubit."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:227
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:267
+#: ../../modules/backends/backends_qilisim.rst:227
+#: ../../modules/backends/backends_qilisim.rst:267
 msgid "``fuse_gates``"
 msgstr "``fuse_gates``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:228
+#: ../../modules/backends/backends_qilisim.rst:228
 msgid "Whether to fuse runs of adjacent two-qubit gates into one operation."
 msgstr ""
 "Si se fusionan en una única operación las secuencias de puertas de dos "
 "qubits adyacentes."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:238
+#: ../../modules/backends/backends_qilisim.rst:238
 msgid ""
 "The fourth is a belief propagation tensor network simulator. Like the "
 "matrix product state simulator it keeps one tensor per qubit, but rather "
@@ -514,7 +514,7 @@ msgstr ""
 "el resto de la red alrededor de la puerta, y los valores esperados se "
 "estiman de la misma manera."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:243
+#: ../../modules/backends/backends_qilisim.rst:243
 msgid ""
 "On a tree, such as a chain, this is exact up to truncation and agrees "
 "with the matrix product state simulator. On a graph with loops it "
@@ -538,7 +538,7 @@ msgstr ""
 "conectados, ni para circuitos profundos que acumulan entrelazamiento de "
 "largo alcance."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:249
+#: ../../modules/backends/backends_qilisim.rst:249
 msgid ""
 "Sampling and exact state tomography contract the whole network into its "
 "statevector, so they are limited to 24 qubits. It has the following "
@@ -548,7 +548,7 @@ msgstr ""
 "vector de estado, por lo que están limitados a 24 qubits. Tiene las "
 "siguientes opciones:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:258
+#: ../../modules/backends/backends_qilisim.rst:258
 msgid ""
 "Largest bond dimension kept on each edge. Larger values are more accurate"
 " but cost memory and runtime."
@@ -556,11 +556,11 @@ msgstr ""
 "Mayor dimensión de enlace que se conserva en cada arista. Los valores más"
 " grandes son más precisos, pero cuestan memoria y tiempo de ejecución."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:261
+#: ../../modules/backends/backends_qilisim.rst:261
 msgid "``max_iterations``"
 msgstr "``max_iterations``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:262
+#: ../../modules/backends/backends_qilisim.rst:262
 msgid ""
 "Most message-passing sweeps a single belief propagation run may take. A "
 "warning is logged if a run does not converge."
@@ -569,11 +569,11 @@ msgstr ""
 "ejecución de propagación de creencias. Se registra un aviso si una "
 "ejecución no converge."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:263
+#: ../../modules/backends/backends_qilisim.rst:263
 msgid "``tolerance``"
 msgstr "``tolerance``"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:264
+#: ../../modules/backends/backends_qilisim.rst:264
 msgid ""
 "Largest change in any message at which belief propagation counts as "
 "converged."
@@ -581,7 +581,7 @@ msgstr ""
 "Mayor cambio en cualquier mensaje con el que la propagación de creencias "
 "se considera convergida."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:268
+#: ../../modules/backends/backends_qilisim.rst:268
 msgid ""
 "Whether to fuse runs of adjacent gates on the same pair of qubits into "
 "one operation."
@@ -589,11 +589,11 @@ msgstr ""
 "Si se fusionan en una única operación las secuencias de puertas "
 "adyacentes sobre el mismo par de qubits."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:290
+#: ../../modules/backends/backends_qilisim.rst:290
 msgid "Execution and Monte Carlo"
 msgstr "Ejecución y Monte Carlo"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:292
+#: ../../modules/backends/backends_qilisim.rst:292
 msgid ""
 ":class:`~qilisdk.backends.backend_config.ExecutionConfig` controls "
 "threading, randomness, and optional Monte Carlo trajectory sampling for "
@@ -603,7 +603,7 @@ msgstr ""
 "hilos, la aleatoriedad y el muestreo opcional de trayectorias Monte Carlo"
 " para simulaciones de sistemas abiertos."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:295
+#: ../../modules/backends/backends_qilisim.rst:295
 msgid ""
 "``num_threads`` controls the number of threads used for parallelization, "
 "defaults to using all available cores."
@@ -611,7 +611,7 @@ msgstr ""
 "``num_threads`` controla el número de hilos usados para la "
 "paralelización; por defecto usa todos los núcleos disponibles."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:296
+#: ../../modules/backends/backends_qilisim.rst:296
 msgid ""
 "``seed`` controls the random number generator seed, defaults to a random "
 "seed. Subsequent runs will increment the seed automatically."
@@ -620,7 +620,7 @@ msgstr ""
 "defecto se usa una semilla aleatoria. Las ejecuciones posteriores "
 "incrementan la semilla automáticamente."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:297
+#: ../../modules/backends/backends_qilisim.rst:297
 msgid ""
 "``monte_carlo=MonteCarloConfig(trajectories=N)`` enables Monte Carlo "
 "sampling with ``N`` trajectories, if omitted, Monte Carlo is disabled."
@@ -629,7 +629,7 @@ msgstr ""
 " Carlo con ``N`` trayectorias; si se omite, Monte Carlo queda "
 "desactivado."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:298
+#: ../../modules/backends/backends_qilisim.rst:298
 msgid ""
 "``monte_carlo=MonteCarloConfig(max_expected_jumps_per_step=X)`` sets how "
 "many quantum jumps an analog evolution step may expect - the adaptive "
@@ -644,7 +644,7 @@ msgstr ""
 " lento), mientras que los métodos de paso fijo avisan cuando el schedule "
 "es demasiado grueso para él; por defecto ``0.5``."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:299
+#: ../../modules/backends/backends_qilisim.rst:299
 msgid ""
 "``measurement_collapse`` controls whether measurements collapse the "
 "statevector in place (relevant for mid-circuit measurement and "
@@ -654,7 +654,7 @@ msgstr ""
 " estado in situ (relevante para mediciones en mitad del circuito y "
 "reservorios); por defecto ``False``."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:300
+#: ../../modules/backends/backends_qilisim.rst:300
 msgid ""
 "``normalize_state`` controls whether the state should be renormalized - "
 "defaults to ``True``."
@@ -662,7 +662,7 @@ msgstr ""
 "``normalize_state`` controla si el estado debe renormalizarse; por "
 "defecto ``True``."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:301
+#: ../../modules/backends/backends_qilisim.rst:301
 msgid ""
 "``gpu`` controls whether to use GPU acceleration if available - defaults "
 "to ``False``."
@@ -670,13 +670,13 @@ msgstr ""
 "``gpu`` controla si se usa la aceleración por GPU si está disponible; por"
 " defecto ``False``."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:320
+#: ../../modules/backends/backends_qilisim.rst:320
 msgid "Monte Carlo results are statistical, so two things control their quality:"
 msgstr ""
 "Los resultados de Monte Carlo son estadísticos, por lo que dos factores "
 "controlan su calidad:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:322
+#: ../../modules/backends/backends_qilisim.rst:322
 #, python-brace-format
 msgid ""
 "**Number of trajectories.** The statistical error of any estimate falls "
@@ -686,7 +686,7 @@ msgstr ""
 "decrece como :math:`1/\\sqrt{N}`, por lo que una ejecución con mucho "
 "ruido estadístico necesita más trayectorias."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:324
+#: ../../modules/backends/backends_qilisim.rst:324
 msgid ""
 "**Schedule step size.** If using noise, quantum jumps are applied at the "
 "end of the schedule step, so a step must be short enough that at most one"
@@ -701,11 +701,11 @@ msgstr ""
 "todos los métodos de simulación, avanzar en pasos más pequeños mejora la "
 "precisión global."
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:330
+#: ../../modules/backends/backends_qilisim.rst:330
 msgid "Noise model support"
 msgstr "Soporte del modelo de ruido"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:332
+#: ../../modules/backends/backends_qilisim.rst:332
 msgid ""
 "Any :class:`~qilisdk.noise.NoiseModel` accepted by the SDK can be passed "
 "directly to the constructor; QiliSim applies it inside the C++ solver, so"
@@ -716,11 +716,11 @@ msgstr ""
 "de C++, de modo que las ejecuciones digitales, analógicas y de reservorio"
 " ven todos los mismos canales de ruido:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:347
+#: ../../modules/backends/backends_qilisim.rst:347
 msgid "GPU acceleration"
 msgstr "Aceleración por GPU"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:349
+#: ../../modules/backends/backends_qilisim.rst:349
 msgid ""
 "Some simulation methods in QiliSim support GPU acceleration if a CUDA-"
 "capable device is available. These require the ``cuda`` extra to be "
@@ -730,38 +730,38 @@ msgstr ""
 "si hay disponible un dispositivo compatible con CUDA. Estos requieren "
 "instalar el extra ``cuda``:"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:354
+#: ../../modules/backends/backends_qilisim.rst:354
 msgid "Linux"
 msgstr "Linux"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:360
+#: ../../modules/backends/backends_qilisim.rst:360
 msgid "Mac OSX"
 msgstr "Mac OSX"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:366
+#: ../../modules/backends/backends_qilisim.rst:366
 msgid "Windows"
 msgstr "Windows"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:376
+#: ../../modules/backends/backends_qilisim.rst:376
 msgid "Method"
 msgstr "Método"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:377
+#: ../../modules/backends/backends_qilisim.rst:377
 msgid "GPU support"
 msgstr "Soporte de GPU"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:379
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:381
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:383
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:385
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:389
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:391
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:393
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:395
+#: ../../modules/backends/backends_qilisim.rst:379
+#: ../../modules/backends/backends_qilisim.rst:381
+#: ../../modules/backends/backends_qilisim.rst:383
+#: ../../modules/backends/backends_qilisim.rst:385
+#: ../../modules/backends/backends_qilisim.rst:389
+#: ../../modules/backends/backends_qilisim.rst:391
+#: ../../modules/backends/backends_qilisim.rst:393
+#: ../../modules/backends/backends_qilisim.rst:395
 msgid "|n|"
 msgstr "|n|"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:380
+#: ../../modules/backends/backends_qilisim.rst:380
 msgid ""
 ":meth:`AnalogMethod.integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
@@ -769,7 +769,7 @@ msgstr ""
 ":meth:`AnalogMethod.integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.integrator>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:382
+#: ../../modules/backends/backends_qilisim.rst:382
 msgid ""
 ":meth:`AnalogMethod.adaptive_integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
@@ -777,7 +777,7 @@ msgstr ""
 ":meth:`AnalogMethod.adaptive_integrator() "
 "<qilisdk.backends.backend_config.AnalogMethod.adaptive_integrator>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:384
+#: ../../modules/backends/backends_qilisim.rst:384
 msgid ""
 ":meth:`AnalogMethod.arnoldi() "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
@@ -785,7 +785,7 @@ msgstr ""
 ":meth:`AnalogMethod.arnoldi() "
 "<qilisdk.backends.backend_config.AnalogMethod.arnoldi>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:388
+#: ../../modules/backends/backends_qilisim.rst:388
 msgid ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`"
@@ -793,7 +793,7 @@ msgstr ""
 ":meth:`DigitalMethod.statevector() "
 "<qilisdk.backends.backend_config.DigitalMethod.statevector>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:390
+#: ../../modules/backends/backends_qilisim.rst:390
 msgid ""
 ":meth:`DigitalMethod.stabilizer() "
 "<qilisdk.backends.backend_config.DigitalMethod.stabilizer>`"
@@ -801,7 +801,7 @@ msgstr ""
 ":meth:`DigitalMethod.stabilizer() "
 "<qilisdk.backends.backend_config.DigitalMethod.stabilizer>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:392
+#: ../../modules/backends/backends_qilisim.rst:392
 msgid ""
 ":meth:`DigitalMethod.mps() "
 "<qilisdk.backends.backend_config.DigitalMethod.mps>`"
@@ -809,7 +809,7 @@ msgstr ""
 ":meth:`DigitalMethod.mps() "
 "<qilisdk.backends.backend_config.DigitalMethod.mps>`"
 
-#: ../../../../../../../home/luke/Documents/qilisdk/docs/modules/backends/backends_qilisim.rst:394
+#: ../../modules/backends/backends_qilisim.rst:394
 msgid ""
 ":meth:`DigitalMethod.bp() "
 "<qilisdk.backends.backend_config.DigitalMethod.bp>`"

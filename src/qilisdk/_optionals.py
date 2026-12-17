@@ -33,8 +33,10 @@ class Symbol:
 
 
 class RequirementMode(str, Enum):
-    ALL = "all"  # all dependencies required
-    ANY = "any"  # any one dependency required
+    # all dependencies required
+    ALL = "all"
+    # any one dependency required
+    ANY = "any"
 
 
 @dataclass(frozen=True)

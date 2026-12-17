@@ -29,9 +29,9 @@ from qilisdk.core.variables import BinaryVariable, Domain, DomainWall, OneHot, P
 from qilisdk.utils.classical_solvers import (
     BruteForceSolver,
     ClassicalSolver,
-    ClassicalSolverResult,
     ScipySolver,
     SimulatedAnnealingSolver,
+    SolverResult,
 )
 from qilisdk.utils.classical_solvers.base_solver import _assert_real, _variable_bounds
 from qilisdk.utils.classical_solvers.scipy_solver import _decode_value
@@ -58,7 +58,7 @@ def test_assert_real_non_complex_int():
 def test_classical_solver_result_exposes_the_solution():
     x, y = BinaryVariable("x"), BinaryVariable("y")
     sample = {x: 1, y: 0}
-    result = ClassicalSolverResult({"obj": -3.0, "c1": 0.0, "c2": 5.0}, sample, "obj")
+    result = SolverResult({"obj": -3.0, "c1": 0.0, "c2": 5.0}, sample, "obj")
 
     assert result.objective == -3.0
     assert result.objective_label == "obj"
@@ -70,7 +70,7 @@ def test_classical_solver_result_exposes_the_solution():
 def test_classical_solver_result_copies_its_inputs():
     x = BinaryVariable("x")
     results, sample = {"obj": 1.0}, {x: 1}
-    result = ClassicalSolverResult(results, sample, "obj")
+    result = SolverResult(results, sample, "obj")
 
     # Mutating the inputs, or what the properties hand back, must not change the result
     results["obj"] = 99.0
@@ -83,12 +83,12 @@ def test_classical_solver_result_copies_its_inputs():
 
 
 def test_classical_solver_result_without_constraints():
-    result = ClassicalSolverResult({"obj": 2.0}, {}, "obj")
+    result = SolverResult({"obj": 2.0}, {}, "obj")
     assert result.constraints == {}
 
 
 def test_classical_solver_result_objective_missing_from_results_raises():
-    result = ClassicalSolverResult({"c1": 0.0}, {}, "obj")
+    result = SolverResult({"c1": 0.0}, {}, "obj")
     with pytest.raises(KeyError):
         _ = result.objective
 
@@ -100,7 +100,7 @@ def test_classical_solver_result_from_model_evaluates_the_sample():
     m.add_constraint("c1", EQ(x + y, 1), lagrange_multiplier=10)
     sample = {x: 1, y: 0}
 
-    result = ClassicalSolverResult.from_model(m, sample)
+    result = SolverResult.from_model(m, sample)
 
     assert result.objective_label == m.objective.label
     assert result.sample == sample
@@ -111,8 +111,8 @@ def test_classical_solver_result_from_model_evaluates_the_sample():
 
 def test_classical_solver_result_repr():
     x = BinaryVariable("x")
-    result = ClassicalSolverResult({"obj": -1.0}, {x: 1}, "obj")
-    assert repr(result) == "ClassicalSolverResult(objective=-1.0, sample={x: 1}, results={'obj': -1.0})"
+    result = SolverResult({"obj": -1.0}, {x: 1}, "obj")
+    assert repr(result) == "SolverResult(objective=-1.0, sample={x: 1}, results={'obj': -1.0})"
 
 
 def test_classical_solver_solve_raises():
@@ -395,11 +395,11 @@ def test_simulated_annealing_empty_qubo_has_nothing_to_anneal():
     assert result.results == qubo.evaluate(result.sample)
 
 
-def test_simulated_annealing_requires_a_qubo():
-    m = Model.random_ising(4, seed=1)
-    solver = SimulatedAnnealingSolver()
-    with pytest.raises(ValueError, match="requires a QUBO"):
-        solver.solve(m)
+def test_simulated_annealing_converts_a_model_to_a_qubo():
+    m = Model.knapsack(values=[5, 4, 3], weights=[3, 2, 1], max_weight=3)
+    model_result = SimulatedAnnealingSolver(num_reads=50, seed=1).solve(m)
+    qubo_result = SimulatedAnnealingSolver(num_reads=50, seed=1).solve(m.to_qubo())
+    assert model_result.results == qubo_result.results
 
 
 @pytest.mark.parametrize("beta_range", [(0.0, 1.0), (1.0, -1.0), (10.0, 1.0)])

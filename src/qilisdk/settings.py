@@ -15,6 +15,7 @@
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal, TypeAlias
 
 import numpy as np
 from loguru import logger
@@ -41,9 +42,13 @@ class Precision(str, Enum):
         """
         match self:
             case Precision.COMPLEX_64:
-                return np.complex64  # ty:ignore[invalid-return-type]
+                return np.complex64  # ty:ignore[invalid-explicit-return]
             case _:
-                return np.complex128  # ty:ignore[invalid-return-type]
+                return np.complex128  # ty:ignore[invalid-explicit-return]
+
+
+# The themes a plot can be drawn in, each named after a theme in qilisdk.utils.visualization.themes
+ThemeName: TypeAlias = Literal["light", "dark", "christmas"]
 
 
 class QiliSDKSettings(BaseSettings):
@@ -55,7 +60,12 @@ class QiliSDKSettings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="qilisdk_", env_file=".env", env_file_encoding="utf-8", dotenv_filtering="match_prefix"
+        env_prefix="qilisdk_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        dotenv_filtering="match_prefix",
+        # So that a value set in code is checked as one read from the environment is
+        validate_assignment=True,
     )
 
     complex_precision: Precision = Field(default=Precision.COMPLEX_128, description="[env: QILISDK_COMPLEX_PRECISION]")
@@ -72,12 +82,16 @@ class QiliSDKSettings(BaseSettings):
         description="SpeQtrum API key associated with the user account. [env: QILISDK_SPEQTRUM_APIKEY]",
     )
     speqtrum_api_url: str = Field(
-        default="https://qilimanjaro.ddns.net/public-api/api/v1",
+        default="https://backend-pro.qaas.qilimanjaro.tech/api/v1",
         description="Base URL of the SpeQtrum API endpoint. [env: QILISDK_SPEQTRUM_API_URL]",
     )
     speqtrum_audience: str = Field(
-        default="urn:qilimanjaro.tech:public-api:beren",
+        default="urn:qilimanjaro.tech:public-api:pro",
         description="Audience claim expected in the JWT used for authentication. [env: QILISDK_SPEQTRUM_AUDIENCE]",
+    )
+    theme: ThemeName = Field(
+        default="light",
+        description="Colour theme of every plot whose style does not choose one itself. [env: QILISDK_THEME]",
     )
     atol: float = Field(
         default=1e-10,
