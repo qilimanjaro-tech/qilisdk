@@ -55,7 +55,7 @@ from qilisdk.digital.gates import (
     Z,
 )
 
-from .utils import _unitaries_equivalent
+from .utils import _equal_up_to_global_phase
 
 
 class DummyBasicGate(BasicGate):
@@ -159,7 +159,7 @@ def test_normalize_single_qubit_gate_rxryrz_preserves_unitary_up_to_phase(gate: 
     rewritten = _normalize_single_qubit_gate(gate, SingleQubitGateBasis.RxRyRz)
 
     assert [g.name for g in rewritten] == ["RZ", "RY", "RZ"]
-    assert _unitaries_equivalent(_matrix_of_gates([gate]), _matrix_of_gates(rewritten))
+    assert _equal_up_to_global_phase(_matrix_of_gates([gate]), _matrix_of_gates(rewritten))
 
 
 @pytest.mark.parametrize(
