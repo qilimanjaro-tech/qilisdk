@@ -13,15 +13,21 @@
 # limitations under the License.
 
 from .algorithm import Algorithm
+from .error_mitigation import ProbabilisticErrorCancellation, ReadoutMitigation, ZeroNoiseExtrapolation
+from .modified_result import ModifiedResult
 from .quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
 from .variational_program import VariationalProgram
 from .variational_program_result import VariationalProgramResult
 
 __all__ = [
     "Algorithm",
+    "ModifiedResult",
+    "ProbabilisticErrorCancellation",
     "QuantumReservoir",
+    "ReadoutMitigation",
     "ReservoirInput",
     "ReservoirLayer",
     "VariationalProgram",
     "VariationalProgramResult",
+    "ZeroNoiseExtrapolation",
 ]
