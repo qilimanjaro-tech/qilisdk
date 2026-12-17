@@ -312,12 +312,12 @@ def test_draw_scatter_without_color_by_time(style, tmp_path):
 
 
 def test_draw_grid_style_without_color_uses_theme_color(tmp_path):
-    # grid_style need not name a colour; the theme's muted surface colour is filled in.
+    # grid_style need not name a colour; the theme's surface colour is filled in.
     sample = LogisticMap().generate(50)
     config = DatasetStyle(theme=dark, grid_style={"linestyle": ":"})
     LogisticMap().draw(sample, style="1d", config=config, filepath=str(tmp_path / "themed_grid.png"))
     gridline = plt.gcf().axes[0].xaxis.get_gridlines()[0]
-    assert to_rgba(gridline.get_color()) == to_rgba(dark.surface_muted)
+    assert to_rgba(gridline.get_color()) == to_rgba(dark.surface)
 
 
 def test_draw_grid_style_color_is_respected(tmp_path):
