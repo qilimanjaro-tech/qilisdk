@@ -16,7 +16,7 @@
 import pytest
 from rustworkx import PyGraph
 
-from qilisdk.digital import CNOT, Circuit, H, X
+from qilisdk.digital import CNOT, Circuit, ClassicalRegister, H, M, X
 from qilisdk.digital.circuit_transpiler import (
     CircuitTranspiler,
     CircuitTranspilerResult,
@@ -241,3 +241,50 @@ def test_build_topology_graph_preserves_graph_input_and_prunes_sparse_labels() -
 def test_build_topology_graph_rejects_empty_edge_list() -> None:
     with pytest.raises(ValueError, match="Topology edge list cannot be empty"):
         build_topology_graph([])
+
+
+@pytest.mark.parametrize("routed", [True, False], ids=["needs-swaps", "already-routable"])
+@pytest.mark.parametrize(
+    "transpiler",
+    [
+        CircuitTranspiler.default(),
+        CircuitTranspiler.default(topology=[(0, 1), (1, 2)]),
+        CircuitTranspiler.default(topology=[(0, 1), (1, 2)], qubit_mapping={0: 0, 1: 1, 2: 2}),
+        CircuitTranspiler([SabreLayoutPass([(0, 1), (1, 2)])]),
+    ],
+    ids=["default", "sabre", "custom-layout", "sabre-layout-applied"],
+)
+def test_circuit_transpiler_keeps_classical_register(transpiler: CircuitTranspiler, routed: bool) -> None:
+    register = ClassicalRegister(2, "data")
+    circuit = Circuit(3)
+    circuit.add(X(0))
+    circuit.add(CNOT(0, 2) if routed else CNOT(0, 1))
+    circuit.add(M(0, 2, onto=[register[1], register[0]]))
+
+    transpiled = transpiler.transpile(circuit).circuit
+
+    assert transpiled.classical_registers == (register,)
+    measurements = [gate for gate in transpiled.gates if isinstance(gate, M)]
+    assert [gate.bits for gate in measurements] == [(register[1], register[0])]
+
+
+def test_routing_keeps_default_bits_when_qubits_move() -> None:
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, 1)])
+    transpiler = CircuitTranspiler.default(topology=[(0, 1), (1, 2), (2, 3)], qubit_mapping={0: 3, 1: 2})
+    transpiled = transpiler.transpile(circuit).circuit
+
+    default = ClassicalRegister(2, "default")
+    assert transpiled.classical_registers == (default,)
+    (measurement,) = [gate for gate in transpiled.gates if isinstance(gate, M)]
+    assert measurement.qubits == (3, 2)
+    assert measurement.bits == (default[0], default[1])
+
+
+def test_measurement_can_be_added_after_layout_onto_a_larger_device() -> None:
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, 1)])
+    transpiler = CircuitTranspiler.default(topology=[(0, 1), (1, 2)], qubit_mapping={0: 2, 1: 1})
+    transpiled = transpiler.transpile(circuit).circuit
+    transpiled.add(M(2))
+    assert transpiled.classical_registers == (ClassicalRegister(3, "default"),)

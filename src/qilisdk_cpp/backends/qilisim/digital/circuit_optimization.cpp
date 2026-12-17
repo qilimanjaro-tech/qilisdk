@@ -69,6 +69,8 @@ int auto_max_fused_qubits(int n_qubits) {
 std::vector<Gate> combine_single_qubit_gates(const std::vector<Gate>& gates) {
     /*
     Combine consecutive single-qubit gates on the same qubit into a single gate to speed up simulation.
+    Measurements act as a barrier on every qubit, since moving a gate across one would change which gates come
+    before it, and so what an intermediate result reads and which measurements are the final ones.
 
     Args:
         gates (std::vector<Gate>&): The list of gates in the circuit.
@@ -94,8 +96,11 @@ std::vector<Gate> combine_single_qubit_gates(const std::vector<Gate>& gates) {
             // Look ahead to see if we have more single-qubit gates on the same target qubit that we can combine
             for (size_t j = i + 1; j < gates.size(); ++j) {
                 const auto& next_gate = gates[j];
+                if (next_gate.get_name() == "M") {
+                    break;
+                }
                 std::vector<int> next_gate_qubits = next_gate.get_qubits();
-                if (!already_used[j] && next_gate_qubits.size() == 1 && next_gate_qubits[0] == qubit && next_gate.get_name() != "M") {
+                if (!already_used[j] && next_gate_qubits.size() == 1 && next_gate_qubits[0] == qubit) {
                     gates_to_combine.push_back(next_gate);
                     already_used[j] = true;
 

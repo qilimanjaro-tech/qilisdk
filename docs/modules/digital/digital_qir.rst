@@ -156,8 +156,14 @@ Profile and round-trip notes
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - Modules are emitted with one entry-point function and statically allocated
-  qubit and result registers (one result register per qubit), matching the
-  Base Profile contract.
+  qubits and results, matching the Base Profile contract. There is one result
+  per bit of the circuit's classical registers, one register after another in
+  the order the circuit first uses them.
+- QIR does not name the registers, so importing a circuit gives a single
+  ``default`` register with the bits of all of them.
+- Measurements always collapse the state in QIR. Exporting a circuit that
+  applies gates after a measurement with ``collapse=False`` logs a warning,
+  since the exported circuit may give different results.
 - Round-tripping preserves gate types, qubit indices, and rotation angles. A
   multi-qubit :class:`~qilisdk.digital.gates.M` instance is serialized as one
   ``mz`` call per target; on parse it comes back as one

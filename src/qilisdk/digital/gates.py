@@ -14,13 +14,14 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from functools import cached_property
 from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 
 import numpy as np
 from loguru import logger
 from scipy.linalg import expm
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from qilisdk.core.expression import Expression
 from qilisdk.core.parameterizable import Parameterizable
@@ -30,6 +31,7 @@ from qilisdk.settings import get_settings
 from qilisdk.utils.hashing import hash as qili_hash
 from qilisdk.yaml import yaml
 
+from .classical_register import DEFAULT_REGISTER, Bit, ClassicalRegister
 from .exceptions import (
     GateHasNoMatrixError,
     GateNotParameterizedError,
@@ -39,7 +41,7 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from qilisdk.core.interpolator import ParameterizedNumber
 
@@ -643,18 +645,71 @@ class Exponential(Modified[TBasicGate]):
 @yaml.register_class
 class M(Gate):
     """
-    Measurement operation on a qubit. The measurement is performed in the computational basis and the
-    result is stored in a classical bit with the same label as the measured qubit.
+    Measurement operation on a qubit. The measurement is performed in the computational basis.
+
+    The outcome of each measured qubit is stored in a classical bit, by default the bit with the same index as the qubit
+    in the circuit's ``"default"`` register. ``onto`` stores it in the bits of any other
+    :class:`~qilisdk.digital.classical_register.ClassicalRegister` instead. The samples of a circuit are the registers
+    written by its final block of measurements, while measurements in the middle of the circuit are reported as
+    intermediate results.
+
+    By default a measurement collapses the state of the qubits it measures, so later gates act on the post-measurement
+    (mixed) state. With ``collapse=False`` the outcome is still recorded, but the state is left untouched, which is
+    cheaper to simulate and useful for peeking at a state mid-circuit. Only simulators can honour this.
+
+    Simulating a mid-circuit collapse exactly needs a density matrix, whose memory grows with ``4**nqubits``. Set a
+    :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample it with state vectors instead.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.digital import Circuit, ClassicalRegister, M
+
+            flag = ClassicalRegister(nbits=1, name="flag")
+            circuit = Circuit(nqubits=3)
+            circuit.add(M(0, 1))
+            circuit.add(M(2, onto=flag))
+            circuit.add(M(0, collapse=False))
     """
 
-    def __init__(self, *qubits: int) -> None:
+    # Default for measurements serialized before they stored their bits
+    _bits: tuple[Bit, ...] = ()
+    # Default for measurements serialized before they chose whether to collapse
+    _collapse: bool = True
+
+    def __init__(
+        self,
+        *qubits: int,
+        onto: ClassicalRegister | Bit | Sequence[Bit] | None = None,
+        collapse: bool = True,
+    ) -> None:
         """
         Initialize a measurement operation.
 
         Args:
             qubits (int): One or more qubit indices to measure.
+            onto (ClassicalRegister | Bit | Sequence[Bit] | None): The register, bit or bits in which
+                to store the outcome of each measured qubit, one bit per qubit and in the same order. Defaults to None,
+                which stores each outcome in the bit of the ``"default"`` register with the same index as its qubit.
+            collapse (bool): Whether the measurement collapses the state of the measured qubits. Defaults to True.
+
+        Raises:
+            TypeError: If ``onto`` contains anything other than classical bits.
+            ValueError: If ``onto`` is given and does not contain exactly one bit per measured qubit.
         """
         self._target_qubits = qubits
+        self._collapse = collapse
+        if onto is not None:
+            self._bits = tuple(onto) if isinstance(onto, Iterable) else (onto,)
+            if not all(isinstance(bit, Bit) for bit in self._bits):
+                raise TypeError(
+                    f"Measurements are stored onto a ClassicalRegister or its bits, such as register[0], got {onto!r}."
+                )
+        if onto is not None and len(self._bits) != len(qubits):
+            raise ValueError(
+                f"A measurement needs exactly one classical bit per measured qubit, got {len(self._bits)} bits "
+                f"for {len(qubits)} qubits."
+            )
         super().__init__()
 
     @property
@@ -668,6 +723,77 @@ class M(Gate):
     @property
     def target_qubits(self) -> tuple[int, ...]:
         return self._target_qubits
+
+    @property
+    def bits(self) -> tuple[Bit, ...]:
+        """
+        Retrieve the classical bits in which the measurement outcomes are stored.
+
+        Returns:
+            tuple[Bit, ...]: One bit per target qubit. Empty for a measurement that was not given any bits,
+                as it only gets those of the ``"default"`` register once it is added to a circuit.
+        """
+        return self._bits
+
+    @property
+    def uses_default_bits(self) -> bool:
+        """
+        Whether every outcome is stored in the bit of the ``"default"`` register with the same index as its qubit.
+
+        Returns:
+            bool: True for a measurement that was not given any other bits.
+        """
+        return all(
+            bit.register.name == DEFAULT_REGISTER and bit.index == qubit for qubit, bit in zip(self.qubits, self.bits)
+        )
+
+    @property
+    def collapse(self) -> bool:
+        """
+        Whether the measurement collapses the state of the measured qubits.
+
+        Returns:
+            bool: True if the state collapses, False if the outcome is only recorded.
+        """
+        return self._collapse
+
+    def _key(self) -> tuple:
+        """
+        Everything that identifies the measurement.
+
+        The size of the ``"default"`` register is left out, as it is only known once the measurement is in a circuit.
+
+        Returns:
+            tuple: The measured qubits, the bits they are stored in, and whether they collapse.
+        """
+        if self.uses_default_bits:
+            return self.qubits, None, self.collapse
+        bits = tuple(
+            (bit.register.name, 0 if bit.register.name == DEFAULT_REGISTER else bit.register.nbits, bit.index)
+            for bit in self.bits
+        )
+        return self.qubits, bits, self.collapse
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, M):
+            return super().__eq__(other)
+        return self._key() == other._key()
+
+    @override
+    def __hash__(self) -> int:
+        return qili_hash((self.name, *self._key()))
+
+    @override
+    def __repr__(self) -> str:
+        extras = ""
+        if not self.uses_default_bits:
+            register = self.bits[0].register
+            onto = list(self.bits) if len(self.bits) > 1 else self.bits[0]
+            extras += f", onto={register.name if self.bits == tuple(register) else onto}"
+        if not self.collapse:
+            extras += ", collapse=False"
+        return f"{super().__repr__()[:-1]}{extras})"
 
 
 @yaml.register_class

@@ -37,7 +37,7 @@ import qilisdk.utils.visualization.hamiltonian_renderers
 import qilisdk.utils.visualization.schedule_renderers
 from qilisdk.analog import Hamiltonian, I, Schedule, X, Y, Z
 from qilisdk.core import QTensor
-from qilisdk.digital import CNOT, RX, SWAP, Circuit, Controlled, M
+from qilisdk.digital import CNOT, RX, SWAP, Circuit, ClassicalRegister, Controlled, M
 from qilisdk.digital import X as XGate
 from qilisdk.digital import Y as YGate
 from qilisdk.settings import QiliSDKSettings, get_settings
@@ -1292,6 +1292,98 @@ def test_dataset_renderer_legend_text_uses_on_surface(no_plot):
     assert all(same_color(text.get_color(), DARK_SURFACE_THEME.on_surface) for text in texts)
 
 
+def _classical_circuit() -> Circuit:
+    data, flag = ClassicalRegister(1, "my_data"), ClassicalRegister(1, "flag")
+    circuit = Circuit(3)
+    circuit.add(XGate(0))
+    circuit.add(CNOT(0, 1))
+    # A bit of each register is written first by qubit 0, so the wires are in that order
+    circuit.add(M(0, 2, onto=[data[0], flag[0]]))
+    circuit.add(M(1, onto=flag))
+    return circuit
+
+
+@pytest.mark.parametrize("layout", ["normal", "compact"])
+def test_measurements_into_bits_get_a_column_each(monkeypatch, layout):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=CircuitStyle(layout=layout))
+    renderer.plot()
+
+    bit_measures = sorted(
+        (layer, measure)
+        for layer, measures in renderer._inline_measures.items()
+        for measure in measures
+        if measure[1] is not None
+    )
+    assert sorted(measure for _, measure in bit_measures) == [(0, 0), (1, 1), (2, 1)]
+    assert len({layer for layer, _ in bit_measures}) == 3
+    # Each connector ends in an arrowhead on its classical wire
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 3
+
+
+def test_classical_wires_are_labelled_and_drawn_double(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=CircuitStyle(fold=None))
+    renderer.plot()
+
+    labels = [text.get_text() for text in renderer.axes.texts]
+    assert labels[:5] == ["$q_{0}$", "$q_{1}$", "$q_{2}$", r"$\mathrm{my\_data}_{0}$", r"$\mathrm{flag}_{0}$"]
+    wires = [line for line in renderer.axes.lines if line.get_xdata()[0] == 0 and len(set(line.get_ydata())) == 1]
+    # One line per qubit wire, two per classical wire
+    assert len(wires) == 3 + 2 * 2
+
+
+def test_custom_wire_labels_get_default_bit_labels(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    style = CircuitStyle(wire_label=["a", "b", "c", "bit"])
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=style)
+    renderer.plot()
+    assert [text.get_text() for text in renderer.axes.texts][:5] == ["a", "b", "c", "bit", r"$\mathrm{flag}_{0}$"]
+
+
+def test_folded_circuit_with_classical_bits(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    data = ClassicalRegister(2, "data")
+    circuit = Circuit(2)
+    for _ in range(40):
+        circuit.add(RX(0, theta=np.pi / 4))
+        circuit.add(CNOT(0, 1))
+    circuit.add(M(0, 1, onto=[data[1], data[0]]))
+    renderer = MatplotlibCircuitRenderer(circuit=circuit, style=CircuitStyle(fold_edges="closed"))
+    renderer.plot()
+    assert len(renderer._row_widths) > 1
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2
+
+
+def test_short_custom_wire_labels_get_default_qubit_and_bit_labels(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    style = CircuitStyle(wire_label=["a"])
+    renderer = MatplotlibCircuitRenderer(circuit=_classical_circuit(), style=style)
+    renderer.plot()
+    labels = ["a", "$q_{1}$", "$q_{2}$", r"$\mathrm{my\_data}_{0}$", r"$\mathrm{flag}_{0}$"]
+    assert [text.get_text() for text in renderer.axes.texts][:5] == labels
+
+
+def test_measurements_into_their_own_bits_draw_no_classical_wires(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    circuit = Circuit(2)
+    circuit.add([XGate(0), M(0, 1)])
+    renderer = MatplotlibCircuitRenderer(circuit=circuit)
+    renderer.plot()
+    assert renderer._wires == 2
+    assert not any(type(patch) is Polygon for patch in renderer.axes.patches)
+
+
+def test_classical_wires_can_always_be_drawn(monkeypatch):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    circuit = Circuit(2)
+    circuit.add([XGate(0), M(0, 1)])
+    renderer = MatplotlibCircuitRenderer(circuit=circuit, force_classical_registers=True)
+    renderer.plot()
+    assert renderer._wires == 4
+    assert sum(type(patch) is Polygon for patch in renderer.axes.patches) == 2
+
+
 # ---------------------------------------------------------------------------
 # Themes: the theme setting, and the decorations of the christmas theme
 # ---------------------------------------------------------------------------
@@ -1391,6 +1483,16 @@ def test_christmas_circuit_has_its_emoji_and_symbols(no_plot, fake_emoji):
     texts = {text.get_text() for text in renderer.axes.texts}
     assert christmas.control_symbol in texts
     assert set(christmas.decorations) <= texts
+
+
+def test_christmas_wire_ends_continue_classical_wires_as_double_lines(no_plot, fake_emoji):
+    renderer = MatplotlibCircuitRenderer(_classical_circuit(), style=CircuitStyle(theme=christmas))
+    renderer.plot()
+
+    # One emoji before the wires, and one at the end of each of the 3 qubit and 2 classical wires
+    assert len(renderer.axes.images) == 1 + 5
+    joins = [line for line in renderer.axes.lines if line.get_xdata()[0] == renderer._row_widths[-1]]
+    assert len(joins) == 3 + 2 * 2
 
 
 def test_circuit_emoji_are_left_out_without_an_emoji_font(no_plot, monkeypatch):

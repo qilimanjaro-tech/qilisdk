@@ -55,9 +55,9 @@ than the state is padded with identities on the remaining ones.
     energy = cost_fn.compute_cost(evolution_result)
     print("Expectation value <Z> =", energy)
 
-For sampling workflows, the cost function iterates through the probability distribution exposed by
-:meth:`~qilisdk.functionals.functional_result.FunctionalResult.get_probabilities` and accumulates the expectation value in
-the computational basis. Samples only carry information about the diagonal of the observable, so on this path the
+For sampling workflows, the cost function iterates through the sampled bitstrings and accumulates the expectation value in
+the computational basis. The bitstrings are read in qubit order, so ``Z(0)`` always refers to qubit 0, whichever classical
+bit its outcome was stored in. Every qubit that the observable acts on has to be measured. Samples only carry information about the diagonal of the observable, so on this path the
 observable must be diagonal in the computational basis (for example, built only from ``Z`` and identity terms). An
 observable with ``X`` or ``Y`` terms raises a ``ValueError``. To evaluate it, use a state tomography readout, or rotate
 the circuit into the observable's basis before measuring and pass the equivalent ``Z`` observable.
