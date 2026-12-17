@@ -17,6 +17,7 @@
 #include <limits>
 #include <string>
 
+#include <algorithm>
 #include "numpy.h"
 
 // GCOV_EXCL_BR_START
@@ -56,7 +57,7 @@ SparseMatrix from_numpy(const py::buffer& matrix_buffer, double atol) {
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
             Complex val(ptr[r * cols + c]);
-            if (std::abs(val) > atol || !std::isfinite(val.real()) || !std::isfinite(val.imag())) {
+            if (is_significant(val, atol)) {
                 entries.emplace_back(Triplet(r, c, val));
             }
         }
@@ -99,14 +100,25 @@ py::array_t<std::complex<double>> to_numpy(const DenseMatrix& matrix) {
     Returns:
         py::array_t<std::complex<double>>: The corresponding NumPy array.
     */
-    int rows = int(matrix.rows());
-    int cols = int(matrix.cols());
+    const long rows = matrix.rows();
+    const long cols = matrix.cols();
     py::array_t<std::complex<double>> np_array({rows, cols});
     py::buffer_info buf = np_array.request();
     auto ptr = static_cast<std::complex<double>*>(buf.ptr);
-    for (int r = 0; r < rows; ++r) {
-        for (int c = 0; c < cols; ++c) {
-            ptr[r * cols + c] = matrix(r, c);
+
+    // Copied in tiles, so that both the column-major source and the row-major destination stay in cache
+    const long tile = 64;
+    const long min_parallel_size = 1L << 16;
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) if (rows * cols >= min_parallel_size)
+#endif
+    for (long r0 = 0; r0 < rows; r0 += tile) {
+        for (long c0 = 0; c0 < cols; c0 += tile) {
+            for (long r = r0; r < std::min(r0 + tile, rows); ++r) {
+                for (long c = c0; c < std::min(c0 + tile, cols); ++c) {
+                    ptr[r * cols + c] = matrix(r, c);
+                }
+            }
         }
     }
     return np_array;
@@ -186,7 +198,7 @@ SparseMatrix from_spmatrix(const py::object& matrix, double atol) {
     auto data_ptr = static_cast<std::complex<double>*>(data_buf.ptr);
     for (long i = 0; i < nnz; ++i) {
         Complex val(data_ptr[i]);
-        if (std::abs(val) > atol || !std::isfinite(val.real()) || !std::isfinite(val.imag())) {
+        if (is_significant(val, atol)) {
             entries.emplace_back(Triplet(int(row_ptr[i]), int(col_ptr[i]), val));
         }
     }

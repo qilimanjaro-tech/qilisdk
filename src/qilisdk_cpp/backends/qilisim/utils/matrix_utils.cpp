@@ -315,6 +315,117 @@ DenseMatrix devectorize(const DenseMatrix& vec_matrix) {
     return mat;
 }
 
+DenseMatrix kraus_superoperator(const std::vector<SparseMatrix>& kraus_operators) {
+    /*
+    Build the 4x4 superoperator of a single-qubit Kraus channel, S = sum_k K_k (x) conj(K_k).
+
+    Acting on the 2x2 block B of a density matrix flattened row by row, S vec(B) = vec(sum_k K_k B K_k^dagger),
+    so channels compose by multiplying their superoperators, the later channel on the left.
+
+    Args:
+        kraus_operators (std::vector<SparseMatrix>): The 2x2 Kraus operators of the channel.
+
+    Returns:
+        DenseMatrix: The 4x4 superoperator.
+    */
+    DenseMatrix superoperator = DenseMatrix::Zero(4, 4);
+    for (const auto& K_sparse : kraus_operators) {
+        const DenseMatrix K(K_sparse);
+        superoperator += Eigen::kroneckerProduct(K, K.conjugate()).eval();
+    }
+    return superoperator;
+}
+
+void apply_superoperator(DenseMatrix& rho, const DenseMatrix& superoperator, int qubit, int nqubits) {
+    /*
+    Apply a single-qubit superoperator to a density matrix in place.
+
+    The superoperator only mixes the entries of each 2x2 block of rho whose row and column indices
+    differ just in the bit of `qubit`, so it is applied block by block in a single pass over rho,
+    without expanding it onto the full register.
+
+    Args:
+        rho (DenseMatrix&): The density matrix, updated in place.
+        superoperator (DenseMatrix): The 4x4 superoperator, as built by kraus_superoperator, acting on
+            the block entries rho(i0,j0), rho(i0,j1), rho(i1,j0), rho(i1,j1).
+        qubit (int): The qubit it acts on.
+        nqubits (int): The total number of qubits.
+    */
+
+    // Split real and imaginary parts, since std::complex products are slow in hot loops
+    Real s_re[4][4];
+    Real s_im[4][4];
+    for (int r = 0; r < 4; ++r) {
+        for (int e = 0; e < 4; ++e) {
+            s_re[r][e] = superoperator(r, e).real();
+            s_im[r][e] = superoperator(r, e).imag();
+        }
+    }
+
+    // Qubit 0 is the most significant bit of the basis index
+    const long dim = rho.rows();
+    const long half = dim / 2;
+    const long mask = 1L << (nqubits - 1 - qubit);
+    const long low_bits = mask - 1;
+    Real* data = reinterpret_cast<Real*>(rho.data());
+
+    // For each pair of columns (j0, j1) differing only in the qubit's bit, update every 2x2 block in them
+    const long min_parallel_size = 1L << 12;
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) if (rho.size() >= min_parallel_size)
+#endif
+    for (long jj = 0; jj < half; ++jj) {
+        const long j0 = ((jj & ~low_bits) << 1) | (jj & low_bits);
+        Real* col0 = data + 2 * j0 * dim;
+        Real* col1 = data + 2 * (j0 | mask) * dim;
+        for (long ii = 0; ii < half; ++ii) {
+            const long i0 = ((ii & ~low_bits) << 1) | (ii & low_bits);
+            const long i1 = i0 | mask;
+
+            // The block entries rho(i0,j0), rho(i0,j1), rho(i1,j0), rho(i1,j1)
+            Real* entries[4] = {col0 + 2 * i0, col1 + 2 * i0, col0 + 2 * i1, col1 + 2 * i1};
+            Real in_re[4];
+            Real in_im[4];
+            for (int e = 0; e < 4; ++e) {
+                in_re[e] = entries[e][0];
+                in_im[e] = entries[e][1];
+            }
+            for (int r = 0; r < 4; ++r) {
+                Real out_re = 0;
+                Real out_im = 0;
+                for (int e = 0; e < 4; ++e) {
+                    out_re += s_re[r][e] * in_re[e] - s_im[r][e] * in_im[e];
+                    out_im += s_re[r][e] * in_im[e] + s_im[r][e] * in_re[e];
+                }
+                entries[r][0] = out_re;
+                entries[r][1] = out_im;
+            }
+        }
+    }
+}
+
+void apply_kraus_channel(DenseMatrix& rho, const std::vector<SparseMatrix>& kraus_operators, int qubit, int nqubits) {
+    /*
+    Apply a Kraus channel to a density matrix in place, rho -> sum_k K_k rho K_k^dagger.
+
+    Args:
+        rho (DenseMatrix&): The density matrix, updated in place.
+        kraus_operators (std::vector<SparseMatrix>): The Kraus operators of the channel, either 2x2
+            when acting on `qubit` or spanning the whole register when `qubit` is negative.
+        qubit (int): The qubit the channel acts on, or -1 if the operators span the whole register.
+        nqubits (int): The total number of qubits.
+    */
+    if (qubit >= 0) {
+        apply_superoperator(rho, kraus_superoperator(kraus_operators), qubit, nqubits);
+        return;
+    }
+    DenseMatrix new_rho = DenseMatrix::Zero(rho.rows(), rho.cols());
+    for (const auto& K : kraus_operators) {
+        new_rho += K * rho * K.adjoint();
+    }
+    rho = new_rho;
+}
+
 void normalize_state(DenseMatrix& state, bool is_statevector, bool monte_carlo) {
     /*
     Normalize the state after applying gates and noise.
