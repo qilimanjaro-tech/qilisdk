@@ -23,6 +23,7 @@ from loguru import logger
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
+from qilisdk.utils.visualization.decorations import decorate_title
 from qilisdk.utils.visualization.style import DatasetStyle
 
 if TYPE_CHECKING:
@@ -409,26 +410,29 @@ class MatplotlibDatasetRenderer:
         self.ax.set_facecolor(facecolor)
         if hasattr(self.ax, "figure"):
             self.ax.figure.set_facecolor(facecolor)
+        for spine in self.ax.spines.values():
+            spine.set_edgecolor(theme.border)
 
         if style.grid:
             grid_style = dict(style.grid_style)
             if "color" not in grid_style:
-                grid_style["color"] = theme.surface_muted
+                grid_style["color"] = theme.surface
             self.ax.grid(**grid_style)
 
-        self.ax.set_title(
+        title = self.ax.set_title(
             style.title or self.title or "Dataset",
             fontsize=style.title_fontsize,
             color=text_color,
             fontproperties=style.font,
         )
+        decorate_title(self.ax, title, theme)
         self.ax.set_xlabel(self._xlabel, fontsize=style.label_fontsize, color=text_color, fontproperties=style.font)
         self.ax.set_ylabel(self._ylabel, fontsize=style.label_fontsize, color=text_color, fontproperties=style.font)
         self.ax.tick_params(axis="x", labelsize=style.xtick_fontsize, colors=text_color)
         self.ax.tick_params(axis="y", labelsize=style.ytick_fontsize, colors=text_color)
 
         if self.mode == "3d":
-            self.ax.set_zlabel(  # ty:ignore[unresolved-attribute]
+            self.ax.set_zlabel(  # ty:ignore[missing-attribute]
                 self._zlabel, fontsize=style.label_fontsize, color=text_color, fontproperties=style.font
             )
             self.ax.tick_params(axis="z", labelsize=style.ytick_fontsize, colors=text_color)  # ty:ignore[invalid-argument-type]
@@ -472,6 +476,9 @@ class MatplotlibDatasetRenderer:
         """
         if mode == "3d":
             fig = plt.figure(figsize=style.figsize, dpi=style.dpi, facecolor=style.theme.background)
-            return cast("plt.Axes", fig.add_subplot(111, projection="3d"))
+            # 3D axes only take the colours of their panes and grid from the settings they are made with
+            panes = {f"axes3d.{axis}axis.panecolor": style.theme.surface_muted for axis in "xyz"}
+            with plt.rc_context({**panes, "grid.color": style.theme.surface}):  # ty:ignore[invalid-argument-type]
+                return cast("plt.Axes", fig.add_subplot(111, projection="3d"))
         _, ax = plt.subplots(figsize=style.figsize, dpi=style.dpi, facecolor=style.theme.background)
         return ax

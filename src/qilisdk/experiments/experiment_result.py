@@ -12,15 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from pathlib import Path
-from typing import Callable, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Literal
 
 import matplotlib.pyplot as plt
 import numpy as np
+from cycler import cycler
 from loguru import logger
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
 from qilisdk.core.result import Result
+from qilisdk.settings import get_settings
+from qilisdk.utils.visualization.decorations import decorate_title
+from qilisdk.utils.visualization.themes import THEMES, Theme
 from qilisdk.yaml import yaml
+
+if TYPE_CHECKING:
+    from matplotlib.typing import RcKeyType
 
 
 @yaml.register_class
@@ -49,6 +57,36 @@ class Dimension:
 _LABEL_AMPLITUDE = "Amplitude (V)"
 _LABEL_PHASE = "Phase (rad)"
 _LABEL_DB = "Amplitude (dB)"
+
+
+def _theme_params(theme: Theme) -> "dict[RcKeyType, Any]":
+    """
+    Matplotlib settings that draw a figure in a theme's colours.
+
+    They are set for the whole figure, so that a fit drawn by a subclass's ``add_fit`` follows the theme too.
+
+    Args:
+        theme (Theme): The theme to draw in.
+
+    Returns:
+        dict[RcKeyType, Any]: The settings, for :func:`matplotlib.pyplot.rc_context`.
+    """
+    return {
+        "figure.facecolor": theme.background,
+        "axes.facecolor": theme.background,
+        "axes.edgecolor": theme.border,
+        "axes.labelcolor": theme.on_background,
+        "axes.titlecolor": theme.on_background,
+        "axes.prop_cycle": cycler(color=[theme.primary, theme.accent]),
+        "text.color": theme.on_background,
+        "xtick.color": theme.on_background,
+        "ytick.color": theme.on_background,
+        "grid.color": theme.surface_muted,
+        "legend.facecolor": theme.surface,
+        "legend.edgecolor": theme.border,
+        "legend.labelcolor": theme.on_surface,
+    }
+
 
 DimensionOverride = Callable[[Dimension], Dimension]
 """Callable that takes a Dimension and returns a transformed Dimension."""
@@ -187,6 +225,8 @@ class ExperimentResult(Result):
         connect_points: bool = False,
         default_y_label: str = _LABEL_AMPLITUDE,
         apply_y_override: bool = True,
+        *,
+        theme: Theme | None = None,
     ) -> None:
         """Plot 1D S21 data.
 
@@ -199,38 +239,41 @@ class ExperimentResult(Result):
             connect_points (bool): Whether to connect data points with a grey dashed line.
             default_y_label (str): Default y-axis label used when no dims_override is set for the y dimension.
             apply_y_override (bool): Whether to apply dims_override for the y dimension. Set to False for non-amplitude plot types.
+            theme (Theme | None): Colour theme of the figure. Defaults to the one named by the ``theme`` setting.
         """
         x_dim = self.dims_override[0](dims[0]) if len(self.dims_override) > 0 and self.dims_override[0] else dims[0]
         x_labels, x_values = x_dim.labels, x_dim.values
         y_override = self.dims_override[1] if apply_y_override and len(self.dims_override) > 1 else None
 
-        fig, ax1 = plt.subplots()
-        ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}")
-        ax1.set_xlabel(x_labels[0])
-        y_dim_input = Dimension(labels=[default_y_label], values=[s21])
-        ax1.set_ylabel(y_override(y_dim_input).labels[0] if y_override else default_y_label)
-        if connect_points:
-            ax1.plot(x_values[0], s21, "--", color="grey", linewidth=0.8, zorder=1)
-        ax1.plot(x_values[0], s21, ".")
+        theme = theme or THEMES[get_settings().theme]
+        with plt.rc_context(_theme_params(theme)):
+            fig, ax1 = plt.subplots()
+            decorate_title(ax1, ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}"), theme)
+            ax1.set_xlabel(x_labels[0])
+            y_dim_input = Dimension(labels=[default_y_label], values=[s21])
+            ax1.set_ylabel(y_override(y_dim_input).labels[0] if y_override else default_y_label)
+            if connect_points:
+                ax1.plot(x_values[0], s21, "--", color="grey", linewidth=0.8, zorder=1)
+            ax1.plot(x_values[0], s21, ".")
 
-        if fit:
-            self.add_fit(x_values[0], s21, initial_guess=initial_guess)
+            if fit:
+                self.add_fit(x_values[0], s21, initial_guess=initial_guess)
 
-        if len(x_labels) > 1:
-            ax2 = ax1.twiny()
-            ax2.set_xlabel(x_labels[1])
-            secondary_x_limits = _secondary_axis_limits(x_values[0], x_values[1], ax1.get_xlim())
-            ax2.set_xlim(secondary_x_limits)
-            ax2.set_xticks(np.linspace(*secondary_x_limits, num=6))
-            ax2.ticklabel_format(axis="x", style="sci", scilimits=(-3, 3))
+            if len(x_labels) > 1:
+                ax2 = ax1.twiny()
+                ax2.set_xlabel(x_labels[1])
+                secondary_x_limits = _secondary_axis_limits(x_values[0], x_values[1], ax1.get_xlim())
+                ax2.set_xlim(secondary_x_limits)
+                ax2.set_xticks(np.linspace(*secondary_x_limits, num=6))
+                ax2.ticklabel_format(axis="x", style="sci", scilimits=(-3, 3))
 
-        fig.tight_layout()
+            fig.tight_layout()
 
-        if save_to:
-            self._save_figure(fig, save_to)
+            if save_to:
+                self._save_figure(fig, save_to)
 
-        plt.show()
-        plt.close(fig)
+            plt.show()
+            plt.close(fig)
 
     def _plot_2d(
         self,
@@ -241,6 +284,8 @@ class ExperimentResult(Result):
         initial_guess: list[float] | None = None,
         default_z_label: str = _LABEL_AMPLITUDE,
         apply_z_override: bool = True,
+        *,
+        theme: Theme | None = None,
     ) -> None:
         """Plot 2D S21 data as a color mesh.
 
@@ -252,6 +297,8 @@ class ExperimentResult(Result):
             initial_guess (list[float] | None): Optional initial guess passed to `add_fit`.
             default_z_label (str): Default colorbar label used when no dims_override is set for the z dimension.
             apply_z_override (bool): Whether to apply dims_override for the z dimension. Set to False for non-amplitude plot types.
+            theme (Theme | None): Colour theme of the figure, whose colormap colours the data. Defaults to the one
+                named by the ``theme`` setting.
         """
         x_dim = self.dims_override[0](dims[0]) if len(self.dims_override) > 0 and self.dims_override[0] else dims[0]
         y_dim = self.dims_override[1](dims[1]) if len(self.dims_override) > 1 and self.dims_override[1] else dims[1]
@@ -267,39 +314,42 @@ class ExperimentResult(Result):
         z_dim = z_override(z_dim_input) if z_override else z_dim_input
         z_values = z_dim.values[0]
 
-        fig, ax1 = plt.subplots()
-        ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}")
-        ax1.set_xlabel(x_labels[0])
-        ax1.set_ylabel(y_labels[0])
-        ax1.ticklabel_format(axis="both", style="sci", scilimits=(-3, 3))
+        theme = theme or THEMES[get_settings().theme]
+        with plt.rc_context(_theme_params(theme)):
+            fig, ax1 = plt.subplots()
+            decorate_title(ax1, ax1.set_title(f"{self.plot_title} - Qubit {self.qubit}"), theme)
+            ax1.set_xlabel(x_labels[0])
+            ax1.set_ylabel(y_labels[0])
+            ax1.ticklabel_format(axis="both", style="sci", scilimits=(-3, 3))
 
-        mesh = ax1.pcolormesh(x_values[0], y_values[0], z_values.T, cmap="viridis", shading="nearest")
-        colorbar_label = z_dim.labels[0]
-        fig.colorbar(mesh, ax=ax1, label=colorbar_label)
+            cmap = LinearSegmentedColormap.from_list("qilisdk_theme", theme.colormap) if theme.colormap else "viridis"
+            mesh = ax1.pcolormesh(x_values[0], y_values[0], z_values.T, cmap=cmap, shading="nearest")
+            colorbar_label = z_dim.labels[0]
+            fig.colorbar(mesh, ax=ax1, label=colorbar_label)
 
-        if len(x_labels) > 1:
-            ax2 = ax1.twiny()
-            ax2.set_xlabel(x_labels[1])
-            secondary_x_limits = _secondary_axis_limits(x_values[0], x_values[1], ax1.get_xlim())
-            ax2.set_xlim(secondary_x_limits)
-            ax2.set_xticks(np.linspace(*secondary_x_limits, num=6))
-            ax2.ticklabel_format(axis="x", style="sci", scilimits=(-3, 3))
+            if len(x_labels) > 1:
+                ax2 = ax1.twiny()
+                ax2.set_xlabel(x_labels[1])
+                secondary_x_limits = _secondary_axis_limits(x_values[0], x_values[1], ax1.get_xlim())
+                ax2.set_xlim(secondary_x_limits)
+                ax2.set_xticks(np.linspace(*secondary_x_limits, num=6))
+                ax2.ticklabel_format(axis="x", style="sci", scilimits=(-3, 3))
 
-        if len(y_labels) > 1:
-            ax3 = ax1.twinx()
-            ax3.set_ylabel(y_labels[1])
-            secondary_y_limits = _secondary_axis_limits(y_values[0], y_values[1], ax1.get_ylim())
-            ax3.set_ylim(secondary_y_limits)
-            ax3.set_yticks(np.linspace(*secondary_y_limits, num=6))
-            ax3.ticklabel_format(axis="y", style="sci", scilimits=(-3, 3))
+            if len(y_labels) > 1:
+                ax3 = ax1.twinx()
+                ax3.set_ylabel(y_labels[1])
+                secondary_y_limits = _secondary_axis_limits(y_values[0], y_values[1], ax1.get_ylim())
+                ax3.set_ylim(secondary_y_limits)
+                ax3.set_yticks(np.linspace(*secondary_y_limits, num=6))
+                ax3.ticklabel_format(axis="y", style="sci", scilimits=(-3, 3))
 
-        fig.tight_layout()
+            fig.tight_layout()
 
-        if save_to:
-            self._save_figure(fig, save_to)
+            if save_to:
+                self._save_figure(fig, save_to)
 
-        plt.show()
-        plt.close(fig)
+            plt.show()
+            plt.close(fig)
 
     def plot(
         self,
@@ -309,11 +359,14 @@ class ExperimentResult(Result):
         fit: bool | None = None,
         connect_points: bool = False,
         plot_type: Literal["amplitude", "phase", "db"] = "amplitude",
+        theme: Theme | None = None,
     ) -> None:
         """Plot the S21 parameter from experiment results.
 
         Automatically detects whether the dataset is 1D or 2D and creates
         the appropriate figure. Optionally saves the figure to disk.
+
+        The figure is drawn in the theme's colours: the data in its primary colour, and then a fit in its accent.
 
         Args:
             save_to (str | None): Optional path or directory to save the
@@ -323,6 +376,7 @@ class ExperimentResult(Result):
             fit (bool | None): Whether to perform and plot the fit using the `add_fit` method. If None, the class-level `fit_by_default` is used.
             connect_points (bool): Whether to connect data points with a grey dashed line (1D plots only).
             plot_type (Literal["amplitude", "phase", "db"]): Whether to plot amplitude (default), phase, or magnitude in dB of the S21 parameter.
+            theme (Theme | None): Colour theme of the figure. Defaults to the one named by the ``theme`` setting.
 
         Raises:
             NotImplementedError: If the experiment data has more than 2 dimensions.
@@ -354,6 +408,7 @@ class ExperimentResult(Result):
                 connect_points=connect_points,
                 default_y_label=default_label,
                 apply_y_override=is_amplitude,
+                theme=theme,
             )
         elif n_dimensions == 2:  # ruff: ignore[magic-value-comparison]
             self._plot_2d(
@@ -364,6 +419,7 @@ class ExperimentResult(Result):
                 initial_guess=initial_guess,
                 default_z_label=default_label,
                 apply_z_override=is_amplitude,
+                theme=theme,
             )
         else:
             raise NotImplementedError("3D and higher dimension plots are not supported yet.")

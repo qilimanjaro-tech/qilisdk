@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 14:37+0100\n"
+"POT-Creation-Date: 2026-11-24 10:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -71,8 +71,8 @@ msgstr "Ejemplos de creación de distintos objetos cuánticos:"
 
 #: ../../modules/core/core_qtensor.rst:42
 #: ../../modules/core/core_qtensor.rst:90
-#: ../../modules/core/core_qtensor.rst:181
-#: ../../modules/core/core_qtensor.rst:232
+#: ../../modules/core/core_qtensor.rst:182
+#: ../../modules/core/core_qtensor.rst:233
 msgid "**Output**"
 msgstr "**Salida**"
 
@@ -145,8 +145,8 @@ msgid ""
 ":meth:`~qilisdk.core.qtensor.QTensor.w` for generating W states of "
 "specified number of qubits"
 msgstr ""
-":meth:`~qilisdk.core.qtensor.QTensor.w` para generar estados W del número "
-"de qubits especificado"
+":meth:`~qilisdk.core.qtensor.QTensor.w` para generar estados W con un "
+"número de qubits especificado"
 
 #: ../../modules/core/core_qtensor.rst:71
 msgid ""
@@ -154,8 +154,8 @@ msgid ""
 " of specified number of qubits, sampled uniformly over all pure states"
 msgstr ""
 ":meth:`~qilisdk.core.qtensor.QTensor.random` para generar estados "
-"aleatorios del número de qubits especificado, muestreados uniformemente "
-"sobre todos los estados puros"
+"aleatorios con un número de qubits especificado, muestreados "
+"uniformemente sobre todos los estados puros"
 
 #: ../../modules/core/core_qtensor.rst:109
 msgid "Quantum Object Properties & Operations"
@@ -370,13 +370,23 @@ msgstr ""
 
 #: ../../modules/core/core_qtensor.rst:144
 msgid ""
+":meth:`.otoc(w, v)<qilisdk.core.qtensor.QTensor.otoc>`: compute the out-"
+"of-time-ordered correlator (OTOC) for the evolution described by this "
+"unitary"
+msgstr ""
+":meth:`.otoc(w, v)<qilisdk.core.qtensor.QTensor.otoc>`: calcula el "
+"correlador fuera de orden temporal (OTOC) para la evolución descrita por "
+"este unitario"
+
+#: ../../modules/core/core_qtensor.rst:145
+msgid ""
 ":meth:`.partial_trace(keep)<qilisdk.core.qtensor.QTensor.ptrace>`: "
 "partial trace"
 msgstr ""
 ":meth:`.partial_trace(keep)<qilisdk.core.qtensor.QTensor.ptrace>`: traza "
 "parcial"
 
-#: ../../modules/core/core_qtensor.rst:145
+#: ../../modules/core/core_qtensor.rst:146
 msgid ""
 ":meth:`.reset_qubits(qubits)<qilisdk.core.qtensor.QTensor.reset_qubits>`:"
 " reset specified qubits to 0"
@@ -384,7 +394,7 @@ msgstr ""
 ":meth:`.reset_qubits(qubits)<qilisdk.core.qtensor.QTensor.reset_qubits>`:"
 " restablece los qubits especificados a 0"
 
-#: ../../modules/core/core_qtensor.rst:146
+#: ../../modules/core/core_qtensor.rst:147
 msgid ""
 ":meth:`.permute(order)<qilisdk.core.qtensor.QTensor.permute>`: reorder "
 "the qubits, so that qubit ``i`` of the result is qubit ``order[i]`` of "
@@ -394,23 +404,23 @@ msgstr ""
 "los qubits, de modo que el qubit ``i`` del resultado es el qubit "
 "``order[i]`` del original"
 
-#: ../../modules/core/core_qtensor.rst:147
+#: ../../modules/core/core_qtensor.rst:148
 msgid ":meth:`.dagger()<qilisdk.core.qtensor.QTensor.dagger>`: alias for adjoint"
 msgstr ":meth:`.dagger()<qilisdk.core.qtensor.QTensor.dagger>`: alias de adjoint"
 
-#: ../../modules/core/core_qtensor.rst:149
+#: ../../modules/core/core_qtensor.rst:150
 msgid "Examples:"
 msgstr "Ejemplos:"
 
-#: ../../modules/core/core_qtensor.rst:208
+#: ../../modules/core/core_qtensor.rst:209
 msgid "Extra Utilities"
 msgstr "Utilidades adicionales"
 
-#: ../../modules/core/core_qtensor.rst:210
+#: ../../modules/core/core_qtensor.rst:211
 msgid "**Tensor product** with :func:`~qilisdk.core.qtensor.tensor_prod`"
 msgstr "**Producto tensorial** con :func:`~qilisdk.core.qtensor.tensor_prod`"
 
-#: ../../modules/core/core_qtensor.rst:211
+#: ../../modules/core/core_qtensor.rst:212
 msgid ""
 "**Tensor product on chosen qubits** by passing ``qubits``, e.g. "
 "``tensor_prod([a, b], qubits=[[1], [0, 2]])`` places ``a`` on qubit 1 and"
@@ -420,15 +430,15 @@ msgstr ""
 "``tensor_prod([a, b], qubits=[[1], [0, 2]])`` coloca ``a`` en el qubit 1 "
 "y ``b`` en los qubits 0 y 2"
 
-#: ../../modules/core/core_qtensor.rst:212
+#: ../../modules/core/core_qtensor.rst:213
 msgid "**Expectation value** with :func:`~qilisdk.core.qtensor.expect_val`"
 msgstr "**Valor esperado** con :func:`~qilisdk.core.qtensor.expect_val`"
 
-#: ../../modules/core/core_qtensor.rst:244
+#: ../../modules/core/core_qtensor.rst:245
 msgid "Visualization of Quantum States"
 msgstr "Visualización de estados cuánticos"
 
-#: ../../modules/core/core_qtensor.rst:246
+#: ../../modules/core/core_qtensor.rst:247
 msgid ""
 "You can also visualize single-qubit states on the Bloch sphere using "
 ":meth:`.draw()<qilisdk.core.qtensor.QTensor.draw>`:"
@@ -436,7 +446,7 @@ msgstr ""
 "También puede visualizar estados de un solo qubit en la esfera de Bloch "
 "usando :meth:`.draw()<qilisdk.core.qtensor.QTensor.draw>`:"
 
-#: ../../modules/core/core_qtensor.rst:255
+#: ../../modules/core/core_qtensor.rst:256
 msgid ""
 "Single-qubit density matrices can be drawn as well, so one qubit of a "
 "larger state can be visualized by first reducing it with "
@@ -446,7 +456,7 @@ msgstr ""
 "que un qubit de un estado mayor se puede visualizar reduciéndolo primero "
 "con :meth:`~qilisdk.core.qtensor.QTensor.partial_trace`:"
 
-#: ../../modules/core/core_qtensor.rst:266
+#: ../../modules/core/core_qtensor.rst:267
 msgid ""
 "The appearance of this plot can be customized using a "
 ":class:`~qilisdk.utils.visualization.style.QTensorStyle` object, which "
