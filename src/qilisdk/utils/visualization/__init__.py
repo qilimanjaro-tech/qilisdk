@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from .style import CircuitStyle, DatasetStyle, HamiltonianStyle, QTensorStyle, ScheduleStyle
-from .themes import Theme, dark, light
+from .themes import Theme, christmas, dark, light
 
 __all__ = [
     "CircuitStyle",
@@ -22,6 +22,7 @@ __all__ = [
     "QTensorStyle",
     "ScheduleStyle",
     "Theme",
+    "christmas",
     "dark",
     "light",
 ]

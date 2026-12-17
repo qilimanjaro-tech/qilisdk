@@ -3311,7 +3311,7 @@ wheels = [
 
 [[package]]
 name = "qilisdk"
-version = "0.3.3.dev0"
+version = "0.4.1.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "dill" },
@@ -3341,7 +3341,7 @@ all = [
     { name = "nvidia-cusparse-cu12" },
     { name = "nvidia-nvjitlink-cu12" },
     { name = "openfermion" },
-    { name = "openqasm3", extra = ["parser"], marker = "extra == 'extra-7-qilisdk-all' or extra == 'extra-7-qilisdk-all-cu12' or extra != 'extra-7-qilisdk-all-cu13' or (extra == 'extra-7-qilisdk-cuda' and extra == 'extra-7-qilisdk-cuda13') or (extra == 'extra-7-qilisdk-cuda12' and extra == 'extra-7-qilisdk-cuda13')" },
+    { name = "openqasm3", extra = ["parser"], marker = "extra == 'extra-7-qilisdk-all' or extra == 'extra-7-qilisdk-all-cu12' or extra != 'extra-7-qilisdk-all-cu13' or (extra == 'extra-7-qilisdk-cuda' or extra == 'extra-7-qilisdk-cuda12') and extra == 'extra-7-qilisdk-cuda13'" },
     { name = "pyqir" },
     { name = "pyscipopt" },
 ]
@@ -3355,7 +3355,7 @@ all-cu12 = [
     { name = "nvidia-cusparse-cu12" },
     { name = "nvidia-nvjitlink-cu12" },
     { name = "openfermion" },
-    { name = "openqasm3", extra = ["parser"], marker = "extra == 'extra-7-qilisdk-all-cu12' or (extra == 'extra-7-qilisdk-all' and extra == 'extra-7-qilisdk-all-cu13') or (extra == 'extra-7-qilisdk-cuda' and extra == 'extra-7-qilisdk-cuda13') or (extra == 'extra-7-qilisdk-cuda12' and extra == 'extra-7-qilisdk-cuda13')" },
+    { name = "openqasm3", extra = ["parser"], marker = "extra == 'extra-7-qilisdk-all-cu12' or extra == 'extra-7-qilisdk-all' and extra == 'extra-7-qilisdk-all-cu13' or (extra == 'extra-7-qilisdk-cuda' or extra == 'extra-7-qilisdk-cuda12') and extra == 'extra-7-qilisdk-cuda13'" },
     { name = "pyqir" },
     { name = "pyscipopt" },
 ]
@@ -3369,7 +3369,7 @@ all-cu13 = [
     { name = "nvidia-cusparse" },
     { name = "nvidia-nvjitlink" },
     { name = "openfermion" },
-    { name = "openqasm3", extra = ["parser"], marker = "extra == 'extra-7-qilisdk-all-cu13' or (extra == 'extra-7-qilisdk-cuda' and extra == 'extra-7-qilisdk-cuda13') or (extra == 'extra-7-qilisdk-cuda12' and extra == 'extra-7-qilisdk-cuda13')" },
+    { name = "openqasm3", extra = ["parser"], marker = "extra == 'extra-7-qilisdk-all-cu13' or (extra == 'extra-7-qilisdk-cuda' or extra == 'extra-7-qilisdk-cuda12') and extra == 'extra-7-qilisdk-cuda13'" },
     { name = "pyqir" },
     { name = "pyscipopt" },
 ]

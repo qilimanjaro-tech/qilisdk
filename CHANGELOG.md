@@ -1,3 +1,141 @@
+# qilisdk 0.4.0 (2026-12-16)
+
+## Features
+
+- Users can now submit QiliSDK `Models` directly to SpeQtrum, which will then return a `SolverResult` - a unified results object with the `ClassicalSolver` classes. ([PR #550](https://github.com/qilimanjaro-tech/qilisdk/pull/550))
+- SimulatedAnnealingSolver now also accepts a Model rather than just a QUBO, running `.to_qubo()` to convert before performing the anneal. ([PR #599](https://github.com/qilimanjaro-tech/qilisdk/pull/599))
+- Quantum reservoirs now explicitly allow digital circuits for the dynamics. Although they were technically supported already, they were not mentioned in the type hinting nor documentation. To make a simple reservoir with a digital dynamics layer:
+
+  ```python
+  from qilisdk.analog import Z
+  from qilisdk.backends import QiliSim
+  from qilisdk.core import ket
+  from qilisdk.digital import CNOT, RX, RY, Circuit
+  from qilisdk.algorithms import QuantumReservoir, ReservoirInput, ReservoirLayer
+  from qilisdk.readout import Readout
+
+  dynamics = Circuit(3)
+  dynamics.add(RX(0, theta=ReservoirInput("x", 0.0)))
+  dynamics.add(CNOT(0, 1))
+  dynamics.add(RY(1, theta=0.7))
+  dynamics.add(CNOT(1, 2))
+
+  layer = ReservoirLayer(evolution_dynamics=dynamics, qubits_to_reset=[0])
+
+  reservoir = QuantumReservoir(
+      initial_state=ket(0, 0, 0),
+      reservoir_layer=layer,
+      input_per_layer=[{"x": 0.1}, {"x": 0.9}, {"x": -0.4}],
+  )
+
+  results = QiliSim().execute(reservoir, Readout().with_expectation(observables=[Z(1), Z(2)]))
+  print(results.get_intermediate_expectation_values(), results.get_expectation_values())
+  ``` ([PR #642](https://github.com/qilimanjaro-tech/qilisdk/pull/642))
+- Added the ability to generate a Circuit which encodes a state. `Circuit.from_state()` takes a QTensor ket and returns a circuit which uses only 1 and 2-qubit gates to prepare it. For example:
+
+  ```python
+  from qilisdk.core import QTensor
+  from qilisdk.digital import Circuit
+
+  state = QTensor.random(3, seed=42)
+  circuit = Circuit.from_state(state)
+  circuit.draw()
+  ``` ([PR #645](https://github.com/qilimanjaro-tech/qilisdk/pull/645))
+- Added barrier gates. These can be used to separate sections of the circuit so they are easier to see visually. The transpiler keeps them in place and never cancels or fuses gates across them, while simulators ignore them.
+
+  ```python
+  from qilisdk.digital import Barrier, Circuit, H
+
+  circuit = Circuit(3)
+  circuit.add(H(0))
+  circuit.add(Barrier())
+  circuit.add(H(1))
+  circuit.add(H(2))
+  circuit.draw()
+  ``` ([PR #647](https://github.com/qilimanjaro-tech/qilisdk/pull/647))
+- Added the ability to calculate the Out-of-Time-Ordered Correlator (OTOC) for both Hamiltonians and Circuits. This measures the spreading of information, for instance how quickly a Hamiltonian lets information spread from qubit 1 to qubit 5 after a certain time t, or how much spreading can happen for circuits of different depths/topologies. Usage for Hamiltonians:
+
+  ```python
+  import numpy as np
+  from qilisdk.analog import Hamiltonian, Z
+
+  hamiltonian = Hamiltonian.ising_chain(nqubits=4) + Hamiltonian.transverse_field(nqubits=4)
+  otoc_curve = hamiltonian.otoc(w=Z(0), v=Z(3), t=np.linspace(0, 5, 100))
+  ```
+
+  Usage for Circuits:
+
+  ```python
+  from qilisdk.analog import Z
+  from qilisdk.digital import CNOT, H, Circuit
+
+  circuit = Circuit(2)
+  circuit.add(H(0))
+  circuit.add(CNOT(0, 1))
+  otoc_value = circuit.otoc(w=Z(1), v=Z(0))  # (-1+0j)
+  ``` ([PR #655](https://github.com/qilimanjaro-tech/qilisdk/pull/655))
+- The `Model.random_knapsack()` can now generate a knapsack with integer coefficients, via the new flag `Model.random_knapsack(value_range=(1,10), integer=True)`. Integer knapsacks convert better to QUBOs, so they can be useful for benchmark annealing without having to worry about floating point slack variables. ([PR #657](https://github.com/qilimanjaro-tech/qilisdk/pull/657))
+- A distinction has been made between Functionals and Algorithms: Functionals (now just `DigitalPropagation` and `AnalogEvolution`) are the primitive classes upon which Algorithms (now `VariationalProgram` and `QuantumReservoir`) are built. Each algorithm is now in charge of handling its own execution via an `_execute` method, rather than having it all in `Backend`. The API change is that `VariationalProgram` and `QuantumReservoir` are now imported from `qilisdk.algorithms`:
+
+  ```python
+  from qilisdk.algorithms import VariationalProgram, QuantumReservoir
+  from qilisdk.functionals import DigitalPropagation, AnalogEvolution
+  ```
+
+  Importing them from `qilisdk.functionals` still works for now, but raises a `DeprecationWarning`.
+
+  Backend subclasses that call `super()._execute_variational_program()` or `super()._execute_quantum_reservoir()` must be updated, as `Backend` no longer defines these methods. Defining them in a subclass still overrides the algorithm's own `_execute`. ([PR #659](https://github.com/qilimanjaro-tech/qilisdk/pull/659))
+- Added TopologyPreset with presets for common hardware layouts (line, ring, grid, all_to_all, heavy_hex, plus from_coupling_map), which can be passed anywhere a coupling map is accepted.
+
+  ```python
+  from qilisdk.digital import CNOT, Circuit, CircuitTranspiler, H, TopologyPreset
+
+  # 2x3 grid
+  topology = TopologyPreset.grid(rows=2, cols=3)
+
+  circuit = Circuit(4)
+  circuit.add(H(0))
+  for target in range(1, 4):
+      circuit.add(CNOT(0, target))
+
+  result = CircuitTranspiler.default(topology=topology).transpile(circuit)
+  print(result.layout)
+  ``` ([PR #662](https://github.com/qilimanjaro-tech/qilisdk/pull/662))
+- The theme used by all draw methods can now be set globally via the settings, rather than having to set it per draw call:
+
+  ```python
+  from qilisdk.settings import get_settings
+
+  get_settings().theme = "christmas"  # "light", "dark" or "christmas"
+  ```
+
+  As with all QiliSDK global settings, this can also be set in your environment. So if you really like a particular theme, you can add this line to your `.bashrc` to always have it active:
+
+  ```bash
+  export QILISDK_THEME="christmas"
+  ```
+
+  Other changes
+
+   - Experiment plots now also allow theming too.
+   - Settings assigned in code are now validated, just like those read from the environment. Invalid values raise a `ValidationError` immediately, e.g. `get_settings().theme = "xmas"`.
+   - A new christmas theme has been added. ([PR #690](https://github.com/qilimanjaro-tech/qilisdk/pull/690))
+
+## Bugfixes
+
+- Indexing a QTensor out of range now raises an IndexError instead of returning a wrong value or crashing. ([PR #605](https://github.com/qilimanjaro-tech/qilisdk/pull/605))
+- The adaptive integrator in QiliSim experienced a slowdown between 0.3.1 and 0.3.2, which has now been corrected. More specifically, in 0.3.2 it used a different method of calculating the error, unified with the Monte-Carlo noise path, which meant the adaptive integrator slowed down more for the same tolerance. Now it computes error as before if there are no jumps. ([PR #637](https://github.com/qilimanjaro-tech/qilisdk/pull/637))
+- Added an extra check to the RK4 integrator to check for state divergence, warning the user (at most once) that they should consider reducing dt. ([PR #639](https://github.com/qilimanjaro-tech/qilisdk/pull/639))
+- `QTensor.reset_qubits()` wasn't handling the qubit order correctly, so in QutipBackend and CudaqBackend it would cause the wrong qubits to be reset. This wasn't a problem in QiliSim, since that handles qubit resets differently. ([PR #644](https://github.com/qilimanjaro-tech/qilisdk/pull/644))
+- Trotterization now sets the `trainable=False` flag on the RX gates it generates for basis changes. Previously it just set the limits to be equal. ([PR #651](https://github.com/qilimanjaro-tech/qilisdk/pull/651))
+- Adjoint and Controlled gates now inherit the parameter names from their base gate, rather than using a generic name. Previously this would have meant that two parameterized adjoint/controlled gates in the same circuit would have used the same parameter name like `theta`, rather than the positional label like `U3†(0)_theta_0` that we normally use. ([PR #653](https://github.com/qilimanjaro-tech/qilisdk/pull/653))
+- `DecomposeToCanonicalBasisPass` no longer reverses the rotations of `U3`, `U2` and `H` gates when the single-qubit basis is `SingleQubitGateBasis.RxRyRz`. Circuits transpiled to that basis could implement a different unitary. ([PR #667](https://github.com/qilimanjaro-tech/qilisdk/pull/667))
+
+## Misc
+
+- [PR #598](https://github.com/qilimanjaro-tech/qilisdk/pull/598), [PR #632](https://github.com/qilimanjaro-tech/qilisdk/pull/632), [PR #633](https://github.com/qilimanjaro-tech/qilisdk/pull/633), [PR #674](https://github.com/qilimanjaro-tech/qilisdk/pull/674), [PR #681](https://github.com/qilimanjaro-tech/qilisdk/pull/681), [PR #687](https://github.com/qilimanjaro-tech/qilisdk/pull/687), [PR #688](https://github.com/qilimanjaro-tech/qilisdk/pull/688)
+
+
 # qilisdk 0.3.2 (2026-11-11)
 
 ## Features
