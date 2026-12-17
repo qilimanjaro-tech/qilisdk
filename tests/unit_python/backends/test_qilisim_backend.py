@@ -621,6 +621,15 @@ def test_samples_are_the_classical_registers(method, expand_samples, expected):
     for readout in (result, result.readout_results, result.sampling):
         assert readout.get_samples(register="flag") == {flag: count}
         assert readout.get_samples(register="default") == {default: count}
+        assert readout.get_register_names() == ["flag", "default"]
+
+
+def test_register_names_are_those_of_each_block_of_measurements():
+    circuit = Circuit(2)
+    circuit.add([M(0, onto=ClassicalRegister(1, "middle")), X(1), M(1, onto=ClassicalRegister(1, "final"))])
+    result = _execute(circuit)
+    assert result.get_register_names() == ["final"]
+    assert [step.get_register_names() for step in result.intermediate_results] == [["middle"]]
 
 
 def test_samples_of_one_register_are_summed_over_the_others():

@@ -99,3 +99,11 @@ def test_no_intermediate_results_by_default():
     sr = _make_sampling_result(10, {"00": 10})
     with pytest.raises(ValueError, match="intermediate samples"):
         _ = sr.get_intermediate_samples()
+
+
+def test_register_names():
+    sr = _make_sampling_result(1, {"00": 1})
+    assert sr.get_register_names() == ["default"]
+    without_sampling = FunctionalResult(readout_results=ReadoutCompositeResults())
+    with pytest.raises(ValueError, match="Sampling readout was not provided"):
+        without_sampling.get_register_names()

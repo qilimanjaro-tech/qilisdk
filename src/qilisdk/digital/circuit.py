@@ -28,7 +28,7 @@ from qilisdk.utils.hashing import hash as qili_hash
 from qilisdk.utils.visualization import CircuitStyle
 from qilisdk.yaml import yaml
 
-from .classical_register import DEFAULT_REGISTER, ClassicalBit, ClassicalRegister
+from .classical_register import DEFAULT_REGISTER, Bit, ClassicalRegister
 from .exceptions import QubitOutOfRangeError
 from .gates import CNOT, RY, RZ, Barrier, BasicGate, Gate, M, Modified, _reject_analog_object
 
@@ -162,12 +162,10 @@ class Circuit(Parameterizable):
     @overload
     def get_classical_register(self, name: str = ..., index: None = ...) -> ClassicalRegister: ...
     @overload
-    def get_classical_register(self, name: str = ..., *, index: int) -> ClassicalBit: ...
+    def get_classical_register(self, name: str = ..., *, index: int) -> Bit: ...
     @overload
-    def get_classical_register(self, name: str, index: int) -> ClassicalBit: ...
-    def get_classical_register(
-        self, name: str = DEFAULT_REGISTER, index: int | None = None
-    ) -> ClassicalRegister | ClassicalBit:
+    def get_classical_register(self, name: str, index: int) -> Bit: ...
+    def get_classical_register(self, name: str = DEFAULT_REGISTER, index: int | None = None) -> ClassicalRegister | Bit:
         """
         Retrieve one of the circuit's classical registers by name, or one of its bits.
 
@@ -180,7 +178,7 @@ class Circuit(Parameterizable):
             index (int | None): The index of a bit of the register. Defaults to None, for the whole register.
 
         Returns:
-            ClassicalRegister | ClassicalBit: The register, or its bit at ``index`` if given.
+            ClassicalRegister | Bit: The register, or its bit at ``index`` if given.
 
         Raises:
             ValueError: If no measurement of the circuit stores into a register with that name.

@@ -71,7 +71,7 @@ from qilisdk.digital.classical_register import DEFAULT_REGISTER
 from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
 
 if TYPE_CHECKING:
-    from qilisdk.digital.classical_register import ClassicalBit
+    from qilisdk.digital.classical_register import Bit
 
 # === Gate ↔ QIR intrinsic mapping =================================================
 #
@@ -123,7 +123,7 @@ def _produce_gate(
     module: SimpleModule,
     qis: BasicQisBuilder,
     qubits: list[Value],
-    results: dict[ClassicalBit, Value],
+    results: dict[Bit, Value],
     gate: Gate,
 ) -> None:
     """Translate a single qilisdk :class:`Gate` into one (or more) QIS calls.
@@ -134,7 +134,7 @@ def _produce_gate(
             binding.
         qis (BasicQisBuilder): A QIS builder bound to the entry point.
         qubits (list[Value]): The module's statically allocated qubit values.
-        results (dict[ClassicalBit, Value]): The statically allocated result value of each classical bit.
+        results (dict[Bit, Value]): The statically allocated result value of each classical bit.
         gate (Gate): The gate to produce.
 
     Raises:

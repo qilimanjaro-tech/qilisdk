@@ -111,6 +111,7 @@ outcome in the bit with the same index as the qubit. To store them anywhere else
     result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
     print(result.get_samples())
     print(result.get_samples(register="syndrome"))
+    print(result.get_register_names())
 
 **Output**
 
@@ -118,13 +119,14 @@ outcome in the bit with the same index as the qubit. To store them anywhere else
 
     {'00 1': 500, '11 1': 500}
     {'00': 500, '11': 500}
+    ['syndrome', 'flag']
 
 The samples are the registers written by the final block of measurements, separated by spaces, in the order in which the
-circuit first uses them. Give ``get_samples`` the name of a register to only get that one. If several measurements write
-to the same bit, the last one wins, and a bit that none of them writes to is shown as ``_``, like an unmeasured qubit, or
-left out with ``expand_samples=False``. A circuit with no final measurements reads every qubit into the ``default``
-register at the end. A circuit that only uses the ``default`` register therefore gives plain bitstrings, with one
-character per qubit.
+circuit first uses them, which is also the order of ``get_register_names``. Give ``get_samples`` the name of a register to
+only get that one. If several measurements write to the same bit, the last one wins, and a bit that none of them writes
+to is shown as ``_``, like an unmeasured qubit, or left out with ``expand_samples=False``. A circuit with no final
+measurements reads every qubit into the ``default`` register at the end. A circuit that only uses the ``default``
+register therefore gives plain bitstrings, with one character per qubit.
 
 A measurement takes one bit per measured qubit, in the same order. Index a register to choose its bits, which may come
 from different registers:

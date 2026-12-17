@@ -316,6 +316,14 @@ class SamplingReadoutResult(ReadoutResult[SamplingReadout]):
             samples[key] = samples.get(key, 0) + count
         return samples
 
+    def get_register_names(self) -> list[str]:
+        """Return the names of the classical registers in the samples.
+
+        Returns:
+            list[str]: The names, in the order in which the registers appear in each bitstring.
+        """
+        return list(self._registers)
+
     @property
     def probabilities(self) -> dict[str, float]:
         """Estimated probability distribution over bitstrings.
@@ -673,6 +681,23 @@ class ReadoutCompositeResults(Result, Generic[S, E, T]):
         if self.sampling is not None:
             return self.sampling.get_samples(register)
         raise ValueError("Can't find samples because no SamplingReadoutResult is present in this composite.")
+
+    @overload
+    def get_register_names(self: ReadoutCompositeResults[SamplingReadoutResult, Any, Any]) -> list[str]: ...
+    @overload
+    def get_register_names(self: ReadoutCompositeResults[None, Any, Any]) -> Never: ...
+    def get_register_names(self) -> list[str]:
+        """Return the names of the classical registers in the samples.
+
+        Returns:
+            list[str]: The names, in the order in which the registers appear in each bitstring.
+
+        Raises:
+            ValueError: If no sampling results are present.
+        """
+        if self.sampling is not None:
+            return self.sampling.get_register_names()
+        raise ValueError("Can't find register names because no SamplingReadoutResult is present in this composite.")
 
     @overload
     def get_probabilities(

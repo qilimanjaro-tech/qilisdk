@@ -26,7 +26,7 @@ from qilisdk.analog import Y as analog_Y
 from qilisdk.analog.hamiltonian import PauliX
 from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
-from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Circuit, ClassicalBit, ClassicalRegister, H, M, S, X, Y
+from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Bit, Circuit, ClassicalRegister, H, M, S, X, Y
 from qilisdk.digital.circuit import _apply_gate_left, _uniformly_controlled_rotation
 from qilisdk.digital.exceptions import BitOutOfRangeError, GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
 from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
@@ -1104,7 +1104,7 @@ def test_classical_register_bits():
     register = ClassicalRegister(nbits=3, name="data")
     assert len(register) == 3
     assert list(register) == [register[0], register[1], register[2]]
-    assert register[-1] == register[np.int64(2)] == ClassicalBit(register, 2)
+    assert register[-1] == register[np.int64(2)] == Bit(register, 2)
     assert register[1:] == [register[1], register[2]]
     assert repr(register[1]) == "data[1]"
 

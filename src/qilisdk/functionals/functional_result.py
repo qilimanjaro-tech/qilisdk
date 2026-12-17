@@ -160,6 +160,26 @@ class FunctionalResult(Result, Generic[S, E, T]):
         raise ValueError("Sampling readout was not provided.")
 
     @overload
+    def get_register_names(self: FunctionalResult[SamplingReadoutResult, Any, Any]) -> list[str]: ...
+    @overload
+    def get_register_names(self: FunctionalResult[None, Any, Any]) -> Never: ...
+    def get_register_names(self) -> list[str]:
+        """Names of the classical registers in the samples from the final execution step.
+
+        Registers that are only written by mid-circuit measurements are in the ``intermediate_results`` instead.
+
+        Returns:
+            list[str]: The names, in the order in which the registers appear in each bitstring.
+
+        Raises:
+            ValueError: If sampling readout was not provided.
+        """
+        logger.trace("[FunctionalResult] Retrieving register names")
+        if has_sampling(self._readout_results):
+            return self._readout_results.sampling.get_register_names()
+        raise ValueError("Sampling readout was not provided.")
+
+    @overload
     def get_probabilities(self: FunctionalResult[SamplingReadoutResult, Any, Any]) -> dict[str, float]: ...
     @overload
     def get_probabilities(self: FunctionalResult[None, Any, StateTomographyReadoutResult]) -> dict[str, float]: ...

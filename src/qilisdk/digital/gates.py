@@ -31,7 +31,7 @@ from qilisdk.settings import get_settings
 from qilisdk.utils.hashing import hash as qili_hash
 from qilisdk.yaml import yaml
 
-from .classical_register import DEFAULT_REGISTER, ClassicalBit, ClassicalRegister
+from .classical_register import DEFAULT_REGISTER, Bit, ClassicalRegister
 from .exceptions import (
     GateHasNoMatrixError,
     GateNotParameterizedError,
@@ -673,14 +673,14 @@ class M(Gate):
     """
 
     # Default for measurements serialized before they stored their bits
-    _bits: tuple[ClassicalBit, ...] = ()
+    _bits: tuple[Bit, ...] = ()
     # Default for measurements serialized before they chose whether to collapse
     _collapse: bool = True
 
     def __init__(
         self,
         *qubits: int,
-        onto: ClassicalRegister | ClassicalBit | Sequence[ClassicalBit] | None = None,
+        onto: ClassicalRegister | Bit | Sequence[Bit] | None = None,
         collapse: bool = True,
     ) -> None:
         """
@@ -688,7 +688,7 @@ class M(Gate):
 
         Args:
             qubits (int): One or more qubit indices to measure.
-            onto (ClassicalRegister | ClassicalBit | Sequence[ClassicalBit] | None): The register, bit or bits in which
+            onto (ClassicalRegister | Bit | Sequence[Bit] | None): The register, bit or bits in which
                 to store the outcome of each measured qubit, one bit per qubit and in the same order. Defaults to None,
                 which stores each outcome in the bit of the ``"default"`` register with the same index as its qubit.
             collapse (bool): Whether the measurement collapses the state of the measured qubits. Defaults to True.
@@ -701,7 +701,7 @@ class M(Gate):
         self._collapse = collapse
         if onto is not None:
             self._bits = tuple(onto) if isinstance(onto, Iterable) else (onto,)
-            if not all(isinstance(bit, ClassicalBit) for bit in self._bits):
+            if not all(isinstance(bit, Bit) for bit in self._bits):
                 raise TypeError(
                     f"Measurements are stored onto a ClassicalRegister or its bits, such as register[0], got {onto!r}."
                 )
@@ -725,12 +725,12 @@ class M(Gate):
         return self._target_qubits
 
     @property
-    def bits(self) -> tuple[ClassicalBit, ...]:
+    def bits(self) -> tuple[Bit, ...]:
         """
         Retrieve the classical bits in which the measurement outcomes are stored.
 
         Returns:
-            tuple[ClassicalBit, ...]: One bit per target qubit. Empty for a measurement that was not given any bits,
+            tuple[Bit, ...]: One bit per target qubit. Empty for a measurement that was not given any bits,
                 as it only gets those of the ``"default"`` register once it is added to a circuit.
         """
         return self._bits

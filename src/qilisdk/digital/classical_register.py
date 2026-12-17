@@ -38,7 +38,7 @@ class ClassicalRegister:
     A register joins a circuit the first time a measurement stores into it, and can then be retrieved with
     :meth:`~qilisdk.digital.circuit.Circuit.get_classical_register`. Registers are plain values, so two of them with
     the same name and size are the same register, while a circuit can't have two with the same name and a different size.
-    Only the ``"default"`` register of a circuit can grow. Indexing one gives a :class:`ClassicalBit`, and slicing it a list
+    Only the ``"default"`` register of a circuit can grow. Indexing one gives a :class:`Bit`, and slicing it a list
     of them.
 
     Example:
@@ -72,25 +72,25 @@ class ClassicalRegister:
     def __len__(self) -> int:
         return self.nbits
 
-    def __iter__(self) -> Iterator[ClassicalBit]:
-        return (ClassicalBit(self, i) for i in range(self.nbits))
+    def __iter__(self) -> Iterator[Bit]:
+        return (Bit(self, i) for i in range(self.nbits))
 
     @overload
-    def __getitem__(self, index: int) -> ClassicalBit: ...
+    def __getitem__(self, index: int) -> Bit: ...
     @overload
-    def __getitem__(self, index: slice) -> list[ClassicalBit]: ...
-    def __getitem__(self, index: int | slice) -> ClassicalBit | list[ClassicalBit]:
+    def __getitem__(self, index: slice) -> list[Bit]: ...
+    def __getitem__(self, index: int | slice) -> Bit | list[Bit]:
         if isinstance(index, slice):
-            return [ClassicalBit(self, i) for i in range(self.nbits)[index]]
+            return [Bit(self, i) for i in range(self.nbits)[index]]
         position = operator.index(index)
         if not -self.nbits <= position < self.nbits:
             raise BitOutOfRangeError(f"Bit {position} is outside the register '{self.name}' of {self.nbits} bits.")
-        return ClassicalBit(self, position % self.nbits)
+        return Bit(self, position % self.nbits)
 
 
 @yaml.register_class
 @dataclass(frozen=True)
-class ClassicalBit:
+class Bit:
     """
     One bit of a :class:`ClassicalRegister`, obtained by indexing the register.
 
