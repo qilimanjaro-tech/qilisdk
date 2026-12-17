@@ -564,7 +564,7 @@ class Schedule(Parameterizable):
         if new_coefficients is not None:
             self._coefficients[label] = Interpolator(
                 new_coefficients, interpolation, nsamples=int(1 / self.dt), extrapolate=self._extrapolate
-            )  # TODO (ameer): allow for partial updates of the coefficients
+            )
 
     def _update_hamiltonian_from_interpolator(self, label: str, new_coefficients: Interpolator | None = None) -> None:
         if new_coefficients is not None:
@@ -725,7 +725,7 @@ class Schedule(Parameterizable):
                 "[Schedule] Overlaps can't be shown without intermediate states. Setting show_overlaps to False."
             )
             show_overlaps = False
-        style = style or ScheduleStyle(title="Schedule Eigenvalues")
+        style = style or ScheduleStyle(title="Schedule Eigenvalues", ylabel="eigenvalue")
         renderer = MatplotlibEigenvalueRenderer(
             self, levels=levels, style=style, intermediate_states=intermediate_states, show_overlaps=show_overlaps
         )

@@ -696,6 +696,25 @@ def test_reset_qubits_preserves_rest_qubits_coherence_and_order():
     np.testing.assert_allclose(reset_state.dense(), expected.dense(), atol=1e-8)
 
 
+@pytest.mark.parametrize("nqubits", [3, 4])
+def test_reset_qubits_clears_only_the_requested_bits(nqubits: int):
+    for to_reset in [{0}, {nqubits - 1}, {0, 1}, {1, nqubits - 1}]:
+        mask = sum(1 << (nqubits - 1 - q) for q in to_reset)
+        for basis in range(2**nqubits):
+            bits = [(basis >> (nqubits - 1 - q)) & 1 for q in range(nqubits)]
+            reset_state = reset_qubits(ket(*bits).to_density_matrix(), sorted(to_reset))
+            expected = np.zeros((2**nqubits, 2**nqubits))
+            expected[basis & ~mask, basis & ~mask] = 1
+            np.testing.assert_allclose(reset_state.dense(), expected, atol=1e-8)
+
+
+def test_reset_qubits_preserves_coherence_of_outer_qubits():
+    state = ((ket(1, 1, 0) + ket(1, 0, 1)) * (1 / np.sqrt(2))).to_density_matrix()
+    reset_state = reset_qubits(state, [0])
+    expected = ((ket(0, 1, 0) + ket(0, 0, 1)) * (1 / np.sqrt(2))).to_density_matrix()
+    np.testing.assert_allclose(reset_state.dense(), expected.dense(), atol=1e-8)
+
+
 def test_reset_qubits_invalid_indices_raise():
     state = ket(1, 0).to_density_matrix()
     with pytest.raises(ValueError, match="Invalid qubit indices"):
@@ -1509,8 +1528,9 @@ def test_initial_state_unknown_raises():
         def __hash__(self):
             return hash(self.name)
 
+    fake_state = FakeState()
     with pytest.raises(ValueError, match="Unknown symbolic QTensor"):
-        InitialState.as_qtensor(FakeState(), 2)
+        InitialState.as_qtensor(fake_state, 2)
 
 
 # --- Storage backend selection tests ---
@@ -1542,6 +1562,19 @@ def test_uniform_is_dense_ket():
     u = QTensor.uniform(3)
     assert u._qtensor_cpp.storage_format() == "dense"
     assert u.is_ket()
+
+
+@pytest.mark.parametrize("index", [(2, 0), (0, 2), (-1, 0), (0, -1), (2**31 - 1, 0)])
+def test_getitem_out_of_range_raises(index):
+    dense = QTensor(np.array([[1, 2], [3, 4]]))
+    sparse = QTensor(np.array([[1, 0], [0, 0]]))
+    assert dense._qtensor_cpp.storage_format() == "dense"
+    assert sparse._qtensor_cpp.storage_format() == "row_sparse"
+
+    with pytest.raises(IndexError):
+        dense[index]
+    with pytest.raises(IndexError):
+        sparse[index]
 
 
 def test_large_zero_ket_is_representable():
@@ -1655,3 +1688,138 @@ def test_magic_rejects_non_positive_alpha(alpha):
     state = QTensor.zero(2)
     with pytest.raises(ValueError, match="alpha must be positive"):
         state.magic(alpha)
+
+
+# --- OTOC Tests ---
+
+
+def _otoc_reference(unitary, w, v, rho):
+    """Brute-force OTOC straight from the definition, tr(rho W(t)† V† W(t) V)."""
+    w_t = unitary.conj().T @ w @ unitary
+    return np.trace(rho @ w_t.conj().T @ v.conj().T @ w_t @ v)
+
+
+def _random_unitary(dim, seed):
+    rng = np.random.default_rng(seed)
+    return np.linalg.qr(rng.normal(size=(dim, dim)) + 1j * rng.normal(size=(dim, dim)))[0]
+
+
+def _random_ket(dim, seed):
+    rng = np.random.default_rng(seed)
+    psi = rng.normal(size=(dim, 1)) + 1j * rng.normal(size=(dim, 1))
+    return psi / np.linalg.norm(psi)
+
+
+@pytest.mark.parametrize("state_kind", ["infinite_temperature", "ket", "density_matrix"])
+def test_otoc_matches_definition(state_kind):
+    nqubits = 3
+    dim = 2**nqubits
+    unitary = _random_unitary(dim, seed=1)
+    psi = _random_ket(dim, seed=2)
+    rho = psi @ psi.conj().T
+    state = {"infinite_temperature": None, "ket": QTensor(psi), "density_matrix": QTensor(rho)}[state_kind]
+    reference_rho = np.eye(dim) / dim if state is None else rho
+
+    result = QTensor(unitary).otoc(Z(0), X(2), state)
+
+    expected = _otoc_reference(
+        unitary, Z(0).to_qtensor(nqubits).dense(), X(2).to_qtensor(nqubits).dense(), reference_rho
+    )
+    assert np.isclose(result, expected)
+
+
+def test_otoc_accepts_qtensor_operators():
+    unitary = QTensor(_random_unitary(4, seed=3))
+    w = Z(0).to_qtensor(2)
+    v = X(1).to_qtensor(2)
+    assert np.isclose(unitary.otoc(w, v), unitary.otoc(Z(0), X(1)))
+
+
+def test_otoc_is_one_for_identity_evolution_of_disjoint_paulis():
+    assert np.isclose(QTensor.identity(3).otoc(Z(0), X(2)), 1.0)
+
+
+def test_otoc_anticommuting_paulis_give_minus_one():
+    """With no evolution, Z and X on the same qubit anticommute, so ZXZX = -1."""
+    assert np.isclose(QTensor.identity(2).otoc(Z(0), X(0)), -1.0)
+
+
+def test_otoc_basis_state_average_equals_infinite_temperature():
+    nqubits = 2
+    unitary = QTensor(_random_unitary(2**nqubits, seed=4))
+    states = list(itertools.starmap(QTensor.ket, itertools.product([0, 1], repeat=nqubits)))
+    average = np.mean([unitary.otoc(Z(0), Z(1), state) for state in states])
+    assert np.isclose(average, unitary.otoc(Z(0), Z(1)))
+
+
+def test_otoc_rejects_non_operator():
+    not_an_operator = QTensor.ket(0, 0)
+    w, v = Z(0), Z(1)
+    with pytest.raises(ValueError, match="square evolution operator"):
+        not_an_operator.otoc(w, v)
+
+
+def test_otoc_rejects_operator_of_wrong_size():
+    unitary = QTensor.identity(2)
+    too_small = QTensor.identity(1)
+    v = Z(1)
+    with pytest.raises(ValueError, match=r"w must be a 4x4 operator on 2 qubits"):
+        unitary.otoc(too_small, v)
+
+
+def test_otoc_rejects_hamiltonian_outside_the_evolution():
+    unitary = QTensor.identity(2)
+    out_of_range = Z(3)
+    w = Z(0)
+    with pytest.raises(ValueError, match=r"v acts on 4 qubits, but the evolution only has 2 qubits"):
+        unitary.otoc(w, out_of_range)
+
+
+def test_otoc_rejects_bra_state():
+    unitary = QTensor.identity(2)
+    bra_state = QTensor.bra(0, 0)
+    w, v = Z(0), Z(1)
+    with pytest.raises(ValueError, match="ket or a density matrix on 2 qubits"):
+        unitary.otoc(w, v, bra_state)
+
+
+@pytest.mark.parametrize("state_kind", ["infinite_temperature", "ket", "density_matrix"])
+def test_otoc_matches_definition_for_non_hermitian_operators(state_kind):
+    """Paulis are Hermitian, so random operators are needed to check where each dagger goes."""
+    nqubits = 2
+    dim = 2**nqubits
+    rng = np.random.default_rng(5)
+    unitary = _random_unitary(dim, seed=6)
+    w = rng.normal(size=(dim, dim)) + 1j * rng.normal(size=(dim, dim))
+    v = rng.normal(size=(dim, dim)) + 1j * rng.normal(size=(dim, dim))
+    psi = _random_ket(dim, seed=7)
+    rho = psi @ psi.conj().T
+    state = {"infinite_temperature": None, "ket": QTensor(psi), "density_matrix": QTensor(rho)}[state_kind]
+    reference_rho = np.eye(dim) / dim if state is None else rho
+
+    result = QTensor(unitary).otoc(QTensor(w), QTensor(v), state)
+
+    assert np.isclose(result, _otoc_reference(unitary, w, v, reference_rho))
+
+
+def test_otoc_ket_and_its_density_matrix_agree():
+    unitary = QTensor(_random_unitary(8, seed=8))
+    psi = _random_ket(8, seed=9)
+    from_ket = unitary.otoc(Z(0), X(1), QTensor(psi))
+    from_density_matrix = unitary.otoc(Z(0), X(1), QTensor(psi @ psi.conj().T))
+    assert np.isclose(from_ket, from_density_matrix)
+
+
+def test_otoc_swap_moves_w_onto_the_probe_qubit():
+    """SWAP maps Z(0) to Z(1), which anticommutes with X(1), so the OTOC flips from +1 to -1."""
+    swap = QTensor(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], dtype=complex))
+    assert np.isclose(QTensor.identity(2).otoc(Z(0), X(1)), 1.0)
+    assert np.isclose(swap.otoc(Z(0), X(1)), -1.0)
+
+
+def test_otoc_rejects_qtensor_state_of_wrong_size():
+    unitary = QTensor.identity(2)
+    wrong_state = QTensor.ket(0, 0, 0)
+    w, v = Z(0), Z(1)
+    with pytest.raises(ValueError, match="ket or a density matrix on 2 qubits"):
+        unitary.otoc(w, v, wrong_state)
