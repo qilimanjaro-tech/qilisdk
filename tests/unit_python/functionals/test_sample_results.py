@@ -109,3 +109,5 @@ def test_classical_registers():
     without_sampling = FunctionalResult(readout_results=ReadoutCompositeResults())
     with pytest.raises(ValueError, match="Sampling readout was not provided"):
         without_sampling.get_classical_registers()
+    with pytest.raises(ValueError, match="Sampling readout was not provided"):
+        without_sampling.get_samples()
