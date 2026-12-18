@@ -28,7 +28,7 @@ from qilisdk.core.qtensor import InitialState, QTensor, tensor_prod
 from qilisdk.digital import RX, RY, RZ, SWAP, U1, U2, U3, Barrier, Circuit, H, I, M, S, T, X, Y, Z
 from qilisdk.digital.circuit_transpiler_passes import DecomposeMultiControlledGatesPass
 from qilisdk.digital.exceptions import UnsupportedGateError
-from qilisdk.digital.gates import Adjoint, BasicGate, Controlled
+from qilisdk.digital.gates import Adjoint, BasicGate, ClassicallyConditioned, Controlled
 from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.noise import SupportsStaticLindblad, SupportsTimeDerivedLindblad
 from qilisdk.settings import get_settings
@@ -136,6 +136,7 @@ class QutipBackend(Backend):
                 requested readout data.
 
         Raises:
+            NotImplementedError: If the circuit contains classically conditioned gates.
             ValueError: If the circuit contains mid-circuit measurements.
         """
         logger.info("[QutipBackend] Executing Sampling")
@@ -155,6 +156,9 @@ class QutipBackend(Backend):
                 "Noise model provided to QutipBackend, but digital noise is not supported. "
                 "The noise model will be ignored."
             )
+
+        if any(isinstance(gate, ClassicallyConditioned) for gate in functional.circuit.gates):
+            raise NotImplementedError("Classically conditioned gates are not supported in the QutipBackend.")
 
         measurements_set = {q for g in functional.circuit.gates if isinstance(g, M) for q in g.qubits}
         measurements = sorted(measurements_set)

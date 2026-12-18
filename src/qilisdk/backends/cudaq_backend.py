@@ -44,6 +44,7 @@ from qilisdk.digital.gates import (
     Adjoint,
     Barrier,
     BasicGate,
+    ClassicallyConditioned,
     Controlled,
     Gate,
     H,
@@ -329,7 +330,8 @@ class CudaqBackend(Backend):
 
         Raises:
             NotImplementedError: If the circuit contains intermediate
-                measurements (measurements followed by further gates).
+                measurements (measurements followed by further gates), or
+                classically conditioned gates.
             UnsupportedGateError: If the circuit contains a gate with no
                 registered CUDA handler.
             ValueError: If a noise model is set and a non-sampling readout
@@ -360,6 +362,9 @@ class CudaqBackend(Backend):
         if self._noise_model:
             og_param = copy(functional.get_parameters())
             self._handle_gate_parameter_perturbations(circuit, self._noise_model)
+
+        if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
+            raise NotImplementedError("Classically conditioned gates are not supported with the Cuda backend.")
 
         # Transpile the circuit into CUDAQ format
         transpiled_circuit = DecomposeMultiControlledGatesPass().run(circuit)

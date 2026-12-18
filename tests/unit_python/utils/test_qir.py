@@ -309,3 +309,10 @@ def test_qir_result_outside_the_declared_ones_is_imported():
     circuit.add([M(0), M(1)])
     qir = to_qir(circuit).replace('"required_num_results"="2"', '"required_num_results"="1"')
     assert from_qir(qir) == circuit
+
+
+def test_conditioned_gates_cannot_be_exported():
+    circuit = Circuit(1)
+    circuit.add(X(0).conditioned_on(ClassicalRegister(1, "flag")))
+    with pytest.raises(NotImplementedError, match="Classically conditioned gates"):
+        to_qir(circuit)

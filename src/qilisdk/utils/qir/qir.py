@@ -56,6 +56,7 @@ from qilisdk.digital import (
     Adjoint,
     Barrier,
     Circuit,
+    ClassicallyConditioned,
     ClassicalRegister,
     Gate,
     H,
@@ -196,8 +197,13 @@ def _build_module(circuit: Circuit, name: str) -> SimpleModule:
     Returns:
         SimpleModule: The module, with one result per bit of the circuit's classical registers, one register after
             another. A circuit without measurements gets one result per qubit.
+
+    Raises:
+        NotImplementedError: If the circuit contains classically conditioned gates.
     """
     warn_if_collapse_is_lost(circuit, "QIR")
+    if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
+        raise NotImplementedError("Classically conditioned gates can't be exported to QIR yet.")
     bits = [bit for register in circuit.classical_registers or (circuit.get_classical_register(),) for bit in register]
     module = SimpleModule(name=name, num_qubits=circuit.nqubits, num_results=len(bits))
     qis = BasicQisBuilder(module.builder)
@@ -357,7 +363,7 @@ def to_qir(circuit: Circuit, *, name: str = "circuit") -> str:
 
     Raises:
         NotImplementedError: If the circuit contains a gate with no Base-Profile
-            mapping (e.g. ``U1`` / ``U2`` / ``U3``, three-qubit gates).
+            mapping (e.g. ``U1`` / ``U2`` / ``U3``, three-qubit gates), or a classically conditioned gate.
     """
     logger.info("[QIR] Exporting circuit to QIR")
     return _build_module(circuit, name).ir()

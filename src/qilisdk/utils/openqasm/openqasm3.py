@@ -81,6 +81,7 @@ from qilisdk.digital import (
     Adjoint,
     Barrier,
     Circuit,
+    ClassicallyConditioned,
     Controlled,
     Gate,
     H,
@@ -1278,7 +1279,8 @@ class OpenQasmParser:
             circuit: The Circuit object to convert.
 
         Raises:
-            UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 3.0.
+            UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 3.0, such as a classically
+                conditioned gate.
             ValueError: If a classical register has a name that is not allowed in OpenQASM 3.0, or that can't be told
                 apart from the ``"default"`` one.
 
@@ -1288,6 +1290,8 @@ class OpenQasmParser:
         logger.info("[OpenQASM3] Exporting circuit to OpenQASM 3.0")
         logger.debug("[OpenQASM3] Exporting {} gates on {} qubits", len(circuit.gates), circuit.nqubits)
         warn_if_collapse_is_lost(circuit, "OpenQASM 3.0")
+        if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
+            raise UnsupportedGateError("Classically conditioned gates can't be exported to OpenQASM 3.0 yet.")
         qasm3 = "OPENQASM 3.0;\n"
         qasm3 += 'include "stdgates.inc";\n'
         if circuit.nqubits > 0:

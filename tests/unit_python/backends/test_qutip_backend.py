@@ -716,3 +716,15 @@ def test_samples_show_the_classical_register(expand_samples, expected):
     readout = Readout().with_sampling(nshots=10, expand_samples=expand_samples)
     result = QutipBackend().execute(DigitalPropagation(circuit), readout)
     assert result.get_samples() == expected
+
+
+def test_conditioned_gates_are_not_supported():
+    circuit = Circuit(1)
+    circuit.add([X(0).conditioned_on(ClassicalRegister(1, "flag")), M(0)])
+    backend, functional, readout = (
+        QutipBackend(),
+        DigitalPropagation(circuit=circuit),
+        Readout().with_sampling(nshots=10),
+    )
+    with pytest.raises(NotImplementedError, match="Classically conditioned gates"):
+        backend.execute(functional, readout)

@@ -2325,3 +2325,11 @@ def test_measurements_collapse_after_a_round_trip(export, parse):
     circuit = Circuit(1)
     circuit.add(M(0, collapse=False))
     assert parse(export(circuit)).gates == [M(0)]
+
+
+@pytest.mark.parametrize("export", [to_qasm2, to_qasm3])
+def test_conditioned_gates_cannot_be_exported(export):
+    circuit = Circuit(1)
+    circuit.add(X(0).conditioned_on(ClassicalRegister(1, "flag")))
+    with pytest.raises(UnsupportedGateError, match="Classically conditioned gates"):
+        export(circuit)

@@ -1374,6 +1374,33 @@ def test_measurements_into_their_own_bits_draw_no_classical_wires(monkeypatch):
     assert not any(type(patch) is Polygon for patch in renderer.axes.patches)
 
 
+@pytest.mark.parametrize("layout", ["normal", "compact"])
+def test_conditioned_gates_draw_a_dot_on_each_bit_they_read(monkeypatch, layout):
+    monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
+    data, flag = ClassicalRegister(2, "data"), ClassicalRegister(1, "flag")
+    circuit = Circuit(3)
+    circuit.add(XGate(2).conditioned_on(data, value=2))
+    circuit.add(CNOT(0, 1).conditioned_on(flag[0], value=0))
+    circuit.add(Controlled(0, basic_gate=RX(1, theta=0.5)).conditioned_on(data[1]))
+    circuit.add(SWAP(0, 1).conditioned_on(flag))
+    circuit.add(XGate(2))
+    renderer = MatplotlibCircuitRenderer(circuit=circuit, style=CircuitStyle(layout=layout))
+    renderer.plot()
+    assert renderer._wires == 6
+    style = renderer.style
+    bit_ys = {renderer._ypos(wire, n_qubits=6, sep=style.wire_sep) for wire in range(3, 6)}
+    dots = [
+        patch
+        for patch in renderer.axes.patches
+        if type(patch).__name__ == "Circle" and patch.center[1] in bit_ys and patch.radius == style.control_r
+    ]
+    filled = [dot for dot in dots if same_color(dot.get_facecolor(), style.theme.on_background)]
+    assert (len(dots), len(filled)) == (5, 3)
+    # Nothing below a conditioned gate shares its column, so the final X waits for the SWAP
+    layers = {id(gate): layer for layer, gates in renderer._layer_gate_mapping.items() for gate in gates.values()}
+    assert layers[id(circuit.gates[-1])] > layers[id(circuit.gates[-2])]
+
+
 def test_classical_wires_can_always_be_drawn(monkeypatch):
     monkeypatch.setattr(qilisdk.utils.visualization.circuit_renderers.plt, "show", mock_show)
     circuit = Circuit(2)

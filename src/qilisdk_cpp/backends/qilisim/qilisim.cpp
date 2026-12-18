@@ -21,6 +21,7 @@
 #include "../../libs/numpy.h"
 #include "analog/time_evolution.h"
 #include "config/qilisim_config.h"
+#include "digital/classical_memory.h"
 #include "digital/gate.h"
 #include "digital/sampling.h"
 #include "noise/noise_model.h"
@@ -75,6 +76,9 @@ py::object execute_digital_propagation_with_non_markovian_noise(const py::object
     // One step per gate, since each step is exponentiated exactly
     std::vector<bool> final_qubits_to_measure = parse_measurements(circuit);
     std::vector<Gate> gates = parse_gates(circuit, config.get_atol(), noise_model);
+    if (has_conditioned_gates(gates)) {
+        throw py::value_error("Classically conditioned gates are not supported with non-Markovian noise.");
+    }
     std::map<std::string, float> gate_durations = resolve_gate_durations(circuit, noise_model.attr("noise_config"));
     double dt = 0.0;
     for (const auto& [key, duration] : gate_durations) {

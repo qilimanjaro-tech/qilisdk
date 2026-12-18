@@ -26,7 +26,24 @@ from qilisdk.analog import Y as analog_Y
 from qilisdk.analog.hamiltonian import PauliX
 from qilisdk.core import Parameter, QTensor
 from qilisdk.core.comparison import LEQ
-from qilisdk.digital import CNOT, RX, RY, RZ, U1, U2, U3, Bit, Circuit, ClassicalRegister, H, M, S, X, Y
+from qilisdk.digital import (
+    CNOT,
+    RX,
+    RY,
+    RZ,
+    U1,
+    U2,
+    U3,
+    Bit,
+    Circuit,
+    ClassicallyConditioned,
+    ClassicalRegister,
+    H,
+    M,
+    S,
+    X,
+    Y,
+)
 from qilisdk.digital.circuit import _apply_gate_left, _uniformly_controlled_rotation
 from qilisdk.digital.exceptions import BitOutOfRangeError, GateHasNoMatrixError, NotAGateError, QubitOutOfRangeError
 from qilisdk.digital.gates import Adjoint, BasicGate, Exponential, Gate
@@ -1429,3 +1446,47 @@ def test_only_the_default_register_can_grow_when_composing():
     second.add(M(0, onto=ClassicalRegister(2, "data")[0]))
     with pytest.raises(ValueError, match="already has a classical register named 'data'"):
         _ = first + second
+
+
+def test_circuit_registers_include_those_read_by_conditions():
+    syndrome, flag = ClassicalRegister(2, "syndrome"), ClassicalRegister(1, "flag")
+    circuit = Circuit(2)
+    circuit.add([M(0, 1, onto=syndrome), X(0).conditioned_on(flag[0])])
+    assert circuit.classical_registers == (syndrome, flag)
+    assert circuit.get_classical_register("flag") == flag
+
+
+def test_circuit_rejects_conditions_on_registers_with_the_same_name_and_another_size():
+    circuit = Circuit(2)
+    circuit.add(M(0, onto=ClassicalRegister(1, "data")))
+    conditioned = X(1).conditioned_on(ClassicalRegister(2, "data"))
+    with pytest.raises(ValueError, match="already has a classical register named 'data' with 1 bits"):
+        circuit.add(conditioned)
+    with pytest.raises(ValueError, match="already has a classical register named 'data' with 1 bits"):
+        circuit.insert(conditioned, index=0)
+
+
+def test_growing_the_default_register_updates_conditions():
+    small = ClassicalRegister(1, "default")
+    circuit = Circuit(3)
+    circuit.add(RX(0, theta=0.3).conditioned_on(small[0]))
+    other = Circuit(3)
+    other.add(circuit.gates[0])
+    circuit.add(M(2))
+    assert circuit.classical_registers == (ClassicalRegister(3, "default"),)
+    assert isinstance(circuit.gates[0], ClassicallyConditioned)
+    assert circuit.gates[0].bits[0].register == ClassicalRegister(3, "default")
+    assert other.gates[0].bits[0].register == small
+    # The parameters of the resized gate are still linked to the circuit
+    circuit.set_parameters({"RX(0)_theta_0": 0.9})
+    assert circuit.gates[0].gate.get_parameter_values() == [0.9]
+
+
+def test_conditioned_gates_survive_copy_and_serialization():
+    circuit = Circuit(2)
+    circuit.add(
+        [M(0, onto=ClassicalRegister(1, "flag")), RX(1, theta=0.3).conditioned_on(ClassicalRegister(1, "flag"))]
+    )
+    for copied in (circuit.copy(), deserialize(serialize(circuit))):
+        assert copied == circuit
+        assert copied.classical_registers == circuit.classical_registers

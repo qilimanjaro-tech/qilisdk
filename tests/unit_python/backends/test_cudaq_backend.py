@@ -1171,3 +1171,11 @@ def test_samples_show_the_classical_register(expand_samples):
     readout = Readout().with_sampling(nshots=100, expand_samples=expand_samples)
     result = CudaqBackend().execute(DigitalPropagation(circuit), readout)
     assert result.get_samples() == {"01": 100}
+
+
+def test_conditioned_gates_are_not_supported():
+    circuit = Circuit(1)
+    circuit.add([X(0).conditioned_on(ClassicalRegister(1, "flag")), M(0)])
+    backend, functional, readout = CudaqBackend(), DigitalPropagation(circuit), Readout().with_sampling(nshots=10)
+    with pytest.raises(NotImplementedError, match="Classically conditioned gates"):
+        backend.execute(functional, readout)

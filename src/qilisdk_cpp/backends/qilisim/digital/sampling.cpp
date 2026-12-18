@@ -27,6 +27,7 @@
 #include "../utils/matrix_utils.h"
 #include "../utils/parsers.h"
 #include "../utils/random.h"
+#include "classical_memory.h"
 #include "sampling.h"
 
 #if defined(_OPENMP)
@@ -85,7 +86,7 @@ DenseMatrix collapse_state(const DenseMatrix& state, const std::vector<bool>& qu
     return density_matrix;
 }
 
-static unsigned long long measured_qubit_mask(const std::vector<bool>& qubits_measured) {
+unsigned long long measured_qubit_mask(const std::vector<bool>& qubits_measured) {
     /*
     Build the bitmask of the state-index bits belonging to a set of qubits.
 
@@ -120,23 +121,25 @@ static bool has_mid_circuit_collapse(const std::vector<Gate>& gates) {
     return std::any_of(gates.begin(), final_block, [&](const Gate& gate) { return is_measurement(gate) && gate.get_collapse(); });
 }
 
-static void check_density_matrix_fits(int n_qubits) {
+static void check_density_matrix_fits(int n_qubits, int branch_bits) {
     /*
     Check that a density matrix is not larger than the memory of the machine. Such an allocation may only fail once
     the memory is used, which gets the whole process killed rather than raising an error.
 
     Args:
         n_qubits (int): The number of qubits in the circuit.
+        branch_bits (int): How many classical bits can split the state into separate density matrices at once.
 
     Raises:
-        std::runtime_error: If the density matrix is too large.
+        std::runtime_error: If the density matrices are too large.
     */
 #if defined(_SC_PHYS_PAGES) && defined(_SC_PAGESIZE)
     const double bytes_per_gib = 1024.0 * 1024.0 * 1024.0;
     const double available = double(sysconf(_SC_PHYS_PAGES)) * double(sysconf(_SC_PAGESIZE)) / bytes_per_gib;
-    const double required = double(sizeof(DenseMatrix::Scalar)) * std::pow(4.0, n_qubits) / bytes_per_gib;
+    const double required = double(sizeof(DenseMatrix::Scalar)) * std::pow(4.0, n_qubits) * std::pow(2.0, branch_bits) / bytes_per_gib;
     if (available > 0.0 && required > available) {
-        throw std::runtime_error("A mid-circuit measurement that collapses the state needs a density matrix, which for " + std::to_string(n_qubits) + " qubits takes " + std::to_string(std::llround(required)) + " GiB, more than the memory of this machine. Use M(..., collapse=False) to leave the state as it is, or set a MonteCarloConfig in the ExecutionConfig to sample the collapse with state vectors instead.");
+        const std::string branches = branch_bits > 0 ? " and one per value of the " + std::to_string(branch_bits) + " classical bits that conditions read" : "";
+        throw std::runtime_error("A mid-circuit measurement that collapses the state needs a density matrix" + branches + ", which for " + std::to_string(n_qubits) + " qubits takes " + std::to_string(std::llround(required)) + " GiB, more than the memory of this machine. Use M(..., collapse=False) to leave the state as it is, or set a MonteCarloConfig in the ExecutionConfig to sample the collapse with state vectors instead.");
     }
 #endif
 }
@@ -227,11 +230,6 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
         is_statevector = false;
     }
 
-    // Fail early if collapsing the statevector can't possibly work
-    if (is_statevector && !monte_carlo && becomes_mixed) {
-        check_density_matrix_fits(n_qubits);
-    }
-
     // Build the trajectory ensemble
     if (monte_carlo && !input_is_trajectories) {
         qilisdk::log_debug("[Sampling, C++] Monte-Carlo sampling with " + std::to_string(config.get_num_monte_carlo_trajectories()) + " trajectories");
@@ -259,6 +257,18 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
     if (!has_noise && config.get_combine_single_qubit_gates()) {
         optimized_gates = combine_single_qubit_gates(optimized_gates);
         qilisdk::log_debug("[Sampling, C++] Combined single-qubit gates: " + std::to_string(gates.size()) + " -> " + std::to_string(optimized_gates.size()) + " gates");
+    }
+
+    // Conditioned gates need the classical bits measured so far, which then hold the state
+    const bool track_bits = has_conditioned_gates(optimized_gates);
+    ClassicalMemory memory(optimized_gates, n_qubits);
+
+    // Fail early if collapsing the statevector, or splitting it by the classical bits, can't possibly work
+    if (!monte_carlo && ((is_statevector && becomes_mixed) || memory.get_max_live_bits() > 0)) {
+        check_density_matrix_fits(n_qubits, memory.get_max_live_bits());
+    }
+    if (track_bits) {
+        memory.start(std::move(state), state_is_trajectories);
     }
 
     // Determine the start/end use of each gate
@@ -323,12 +333,15 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
 
             // Construct the result
             if (!are_final_measurements) {
-                py::object result = construct_result_object(state, readout, noise_model_cpp, n_qubits, config, qubits_to_measure_after_gate, state_is_trajectories);
+                py::object result = construct_result_object(track_bits ? memory.state() : state, readout, noise_model_cpp, n_qubits, config, qubits_to_measure_after_gate, state_is_trajectories);
                 intermediate_results.push_back(result);
 
-                // Collapse the qubits whose measurements ask for it
+                // Collapse the qubits whose measurements ask for it, storing the outcomes that conditions read
                 if (std::find(qubits_to_collapse.begin(), qubits_to_collapse.end(), true) != qubits_to_collapse.end()) {
-                    if (state_is_trajectories) {
+                    if (track_bits) {
+                        memory.measure(optimized_gates, i, num_measurements, qubits_to_collapse, noise_model_cpp, config);
+                        is_statevector = false;
+                    } else if (state_is_trajectories) {
                         state = collapse_trajectories(state, measured_qubit_mask(qubits_to_collapse), config.next_seed());
                     } else {
                         state = collapse_state(state, qubits_to_collapse);
@@ -361,32 +374,41 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
             gate_cache[gate_id] = gate_matrix;
         }
 
-        // Apply the gate (Sparse-Dense multiplication, already OpenMP parallel if enabled)
-        if (is_statevector || state_is_trajectories) {
-            state = gate_matrix * state;
-        } else {
-            state = gate_matrix * state * gate_matrix.adjoint();
-        }
-
-        // Apply any relevant Kraus operators
-        if (has_noise) {
-            for (const auto& operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), static_cast<int>(gate.get_control_qubits().size()), gate.get_qubits(), n_qubits)) {
-                if (state_is_trajectories) {
-                    unraveling.apply_kraus(state, operator_set);
-                    continue;
-                }
-                DenseMatrix new_state(state.rows(), state.cols());
-                new_state.setZero();
-                for (const auto& K : operator_set) {
-                    new_state += K * state * K.adjoint();
-                }
-                state = new_state;
+        // Apply the gate (Sparse-Dense multiplication, already OpenMP parallel if enabled) and any relevant Kraus operators
+        auto apply_gate = [&](DenseMatrix& target) {
+            if (is_statevector || state_is_trajectories) {
+                target = gate_matrix * target;
+            } else {
+                target = gate_matrix * target * gate_matrix.adjoint();
             }
+            if (has_noise) {
+                for (const auto& operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), static_cast<int>(gate.get_control_qubits().size()), gate.get_qubits(), n_qubits)) {
+                    if (state_is_trajectories) {
+                        unraveling.apply_kraus(target, operator_set);
+                        continue;
+                    }
+                    DenseMatrix new_state(target.rows(), target.cols());
+                    new_state.setZero();
+                    for (const auto& K : operator_set) {
+                        new_state += K * target * K.adjoint();
+                    }
+                    target = new_state;
+                }
+            }
+        };
+        if (track_bits) {
+            memory.apply(i, apply_gate);
+        } else {
+            apply_gate(state);
         }
 
         // Renormalize the state
         if (config.get_normalize_state() && config.get_normalize_after_gate()) {
-            normalize_state(state, is_statevector, state_is_trajectories);
+            if (track_bits) {
+                memory.normalize(is_statevector);
+            } else {
+                normalize_state(state, is_statevector, state_is_trajectories);
+            }
         }
 
         // Clear the gate from the cache if this was its last use
@@ -394,6 +416,9 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
             gate_cache.erase(gate_id);
         }
         gate_count++;
+    }
+    if (track_bits) {
+        state = memory.release();
     }
 
     // If we have statevectors but we should return a density matrix, unless we are keeping the trajectories
@@ -473,11 +498,6 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
         is_statevector = false;
     }
 
-    // Fail early if collapsing the statevector can't possibly work
-    if (is_statevector && !monte_carlo && becomes_mixed) {
-        check_density_matrix_fits(n_qubits);
-    }
-
     // Build the trajectory ensemble
     if (monte_carlo && !input_is_trajectories) {
         qilisdk::log_debug("[Sampling, C++] Monte-Carlo sampling with " + std::to_string(config.get_num_monte_carlo_trajectories()) + " trajectories");
@@ -522,6 +542,18 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
         qilisdk::log_debug("[Sampling, C++] Combined single-qubit gates: " + std::to_string(gates.size()) + " -> " + std::to_string(optimized_gates.size()) + " gates");
     }
 
+    // Conditioned gates need the classical bits measured so far, which then hold the state
+    const bool track_bits = has_conditioned_gates(optimized_gates);
+    ClassicalMemory memory(optimized_gates, n_qubits);
+
+    // Fail early if collapsing the statevector, or splitting it by the classical bits, can't possibly work
+    if (!monte_carlo && ((is_statevector && becomes_mixed) || memory.get_max_live_bits() > 0)) {
+        check_density_matrix_fits(n_qubits, memory.get_max_live_bits());
+    }
+    if (track_bits) {
+        memory.start(std::move(state), state_is_trajectories);
+    }
+
     // Apply each gate
     for (int i = 0; i < int(optimized_gates.size()); ++i) {
         const auto& gate = optimized_gates[i];
@@ -542,12 +574,15 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
             // Construct the result
             if (!are_final_measurements) {
-                py::object result = construct_result_object(state, readout, noise_model_cpp, n_qubits, config, qubits_to_measure_after_gate, state_is_trajectories);
+                py::object result = construct_result_object(track_bits ? memory.state() : state, readout, noise_model_cpp, n_qubits, config, qubits_to_measure_after_gate, state_is_trajectories);
                 intermediate_results.push_back(result);
 
-                // Collapse the qubits whose measurements ask for it
+                // Collapse the qubits whose measurements ask for it, storing the outcomes that conditions read
                 if (std::find(qubits_to_collapse.begin(), qubits_to_collapse.end(), true) != qubits_to_collapse.end()) {
-                    if (state_is_trajectories) {
+                    if (track_bits) {
+                        memory.measure(optimized_gates, i, num_measurements, qubits_to_collapse, noise_model_cpp, config);
+                        is_statevector = false;
+                    } else if (state_is_trajectories) {
                         state = collapse_trajectories(state, measured_qubit_mask(qubits_to_collapse), config.next_seed());
                     } else {
                         state = collapse_state(state, qubits_to_collapse);
@@ -565,39 +600,51 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
         qilisdk::log_trace("[Sampling, C++] Applying gate " + gate.get_id() + " (matrix-free)");
 
-        // Apply the gate
-        if (state_is_trajectories) {
-            for (int col = 0; col < state.cols(); ++col) {
-                DenseMatrix traj = state.col(col);
-                op.apply(traj, MatrixFreeApplicationType::Left);
-                state.col(col) = traj;
+        // Apply the gate and any noise
+        auto apply_gate = [&](DenseMatrix& target) {
+            if (state_is_trajectories) {
+                for (int col = 0; col < target.cols(); ++col) {
+                    DenseMatrix traj = target.col(col);
+                    op.apply(traj, MatrixFreeApplicationType::Left);
+                    target.col(col) = traj;
+                }
+            } else if (is_statevector) {
+                op.apply(target, MatrixFreeApplicationType::Left);
+            } else {
+                op.apply(target, MatrixFreeApplicationType::LeftAndRight);
             }
-        } else if (is_statevector) {
-            op.apply(state, MatrixFreeApplicationType::Left);
+            if (!noise_model_cpp.is_empty()) {
+                for (const auto& operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), static_cast<int>(gate.get_control_qubits().size()), gate.get_qubits(), n_qubits)) {
+                    if (state_is_trajectories) {
+                        unraveling.apply_kraus(target, operator_set);
+                        continue;
+                    }
+                    DenseMatrix new_state(target.rows(), target.cols());
+                    new_state.setZero();
+                    for (const auto& K : operator_set) {
+                        new_state += K * target * K.adjoint();
+                    }
+                    target = new_state;
+                }
+            }
+        };
+        if (track_bits) {
+            memory.apply(i, apply_gate);
         } else {
-            op.apply(state, MatrixFreeApplicationType::LeftAndRight);
-        }
-
-        // Apply noise if we have it
-        if (!noise_model_cpp.is_empty()) {
-            for (const auto& operator_set : noise_model_cpp.get_relevant_kraus_operators(gate.get_name(), static_cast<int>(gate.get_control_qubits().size()), gate.get_qubits(), n_qubits)) {
-                if (state_is_trajectories) {
-                    unraveling.apply_kraus(state, operator_set);
-                    continue;
-                }
-                DenseMatrix new_state(state.rows(), state.cols());
-                new_state.setZero();
-                for (const auto& K : operator_set) {
-                    new_state += K * state * K.adjoint();
-                }
-                state = new_state;
-            }
+            apply_gate(state);
         }
 
         // Renormalize the state
         if (config.get_normalize_state() && config.get_normalize_after_gate()) {
-            normalize_state(state, is_statevector, state_is_trajectories);
+            if (track_bits) {
+                memory.normalize(is_statevector);
+            } else {
+                normalize_state(state, is_statevector, state_is_trajectories);
+            }
         }
+    }
+    if (track_bits) {
+        state = memory.release();
     }
 
     // If we have statevectors but we should return a density matrix, unless we are keeping the trajectories
@@ -640,6 +687,11 @@ void sampling_stabilizer(const std::vector<Gate>& gates, int n_qubits, const Sta
     omp_set_num_threads(config.get_num_threads());
     Eigen::setNbThreads(config.get_num_threads());
 #endif
+
+    // A stabilizer sum can't be split by the outcome of a measurement
+    if (has_conditioned_gates(gates)) {
+        throw py::value_error("Classically conditioned gates are not supported by the stabilizer method. Use a statevector method instead.");
+    }
 
     // Throw a warning if we have noise, since the stabilizer simulator does not support noise models
     if (!noise_model_cpp.is_empty()) {
@@ -718,6 +770,11 @@ void sampling_mps(const std::vector<Gate>& gates, int n_qubits, const MPSState& 
     // Sanity checks
     if (initial_state.get_nqubits() != n_qubits) {
         throw py::value_error("The initial MPS has " + std::to_string(initial_state.get_nqubits()) + " qubits but the circuit has " + std::to_string(n_qubits) + ".");
+    }
+
+    // An MPS can't be split by the outcome of a measurement
+    if (has_conditioned_gates(gates)) {
+        throw py::value_error("Classically conditioned gates are not supported by the MPS method. Use a statevector method instead.");
     }
 
     // Kraus and Lindblad noise would make the state mixed, which an MPS cannot hold

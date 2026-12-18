@@ -139,7 +139,8 @@ from different registers:
     circuit.add(M(0, onto=syndrome[1]))
     circuit.add(M(1, 2, onto=[syndrome[0], flag[0]]))
 
-A register joins a circuit the first time a measurement stores into it. ``circuit.classical_registers`` lists the
+A register joins a circuit the first time a measurement stores into it, or a :ref:`condition <classically_conditioned_gates>`
+reads it. ``circuit.classical_registers`` lists the
 registers of a circuit, and ``circuit.get_classical_register`` retrieves one by name, or one of its bits:
 
 .. code-block:: python
@@ -225,6 +226,49 @@ the collapse with a number of state vectors instead:
 When a circuit measures a qubit onto anything other than its own bit of the ``default`` register, its drawing gives each
 classical bit its own double-lined wire below the qubits, labelled with the name of its register, and every measurement
 its own column with an arrow down to its bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.
+
+.. _classically_conditioned_gates:
+
+Classically Conditioned Gates
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A gate can depend on what was measured earlier in the circuit. ``gate.conditioned_on(bit)`` only applies the gate when the
+bit holds 1, and ``gate.conditioned_on(register, value)`` only when the whole register holds ``value``. This resets a
+qubit by measuring it and flipping it back whenever the outcome was 1, so it always ends in 0:
+
+.. code-block:: python
+
+    flag = ClassicalRegister(nbits=1, name="flag")
+    circuit = Circuit(nqubits=1)
+    circuit.add([H(0), M(0, onto=flag)])
+    circuit.add(X(0).conditioned_on(flag[0]))
+    circuit.add(M(0))
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.intermediate_results[0].get_samples())
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 485, '1': 515}
+    {'0': 1000}
+
+A register is read as a binary number with bit 0 as its most significant bit, which is how it is written in the samples,
+so ``X(0).conditioned_on(register, value=2)`` applies when the samples of a register of two bits would read ``10``. A
+bit that no measurement has stored into yet holds 0. Any gate can be conditioned except a measurement, a barrier or a
+gate that is already conditioned, and the transpiler conditions every gate that it decomposes a conditioned gate into.
+
+The value a condition reads is the reported one, so a readout error also changes which gates are applied. A condition
+can't read a bit last written by a measurement with ``collapse=False``, since the state then does not match any single
+outcome. Only the statevector methods of QiliSim support conditioned gates, with or without a
+:class:`~qilisdk.backends.backend_config.MonteCarloConfig`, and the other methods and backends raise an error, as does
+exporting them to OpenQASM or QIR. Without a ``MonteCarloConfig``, QiliSim keeps a density matrix for every value of the
+bits that are still to be read, so each measured bit that a later condition reads can double the memory it needs.
+
+In a drawing, a double line runs down from a conditioned gate to each bit it reads, ending in a filled dot if the bit
+must be 1 and a hollow one if it must be 0.
 
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^

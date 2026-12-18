@@ -491,4 +491,23 @@ TEST(AutoMaxFusedQubitsTest, TypicalSizesReturnPositiveCappedDepth) {
     EXPECT_LE(auto_max_fused_qubits(30), 8);
 }
 
+TEST(CombineSingleQubitGatesTest, ConditionedGatesAreNeverCombined) {
+    Gate conditioned = X(0);
+    conditioned.set_condition({0}, 1);
+    auto out = combine_single_qubit_gates({X(0), conditioned, X(0), conditioned});
+    ASSERT_EQ(out.size(), 4u);
+    EXPECT_TRUE(out[1].is_conditioned());
+    EXPECT_TRUE(out[3].is_conditioned());
+}
+
+TEST(FuseGatesTest, ConditionedGatesAreNeverFused) {
+    Gate conditioned = X(0);
+    conditioned.set_condition({0}, 1);
+    auto out = fuse_gates({X(0), H(0), conditioned, X(0), H(0)}, 4);
+    ASSERT_EQ(out.size(), 3u);
+    EXPECT_EQ(out[0].get_name(), "FUSED");
+    EXPECT_TRUE(out[1].is_conditioned());
+    EXPECT_EQ(out[2].get_name(), "FUSED");
+}
+
 // GCOV_EXCL_BR_STOP

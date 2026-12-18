@@ -13,6 +13,7 @@
 # limitations under the License.
 from __future__ import annotations
 
+import operator
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from functools import cached_property
@@ -46,6 +47,8 @@ if TYPE_CHECKING:
     from qilisdk.core.interpolator import ParameterizedNumber
 
 TBasicGate = TypeVar("TBasicGate", bound="BasicGate")
+TGate = TypeVar("TGate", bound="Gate")
+TOtherGate = TypeVar("TOtherGate", bound="Gate")
 
 # Name used for this class in the error messages raised for analog objects.
 _REJECT_TARGET = "a Gate"
@@ -302,6 +305,32 @@ class Gate(Parameterizable, ABC):
 
     __rsub__ = __sub__
 
+    def conditioned_on(self: Self, condition: ClassicalRegister | Bit, value: int = 1) -> ClassicallyConditioned[Self]:
+        """
+        Return this gate, but only applied when a classical bit or register holds a given value.
+
+        The register's bits are read as a binary number whose most significant bit is bit 0, which is how they are
+        written in the samples. A bit that no measurement has stored into yet holds 0.
+
+        Example:
+            .. code-block:: python
+
+                from qilisdk.digital import Circuit, ClassicalRegister, M, X
+
+                flag = ClassicalRegister(nbits=1, name="flag")
+                circuit = Circuit(nqubits=1)
+                circuit.add(M(0, onto=flag))
+                circuit.add(X(0).conditioned_on(flag[0]))
+
+        Args:
+            condition (ClassicalRegister | Bit): The register or bit that is compared with ``value``.
+            value (int): The value for which the gate is applied. Defaults to 1.
+
+        Returns:
+            ClassicallyConditioned: The conditioned gate.
+        """
+        return ClassicallyConditioned(self, condition, value)
+
     def __repr__(self) -> str:
         qubits_str = f"{self.qubits[0]}" if self.nqubits == 1 else str(self.qubits).replace("(", "").replace(")", "")
         if self.is_parameterized:
@@ -310,7 +339,8 @@ class Gate(Parameterizable, ABC):
         return f"{self.name}({qubits_str})"
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Gate):
+        # A conditioned gate has the name and qubits of the gate it wraps, so let it compare itself
+        if not isinstance(other, Gate) or isinstance(other, ClassicallyConditioned):
             return NotImplemented
         return (
             self.name == other.name
@@ -640,6 +670,213 @@ class Exponential(Modified[TBasicGate]):
             str: The generated name of the exponential gate.
         """
         return f"e^{self.basic_gate.name}"
+
+
+@yaml.register_class
+class ClassicallyConditioned(Gate, Generic[TGate]):
+    """
+    A gate that is only applied when a classical bit, or a whole classical register, holds a given value.
+
+    The bits are those that measurements store their outcomes in, so the rest of a circuit can depend on what was
+    measured. A register's bits are read as a binary number whose most significant bit is bit 0, which is how they are
+    written in the samples, so ``value=1`` on a register of two bits applies the gate when bit 0 holds 0 and bit 1
+    holds 1. A bit that no measurement has stored into yet holds 0. A condition can't read a bit that was last written
+    by a measurement with ``collapse=False``, since the state then does not match any single outcome.
+
+    Only the statevector methods of QiliSim can simulate classically conditioned gates. Create them with
+    :meth:`Gate.conditioned_on`.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.digital import CNOT, Circuit, ClassicalRegister, H, M, X, Z
+
+            # Teleport the state of qubit 0 onto qubit 2
+            bits = ClassicalRegister(nbits=2, name="bits")
+            circuit = Circuit(nqubits=3)
+            circuit.add([H(1), CNOT(1, 2), CNOT(0, 1), H(0)])
+            circuit.add(M(0, 1, onto=bits))
+            circuit.add(X(2).conditioned_on(bits[1]))
+            circuit.add(Z(2).conditioned_on(bits[0]))
+    """
+
+    def __init__(self, gate: TGate, condition: ClassicalRegister | Bit, value: int = 1) -> None:
+        """
+        Initialize a classically conditioned gate.
+
+        Args:
+            gate (Gate): The gate to apply when the condition holds.
+            condition (ClassicalRegister | Bit): The register or bit that is compared with ``value``.
+            value (int): The value for which the gate is applied. Defaults to 1.
+
+        Raises:
+            TypeError: If ``gate`` is a measurement, a barrier or already conditioned, or ``condition`` is not a
+                classical register or bit.
+            ValueError: If ``value`` can't be held by the bits of ``condition``.
+        """
+        if isinstance(gate, (M, Barrier)):
+            raise TypeError(f"Only unitary gates can be classically conditioned, got {gate!r}.")
+        if isinstance(gate, ClassicallyConditioned):
+            raise TypeError(f"The gate {gate!r} is already classically conditioned, and can't take another condition.")
+        if isinstance(condition, ClassicalRegister):
+            bits = tuple(condition)
+        elif isinstance(condition, Bit):
+            bits = (condition,)
+        else:
+            raise TypeError(f"A gate is conditioned on a ClassicalRegister or one of its bits, got {condition!r}.")
+        value = operator.index(value)
+        if not 0 <= value < 1 << len(bits):
+            raise ValueError(f"The value {value} can't be held by {len(bits)} classical bit{'s' * (len(bits) > 1)}.")
+        super().__init__()
+        self._gate: TGate = gate
+        self._bits = bits
+        self._value = value
+        self._link_parameters(gate)
+
+    @property
+    def gate(self) -> TGate:
+        """
+        Retrieve the gate that is applied when the condition holds.
+
+        Returns:
+            Gate: The conditioned gate.
+        """
+        return self._gate
+
+    @property
+    def bits(self) -> tuple[Bit, ...]:
+        """
+        Retrieve the classical bits that the condition reads, most significant first.
+
+        Returns:
+            tuple[Bit, ...]: The bits compared with :attr:`value`.
+        """
+        return self._bits
+
+    @property
+    def value(self) -> int:
+        """
+        Retrieve the value that the bits must hold for the gate to be applied.
+
+        Returns:
+            int: The value, read with the first of :attr:`bits` as the most significant bit.
+        """
+        return self._value
+
+    @property
+    def name(self) -> str:
+        return self._gate.name
+
+    @property
+    def matrix(self) -> QTensor:
+        raise GateHasNoMatrixError
+
+    @property
+    def control_qubits(self) -> tuple[int, ...]:
+        return self._gate.control_qubits
+
+    @property
+    def target_qubits(self) -> tuple[int, ...]:
+        return self._gate.target_qubits
+
+    @property
+    def nparameters(self) -> int:
+        return self._gate.nparameters
+
+    @property
+    def is_parameterized(self) -> bool:
+        return self._gate.is_parameterized
+
+    def get_parameters(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> dict[str, float]:
+        return self._gate.get_parameters(where=where)
+
+    def get_parameter_names(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> list[str]:
+        return self._gate.get_parameter_names(where=where)
+
+    def get_parameter_values(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> list[float]:
+        return self._gate.get_parameter_values(where=where)
+
+    def set_parameters(self, parameters: dict[str, float]) -> None:
+        self._gate.set_parameters(parameters=parameters)
+
+    def set_parameter_values(
+        self,
+        values: list[float],
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> None:
+        self._gate.set_parameter_values(values=values, where=where)
+
+    def get_parameter_bounds(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> dict[str, tuple[float, float]]:
+        return self._gate.get_parameter_bounds(where=where)
+
+    def set_parameter_bounds(self, ranges: dict[str, tuple[float, float]]) -> None:
+        self._gate.set_parameter_bounds(ranges)
+
+    def with_gate(self, gate: TOtherGate) -> ClassicallyConditioned[TOtherGate]:
+        """
+        Return another gate conditioned on the same bits and value as this one.
+
+        Args:
+            gate (Gate): The gate to condition.
+
+        Returns:
+            ClassicallyConditioned: The conditioned gate.
+        """
+        conditioned = ClassicallyConditioned(gate, self._bits[0], 0)
+        conditioned._bits = self._bits
+        conditioned._value = self._value
+        return conditioned
+
+    def _condition_key(self) -> tuple:
+        """
+        Everything that identifies the condition.
+
+        The size of the ``"default"`` register is left out, as it can grow once the gate is in a circuit.
+
+        Returns:
+            tuple: The register name, size and index of every bit, and the value.
+        """
+        bits = tuple(
+            (bit.register.name, 0 if bit.register.name == DEFAULT_REGISTER else bit.register.nbits, bit.index)
+            for bit in self._bits
+        )
+        return bits, self._value
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Gate):
+            return NotImplemented
+        if not isinstance(other, ClassicallyConditioned):
+            return False
+        return self._gate == other._gate and self._condition_key() == other._condition_key()
+
+    @override
+    def __hash__(self) -> int:
+        return qili_hash((hash(self._gate), *self._condition_key()))
+
+    @override
+    def __repr__(self) -> str:
+        register = self._bits[0].register
+        if len(self._bits) == 1:
+            condition = repr(self._bits[0])
+        elif self._bits == tuple(register):
+            condition = register.name
+        else:
+            condition = repr(list(self._bits))
+        value = f", value={self._value}" if self._value != 1 else ""
+        return f"{self._gate!r}.conditioned_on({condition}{value})"
 
 
 @yaml.register_class

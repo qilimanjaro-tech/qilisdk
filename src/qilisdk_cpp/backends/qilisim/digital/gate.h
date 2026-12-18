@@ -30,6 +30,11 @@ class Gate {
     std::vector<std::pair<std::string, double>> parameters;
     // Only meaningful for measurements: whether they collapse the state of the measured qubits
     bool collapse = true;
+    // The classical bits that a measurement stores into, one per target, or that a condition reads
+    std::vector<int> classical_bits;
+    // Whether the gate is only applied when its classical bits hold condition_value, the first bit being the most significant
+    bool conditioned = false;
+    unsigned long long condition_value = 0;
     int permute_bits(int index, const std::vector<int>& perm) const;
     Triplets tensor_product(Triplets& A, Triplets& B, int B_width) const;
     SparseMatrix base_to_full(const SparseMatrix& base_gate, int num_qubits, const std::vector<int>& control_qubits, const std::vector<int>& target_qubits) const;
@@ -44,6 +49,15 @@ class Gate {
     std::vector<std::pair<std::string, double>> get_parameters() const;
     bool get_collapse() const { return collapse; }
     void set_collapse(bool value) { collapse = value; }
+    const std::vector<int>& get_classical_bits() const { return classical_bits; }
+    void set_classical_bits(const std::vector<int>& bits) { classical_bits = bits; }
+    bool is_conditioned() const { return conditioned; }
+    unsigned long long get_condition_value() const { return condition_value; }
+    void set_condition(const std::vector<int>& bits, unsigned long long value) {
+        classical_bits = bits;
+        conditioned = true;
+        condition_value = value;
+    }
     std::string get_name() const;
     std::string get_id() const;
     SparseMatrix get_base_matrix() const;

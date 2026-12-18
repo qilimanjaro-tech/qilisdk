@@ -1404,6 +1404,7 @@ TEST(ParseGates, BasicGate) {
 
         class FakeCircuitBasicGate:
             nqubits = 1
+            classical_registers = ()
             gates = [FakeHGate()]
 
         fake_circuit_basic_gate = FakeCircuitBasicGate()
@@ -1480,6 +1481,7 @@ TEST(ParseGates, MeasurementGateIsNotSkipped) {
         class FakeMGate:
             name = 'M'
             target_qubits = [0]
+            bits = []
             control_qubits = []
             is_parameterized = False
             collapse = False
@@ -1490,6 +1492,7 @@ TEST(ParseGates, MeasurementGateIsNotSkipped) {
 
         class FakeCircuitMGate:
             nqubits = 1
+            classical_registers = ()
             gates = [FakeMGate()]
 
         fake_circuit_m_gate = FakeCircuitMGate()
@@ -1527,6 +1530,7 @@ TEST(ParseGates, ParameterizedGate) {
 
         class FakeCircuitParamGate:
             nqubits = 1
+            classical_registers = ()
             gates = [FakeRZGate()]
 
         fake_circuit_param_gate = FakeCircuitParamGate()
@@ -1560,6 +1564,7 @@ TEST(ParseGates, ControlledGate) {
 
         class FakeCircuitControlledGate:
             nqubits = 2
+            classical_registers = ()
             gates = [FakeCXGate()]
 
         fake_circuit_controlled_gate = FakeCircuitControlledGate()
@@ -1595,6 +1600,7 @@ TEST(ParseGates, ControlledYGate) {
 
         class FakeCircuitControlledYGate:
             nqubits = 2
+            classical_registers = ()
             gates = [FakeCYGate()]
 
         fake_circuit_controlled_y_gate = FakeCircuitControlledYGate()
@@ -1629,6 +1635,7 @@ TEST(ParseGates, ControlledZGate) {
 
         class FakeCircuitControlledZGate:
             nqubits = 2
+            classical_registers = ()
             gates = [FakeCZGate()]
         fake_circuit_controlled_z_gate = FakeCircuitControlledZGate()
     )");
@@ -1649,6 +1656,7 @@ TEST(ParseGates, EmptyCircuitReturnsNoGates) {
     py::exec(R"(
         class FakeCircuitNoGates:
             nqubits = 2
+            classical_registers = ()
             gates = []
 
         fake_circuit_no_gates = FakeCircuitNoGates()
@@ -1690,6 +1698,7 @@ TEST(ParseGates, ParameterPerturbationAppliedGlobalNoise) {
 
         class FakeCircuitPert:
             nqubits = 1
+            classical_registers = ()
             gates = [FakeRZGatePert()]
 
         fake_circuit_pert = FakeCircuitPert()
@@ -1737,6 +1746,7 @@ TEST(ParseGates, ParameterPerturbationAppliedPerGate) {
 
         class FakeCircuitPertPerGate:
             nqubits = 1
+            classical_registers = ()
             gates = [RZ()]
 
         fake_circuit_pert_per_gate = FakeCircuitPertPerGate()
@@ -2877,6 +2887,54 @@ TEST(ParseEnvironmentNoise, RejectsKrausOnlyNoise) {
 
     EXPECT_THROW(parse_environment_noise(py::globals()["nm_environment_global_kraus"], 1, 1e-12), py::value_error);
     EXPECT_THROW(parse_environment_noise(py::globals()["nm_environment_qubit_kraus"], 1, 1e-12), py::value_error);
+}
+
+TEST(ParseGates, ClassicalBitsOfMeasurementsAndConditions) {
+    py::gil_scoped_acquire gil;
+    py::exec(R"(
+        from qilisdk.digital import Circuit, ClassicalRegister, M, X
+
+        _flag = ClassicalRegister(nbits=1, name="flag")
+        _syndrome = ClassicalRegister(nbits=2, name="syndrome")
+        circuit_conditioned = Circuit(2)
+        circuit_conditioned.add(M(0, onto=_flag))
+        circuit_conditioned.add(M(0, 1, onto=_syndrome))
+        circuit_conditioned.add(X(1).conditioned_on(_syndrome, value=2))
+    )");
+
+    auto result = parse_gates(py::globals()["circuit_conditioned"], 1e-10, py::none());
+
+    // The bits are numbered one register after another, in the order the circuit first uses them
+    ASSERT_EQ(result.size(), 3u);
+    EXPECT_EQ(result[0].get_classical_bits(), std::vector<int>({0}));
+    EXPECT_EQ(result[1].get_classical_bits(), std::vector<int>({1, 2}));
+    EXPECT_FALSE(result[1].is_conditioned());
+    EXPECT_EQ(result[2].get_name(), "X");
+    EXPECT_TRUE(result[2].is_conditioned());
+    EXPECT_EQ(result[2].get_classical_bits(), std::vector<int>({1, 2}));
+    EXPECT_EQ(result[2].get_condition_value(), 2ULL);
+}
+
+TEST(ResolveGateDurations, ConditionedGateTakesTheTimeOfItsGate) {
+    py::gil_scoped_acquire gil;
+    py::exec(R"(
+        from qilisdk.digital import Circuit, ClassicalRegister, H, M
+
+        class FakeNoiseConfigConditioned:
+            def get_gate_time(self, gate_type):
+                return 3e-6 if gate_type is H else 1e-6
+
+        _flag_durations = ClassicalRegister(nbits=1, name="flag")
+        circuit_durations_conditioned = Circuit(1)
+        circuit_durations_conditioned.add(M(0, onto=_flag_durations))
+        circuit_durations_conditioned.add(H(0).conditioned_on(_flag_durations))
+        fake_noise_config_conditioned = FakeNoiseConfigConditioned()
+    )");
+
+    auto result = resolve_gate_durations(py::globals()["circuit_durations_conditioned"], py::globals()["fake_noise_config_conditioned"]);
+
+    ASSERT_TRUE(result.count("H"));
+    EXPECT_FLOAT_EQ(result.at("H"), 3e-6f);
 }
 
 // GCOV_EXCL_BR_STOP

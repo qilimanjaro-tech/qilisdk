@@ -29,11 +29,18 @@ from qilisdk.backends.backend_config import AnalogMethod, DigitalMethod, Executi
 from qilisdk.backends.qilisim import QiliSim
 from qilisdk.core import BinaryVariable, Model, QTensor, ket
 from qilisdk.cost_functions import ModelCostFunction, ObservableCostFunction
-from qilisdk.digital import CNOT, RX, RY, Barrier, Circuit, ClassicalRegister, H, M, S, X
+from qilisdk.digital import CNOT, RX, RY, Barrier, Circuit, ClassicalRegister, H, M, S, X, Z
 from qilisdk.digital.gates import Adjoint, Controlled, Exponential
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation
 from qilisdk.functionals.functional_result import FunctionalResult
-from qilisdk.noise import Dephasing, LindbladGenerator, NoiseModel
+from qilisdk.noise import (
+    AmplitudeDamping,
+    Dephasing,
+    EnvironmentNoise,
+    LindbladGenerator,
+    NoiseModel,
+    ReadoutAssignment,
+)
 from qilisdk.readout import Readout
 from qilisdk.readout.readout_result import (
     ReadoutCompositeResults,
@@ -916,3 +923,93 @@ def test_qubit_samples_of_plain_results_are_their_samples():
     sampling = SamplingReadoutResult.from_samples({"0 1": 3, "1 1": 1})
     assert sampling.qubit_samples == {"01": 3, "11": 1}
     assert sampling.qubit_probabilities == {"01": 0.75, "11": 0.25}
+
+
+_CONDITIONED_CONFIGS = [
+    pytest.param(DigitalMethod.statevector(), {}, id="dense"),
+    pytest.param(DigitalMethod.statevector(matrix_free=True), {}, id="matrix_free"),
+    pytest.param(DigitalMethod.statevector(), {"monte_carlo": MonteCarloConfig(trajectories=400)}, id="monte_carlo"),
+]
+
+
+@pytest.mark.parametrize(("method", "config"), _CONDITIONED_CONFIGS)
+def test_conditioned_gates_teleport_a_state(method, config):
+    bits = ClassicalRegister(2, "bits")
+    circuit = Circuit(3)
+    circuit.add([RY(0, theta=0.7), H(1), CNOT(1, 2), CNOT(0, 1), H(0), M(0, 1, onto=bits)])
+    circuit.add([X(2).conditioned_on(bits[1]), Z(2).conditioned_on(bits[0]), M(2)])
+    result = _execute(circuit, method=method, nshots=4000, **config)
+    ones = sum(count for sample, count in result.get_samples().items() if sample[-1] == "1")
+    assert ones / 4000 == pytest.approx(math.sin(0.35) ** 2, abs=0.03)
+
+
+@pytest.mark.parametrize(("method", "config"), _CONDITIONED_CONFIGS)
+def test_conditioned_gates_reset_a_qubit(method, config):
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0, onto=flag), X(0).conditioned_on(flag[0]), M(0)])
+    assert _sample(circuit, method=method, nshots=200, **config) == {"0": 200}
+
+
+@pytest.mark.parametrize(("method", "config"), _CONDITIONED_CONFIGS)
+def test_conditioned_gates_compare_the_whole_register(method, config):
+    data = ClassicalRegister(2, "data")
+    circuit = Circuit(3)
+    circuit.add([H(0), H(1), M(0, 1, onto=data), X(2).conditioned_on(data, value=2), M(0, 1, 2)])
+    samples = _sample(circuit, method=method, nshots=400, **config)
+    assert set(samples) == {"000", "010", "101", "110"}
+
+
+@pytest.mark.parametrize("value", [0, 1])
+def test_conditions_on_unwritten_bits_read_zero(value):
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(1)
+    circuit.add([X(0).conditioned_on(flag[0], value=value), M(0)])
+    assert _sample(circuit) == {f"{1 - value}": 100}
+
+
+@pytest.mark.parametrize(("method", "config"), _CONDITIONED_CONFIGS)
+def test_conditions_read_the_bit_with_its_readout_error(method, config):
+    flag = ClassicalRegister(1, "flag")
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=0.2, p10=0.0), qubits=[0])
+    circuit = Circuit(2)
+    circuit.add([M(0, onto=flag), X(1).conditioned_on(flag[0]), M(1)])
+    samples = _sample(circuit, method=method, noise_model=noise_model, nshots=4000, **config)
+    assert samples.get("_1", 0) / 4000 == pytest.approx(0.2, abs=0.04)
+
+
+def test_conditioned_gates_with_noise_on_the_branches():
+    flag = ClassicalRegister(1, "flag")
+    noise_model = NoiseModel()
+    noise_model.add(AmplitudeDamping(t1=1.0), qubits=[1])
+    circuit = Circuit(2)
+    circuit.add([H(0), M(0, onto=flag), X(1).conditioned_on(flag[0]), M(0, 1)])
+    assert set(_sample(circuit, noise_model=noise_model, nshots=400)) <= {"00", "10", "11"}
+
+
+def test_conditions_on_bits_of_non_collapsing_measurements_raise():
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0, onto=flag, collapse=False), X(0).conditioned_on(flag[0]), M(0)])
+    with pytest.raises(ValueError, match="collapse=False"):
+        _execute(circuit)
+
+
+@pytest.mark.parametrize("method", [DigitalMethod.stabilizer(), DigitalMethod.mps()])
+def test_conditioned_gates_raise_with_stabilizer_and_mps(method):
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(1)
+    circuit.add([M(0, onto=flag), X(0).conditioned_on(flag[0]), M(0)])
+    with pytest.raises(ValueError, match="not supported by the"):
+        _execute(circuit, method=method)
+
+
+def test_conditioned_gates_raise_with_non_markovian_noise():
+    noise_model = NoiseModel()
+    noise_model.add(EnvironmentNoise(n_environment_qubits=1, couplings=[(1.0, pauli_z(0), pauli_z(0))]))
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(1)
+    circuit.add([M(0, onto=flag), X(0).conditioned_on(flag[0]), M(0)])
+    with pytest.raises(ValueError, match="non-Markovian"):
+        _execute(circuit, noise_model=noise_model)

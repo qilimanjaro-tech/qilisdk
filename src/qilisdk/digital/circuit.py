@@ -14,8 +14,8 @@
 from __future__ import annotations
 
 import random
-from copy import deepcopy
-from typing import TYPE_CHECKING, Callable, Iterable, overload
+from copy import copy, deepcopy
+from typing import TYPE_CHECKING, Callable, Iterable, cast, overload
 
 import numpy as np
 from loguru import logger
@@ -30,7 +30,18 @@ from qilisdk.yaml import yaml
 
 from .classical_register import DEFAULT_REGISTER, Bit, ClassicalRegister
 from .exceptions import QubitOutOfRangeError
-from .gates import CNOT, RY, RZ, Barrier, BasicGate, Gate, M, Modified, _reject_analog_object
+from .gates import (
+    CNOT,
+    RY,
+    RZ,
+    Barrier,
+    BasicGate,
+    ClassicallyConditioned,
+    Gate,
+    M,
+    Modified,
+    _reject_analog_object,
+)
 
 if TYPE_CHECKING:
     from qilisdk.analog.hamiltonian import Hamiltonian
@@ -152,12 +163,20 @@ class Circuit(Parameterizable):
     @property
     def classical_registers(self) -> tuple[ClassicalRegister, ...]:
         """
-        Retrieve the classical registers that the circuit's measurements store their outcomes in.
+        Retrieve the classical registers that the circuit's measurements store their outcomes in, or that its
+        classically conditioned gates read.
 
         Returns:
             tuple[ClassicalRegister, ...]: The registers, in the order in which the circuit first uses them.
         """
-        return tuple(dict.fromkeys(bit.register for gate in self.gates if isinstance(gate, M) for bit in gate.bits))
+        return tuple(
+            dict.fromkeys(
+                bit.register
+                for gate in self.gates
+                if isinstance(gate, (M, ClassicallyConditioned))
+                for bit in gate.bits
+            )
+        )
 
     @overload
     def get_classical_register(self, name: str = ..., index: None = ...) -> ClassicalRegister: ...
@@ -193,7 +212,7 @@ class Circuit(Parameterizable):
 
     def _find_register(self, name: str) -> ClassicalRegister | None:
         """
-        Look up a register among the bits that the circuit's measurements store into.
+        Look up a register among the bits that the circuit's measurements store into or its conditions read.
 
         Args:
             name (str): The name of the register.
@@ -202,36 +221,39 @@ class Circuit(Parameterizable):
             ClassicalRegister | None: The register, or None if no measurement uses it.
         """
         # From the end, where a register is most likely to have been used last
-        bits = (bit for gate in reversed(self._gates) if isinstance(gate, M) for bit in gate.bits)
+        bits = (
+            bit for gate in reversed(self._gates) if isinstance(gate, (M, ClassicallyConditioned)) for bit in gate.bits
+        )
         return next((bit.register for bit in bits if bit.register.name == name), None)
 
-    def _assign_bits(self, measurement: M) -> M:
+    def _assign_bits(self, gate: M | ClassicallyConditioned) -> M | ClassicallyConditioned:
         """
-        Give a measurement the bits it stores into, checking that they fit the registers of the circuit.
+        Give a measurement the bits it stores into, checking that they, or the bits a condition reads, fit the
+        registers of the circuit.
 
-        If the ``"default"`` register is too small for the measurement then it grows, which also updates the
-        measurements that are already in the circuit.
+        If the ``"default"`` register is too small for the gate then it grows, which also updates the measurements and
+        conditions that are already in the circuit.
 
         Args:
-            measurement (M): The measurement being added to the circuit.
+            gate (M | ClassicallyConditioned): The measurement or classically conditioned gate being added to the
+                circuit.
 
         Returns:
-            M: The measurement, or one onto the ``"default"`` register if it was not given any bits.
+            M | ClassicallyConditioned: The gate, or a measurement onto the ``"default"`` register if it was not given
+                any bits.
 
         Raises:
             ValueError: If a register has the same name as another of the circuit but a different size, unless it is
                 the ``"default"`` one.
         """
-        if not measurement.bits and measurement.qubits:
+        if isinstance(gate, M) and not gate.bits and gate.qubits:
             default = self.get_classical_register()
-            if max(measurement.qubits) >= default.nbits:
+            if max(gate.qubits) >= default.nbits:
                 default = ClassicalRegister(self.nqubits, DEFAULT_REGISTER)
-            measurement = M(
-                *measurement.qubits, onto=[default[q] for q in measurement.qubits], collapse=measurement.collapse
-            )
+            gate = M(*gate.qubits, onto=[default[q] for q in gate.qubits], collapse=gate.collapse)
         known: dict[str, ClassicalRegister] = {}
         defaults: set[ClassicalRegister] = set()
-        for register in dict.fromkeys(bit.register for bit in measurement.bits):
+        for register in dict.fromkeys(bit.register for bit in gate.bits):
             if register.name == DEFAULT_REGISTER:
                 defaults |= {register, self._find_register(DEFAULT_REGISTER) or register}
                 continue
@@ -244,13 +266,20 @@ class Circuit(Parameterizable):
         if len(defaults) > 1:
             largest = max(defaults, key=len)
 
-            def resize(gate: M) -> M:
-                bits = [largest[bit.index] if bit.register.name == DEFAULT_REGISTER else bit for bit in gate.bits]
-                return M(*gate.qubits, onto=bits, collapse=gate.collapse)
+            def resize(other: Gate) -> Gate:
+                if not isinstance(other, (M, ClassicallyConditioned)):
+                    return other
+                bits = tuple(largest[bit.index] if bit.register.name == DEFAULT_REGISTER else bit for bit in other.bits)
+                if isinstance(other, M):
+                    return M(*other.qubits, onto=bits, collapse=other.collapse)
+                # A condition keeps reading the same bits, which are no longer the whole register
+                resized = copy(other)
+                resized._bits = bits  # ruff: ignore[private-member-access]
+                return resized
 
-            self._gates[:] = [resize(gate) if isinstance(gate, M) else gate for gate in self._gates]
-            measurement = resize(measurement)
-        return measurement
+            self._gates[:] = [resize(other) for other in self._gates]
+            gate = cast("M | ClassicallyConditioned", resize(gate))
+        return gate
 
     @property
     def nparameters(self) -> int:
@@ -337,8 +366,8 @@ class Circuit(Parameterizable):
             # Modified gates (Adjoint, Controlled, Exponential) inherit the empty Gate.PARAMETER_NAMES,
             # so look through them to the wrapped gate to recognise its default parameter names.
             inner_gate: Gate = gate
-            while isinstance(inner_gate, Modified):
-                inner_gate = inner_gate.basic_gate
+            while isinstance(inner_gate, (Modified, ClassicallyConditioned)):
+                inner_gate = inner_gate.basic_gate if isinstance(inner_gate, Modified) else inner_gate.gate
             for label in gate.get_parameter_names():
                 _parameter_name = self._query_parameter_original_name(gate, label)
                 if label == _parameter_name and label in inner_gate.PARAMETER_NAMES:
@@ -361,7 +390,8 @@ class Circuit(Parameterizable):
         Raises:
             NotAGateError: If the object to be added is an analog object rather than a gate.
             QubitOutOfRangeError: If any qubit index used by the gate is not within the circuit's qubit range.
-            ValueError: If a measurement stores into a register with the name of another of a different size.
+            ValueError: If a measurement stores into, or a condition reads, a register with the name of another of a
+                different size.
         """
         logger.trace("[Circuit] Adding gate: {}", gate)
         _reject_analog_object(gate, _REJECT_TARGET)
@@ -370,7 +400,7 @@ class Circuit(Parameterizable):
             gate = Barrier(*range(self.nqubits))
         if any(qubit < 0 or qubit >= self.nqubits for qubit in gate.qubits):
             raise QubitOutOfRangeError
-        if isinstance(gate, M):
+        if isinstance(gate, (M, ClassicallyConditioned)):
             gate = self._assign_bits(gate)
 
         self._parse_params(gate)
@@ -404,7 +434,8 @@ class Circuit(Parameterizable):
         Raises:
             NotAGateError: If the object to be inserted is an analog object rather than a gate.
             QubitOutOfRangeError: If any qubit index used by the gate is not within the circuit's qubit range.
-            ValueError: If a measurement stores into a register with the name of another of a different size.
+            ValueError: If a measurement stores into, or a condition reads, a register with the name of another of a
+                different size.
         """
         _reject_analog_object(gate, _REJECT_TARGET)
         # A barrier created without any qubits spans every qubit of the circuit
@@ -412,7 +443,7 @@ class Circuit(Parameterizable):
             gate = Barrier(*range(self.nqubits))
         if any(qubit < 0 or qubit >= self.nqubits for qubit in gate.qubits):
             raise QubitOutOfRangeError
-        if isinstance(gate, M):
+        if isinstance(gate, (M, ClassicallyConditioned)):
             gate = self._assign_bits(gate)
 
         logger.trace("[Circuit] Inserting gate: {} at index: {}", gate, index)

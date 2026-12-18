@@ -27,7 +27,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Arc, Circle, FancyArrow, FancyBboxPatch, Polygon
 from matplotlib.text import Text
 
-from qilisdk.digital.gates import Barrier, Controlled, Gate, M, X
+from qilisdk.digital.gates import Barrier, ClassicallyConditioned, Controlled, Gate, M, X
 from qilisdk.utils.visualization.decorations import emoji_image
 from qilisdk.utils.visualization.style import CircuitStyle
 
@@ -91,7 +91,8 @@ class MatplotlibCircuitRenderer:
         # The classical bits get their own wires below the qubits, unless every measurement uses its qubit's bit
         self._nqubits = circuit.nqubits
         explicit_bits = force_classical_registers or any(
-            isinstance(gate, M) and not gate.uses_default_bits for gate in circuit.gates
+            (isinstance(gate, M) and not gate.uses_default_bits) or isinstance(gate, ClassicallyConditioned)
+            for gate in circuit.gates
         )
         registers = (circuit.classical_registers or (circuit.get_classical_register(),)) if explicit_bits else ()
         self._bits = [bit for register in registers for bit in register]
@@ -138,18 +139,12 @@ class MatplotlibCircuitRenderer:
                     self._draw_barrier(gate, layer=layer)
                     continue
 
-                if isinstance(gate, Controlled):
-                    self._draw_controlled_gate(gate, layer=layer)
+                if isinstance(gate, ClassicallyConditioned):
+                    x_anchor = self._draw_unitary_gate(gate.gate, layer=layer)
+                    self._draw_condition(gate, x_anchor)
                     continue
 
-                if gate.name == "SWAP":
-                    self._draw_swap_gate(list(gate.target_qubits or []), layer=layer)
-                    continue
-
-                # Targets-only (single or multi-qubit) box
-                self._draw_targets_gate(
-                    label=self._gate_label(gate), targets=list(gate.target_qubits or []), layer=layer
-                )
+                self._draw_unitary_gate(gate, layer=layer)
 
         # Deferred (final-column) measurements ------------------------------
         if self._deferred_qubits:
@@ -202,7 +197,10 @@ class MatplotlibCircuitRenderer:
                 continue
             gates.append(gate)
             qubits = gate.qubits
-            if self.style.layout == "normal" and len(qubits) > 1:
+            if isinstance(gate, ClassicallyConditioned):
+                # Like a measurement, it blocks every wire below it so its line to the classical wires crosses no gate
+                spans[id(gate)] = tuple(range(min(qubits), self.circuit.nqubits))
+            elif self.style.layout == "normal" and len(qubits) > 1:
                 spans[id(gate)] = tuple(range(min(qubits), max(qubits) + 1))
             else:
                 spans[id(gate)] = qubits
@@ -473,6 +471,8 @@ class MatplotlibCircuitRenderer:
         Returns:
             The content width in inches, excluding the gate margins.
         """
+        if isinstance(gate, ClassicallyConditioned):
+            gate = gate.gate
         if isinstance(gate, Controlled):
             if gate.is_modified_from(X) or getattr(gate.basic_gate, "name", "") == "SWAP":
                 return self.style.target_r * 2
@@ -751,7 +751,26 @@ class MatplotlibCircuitRenderer:
         self._draw_bridge(t_sorted[0], t_sorted[1], x_anchor)
         return x_anchor
 
-    def _draw_controlled_gate(self, gate: Controlled, layer: int) -> None:
+    def _draw_unitary_gate(self, gate: Gate, layer: int) -> float:
+        """
+        Draw a gate that is neither a measurement, a barrier nor classically conditioned.
+
+        Args:
+            gate: Gate to draw.
+            layer: Column index the gate belongs to.
+
+        Returns:
+            The x at which the gate's glyph is centered.
+        """
+        if isinstance(gate, Controlled):
+            return self._draw_controlled_gate(gate, layer=layer)
+        if gate.name == "SWAP":
+            return self._draw_swap_gate(list(gate.target_qubits), layer=layer)
+        # Targets-only (single or multi-qubit) box
+        x, width = self._draw_targets_gate(label=self._gate_label(gate), targets=list(gate.target_qubits), layer=layer)
+        return x + width / 2
+
+    def _draw_controlled_gate(self, gate: Controlled, layer: int) -> float:
         """
         Draw a controlled gate (controls + targets).
 
@@ -762,6 +781,10 @@ class MatplotlibCircuitRenderer:
 
         Args:
             gate: Controlled gate instance.
+            layer: Column index the gate belongs to.
+
+        Returns:
+            The x at which the gate's glyph is centered.
         """
         targets = list(gate.target_qubits or range(self._nqubits))
         controls = list(gate.control_qubits or [])
@@ -773,7 +796,7 @@ class MatplotlibCircuitRenderer:
                 self._draw_control_dot(c, x_anchor)
                 self._draw_bridge(c, targets[0], x_anchor)
             self._draw_plus_sign(targets[0], x_anchor)
-            return
+            return x_anchor
 
         # Controlled SWAP (Fredkin): reuse the SWAP primitive, then add controls
         if getattr(gate.basic_gate, "name", "") == "SWAP":
@@ -781,7 +804,7 @@ class MatplotlibCircuitRenderer:
             for c in controls:
                 self._draw_control_dot(c, x_anchor)
                 self._draw_bridge(c, targets[0], x_anchor)
-            return
+            return x_anchor
 
         # Generic controlled gate: draw the target box at this same column,
         # then add control stems to the center of the box.
@@ -793,6 +816,50 @@ class MatplotlibCircuitRenderer:
         for c in controls:
             self._draw_control_dot(c, x_center)
             self._draw_bridge(c, targets[0], x_center)
+        return x_center
+
+    def _draw_condition(self, gate: ClassicallyConditioned, x: float) -> None:
+        """
+        Draw the double line from a classically conditioned gate down to the bits it reads.
+
+        Each bit gets a dot on its wire, filled if the gate needs it to be 1 and hollow if it needs it to be 0.
+
+        Args:
+            gate: The classically conditioned gate, already drawn.
+            x: The x at which the gate's glyph is centered.
+        """
+        bit_wires = {bit: i for i, bit in enumerate(self._bits)}
+        wires = [self._nqubits + bit_wires[bit] for bit in gate.bits]
+        y_top = self._ypos(max(gate.qubits), n_qubits=self._wires, sep=self.style.wire_sep) - self.style.min_gate_h / 2
+        y_bottom = self._ypos(max(wires), n_qubits=self._wires, sep=self.style.wire_sep)
+        for dx in (-self._CLASSICAL_GAP, self._CLASSICAL_GAP):
+            self._record(
+                self.axes.add_line(
+                    plt.Line2D(
+                        [x + dx, x + dx],
+                        [y_top, y_bottom],
+                        lw=1,
+                        color=self.style.theme.on_background,
+                        zorder=self._Z["bridge"],
+                    )
+                )
+            )
+        nbits = len(gate.bits)
+        for j, wire in enumerate(wires):
+            # The first bit is the most significant one, as in the samples
+            needs_one = (gate.value >> (nbits - 1 - j)) & 1
+            self._record(
+                self.axes.add_patch(
+                    Circle(
+                        (x, self._ypos(wire, n_qubits=self._wires, sep=self.style.wire_sep)),
+                        self.style.control_r,
+                        facecolor=self.style.theme.on_background if needs_one else self.style.theme.background,
+                        edgecolor=self.style.theme.on_background,
+                        linewidth=1,
+                        zorder=self._Z["connector"],
+                    )
+                )
+            )
 
     def _draw_barrier(self, gate: Barrier, layer: int) -> None:
         """
