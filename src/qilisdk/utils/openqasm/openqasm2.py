@@ -33,7 +33,6 @@ from qilisdk.digital.gates import (
     Adjoint,
     Barrier,
     BasicGate,
-    ClassicallyConditioned,
     Controlled,
     Gate,
     H,
@@ -45,7 +44,7 @@ from qilisdk.digital.gates import (
     Y,
     Z,
 )
-from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned, warn_if_collapse_is_lost
 
 from .classical_registers import from_qasm_name, to_qasm_names
 
@@ -296,8 +295,7 @@ def to_qasm2(circuit: Circuit) -> str:
         str: The OpenQASM 2.0 representation of the circuit.
     """
     logger.info("[OpenQASM2] Exporting circuit to OpenQASM 2.0")
-    if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
-        raise UnsupportedGateError("Classically conditioned gates can't be exported to OpenQASM 2.0 yet.")
+    raise_if_classically_conditioned(circuit, "OpenQASM 2.0", UnsupportedGateError)
     logger.debug("[OpenQASM2] Exporting {} gates on {} qubits", len(circuit.gates), circuit.nqubits)
     warn_if_collapse_is_lost(circuit, "OpenQASM 2.0")
     qasm_lines: list[str] = []

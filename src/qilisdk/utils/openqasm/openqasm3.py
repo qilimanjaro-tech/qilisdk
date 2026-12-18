@@ -81,7 +81,6 @@ from qilisdk.digital import (
     Adjoint,
     Barrier,
     Circuit,
-    ClassicallyConditioned,
     Controlled,
     Gate,
     H,
@@ -95,7 +94,7 @@ from qilisdk.digital import (
 )
 from qilisdk.digital.classical_register import ClassicalRegister
 from qilisdk.digital.exceptions import UnsupportedGateError
-from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned, warn_if_collapse_is_lost
 
 from .classical_registers import from_qasm_name, to_qasm_names
 
@@ -1290,8 +1289,7 @@ class OpenQasmParser:
         logger.info("[OpenQASM3] Exporting circuit to OpenQASM 3.0")
         logger.debug("[OpenQASM3] Exporting {} gates on {} qubits", len(circuit.gates), circuit.nqubits)
         warn_if_collapse_is_lost(circuit, "OpenQASM 3.0")
-        if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
-            raise UnsupportedGateError("Classically conditioned gates can't be exported to OpenQASM 3.0 yet.")
+        raise_if_classically_conditioned(circuit, "OpenQASM 3.0", UnsupportedGateError)
         qasm3 = "OPENQASM 3.0;\n"
         qasm3 += 'include "stdgates.inc";\n'
         if circuit.nqubits > 0:

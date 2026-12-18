@@ -56,7 +56,6 @@ from qilisdk.digital import (
     Adjoint,
     Barrier,
     Circuit,
-    ClassicallyConditioned,
     ClassicalRegister,
     Gate,
     H,
@@ -69,7 +68,7 @@ from qilisdk.digital import (
     Z,
 )
 from qilisdk.digital.classical_register import DEFAULT_REGISTER
-from qilisdk.utils.measurement_export import warn_if_collapse_is_lost
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned, warn_if_collapse_is_lost
 
 if TYPE_CHECKING:
     from qilisdk.digital.classical_register import Bit
@@ -202,8 +201,7 @@ def _build_module(circuit: Circuit, name: str) -> SimpleModule:
         NotImplementedError: If the circuit contains classically conditioned gates.
     """
     warn_if_collapse_is_lost(circuit, "QIR")
-    if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
-        raise NotImplementedError("Classically conditioned gates can't be exported to QIR yet.")
+    raise_if_classically_conditioned(circuit, "QIR", NotImplementedError)
     bits = [bit for register in circuit.classical_registers or (circuit.get_classical_register(),) for bit in register]
     module = SimpleModule(name=name, num_qubits=circuit.nqubits, num_results=len(bits))
     qis = BasicQisBuilder(module.builder)

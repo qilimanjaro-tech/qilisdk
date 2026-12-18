@@ -18,10 +18,26 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from qilisdk.digital.gates import Barrier, M
+from qilisdk.digital.gates import Barrier, ClassicallyConditioned, M
 
 if TYPE_CHECKING:
     from qilisdk.digital.circuit import Circuit
+
+
+def raise_if_classically_conditioned(circuit: Circuit, target: str, error: type[Exception]) -> None:
+    """
+    Raise an error if a circuit has classically conditioned gates, for a backend or format that does not support them.
+
+    Args:
+        circuit (Circuit): The circuit being run or exported.
+        target (str): The name of the backend or format.
+        error (type[Exception]): The type of error to raise.
+
+    Raises:
+        Exception: An ``error`` if the circuit has a classically conditioned gate.
+    """
+    if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
+        raise error(f"Classically conditioned gates are not supported by {target}.")
 
 
 def warn_if_collapse_is_lost(circuit: Circuit, target: str) -> None:

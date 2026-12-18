@@ -44,7 +44,6 @@ from qilisdk.digital.gates import (
     Adjoint,
     Barrier,
     BasicGate,
-    ClassicallyConditioned,
     Controlled,
     Gate,
     H,
@@ -73,6 +72,7 @@ from qilisdk.noise import (
 from qilisdk.readout import SamplingReadout
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
 from qilisdk.settings import Precision, get_settings
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned
 
 if TYPE_CHECKING:
     from qilisdk.analog.schedule import Schedule
@@ -363,8 +363,7 @@ class CudaqBackend(Backend):
             og_param = copy(functional.get_parameters())
             self._handle_gate_parameter_perturbations(circuit, self._noise_model)
 
-        if any(isinstance(gate, ClassicallyConditioned) for gate in circuit.gates):
-            raise NotImplementedError("Classically conditioned gates are not supported with the Cuda backend.")
+        raise_if_classically_conditioned(circuit, "the Cuda backend", NotImplementedError)
 
         # Transpile the circuit into CUDAQ format
         transpiled_circuit = DecomposeMultiControlledGatesPass().run(circuit)
