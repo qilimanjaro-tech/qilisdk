@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import pytest
+from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 
 pyqir = pytest.importorskip("pyqir")
 
@@ -26,6 +27,7 @@ from qilisdk.digital import (  # ruff: ignore[module-import-not-at-top-of-file]
     U1,
     Adjoint,
     Circuit,
+    ClassicalRegister,
     H,
     I,
     M,
@@ -248,3 +250,69 @@ declare void @__quantum__qis__h__body(ptr)
 """
     with pytest.raises(ValueError, match="entry-point"):
         from_qir(bare)
+
+
+def test_classical_registers_are_exported_to_consecutive_qir_results():
+    flag, data = ClassicalRegister(1, "flag"), ClassicalRegister(2, "data")
+    circuit = Circuit(2)
+    circuit.add([M(1, onto=flag), M(0, 1, onto=[data[1], data[0]])])
+    qir = to_qir(circuit)
+    assert '"required_num_results"="3"' in qir
+
+    # QIR does not name the registers, so they come back as one
+    merged = ClassicalRegister(3, "default")
+    expected = Circuit(2)
+    expected.add([M(1, onto=merged[0]), M(0, onto=merged[2]), M(1, onto=merged[1])])
+    assert from_qir(qir) == expected
+
+
+def test_measurements_moved_by_a_layout_round_trip_through_qir():
+    default = ClassicalRegister(2, "default")
+    circuit = Circuit(3)
+    circuit.add([H(2), M(2, onto=default[0]), M(1, onto=default[1])])
+    assert from_qir(to_qir(circuit)) == circuit
+
+
+def test_to_qir_warns_when_collapse_is_lost(caplog):  # ruff: ignore[redefined-while-unused]
+    circuit = Circuit(1)
+    circuit.add([H(0), M(0, collapse=False), H(0)])
+    to_qir(circuit)
+    assert "QIR can't express a measurement with collapse=False" in caplog.text
+
+
+@pytest.mark.parametrize("extension", ["ll", "bc"])
+def test_qir_files_keep_the_bits_of_measurements(tmp_path, extension):
+    register = ClassicalRegister(2, "data")
+    circuit, expected = Circuit(3), Circuit(3)
+    circuit.add([X(0), M(0, 2, onto=[register[1], register[0]])])
+    default = ClassicalRegister(2, "default")
+    expected.add([X(0), M(0, onto=default[1]), M(2, onto=default[0])])
+    path = str(tmp_path / f"circuit.{extension}")
+    to_qir_file(circuit, path)
+    assert from_qir_file(path) == expected
+
+
+def test_measurements_overwriting_a_bit_share_a_qir_result():
+    flag = ClassicalRegister(1, "flag")
+    circuit = Circuit(2)
+    circuit.add([M(0, onto=flag), M(1, onto=flag)])
+    bit = ClassicalRegister(1, "default")[0]
+    assert [gate.bits for gate in from_qir(to_qir(circuit)).gates] == [(bit,), (bit,)]
+
+
+def test_circuit_without_measurements_declares_one_qir_result_per_qubit():
+    assert '"required_num_results"="3"' in to_qir(Circuit(3))
+
+
+def test_qir_result_outside_the_declared_ones_is_imported():
+    circuit = Circuit(2)
+    circuit.add([M(0), M(1)])
+    qir = to_qir(circuit).replace('"required_num_results"="2"', '"required_num_results"="1"')
+    assert from_qir(qir) == circuit
+
+
+def test_conditioned_gates_cannot_be_exported():
+    circuit = Circuit(1)
+    circuit.add(X(0).conditioned_on(ClassicalRegister(1, "flag")))
+    with pytest.raises(NotImplementedError, match="Classically conditioned gates"):
+        to_qir(circuit)

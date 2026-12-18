@@ -220,3 +220,17 @@ def test_repr():
     repr_str = str(mcf)
     assert "ModelCostFunction" in repr_str
     assert "model=" in repr_str
+
+
+def test_compute_cost_ignores_the_separator_between_classical_registers():
+    variables = [BinaryVariable(f"b({i})") for i in range(2)]
+    model = Model("test")
+    model.set_objective(term=variables[0] + 2 * variables[1])
+    results = [
+        FunctionalResult(
+            readout_results=ReadoutCompositeResults(sampling=SamplingReadoutResult.from_samples({sample: 100}))
+        )
+        for sample in ("01", "0 1")
+    ]
+    cost_function = ModelCostFunction(model)
+    assert cost_function.compute_cost(results[0]) == cost_function.compute_cost(results[1]) == 2

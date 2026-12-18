@@ -47,6 +47,7 @@ extern py::object logger_core;
 extern py::object QUBO;
 extern py::object BaseVariable;
 extern py::object Circuit;
+extern py::object ClassicallyConditioned;
 extern py::object Schedule;
 extern py::object DigitalPropagation;
 extern py::object AnalogEvolution;

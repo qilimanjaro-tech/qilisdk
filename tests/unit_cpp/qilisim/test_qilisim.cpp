@@ -197,6 +197,7 @@ class _ShrinkGate:
 
 class _FakeCircuitShrink:
     nqubits = 1
+    classical_registers = ()
     gates = [_ShrinkGate()]
 
 class _ShrinkSampling(DigitalPropagation):
@@ -264,7 +265,7 @@ _c_intermediate.add(M(0))
 _c_intermediate.add(H(0))
 _c_intermediate.add(M(0))
 _samp_intermediate = DigitalPropagation(circuit=_c_intermediate)
-_solver_params = {"measurement_collapse": True}
+_solver_params = {}
 _readout_intermediate = [SamplingReadout(nshots=1000)]
     )");
     py::object result;
@@ -293,7 +294,7 @@ _c_intermediate.add(M(0))
 _c_intermediate.add(H(0))
 _c_intermediate.add(M(0))
 _samp_intermediate = DigitalPropagation(circuit=_c_intermediate)
-_solver_params = {"measurement_collapse": True}
+_solver_params = {}
 _readout_intermediate = [SamplingReadout(nshots=1000)]
     )");
     py::object result;
@@ -1129,6 +1130,28 @@ _te_unknown = _TE_Unknown()
     EXPECT_THROW(sim.execute_analog_evolution(py::globals()["_te_unknown"], py::list(), py::none(), p), py::value_error);
 }
 
+TEST_F(ExecuteSamplingTest, ConditionedGatesWithStabilizerOrMpsThrow) {
+    py::gil_scoped_acquire gil;
+    py::exec(R"(
+from qilisdk.digital.circuit import Circuit
+from qilisdk.digital.classical_register import ClassicalRegister
+from qilisdk.digital.gates import H, M, X
+from qilisdk.functionals.digital_propagation import DigitalPropagation
+from qilisdk.readout import SamplingReadout
+
+_flag_unsupported = ClassicalRegister(nbits=1, name="flag")
+_c_conditioned = Circuit(nqubits=1)
+_c_conditioned.add([H(0), M(0, onto=_flag_unsupported), X(0).conditioned_on(_flag_unsupported)])
+_samp_conditioned = DigitalPropagation(circuit=_c_conditioned)
+_readout_conditioned = [SamplingReadout(nshots=10)]
+    )");
+    for (const char* method : {"stabilizer", "mps"}) {
+        py::dict p;
+        p["digital_method"] = py::str(method);
+        EXPECT_THROW(sim.execute_digital_propagation(py::globals()["_samp_conditioned"], py::globals()["_readout_conditioned"], py::none(), py::none(), p), py::value_error);
+    }
+}
+
 // GCOV_EXCL_BR_STOP
 
 class ExecuteNonMarkovianTest : public ::testing::Test {
@@ -1173,7 +1196,7 @@ _nm_circuit.add(M(0))
 _nm_functional = DigitalPropagation(circuit=_nm_circuit)
 _nm_noise_model = _nm_environment(0.0)
 _nm_readout = [SamplingReadout(nshots=20)]
-_nm_params = {"measurement_collapse": True, "normalize_state": True}
+_nm_params = {"normalize_state": True}
     )");
     py::object result;
     ASSERT_NO_THROW(result = sim.execute_digital_propagation(py::globals()["_nm_functional"], py::globals()["_nm_readout"], py::globals()["_nm_noise_model"], py::none(), py::globals()["_nm_params"]));
@@ -1213,6 +1236,21 @@ _nm_circuit.add(X(0))
 _nm_functional = DigitalPropagation(circuit=_nm_circuit)
 _nm_noise_model = _nm_environment(1.0)
 _nm_noise_model.noise_config._gate_times[X] = 0.0
+_nm_readout = [SamplingReadout(nshots=10)]
+    )");
+    EXPECT_THROW(sim.execute_digital_propagation(py::globals()["_nm_functional"], py::globals()["_nm_readout"], py::globals()["_nm_noise_model"], py::none(), empty_solver_params()), py::value_error);
+}
+
+TEST_F(ExecuteNonMarkovianTest, Digital_ConditionedGate_ThrowsValueError) {
+    py::gil_scoped_acquire gil;
+    py::exec(R"(
+from qilisdk.digital.classical_register import ClassicalRegister
+
+_nm_flag = ClassicalRegister(nbits=1, name="flag")
+_nm_circuit = Circuit(nqubits=1)
+_nm_circuit.add([H(0), M(0, onto=_nm_flag), X(0).conditioned_on(_nm_flag)])
+_nm_functional = DigitalPropagation(circuit=_nm_circuit)
+_nm_noise_model = _nm_environment(1.0)
 _nm_readout = [SamplingReadout(nshots=10)]
     )");
     EXPECT_THROW(sim.execute_digital_propagation(py::globals()["_nm_functional"], py::globals()["_nm_readout"], py::globals()["_nm_noise_model"], py::none(), empty_solver_params()), py::value_error);

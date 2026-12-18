@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 from loguru import logger
 
 from qilisdk.digital import Adjoint, Barrier, Circuit, Controlled, Exponential, M
-from qilisdk.digital.gates import BasicGate, Modified
+from qilisdk.digital.gates import BasicGate, ClassicallyConditioned, Modified
 
 if TYPE_CHECKING:
     from qilisdk.digital import Gate
@@ -97,6 +97,10 @@ class CircuitTranspilerPass(ABC):
 
         if isinstance(gate, (Adjoint, Exponential)):
             CircuitTranspilerPass._remap_gate_qubits_inplace(gate.basic_gate, qubit_map)
+            return
+
+        if isinstance(gate, ClassicallyConditioned):
+            CircuitTranspilerPass._remap_gate_qubits_inplace(gate.gate, qubit_map)
             return
 
         raise NotImplementedError(

@@ -33,6 +33,7 @@ from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.noise import SupportsStaticLindblad, SupportsTimeDerivedLindblad
 from qilisdk.settings import get_settings
 from qilisdk.utils.hashing import hash as qili_hash
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned
 
 if TYPE_CHECKING:
     from qilisdk.functionals import AnalogEvolution, DigitalPropagation
@@ -136,6 +137,7 @@ class QutipBackend(Backend):
                 requested readout data.
 
         Raises:
+            NotImplementedError: If the circuit contains classically conditioned gates.
             ValueError: If the circuit contains mid-circuit measurements.
         """
         logger.info("[QutipBackend] Executing Sampling")
@@ -155,6 +157,8 @@ class QutipBackend(Backend):
                 "Noise model provided to QutipBackend, but digital noise is not supported. "
                 "The noise model will be ignored."
             )
+
+        raise_if_classically_conditioned(functional.circuit, "the QutipBackend", NotImplementedError)
 
         measurements_set = {q for g in functional.circuit.gates if isinstance(g, M) for q in g.qubits}
         measurements = sorted(measurements_set)

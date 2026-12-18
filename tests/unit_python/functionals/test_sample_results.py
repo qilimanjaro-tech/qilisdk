@@ -19,6 +19,7 @@ from qilisdk.core.comparison import EQ
 from qilisdk.core.model import Model, ObjectiveSense
 from qilisdk.core.variables import BinaryVariable
 from qilisdk.cost_functions.model_cost_function import ModelCostFunction
+from qilisdk.digital import ClassicalRegister
 from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
 
@@ -99,3 +100,14 @@ def test_no_intermediate_results_by_default():
     sr = _make_sampling_result(10, {"00": 10})
     with pytest.raises(ValueError, match="intermediate samples"):
         _ = sr.get_intermediate_samples()
+
+
+def test_classical_registers():
+    sr = _make_sampling_result(1, {"00": 1})
+    assert sr.get_classical_registers() == (ClassicalRegister(2, "default"),)
+    assert SamplingReadoutResult({}).get_classical_registers() == ()
+    without_sampling = FunctionalResult(readout_results=ReadoutCompositeResults())
+    with pytest.raises(ValueError, match="Sampling readout was not provided"):
+        without_sampling.get_classical_registers()
+    with pytest.raises(ValueError, match="Sampling readout was not provided"):
+        without_sampling.get_samples()

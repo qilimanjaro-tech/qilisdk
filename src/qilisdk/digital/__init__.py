@@ -14,6 +14,7 @@
 
 from .ansatz import QAOA, HardwareEfficientAnsatz, TrotterizedSchedule
 from .circuit import Circuit
+from .classical_register import Bit, ClassicalRegister
 from .gates import (
     CNOT,
     CZ,
@@ -27,6 +28,7 @@ from .gates import (
     Adjoint,
     Barrier,
     BasicGate,
+    ClassicallyConditioned,
     Controlled,
     Exponential,
     Gate,
@@ -58,8 +60,11 @@ __all__ = [
     "Adjoint",
     "Barrier",
     "BasicGate",
+    "Bit",
     "Circuit",
     "CircuitTranspiler",
+    "ClassicalRegister",
+    "ClassicallyConditioned",
     "Controlled",
     "Exponential",
     "Gate",

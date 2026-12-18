@@ -58,3 +58,6 @@ the backend stores a readout result for every time step.  The same readout metho
 All intermediate lists contain one entry per time step in chronological order, with the **final**
 step appended last.  ``result[i]`` returns the :class:`~qilisdk.readout.readout_result.ReadoutCompositeResults`
 for step ``i``.
+
+For circuits there is one entry per block of mid-circuit measurements instead, and the final measurements are not
+included. See :ref:`classical_registers` for details.

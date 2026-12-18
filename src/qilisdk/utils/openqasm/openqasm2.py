@@ -44,6 +44,9 @@ from qilisdk.digital.gates import (
     Y,
     Z,
 )
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned, warn_if_collapse_is_lost
+
+from .classical_registers import from_qasm_name, to_qasm_names
 
 OPENQASM2_MAP: dict[type[Gate], str] = {
     I: "id",
@@ -75,6 +78,12 @@ _QASM2_SELF_ADJOINT: frozenset[type[Gate]] = frozenset({I, X, Y, Z, H, CNOT, CZ,
 
 # Gates whose adjoint is the same gate with every parameter negated.
 _QASM2_NEGATED_ADJOINT: frozenset[type[Gate]] = frozenset({RX, RY, RZ, U1})
+
+# Words that OpenQASM 2.0 reserves, which cannot be used as names.
+_QASM2_KEYWORDS: frozenset[str] = frozenset(
+    {"barrier", "cos", "creg", "exp", "gate", "if", "include", "ln", "measure", "opaque", "pi", "qreg", "reset"}
+    | {"sin", "sqrt", "tan"}
+)
 
 # Lookups from an OpenQASM 2.0 gate name to the gate, or to the gate whose adjoint it is.
 _REVERSE_QASM2_MAP: dict[str, type[Gate]] = {name: gate for gate, name in OPENQASM2_MAP.items()} | _QASM2_IMPORT_ALIASES
@@ -272,24 +281,37 @@ def to_qasm2(circuit: Circuit) -> str:
     """
     Convert the circuit to an OpenQASM 2.0 formatted string.
 
+    Measurements with ``collapse=False`` are exported as ones that collapse, with a warning if that can change the results.
+
     Args:
         circuit: The circuit to convert to OpenQASM 2.0.
 
     Raises:
-        UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 2.0.
+        UnsupportedGateError: If a gate of the circuit cannot be expressed in OpenQASM 2.0, such as a classically
+            conditioned gate.
+        ValueError: If a classical register has a name that is not allowed in OpenQASM 2.0.
 
     Returns:
         str: The OpenQASM 2.0 representation of the circuit.
     """
     logger.info("[OpenQASM2] Exporting circuit to OpenQASM 2.0")
+    raise_if_classically_conditioned(circuit, "OpenQASM 2.0", UnsupportedGateError)
     logger.debug("[OpenQASM2] Exporting {} gates on {} qubits", len(circuit.gates), circuit.nqubits)
+    warn_if_collapse_is_lost(circuit, "OpenQASM 2.0")
     qasm_lines: list[str] = []
     # QASM header, standard library and quantum register.
     qasm_lines.extend(("OPENQASM 2.0;", 'include "qelib1.inc";', f"qreg q[{circuit.nqubits}];"))
 
-    # If any measurement is present, declare a classical register.
-    if any(isinstance(gate, M) for gate in circuit.gates):
-        qasm_lines.append(f"creg c[{circuit.nqubits}];")
+    # Declare the classical registers that the measurements store into.
+    reserved = {
+        "q",
+        *_QASM2_KEYWORDS,
+        *_REVERSE_QASM2_MAP,
+        *_REVERSE_QASM2_ADJOINT_MAP,
+        *_QASM2_CONTROLLED_MAP.values(),
+    }
+    creg_names = to_qasm_names(circuit.classical_registers, reserved, r"[a-z][A-Za-z0-9_]*")
+    qasm_lines.extend(f"creg {name}[{register.nbits}];" for register, name in creg_names.items())
 
     # Process each gate.
     for gate in circuit.gates:
@@ -301,12 +323,16 @@ def to_qasm2(circuit: Circuit) -> str:
                 qasm_lines.append(f"barrier {', '.join(f'q[{q}]' for q in gate.qubits)};")
         # Special conversion for measurement.
         elif isinstance(gate, M):
-            if len(gate.target_qubits) == circuit.nqubits:
-                qasm_lines.append("measure q -> c;")
+            outcomes = {(q, bit.register, bit.index) for q, bit in zip(gate.target_qubits, gate.bits)}
+            whole = next((r for r in creg_names if outcomes == {(q, r, q) for q in range(circuit.nqubits)}), None)
+            if whole is not None and whole.nbits == circuit.nqubits:
+                qasm_lines.append(f"measure q -> {creg_names[whole]};")
             else:
                 # Generate a measurement for each target qubit.
-                measurements = (f"measure q[{q}] -> c[{q}];" for q in gate.target_qubits)
-                qasm_lines.extend(measurements)
+                qasm_lines.extend(
+                    f"measure q[{q}] -> {creg_names[bit.register]}[{bit.index}];"
+                    for q, bit in zip(gate.target_qubits, gate.bits)
+                )
         else:
             # Map the internal gate name to its QASM equivalent.
             qasm_name, parameters = _qasm2_name_and_parameters(gate)
@@ -343,7 +369,7 @@ def from_qasm2(qasm_str: str) -> Circuit:
 
     This parser supports the following instructions:
         - Quantum register declaration (e.g., "qreg q[3];"), of which there may be several
-        - Classical register declaration (e.g., "creg c[3];")
+        - Classical register declaration (e.g., "creg c[3];"), of which there may be several
         - Gate instructions (one-qubit and two-qubit gates, plus the three-qubit "ccx" gate)
         - Measurement instructions (e.g., "measure q[0] -> c[0];")
         - Barrier instructions (e.g., "barrier q[0], q[1];" or "barrier q;")
@@ -351,6 +377,9 @@ def from_qasm2(qasm_str: str) -> Circuit:
     The registers may be given any name, and any instruction that refers to a register that was never declared
     raises rather than being skipped. Several quantum registers are laid out one after another in the order they
     are declared, so the qubits of "qreg a[2]; qreg b[2];" are 0 and 1 for a, and 2 and 3 for b.
+
+    Each classical register becomes a ClassicalRegister of the same name, except for one named "c" with one bit per
+    qubit. This is how the "default" register is exported, so it is imported as that one.
 
     Args:
         qasm_str (str): The QASM string to parse.
@@ -362,7 +391,7 @@ def from_qasm2(qasm_str: str) -> Circuit:
     circuit = None
     qregs: dict[str, tuple[int, int]] = {}
     nqubits = 0
-    creg_names: set[str] = set()
+    cregs: dict[str, int] = {}
     lines = qasm_str.splitlines()
     logger.debug("[OpenQASM2] Parsing {} lines of OpenQASM 2.0", len(lines))
     for raw_line in lines:
@@ -394,9 +423,9 @@ def from_qasm2(qasm_str: str) -> Circuit:
         # Parse classical register declaration, whose name is needed to recognise measurements.
         if line.startswith("creg"):
             # e.g., "creg c[3];"
-            m = re.match(r"creg\s+(\w+)\s*\[\d+\]\s*;", line)
+            m = re.match(r"creg\s+(\w+)\s*\[(\d+)\]\s*;", line)
             if m:
-                creg_names.add(m.group(1))
+                cregs[m.group(1)] = int(m.group(2))
             continue
 
         # Quantum registers must be declared before any instructions
@@ -408,19 +437,19 @@ def from_qasm2(qasm_str: str) -> Circuit:
         # Process measurement instructions.
         if line.startswith("measure"):
             # e.g., "measure q[0] -> c[0];"
-            m = re.fullmatch(r"measure\s+(\w+)\s*\[(\d+)\]\s*->\s*(\w+)\s*\[\d+\]\s*;", line)
+            m = re.fullmatch(r"measure\s+(\w+)\s*\[(\d+)\]\s*->\s*(\w+)\s*\[(\d+)\]\s*;", line)
             if m is not None:
                 # TODO(vyron): Check consecutive lines of measurement and combine into single M.
-                quantum_name, classical_name, index = m.group(1), m.group(3), int(m.group(2))
+                quantum_name, classical_name, index, bit = m.group(1), m.group(3), int(m.group(2)), int(m.group(4))
             else:
                 # Special case: "measure q -> c;" means measure all qubits.
                 m = re.fullmatch(r"measure\s+(\w+)\s*->\s*(\w+)\s*;", line)
                 if m is None:
                     raise ValueError(f"Invalid measurement instruction: {line}")
-                quantum_name, classical_name, index = m.group(1), m.group(2), None
+                quantum_name, classical_name, index, bit = m.group(1), m.group(2), None, None
             if quantum_name not in qregs:
                 raise ValueError(f"Undeclared quantum register '{quantum_name}' in measurement: {line}")
-            if classical_name not in creg_names:
+            if classical_name not in cregs:
                 raise ValueError(f"Undeclared classical register '{classical_name}' in measurement: {line}")
             offset, size = qregs[quantum_name]
             if index is None:
@@ -429,7 +458,12 @@ def from_qasm2(qasm_str: str) -> Circuit:
                 raise ValueError(f"Qubit {index} is out of range for quantum register '{quantum_name}': {line}")
             else:
                 measured = (offset + index,)
-            circuit.add(M(*measured))
+            register = from_qasm_name(classical_name, cregs[classical_name], nqubits)
+            if bit is None and register.nbits != len(measured):
+                raise ValueError(f"Registers '{quantum_name}' and '{classical_name}' have different sizes: {line}")
+            if bit is not None and bit >= register.nbits:
+                raise ValueError(f"Bit {bit} is out of range for classical register '{classical_name}': {line}")
+            circuit.add(M(*measured, onto=register if bit is None else register[bit]))
             continue
 
         # Process barriers, whose operands may be whole registers as well as single qubits.

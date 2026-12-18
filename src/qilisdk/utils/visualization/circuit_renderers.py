@@ -17,17 +17,17 @@ from __future__ import annotations
 from fractions import Fraction
 from itertools import pairwise
 from math import inf, isclose
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import matplotlib.pyplot as plt
 import numpy as np
 from loguru import logger
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
-from matplotlib.patches import Arc, Circle, FancyArrow, FancyBboxPatch
+from matplotlib.patches import Arc, Circle, FancyArrow, FancyBboxPatch, Polygon
 from matplotlib.text import Text
 
-from qilisdk.digital.gates import Barrier, Controlled, Gate, M, X
+from qilisdk.digital.gates import Barrier, ClassicallyConditioned, Controlled, Gate, M, X
 from qilisdk.utils.visualization.decorations import emoji_image
 from qilisdk.utils.visualization.style import CircuitStyle
 
@@ -49,6 +49,9 @@ class MatplotlibCircuitRenderer:
     # total area we keep well below it so a huge figure does not exhaust memory
     _MAX_CANVAS_SIDE: Final = 2**16 - 1
     _MAX_CANVAS_PIXELS: Final = 2**25
+
+    # Half the distance (inches) between the two lines of a classical wire
+    _CLASSICAL_GAP: Final = 0.02
 
     # Z-order groups -------------------------------------------------------
     _Z: Final = {
@@ -73,12 +76,30 @@ class MatplotlibCircuitRenderer:
     # Construction
     # ------------------------------------------------------------------
 
-    def __init__(self, circuit: Circuit, ax: Axes | None = None, *, style: CircuitStyle | None = None) -> None:
+    def __init__(
+        self,
+        circuit: Circuit,
+        ax: Axes | None = None,
+        *,
+        style: CircuitStyle | None = None,
+        force_classical_registers: bool = False,
+    ) -> None:
         self.circuit = circuit
         self.style = style or CircuitStyle()
         self._owns_figure = ax is None
         self._ax = ax or self._make_axes(self.style.dpi)
-        self._wires = circuit.nqubits
+        # The classical bits get their own wires below the qubits, unless every measurement uses its qubit's bit
+        self._nqubits = circuit.nqubits
+        explicit_bits = force_classical_registers or any(
+            (isinstance(gate, M) and not gate.uses_default_bits) or isinstance(gate, ClassicallyConditioned)
+            for gate in circuit.gates
+        )
+        registers = (circuit.classical_registers or (circuit.get_classical_register(),)) if explicit_bits else ()
+        self._bits = [bit for register in registers for bit in register]
+        self._nbits = len(self._bits)
+        self._wires = circuit.nqubits + self._nbits
+        # Classical wires are drawn as a double line
+        self._wire_offsets = [(0.0,)] * self._nqubits + [(-self._CLASSICAL_GAP, self._CLASSICAL_GAP)] * self._nbits
         # Index of the row currently being drawn
         self._row = 0
         self._text_sizes: dict[str, tuple[float, float]] = {}
@@ -118,18 +139,12 @@ class MatplotlibCircuitRenderer:
                     self._draw_barrier(gate, layer=layer)
                     continue
 
-                if isinstance(gate, Controlled):
-                    self._draw_controlled_gate(gate, layer=layer)
+                if isinstance(gate, ClassicallyConditioned):
+                    x_anchor = self._draw_unitary_gate(gate.gate, layer=layer)
+                    self._draw_condition(gate, x_anchor)
                     continue
 
-                if gate.name == "SWAP":
-                    self._draw_swap_gate(list(gate.target_qubits or []), layer=layer)
-                    continue
-
-                # Targets-only (single or multi-qubit) box
-                self._draw_targets_gate(
-                    label=self._gate_label(gate), targets=list(gate.target_qubits or []), layer=layer
-                )
+                self._draw_unitary_gate(gate, layer=layer)
 
         # Deferred (final-column) measurements ------------------------------
         if self._deferred_qubits:
@@ -166,17 +181,32 @@ class MatplotlibCircuitRenderer:
         gate_mapping: dict[int, list[Gate]] = {}
         for qubit in range(self.circuit.nqubits):
             gate_mapping[qubit] = []
+        # Measurements into bits are split per qubit and block every wire below them, so each one gets its own
+        # column and its connector down to the classical wires crosses no other gate
+        gates: list[Gate] = []
+        spans: dict[int, tuple[int, ...]] = {}
+        bit_wires = {bit: i for i, bit in enumerate(self._bits)}
+        # The classical wire that each of the split measurements stores into
+        self._measure_bits: dict[int, int] = {}
         for gate in self.circuit.gates:
+            if isinstance(gate, M) and self._nbits:
+                for q, bit in zip(gate.target_qubits, gate.bits):
+                    gates.append(M(q, onto=bit, collapse=gate.collapse))
+                    spans[id(gates[-1])] = tuple(range(q, self.circuit.nqubits))
+                    self._measure_bits[id(gates[-1])] = bit_wires[bit]
+                continue
+            gates.append(gate)
             qubits = gate.qubits
-            if len(qubits) == 1:
-                gate_mapping[qubits[0]].append(gate)
-            elif len(qubits) > 1:
-                if self.style.layout == "compact":
-                    con_qubits = qubits
-                elif self.style.layout == "normal":
-                    con_qubits = tuple(range(min(qubits), max(qubits) + 1))
-                for qubit in con_qubits:
-                    gate_mapping[qubit].append(gate)
+            if isinstance(gate, ClassicallyConditioned):
+                # Like a measurement, it blocks every wire below it so its line to the classical wires crosses no gate
+                spans[id(gate)] = tuple(range(min(qubits), self.circuit.nqubits))
+            elif self.style.layout == "normal" and len(qubits) > 1:
+                spans[id(gate)] = tuple(range(min(qubits), max(qubits) + 1))
+            else:
+                spans[id(gate)] = qubits
+        for gate in gates:
+            for qubit in spans[id(gate)]:
+                gate_mapping[qubit].append(gate)
 
         layer: int = 0
         waiting_list: dict[int, Gate] = {}
@@ -198,16 +228,13 @@ class MatplotlibCircuitRenderer:
                 if q in waiting_list or completed[q]:
                     continue
                 gate = gate_mapping[q][0]
-                if gate.nqubits == 1:
+                con_qubits = spans[id(gate)]
+                if len(con_qubits) == 1:
                     self._layer_gate_mapping[layer][q] = gate
                     gate_mapping[q].pop(0)
-                if gate.nqubits > 1:
+                else:
                     waiting_list[q] = gate
                     qubits = gate.qubits
-                    if self.style.layout == "compact":
-                        con_qubits = qubits
-                    elif self.style.layout == "normal":
-                        con_qubits = tuple(range(min(qubits), max(qubits) + 1))
                     if all(key in waiting_list for key in con_qubits) and all(
                         waiting_list[qr] == gate for qr in con_qubits
                     ):
@@ -226,7 +253,7 @@ class MatplotlibCircuitRenderer:
                                         m_qubit
                                     ]
                                     del self._layer_gate_mapping[layer][m_qubit]
-                        ignore_q += [*range(q + 1, max(qubits) + 1)]
+                        ignore_q += [*range(q + 1, max(con_qubits) + 1)]
                 if len(gate_mapping[q]) == 0 and not completed[q]:
                     completed[q] = True
                     self.last_idx[q] = layer
@@ -253,19 +280,23 @@ class MatplotlibCircuitRenderer:
         deferred to a shared final column.
         """
         self._deferred_qubits: set[int] = set()
-        self._inline_measures: dict[int, list[int]] = {}
+        self._inline_measures: dict[int, list[tuple[int, int | None]]] = {}
         # Width of the content of every layer, which barriers are centred on
         self._content_widths: list[float] = []
         widths: list[float] = []
         for layer in sorted(self._layer_gate_mapping):
             width = 0.0
-            has_barrier = False
-            for gate in self._layer_gate_mapping[layer].values():
-                if isinstance(gate, Barrier):
-                    has_barrier = True
+            layer_gates = self._layer_gate_mapping[layer].values()
+            has_barrier = any(isinstance(gate, Barrier) for gate in layer_gates)
+            for gate in [gate for gate in layer_gates if not isinstance(gate, Barrier)]:
+                if isinstance(gate, M) and self._nbits:
+                    self._inline_measures.setdefault(layer, []).append(
+                        (gate.target_qubits[0], self._measure_bits[id(gate)])
+                    )
+                    width = max(width, self.style.min_gate_w)
                     continue
                 if isinstance(gate, M):
-                    inline = [q for q in gate.target_qubits if self.last_idx.get(q) != layer]
+                    inline = [(q, None) for q in gate.target_qubits if self.last_idx.get(q) != layer]
                     self._deferred_qubits.update(q for q in gate.target_qubits if self.last_idx.get(q) == layer)
                     if inline:
                         self._inline_measures.setdefault(layer, []).extend(inline)
@@ -283,7 +314,7 @@ class MatplotlibCircuitRenderer:
 
         self._assign_rows(widths)
 
-        labels = self.style.wire_label or [rf"$q_{{{i}}}$" for i in range(self._wires)]
+        labels = self._wire_labels()
         self._max_label_width = max((self._text_width(lbl) for lbl in labels), default=0.0)
 
         self._row_artists: list[list[Artist]] = [[] for _ in self._row_widths]
@@ -440,6 +471,8 @@ class MatplotlibCircuitRenderer:
         Returns:
             The content width in inches, excluding the gate margins.
         """
+        if isinstance(gate, ClassicallyConditioned):
+            gate = gate.gate
         if isinstance(gate, Controlled):
             if gate.is_modified_from(X) or getattr(gate.basic_gate, "name", "") == "SWAP":
                 return self.style.target_r * 2
@@ -514,7 +547,7 @@ class MatplotlibCircuitRenderer:
                 - x: Left x used for this column.
                 - width: Content width (inches) of the box.
         """
-        targets = list(targets or range(self._wires))
+        targets = list(targets or range(self._nqubits))
         t_sorted = sorted(targets)
         a, b = t_sorted[0], t_sorted[-1]
 
@@ -718,7 +751,26 @@ class MatplotlibCircuitRenderer:
         self._draw_bridge(t_sorted[0], t_sorted[1], x_anchor)
         return x_anchor
 
-    def _draw_controlled_gate(self, gate: Controlled, layer: int) -> None:
+    def _draw_unitary_gate(self, gate: Gate, layer: int) -> float:
+        """
+        Draw a gate that is neither a measurement, a barrier nor classically conditioned.
+
+        Args:
+            gate: Gate to draw.
+            layer: Column index the gate belongs to.
+
+        Returns:
+            The x at which the gate's glyph is centered.
+        """
+        if isinstance(gate, Controlled):
+            return self._draw_controlled_gate(gate, layer=layer)
+        if gate.name == "SWAP":
+            return self._draw_swap_gate(list(gate.target_qubits), layer=layer)
+        # Targets-only (single or multi-qubit) box
+        x, width = self._draw_targets_gate(label=self._gate_label(gate), targets=list(gate.target_qubits), layer=layer)
+        return x + width / 2
+
+    def _draw_controlled_gate(self, gate: Controlled, layer: int) -> float:
         """
         Draw a controlled gate (controls + targets).
 
@@ -729,8 +781,12 @@ class MatplotlibCircuitRenderer:
 
         Args:
             gate: Controlled gate instance.
+            layer: Column index the gate belongs to.
+
+        Returns:
+            The x at which the gate's glyph is centered.
         """
-        targets = list(gate.target_qubits or range(self._wires))
+        targets = list(gate.target_qubits or range(self._nqubits))
         controls = list(gate.control_qubits or [])
 
         # Controlled-X family (CNOT / multi-controlled X): target glyph, not a box
@@ -740,7 +796,7 @@ class MatplotlibCircuitRenderer:
                 self._draw_control_dot(c, x_anchor)
                 self._draw_bridge(c, targets[0], x_anchor)
             self._draw_plus_sign(targets[0], x_anchor)
-            return
+            return x_anchor
 
         # Controlled SWAP (Fredkin): reuse the SWAP primitive, then add controls
         if getattr(gate.basic_gate, "name", "") == "SWAP":
@@ -748,7 +804,7 @@ class MatplotlibCircuitRenderer:
             for c in controls:
                 self._draw_control_dot(c, x_anchor)
                 self._draw_bridge(c, targets[0], x_anchor)
-            return
+            return x_anchor
 
         # Generic controlled gate: draw the target box at this same column,
         # then add control stems to the center of the box.
@@ -760,6 +816,50 @@ class MatplotlibCircuitRenderer:
         for c in controls:
             self._draw_control_dot(c, x_center)
             self._draw_bridge(c, targets[0], x_center)
+        return x_center
+
+    def _draw_condition(self, gate: ClassicallyConditioned, x: float) -> None:
+        """
+        Draw the double line from a classically conditioned gate down to the bits it reads.
+
+        Each bit gets a dot on its wire, filled if the gate needs it to be 1 and hollow if it needs it to be 0.
+
+        Args:
+            gate: The classically conditioned gate, already drawn.
+            x: The x at which the gate's glyph is centered.
+        """
+        bit_wires = {bit: i for i, bit in enumerate(self._bits)}
+        wires = [self._nqubits + bit_wires[bit] for bit in gate.bits]
+        y_top = self._ypos(max(gate.qubits), n_qubits=self._wires, sep=self.style.wire_sep) - self.style.min_gate_h / 2
+        y_bottom = self._ypos(max(wires), n_qubits=self._wires, sep=self.style.wire_sep)
+        for dx in (-self._CLASSICAL_GAP, self._CLASSICAL_GAP):
+            self._record(
+                self.axes.add_line(
+                    plt.Line2D(
+                        [x + dx, x + dx],
+                        [y_top, y_bottom],
+                        lw=1,
+                        color=self.style.theme.on_background,
+                        zorder=self._Z["bridge"],
+                    )
+                )
+            )
+        nbits = len(gate.bits)
+        for j, wire in enumerate(wires):
+            # The first bit is the most significant one, as in the samples
+            needs_one = (gate.value >> (nbits - 1 - j)) & 1
+            self._record(
+                self.axes.add_patch(
+                    Circle(
+                        (x, self._ypos(wire, n_qubits=self._wires, sep=self.style.wire_sep)),
+                        self.style.control_r,
+                        facecolor=self.style.theme.on_background if needs_one else self.style.theme.background,
+                        edgecolor=self.style.theme.on_background,
+                        linewidth=1,
+                        zorder=self._Z["connector"],
+                    )
+                )
+            )
 
     def _draw_barrier(self, gate: Barrier, layer: int) -> None:
         """
@@ -799,16 +899,19 @@ class MatplotlibCircuitRenderer:
 
     # Measurements --------------------------------------------------------
 
-    def _draw_inline_measure(self, qubits: list[int], layer: int) -> None:
+    def _draw_inline_measure(self, measures: list[tuple[int, int | None]], layer: int) -> None:
         """
         Draw measurement boxes interleaved with gates (same column).
 
         Args:
-            qubits: Wires to measure in this column.
+            measures: ``(qubit, bit)`` pairs to measure in this column, where ``bit`` is the classical bit
+                the outcome is stored in, or None.
         """
         x = self._place(layer)
-        for q in qubits:
+        for q, bit in measures:
             self._draw_measure_symbol(q, x)
+            if bit is not None:
+                self._draw_classical_connector(q, bit, x + self.style.min_gate_w / 2)
 
     def _draw_concurrent_measures(self, qubits: list[int]) -> None:
         """
@@ -875,6 +978,41 @@ class MatplotlibCircuitRenderer:
             )
         )
 
+    def _draw_classical_connector(self, qubit: int, bit: int, x: float) -> None:
+        """
+        Draw the double line taking a measurement outcome down to its classical bit's wire.
+
+        Args:
+            qubit: Measured qubit index.
+            bit: Classical bit index the outcome is stored in.
+            x: Center x of the measurement box.
+        """
+        y_top = self._ypos(qubit, n_qubits=self._wires, sep=self.style.wire_sep) - self.style.min_gate_h / 2
+        y_bit = self._ypos(self._nqubits + bit, n_qubits=self._wires, sep=self.style.wire_sep)
+        head = self.style.min_gate_h / 3
+        for dx in (-self._CLASSICAL_GAP, self._CLASSICAL_GAP):
+            self._record(
+                self.axes.add_line(
+                    plt.Line2D(
+                        [x + dx, x + dx],
+                        [y_top, y_bit + head],
+                        lw=1,
+                        color=self.style.theme.on_background,
+                        zorder=self._Z["bridge"],
+                    )
+                )
+            )
+        self._record(
+            self.axes.add_patch(
+                Polygon(
+                    [(x - head / 2, y_bit + head), (x + head / 2, y_bit + head), (x, y_bit)],
+                    closed=True,
+                    color=self.style.theme.on_background,
+                    zorder=self._Z["connector"],
+                )
+            )
+        )
+
     # Final decoration ----------------------------------------------------
 
     def _draw_wires(self) -> None:
@@ -887,51 +1025,48 @@ class MatplotlibCircuitRenderer:
         circuit are drawn open.
         """
         last_row = len(self._row_widths) - 1
+        closed = self.style.fold_edges == "closed" and self._wires > 1
         for row, x_end in enumerate(self._row_widths):
             self._row = row
-            lead = self._fold_dash if row else 0.0
-            trail = self._fold_dash if row != last_row else 0.0
-            spans = [(lead, x_end - trail, "solid")]
-            if lead:
-                spans.append((0.0, lead, "dashed"))
-            if trail:
-                spans.append((x_end - trail, x_end, "dashed"))
-            for q in range(self._wires):
-                y = self._ypos(q, n_qubits=self._wires, sep=self.style.wire_sep)
-                for x_start, x_stop, linestyle in spans:
-                    self._record(
-                        self.axes.add_line(
-                            plt.Line2D(
-                                [x_start, x_stop],
-                                [y, y],
-                                lw=1,
-                                ls=linestyle,
-                                color=self.style.theme.border,
-                                zorder=self._Z["wire"],
-                            )
-                        )
-                    )
-
-            if self.style.fold_edges != "closed" or self._wires == 1:
-                continue
+            wire_ys = [
+                self._ypos(q, n_qubits=self._wires, sep=self.style.wire_sep) + offset
+                for q in range(self._wires)
+                for offset in self._wire_offsets[q]
+            ]
             top = self._ypos(0, n_qubits=self._wires, sep=self.style.wire_sep)
             bottom = self._ypos(self._wires - 1, n_qubits=self._wires, sep=self.style.wire_sep)
-            for x in ([0.0] if row else []) + ([x_end] if row != last_row else []):
+            lead = self._fold_dash if row else 0.0
+            trail = self._fold_dash if row != last_row else 0.0
+            dashed = ((0.0, lead), (x_end - trail, x_end))
+            spans = [(lead, x_end - trail, "solid")] + [(a, b, "dashed") for a, b in dashed if b > a]
+            lines = [([x_start, x_stop], [y, y], linestyle) for y in wire_ys for x_start, x_stop, linestyle in spans]
+            # Closed fold edges are vertical lines across every wire wherever the row is cut
+            fold_xs = [x for x, cut in ((0.0, row != 0), (x_end, row != last_row)) if closed and cut]
+            lines += [([x, x], [bottom, top], "solid") for x in fold_xs]
+            for xs, ys, linestyle in lines:
                 self._record(
                     self.axes.add_line(
-                        plt.Line2D(
-                            [x, x],
-                            [bottom, top],
-                            lw=1,
-                            color=self.style.theme.border,
-                            zorder=self._Z["wire"],
-                        )
+                        plt.Line2D(xs, ys, lw=1, ls=linestyle, color=self.style.theme.border, zorder=self._Z["wire"])
                     )
                 )
 
+    def _wire_labels(self) -> list[Any]:
+        """
+        Labels of every wire, the qubits' first and then the classical bits'.
+
+        Returns:
+            The custom ``style.wire_label`` labels, with default labels for any qubits or bits they omit.
+        """
+        labels = list(self.style.wire_label or [])
+        labels += [rf"$q_{{{i}}}$" for i in range(len(labels), self._nqubits)]
+        for bit in self._bits[len(labels) - self._nqubits :]:
+            name = bit.register.name.replace("_", r"\_")
+            labels.append(rf"$\mathrm{{{name}}}_{{{bit.index}}}$")
+        return labels
+
     def _draw_wire_labels(self) -> None:
         """Draw wire labels to the left of every row."""
-        labels = self.style.wire_label or [rf"$q_{{{i}}}$" for i in range(self._wires)]
+        labels = self._wire_labels()
         for row in range(len(self._row_widths)):
             self._row = row
             for i, label in enumerate(labels):
@@ -1001,10 +1136,15 @@ class MatplotlibCircuitRenderer:
                     zorder=self._Z["gate"],
                 )
             )
-            line = plt.Line2D(
-                [x_end, left + width / 2], [y, y], lw=1, color=self.style.theme.border, zorder=self._Z["wire"]
-            )
-            self._record(self.axes.add_line(line))
+            for offset in self._wire_offsets[q]:
+                line = plt.Line2D(
+                    [x_end, left + width / 2],
+                    [y + offset, y + offset],
+                    lw=1,
+                    color=self.style.theme.border,
+                    zorder=self._Z["wire"],
+                )
+                self._record(self.axes.add_line(line))
 
     def _draw_circuit_start(self) -> None:
         """Draw the theme's circuit start emoji before the wire labels of the first row, centred on its height."""

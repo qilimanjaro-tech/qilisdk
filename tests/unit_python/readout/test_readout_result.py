@@ -696,6 +696,12 @@ def test_no_samples_available():
         composite.get_samples()
 
 
+def test_no_classical_registers_available():
+    composite = ReadoutCompositeResults()
+    with pytest.raises(ValueError, match="find classical registers"):
+        composite.get_classical_registers()
+
+
 def test_no_expectation_values_available():
     composite = ReadoutCompositeResults()
     with pytest.raises(ValueError, match="find expectation values"):

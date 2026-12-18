@@ -137,7 +137,9 @@ class CancelIdentityPairsPass(CircuitTranspilerPass):
       • `I` is dropped immediately.
       • For symmetric 2Q gates (CZ, SWAP) we normalize the qubit key to an unordered pair
         so CZ(a,b) cancels with CZ(b,a).
-      • Measurements (M) and barriers block cancellation across them on their qubits.
+      • Barriers block cancellation across them on their qubits.
+      • Measurements (M) block cancellation across them on every qubit, since the gates around a measurement
+        determine whether it is a final or a mid-circuit one.
     """
 
     # Self-inverse (involution) gate classes we recognize cheaply
@@ -168,8 +170,13 @@ class CancelIdentityPairsPass(CircuitTranspilerPass):
                     to_delete.add(idx)
                     continue
 
-                # Measurements and barriers just block
-                if isinstance(g, (M, Barrier)):
+                # Measurements block every qubit, so that the final ones stay the final ones
+                if isinstance(g, M):
+                    stack.clear()
+                    continue
+
+                # Barriers just block their own qubits
+                if isinstance(g, Barrier):
                     self._block_overlapping(stack, g.qubits)
                     continue
 
