@@ -1,0 +1,349 @@
+# Copyright 2026 Qilimanjaro Quantum Tech
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import numpy as np
+import pytest
+from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
+
+from qilisdk.algorithms import RepetitionCode
+from qilisdk.analog import Z as PauliZ
+from qilisdk.backends import QiliSim
+from qilisdk.core.qtensor import InitialState
+from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, Barrier, Circuit, ClassicalRegister, H, I, M, S, T, X, Y, Z
+from qilisdk.digital.gates import Controlled
+from qilisdk.functionals import DigitalPropagation
+from qilisdk.noise import BitFlip, NoiseModel, PhaseFlip
+from qilisdk.readout import Readout
+
+SAMPLING = Readout().with_sampling(nshots=200)
+# Decoding, then encoding again, logical qubits 0 and 1 at distance 3
+LADDER = [CNOT(0, 1), CNOT(0, 2), CNOT(3, 4), CNOT(3, 5)]
+
+
+def _code(*gates, nqubits: int = 1, distance: int = 3, syndrome_repeats: int = 2, basis="bit") -> RepetitionCode:
+    circuit = Circuit(nqubits)
+    circuit.add(list(gates))
+    return RepetitionCode(
+        DigitalPropagation(circuit), distance=distance, syndrome_repeats=syndrome_repeats, basis=basis
+    )
+
+
+@pytest.mark.parametrize("distance", [1, 2, 4])
+def test_distance_has_to_be_odd_and_at_least_three(distance):
+    circuit = Circuit(1)
+    with pytest.raises(ValueError, match="odd number of at least 3"):
+        RepetitionCode(DigitalPropagation(circuit), distance=distance)
+
+
+def test_syndrome_has_to_be_measured_at_least_once():
+    circuit = Circuit(1)
+    with pytest.raises(ValueError, match="at least once"):
+        RepetitionCode(DigitalPropagation(circuit), syndrome_repeats=0)
+
+
+def test_basis_has_to_be_bit_or_phase():
+    circuit = Circuit(1)
+    with pytest.raises(ValueError, match="either 'bit' or 'phase'"):
+        RepetitionCode(DigitalPropagation(circuit), basis="sign")  # ty: ignore[invalid-argument-type]
+
+
+def test_properties():
+    code = _code(X(0), distance=5, syndrome_repeats=3, basis="phase")
+    assert code.distance == 5
+    assert code.syndrome_repeats == 3
+    assert code.basis == "phase"
+    assert _code().basis == "bit"
+    assert code.functional.circuit.gates == [X(0)]
+
+
+def test_encoded_circuit_layout():
+    physical = _code(X(0), nqubits=2, distance=5).encode_circuit()
+    assert physical.nqubits == 2 * 5 + 4
+    assert {register.name for register in physical.classical_registers} == {"syndrome", "data"}
+    assert physical.gates[-1] == M(*range(10), onto=ClassicalRegister(10, "data"))
+
+
+@pytest.mark.parametrize(
+    ("gate", "expected"),
+    [
+        (X(0), [X(0), X(1), X(2)]),
+        (Y(0), [Z(0), X(0), X(1), X(2)]),
+        (RZ(0, phi=0.3), [RZ(0, phi=0.3)]),
+        (H(0), [CNOT(0, 1), CNOT(0, 2), H(0), CNOT(0, 1), CNOT(0, 2)]),
+    ],
+)
+def test_single_qubit_gates_are_encoded(gate, expected):
+    physical = _code(gate).encode_circuit()
+    # Each syndrome round starts with two CNOTs per ancilla
+    assert physical.gates[: len(expected)] == expected
+    assert physical.gates[len(expected)] == CNOT(0, 3)
+
+
+@pytest.mark.parametrize(
+    ("gate", "expected"),
+    [
+        (CNOT(0, 1), [CNOT(0, 3), CNOT(1, 4), CNOT(2, 5)]),
+        (Controlled(0, basic_gate=Z(1)), [Controlled(0, basic_gate=Z(3))]),
+        (
+            Controlled(0, basic_gate=H(1)),
+            [*LADDER, Controlled(0, basic_gate=H(3)), *LADDER],
+        ),
+    ],
+)
+def test_two_qubit_gates_are_encoded(gate, expected):
+    physical = _code(gate, nqubits=2).encode_circuit()
+    assert physical.gates[: len(expected)] == expected
+    assert physical.gates[len(expected)] == CNOT(0, 6)
+
+
+def test_syndrome_round():
+    physical = _code(distance=3).encode_circuit()
+    syndrome = ClassicalRegister(4, "syndrome")
+    extraction = [CNOT(0, 3), CNOT(1, 3), CNOT(1, 4), CNOT(2, 4)]
+    assert physical.gates[:-1] == [
+        *extraction,
+        M(3, 4, onto=syndrome[:2]),
+        X(3).conditioned_on(syndrome[0]),
+        X(4).conditioned_on(syndrome[1]),
+        *extraction,
+        M(3, 4, onto=syndrome[2:]),
+        X(3).conditioned_on(syndrome[2]),
+        X(4).conditioned_on(syndrome[3]),
+        X(2).conditioned_on(syndrome, 0b0101),
+        X(0).conditioned_on(syndrome, 0b1010),
+        X(1).conditioned_on(syndrome, 0b1111),
+    ]
+
+
+def test_single_syndrome_measurement():
+    physical = _code(syndrome_repeats=1).encode_circuit()
+    syndrome = ClassicalRegister(2, "syndrome")
+    assert physical.gates[:-1] == [
+        CNOT(0, 3),
+        CNOT(1, 3),
+        CNOT(1, 4),
+        CNOT(2, 4),
+        M(3, 4, onto=syndrome),
+        X(3).conditioned_on(syndrome[0]),
+        X(4).conditioned_on(syndrome[1]),
+        X(2).conditioned_on(syndrome, 0b01),
+        X(0).conditioned_on(syndrome, 0b10),
+        X(1).conditioned_on(syndrome, 0b11),
+    ]
+
+
+def test_corrections_need_every_repeat_to_agree():
+    physical = _code(syndrome_repeats=3).encode_circuit()
+    assert physical.gates[-2] == X(1).conditioned_on(ClassicalRegister(6, "syndrome"), 0b111111)
+
+
+@pytest.mark.parametrize("position", [1, 6], ids=["first", "second"])
+def test_flip_during_a_round_is_not_miscorrected(position):
+    # Flipping data qubit 1 between its two parity checks reads as a flip of qubit 0 or 2 in that measurement only
+    physical = _code(distance=3).encode_circuit()
+    physical.insert(X(1), position + 1)
+    result = QiliSim().execute(DigitalPropagation(physical), Readout().with_sampling(nshots=10))
+    assert result.get_samples("data") == {"010": 10}
+
+
+def test_one_syndrome_round_per_layer_and_logical_qubit():
+    physical = _code(X(0), X(0), Barrier(0, 1), X(1), M(0), nqubits=2).encode_circuit()
+    rounds = [gate for gate in physical.gates[:-1] if isinstance(gate, M)]
+    # The barrier pushes X(1) into a third layer
+    assert len(rounds) == 3 * 2 * 2
+    assert not any(isinstance(gate, Barrier) for gate in physical.gates)
+
+
+@pytest.mark.parametrize(
+    "gate", [M(0), X(0).conditioned_on(ClassicalRegister(1, "flag")), M(0, collapse=False)], ids=repr
+)
+def test_mid_circuit_measurements_and_conditions_are_rejected(gate):
+    code = _code(gate, X(0))
+    with pytest.raises(ValueError, match="only supports measurements at the end"):
+        code.encode_circuit()
+
+
+@pytest.mark.parametrize("distance", [3, 5])
+def test_every_correctable_flip_is_corrected(distance):
+    physical = _code(X(0), M(0), distance=distance).encode_circuit()
+    for flips in [[0], [distance - 1], list(range(distance // 2))]:
+        flipped = Circuit(physical.nqubits)
+        flipped.add([X(q) for q in flips])
+        flipped.append(physical)
+        result = QiliSim().execute(DigitalPropagation(flipped), Readout().with_sampling(nshots=10))
+        assert result.get_samples("data") == {"1" * distance: 10}
+
+
+def test_noiseless_execution_decodes_the_logical_samples():
+    code = _code(H(0), CNOT(0, 1), M(0, 1), nqubits=2)
+    samples = QiliSim().execute(code, SAMPLING).get_samples()
+    assert set(samples) == {"00", "11"}
+    assert sum(samples.values()) == 200
+
+
+def test_circuit_without_measurements_reads_every_qubit():
+    result = QiliSim().execute(_code(X(1), nqubits=2), SAMPLING)
+    assert result.get_samples() == {"01": 200}
+    assert result.get_probabilities() == {"01": 1.0}
+
+
+def test_partial_measurements_follow_expand_samples():
+    code = _code(X(0), RX(1, theta=0.3), M(0, 2), nqubits=3)
+    assert QiliSim().execute(code, SAMPLING).get_samples() == {"1_0": 200}
+    unexpanded = Readout().with_sampling(nshots=200, expand_samples=False)
+    assert QiliSim().execute(code, unexpanded).get_samples() == {"10": 200}
+
+
+def test_final_measurements_keep_their_registers():
+    out = ClassicalRegister(1, "out")
+    result = QiliSim().execute(_code(X(1), M(1, onto=out), Barrier(0, 1), M(0), nqubits=2), SAMPLING)
+    assert result.get_samples("out") == {"1": 200}
+    assert result.get_samples("default") == {"0_": 200}
+
+
+def test_empty_circuit_still_gets_a_syndrome_round():
+    code = _code(nqubits=2)
+    assert sum(isinstance(gate, M) for gate in code.encode_circuit().gates) == 2 * 2 + 1
+    assert QiliSim().execute(code, SAMPLING).get_samples() == {"00": 200}
+
+
+def test_bit_flips_between_rounds_are_corrected():
+    # Identities are diagonal, so each one only acts on the first data qubit, whose flip the next round undoes
+    noise_model = NoiseModel()
+    noise_model.add(BitFlip(probability=0.4), gate=I)
+    code = _code(*[I(0)] * 4, M(0))
+    assert QiliSim(noise_model=noise_model).execute(code, SAMPLING).get_samples() == {"0": 200}
+
+
+def test_readout_needs_sampling():
+    readout = Readout().with_expectation(observables=[PauliZ(0)])
+    code = _code(X(0))
+    with pytest.raises(ValueError, match="with_sampling"):
+        QiliSim().execute(code, readout)
+
+
+def test_other_readouts_are_ignored(caplog):  # ruff: ignore[redefined-while-unused]
+    readout = Readout().with_sampling(nshots=10).with_expectation(observables=[PauliZ(0)])
+    result = QiliSim().execute(_code(X(0)), readout)
+    assert "Only the samples can be decoded" in caplog.text
+    assert result.get_samples() == {"1": 10}
+    assert result.expectation is None
+
+
+def test_initial_state_has_to_be_zero():
+    code = RepetitionCode(DigitalPropagation(Circuit(1), initial_state=InitialState.ONE))
+    with pytest.raises(ValueError, match="zero state"):
+        QiliSim().execute(code, SAMPLING)
+
+
+def test_phase_flip_code_is_rotated_by_hadamards():
+    physical = _code(basis="phase", syndrome_repeats=1).encode_circuit()
+    syndrome = ClassicalRegister(2, "syndrome")
+    hadamards = [H(0), H(1), H(2)]
+    assert physical.gates[:-1] == [
+        *hadamards,
+        H(3),
+        CNOT(3, 0),
+        CNOT(3, 1),
+        H(3),
+        H(4),
+        CNOT(4, 1),
+        CNOT(4, 2),
+        H(4),
+        M(3, 4, onto=syndrome),
+        X(3).conditioned_on(syndrome[0]),
+        X(4).conditioned_on(syndrome[1]),
+        Z(2).conditioned_on(syndrome, 0b01),
+        Z(0).conditioned_on(syndrome, 0b10),
+        Z(1).conditioned_on(syndrome, 0b11),
+        *hadamards,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("gate", "expected"),
+    [
+        (I(0), [I(0)]),
+        (X(0), [Z(0), Z(1), Z(2)]),
+        (Y(0), [X(0), Z(0), Z(1), Z(2)]),
+        (Z(0), [X(0)]),
+        (S(0), [RX(0, theta=np.pi / 2)]),
+        (T(0), [RX(0, theta=np.pi / 4)]),
+        (RX(0, theta=0.3), [*LADDER[:2], RZ(0, phi=0.3), *LADDER[:2]]),
+        (RY(0, theta=0.3), [*LADDER[:2], RY(0, theta=-0.3), *LADDER[:2]]),
+        (RZ(0, phi=0.3), [RX(0, theta=0.3)]),
+        (U1(0, phi=0.3), [RX(0, theta=0.3)]),
+        (H(0), [*LADDER[:2], H(0), *LADDER[:2]]),
+    ],
+    ids=repr,
+)
+def test_phase_flip_code_conjugates_single_qubit_gates(gate, expected):
+    physical = _code(gate, basis="phase").encode_circuit()
+    # The bit-flip code's CNOTs are reversed, so build the ladder from them rather than listing it twice
+    expected = [CNOT(*reversed(g.qubits)) if isinstance(g, CNOT) else g for g in expected]
+    assert physical.gates[3 : 3 + len(expected)] == expected
+    assert physical.gates[3 + len(expected)] == H(3)
+
+
+@pytest.mark.parametrize(
+    ("gate", "expected"),
+    [
+        (CNOT(0, 1), [CNOT(3, 0), CNOT(4, 1), CNOT(5, 2)]),
+        (SWAP(0, 1), [SWAP(0, 3), SWAP(1, 4), SWAP(2, 5)]),
+        (CZ(0, 1), [H(0), H(3), CZ(0, 3), H(0), H(3)]),
+    ],
+)
+def test_phase_flip_code_conjugates_two_qubit_gates(gate, expected):
+    physical = _code(gate, nqubits=2, basis="phase").encode_circuit()
+    assert physical.gates[6 : 6 + len(expected)] == expected
+    assert physical.gates[6 + len(expected)] == H(6)
+
+
+@pytest.mark.parametrize(
+    "gates",
+    [
+        [X(0), CNOT(0, 1)],
+        [X(0), SWAP(0, 1)],
+        [H(0), S(0), S(0), H(0), Y(1)],
+        [H(0), *[T(0)] * 4, H(0), RY(1, theta=np.pi)],
+        [H(0), RZ(0, phi=np.pi), U1(0, phi=np.pi), H(0), X(1), H(0), CZ(1, 0), H(0)],
+        [RX(0, theta=np.pi), Controlled(0, basic_gate=H(1)), H(1)],
+    ],
+    ids=str,
+)
+def test_phase_flip_code_runs_the_circuit(gates):
+    circuit = Circuit(2)
+    circuit.add(gates)
+    expected = QiliSim().execute(DigitalPropagation(circuit), SAMPLING).get_samples()
+    assert len(expected) == 1
+    assert QiliSim().execute(_code(*gates, nqubits=2, basis="phase"), SAMPLING).get_samples() == expected
+
+
+def test_phase_flip_code_corrects_every_correctable_phase_flip():
+    physical = _code(X(0), M(0), distance=5, basis="phase").encode_circuit()
+    for flips in [[0], [4], [1, 3]]:
+        flipped = Circuit(physical.nqubits)
+        flipped.append(physical)
+        # Right after the data qubits are put in the X basis
+        for q in flips:
+            flipped.insert(Z(q), 5)
+        result = QiliSim().execute(DigitalPropagation(flipped), Readout().with_sampling(nshots=10))
+        assert result.get_samples("data") == {"11111": 10}
+
+
+def test_only_the_phase_flip_code_corrects_phase_flips_between_rounds():
+    noise_model = NoiseModel()
+    noise_model.add(PhaseFlip(probability=0.4), gate=I)
+    gates = [H(0), *[I(0)] * 4, H(0), M(0)]
+    assert QiliSim(noise_model=noise_model).execute(_code(*gates, basis="phase"), SAMPLING).get_samples() == {"0": 200}
+    assert len(QiliSim(noise_model=noise_model).execute(_code(*gates), SAMPLING).get_samples()) == 2

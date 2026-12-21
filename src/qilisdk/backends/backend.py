@@ -46,6 +46,7 @@ from qilisdk.readout import (
 from qilisdk.readout.readout_result import ReadoutCompositeResults
 
 if TYPE_CHECKING:
+    from qilisdk.algorithms.repetition_code import RepetitionCode
     from qilisdk.algorithms.variational_program_result import VariationalProgramResult
     from qilisdk.core import QTensor
     from qilisdk.digital import Circuit
@@ -114,6 +115,9 @@ class Backend(ABC):
 
     @overload
     def execute(self, functional: PrimitiveFunctional, readout: Readout[S, E, T]) -> FunctionalResult[S, E, T]: ...
+
+    @overload
+    def execute(self, functional: RepetitionCode, readout: Readout[S, Any, Any]) -> FunctionalResult[S, None, None]: ...
 
     @overload
     def execute(self, functional: Algorithm, readout: Readout[Any, Any, Any]) -> Result: ...

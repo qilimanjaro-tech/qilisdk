@@ -1,0 +1,332 @@
+# Copyright 2026 Qilimanjaro Quantum Tech
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Error correction with the bit-flip or phase-flip repetition code, using mid-circuit syndrome measurements."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Literal, cast
+
+import numpy as np
+from loguru import logger
+
+from qilisdk.algorithms.algorithm import Algorithm
+from qilisdk.core.qtensor import InitialState
+from qilisdk.digital import CNOT, RX, RY, RZ, SWAP, U1, Barrier, Circuit, ClassicalRegister, H, I, M, S, T, X, Y, Z
+from qilisdk.digital.circuit_transpiler_passes.circuit_transpiler_pass import CircuitTranspilerPass
+from qilisdk.digital.gates import ClassicallyConditioned, Gate
+from qilisdk.functionals.digital_propagation import DigitalPropagation
+from qilisdk.functionals.functional_result import FunctionalResult
+from qilisdk.readout import Readout
+from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
+from qilisdk.yaml import yaml
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from qilisdk.backends.backend import Backend
+
+# Smallest distance that can correct an error
+_MIN_DISTANCE = 3
+
+# Gates whose conjugate by Hadamards on all their qubits is the given gate on the same qubits, up to a global phase
+_HADAMARD_CONJUGATES: dict[type[Gate], Callable[[Gate], Gate]] = {
+    I: lambda gate: I(*gate.qubits),
+    X: lambda gate: Z(*gate.qubits),
+    Y: lambda gate: Y(*gate.qubits),
+    Z: lambda gate: X(*gate.qubits),
+    H: lambda gate: H(*gate.qubits),
+    S: lambda gate: RX(*gate.qubits, theta=np.pi / 2),
+    T: lambda gate: RX(*gate.qubits, theta=np.pi / 4),
+    RX: lambda gate: RZ(*gate.qubits, phi=cast("RX", gate).theta),
+    RY: lambda gate: RY(*gate.qubits, theta=-cast("RY", gate).theta),
+    RZ: lambda gate: RX(*gate.qubits, theta=cast("RZ", gate).phi),
+    U1: lambda gate: RX(*gate.qubits, theta=cast("U1", gate).phi),
+    CNOT: lambda gate: CNOT(*reversed(gate.qubits)),
+    SWAP: lambda gate: SWAP(*gate.qubits),
+}
+
+
+@yaml.register_class
+class RepetitionCode(Algorithm):
+    """Protect a circuit against bit flips, or phase flips, by encoding each of its qubits into several physical qubits.
+
+    Each logical qubit is stored in ``distance`` data qubits, as ``|0...0>`` or ``|1...1>``. After every layer of the
+    circuit, a syndrome round measures the parity of each pair of neighbouring data qubits onto ``distance - 1``
+    ancillas, and resets them, ``syndrome_repeats`` times. If every measurement agrees, gates conditioned on them flip
+    back whichever data qubits are most likely to have flipped. Otherwise an error happened during the round, which is
+    left for the next one. With a single measurement per round, a bit flip between the two parity checks of a data
+    qubit is mistaken for a flip of its neighbour, and correcting that neighbour turns one error into two, so measuring
+    at least twice is what lets the code beat an unprotected circuit. At the end every data qubit is
+    measured, and each logical qubit reads as the majority of its data qubits. Up to ``(distance - 1) // 2`` bit flips
+    per logical qubit between two syndrome rounds are corrected. Phase flips are not. The syndrome rounds add noisy
+    gates of their own, so the code only lowers the error rate when every gate is reliable enough: below about 1% for
+    a bit flip after each gate at distance 3.
+
+    With ``basis="phase"`` the same code is rotated by Hadamards, so that it corrects phase flips instead of bit flips:
+    each logical qubit is stored as ``|+...+>`` or ``|-...->``, every parity check measures ``X X`` rather than
+    ``Z Z``, the corrections are ``Z`` gates, and the data qubits are measured in the ``X`` basis. Every physical gate
+    of the bit-flip code is replaced by its conjugate by Hadamards, such as ``Z`` for ``X``, ``RX`` for ``RZ`` and a
+    ``CNOT`` with its control and target swapped, or else by the gate wrapped in Hadamards, which leaves its qubits
+    unprotected against phase flips while it runs.
+
+    Gates that keep the code's states as code states are applied to the encoded qubits: permutations of the
+    computational basis (``X``, ``CNOT``, ``SWAP``, Toffoli, ...) on every copy of the data qubits, ``Y`` as a ``Z`` and
+    an ``X``, and diagonal gates (``Z``, ``S``, ``T``, ``RZ``, ``CZ``, ...) on the first data qubit of each logical qubit.
+    Any other gate, such as ``H`` or ``RX``, is applied by decoding the logical qubits it acts on into their first data
+    qubit, applying the gate there and encoding them again, so it is not protected while it runs.
+
+    The physical circuit has ``nqubits * distance`` data qubits followed by ``distance - 1`` ancillas, which every
+    logical qubit shares, so it can only be executed on backends that support classically conditioned gates. The wrapped
+    circuit can only measure at its end, and can't contain classically conditioned gates itself.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.algorithms import RepetitionCode
+            from qilisdk.backends import QiliSim
+            from qilisdk.digital import CNOT, Circuit, M, X
+            from qilisdk.functionals import DigitalPropagation
+            from qilisdk.noise import BitFlip, NoiseModel
+            from qilisdk.readout import Readout
+
+            circuit = Circuit(2)
+            circuit.add([X(0), CNOT(0, 1), M(0, 1)])
+            noise_model = NoiseModel()
+            noise_model.add(BitFlip(probability=0.005))
+
+            code = RepetitionCode(DigitalPropagation(circuit), distance=3)
+            result = QiliSim(noise_model=noise_model).execute(code, Readout().with_sampling(nshots=1000))
+            result.get_samples()  # about 99.4% '11', against 98.5% without the code
+    """
+
+    def __init__(
+        self,
+        functional: DigitalPropagation,
+        distance: int = 3,
+        syndrome_repeats: int = 2,
+        basis: Literal["bit", "phase"] = "bit",
+    ) -> None:
+        """
+        Args:
+            functional (DigitalPropagation): The circuit to protect, which has to start from the zero state.
+            distance (int): The number of data qubits encoding each logical qubit, an odd number of at least 3.
+                Defaults to 3.
+            syndrome_repeats (int): How many times each syndrome round measures the parities, correcting only when
+                they all agree. Each extra repeat makes QiliSim track ``2 ** (distance - 1)`` times as many density
+                matrices. Defaults to 2.
+            basis (Literal["bit", "phase"]): Whether the code corrects bit flips, storing each logical qubit as
+                ``|0...0>`` or ``|1...1>``, or phase flips, storing it as ``|+...+>`` or ``|-...->``. Defaults to
+                ``"bit"``.
+
+        Raises:
+            ValueError: If the distance is not an odd number of at least 3, the syndrome is measured less than once, or
+                the basis is unknown.
+        """
+        if distance < _MIN_DISTANCE or distance % 2 == 0:
+            raise ValueError(
+                f"The distance of a repetition code has to be an odd number of at least 3, got {distance}."
+            )
+        self._functional = functional
+        if syndrome_repeats < 1:
+            raise ValueError(f"Each syndrome round has to measure the syndrome at least once, got {syndrome_repeats}.")
+        if basis not in {"bit", "phase"}:
+            raise ValueError(f"The basis of a repetition code is either 'bit' or 'phase', got {basis!r}.")
+        self._distance = distance
+        self._syndrome_repeats = syndrome_repeats
+        self._basis: Literal["bit", "phase"] = basis
+        logger.debug(
+            "[RepetitionCode] Created a {}-flip code with distance {} and {} syndrome repeats",
+            basis,
+            distance,
+            syndrome_repeats,
+        )
+
+    @property
+    def functional(self) -> DigitalPropagation:
+        """The circuit that is protected."""
+        return self._functional
+
+    @property
+    def distance(self) -> int:
+        """The number of data qubits encoding each logical qubit."""
+        return self._distance
+
+    @property
+    def syndrome_repeats(self) -> int:
+        """How many times each syndrome round measures the parities."""
+        return self._syndrome_repeats
+
+    @property
+    def basis(self) -> Literal["bit", "phase"]:
+        """Whether the code corrects bit flips or phase flips."""
+        return self._basis
+
+    def encode_circuit(self) -> Circuit:
+        """Build the physical circuit that runs the wrapped circuit on encoded qubits.
+
+        Logical qubit ``q`` is stored in data qubits ``q * distance`` to ``q * distance + distance - 1``, which end up
+        measured onto the bits of the same index of a ``"data"`` register. The syndrome rounds measure onto a
+        ``"syndrome"`` register of ``syndrome_repeats * (distance - 1)`` bits.
+
+        Returns:
+            Circuit: The physical circuit.
+
+        Raises:
+            ValueError: If the wrapped circuit has a classically conditioned gate, or a measurement before its end.
+        """
+        circuit, distance, repeats = self._functional.circuit, self._distance, self._syndrome_repeats
+        nlogical = circuit.nqubits
+        ndata = nlogical * distance
+        ancillas = list(range(ndata, ndata + distance - 1))
+        nchecks = distance - 1
+        # Each round measures the parities several times, the first time onto the most significant bits
+        syndrome = ClassicalRegister(repeats * nchecks, "syndrome")
+
+        # Most likely data qubits to have flipped for each nonzero syndrome, whose first bit is the most significant
+        corrections: dict[int, list[int]] = {}
+        for value in range(1, 1 << nchecks):
+            flipped = [0]
+            for k in range(nchecks):
+                flipped.append(flipped[-1] ^ ((value >> (nchecks - 1 - k)) & 1))
+            if sum(flipped) > distance // 2:
+                flipped = [1 - bit for bit in flipped]
+            corrections[value] = [j for j, bit in enumerate(flipped) if bit]
+
+        # Split the gates into layers, as early as each fits, leaving out the final measurements
+        unitaries = list(circuit.gates)
+        while unitaries and isinstance(unitaries[-1], (M, Barrier)):
+            unitaries.pop()
+        depth = [0] * nlogical
+        layers: list[list[Gate]] = []
+        for gate in unitaries:
+            if isinstance(gate, (M, ClassicallyConditioned)):
+                raise ValueError(
+                    f"RepetitionCode only supports measurements at the end of the circuit and no classically "
+                    f"conditioned gates, but the circuit has {gate!r} before its end."
+                )
+            layer = max(depth[q] for q in gate.qubits)
+            for q in gate.qubits:
+                depth[q] = layer if isinstance(gate, Barrier) else layer + 1
+            if isinstance(gate, Barrier):
+                continue
+            if layer == len(layers):
+                layers.append([])
+            layers[layer].append(gate)
+
+        phase = self._basis == "phase"
+        correction = Z if phase else X
+        physical = Circuit(ndata + len(ancillas))
+        if phase:
+            physical.add([H(q) for q in range(ndata)])
+        # Even a circuit with no gates gets a syndrome round before it is measured
+        for layer in layers or [[]]:
+            for gate in layer:
+                matrix = gate.matrix.dense()
+                firsts = tuple(q * distance for q in gate.qubits)
+                # The gates that run the logical gate on the bit-flip code
+                if np.allclose(matrix, np.diag(np.diag(matrix))):
+                    emitted = [CircuitTranspilerPass._retarget_gate(gate, firsts)]  # ruff: ignore[private-member-access]
+                elif type(gate) is Y:
+                    emitted = [Z(firsts[0]), *(X(firsts[0] + k) for k in range(distance))]
+                elif np.allclose(matrix.imag, 0) and np.all(np.isclose(matrix, 0) | np.isclose(matrix, 1)):
+                    emitted = [
+                        CircuitTranspilerPass._retarget_gate(gate, tuple(first + k for first in firsts))  # ruff: ignore[private-member-access]
+                        for k in range(distance)
+                    ]
+                else:
+                    ladder = [CNOT(first, first + k) for first in firsts for k in range(1, distance)]
+                    retargeted = CircuitTranspilerPass._retarget_gate(gate, firsts)  # ruff: ignore[private-member-access]
+                    emitted = [*ladder, retargeted, *ladder]
+                if not phase:
+                    physical.add(emitted)
+                    continue
+                for bit_gate in emitted:
+                    conjugate = _HADAMARD_CONJUGATES.get(type(bit_gate))
+                    if conjugate is not None:
+                        physical.add(conjugate(bit_gate))
+                    else:
+                        hadamards = [H(q) for q in bit_gate.qubits]
+                        physical.add([*hadamards, bit_gate, *hadamards])
+            for first in range(0, ndata, distance):
+                for repeat in range(repeats):
+                    bits = syndrome[repeat * nchecks : (repeat + 1) * nchecks]
+                    for k, ancilla in enumerate(ancillas):
+                        if phase:
+                            # Measuring X X instead of Z Z flips both CNOTs, with the ancilla in the X basis
+                            physical.add(
+                                [H(ancilla), CNOT(ancilla, first + k), CNOT(ancilla, first + k + 1), H(ancilla)]
+                            )
+                        else:
+                            physical.add([CNOT(first + k, ancilla), CNOT(first + k + 1, ancilla)])
+                    physical.add(M(*ancillas, onto=bits))
+                    physical.add([X(ancilla).conditioned_on(bit) for ancilla, bit in zip(ancillas, bits)])
+                # A flip during the round reads as different syndromes, so it is left for the next round
+                for value, flipped in corrections.items():
+                    repeated = sum(value << (repeat * nchecks) for repeat in range(repeats))
+                    physical.add([correction(first + j).conditioned_on(syndrome, repeated) for j in flipped])
+        if phase:
+            physical.add([H(q) for q in range(ndata)])
+        physical.add(M(*range(ndata), onto=ClassicalRegister(ndata, "data")))
+        logger.debug(
+            "[RepetitionCode] Encoded {} layers into {} gates on {} qubits",
+            len(layers),
+            len(physical.gates),
+            physical.nqubits,
+        )
+        return physical
+
+    def _execute(
+        self, backend: Backend, readout: Readout[Any, Any, Any]
+    ) -> FunctionalResult[SamplingReadoutResult, None, None]:
+        """Execute the encoded circuit on ``backend`` and decode its samples by majority vote.
+
+        Args:
+            backend (Backend): The backend the encoded circuit is executed on.
+            readout (Readout): The readout, of which only the sampling is honoured.
+
+        Returns:
+            FunctionalResult: The decoded samples of the wrapped circuit.
+
+        Raises:
+            ValueError: If the readout has no sampling, or the wrapped circuit does not start from the zero state.
+        """
+        if readout.sampling is None:
+            raise ValueError("RepetitionCode decodes measured samples, so the readout must include with_sampling().")
+        if readout.expectation is not None or readout.state_tomography is not None:
+            logger.warning("[RepetitionCode] Only the samples can be decoded; ignoring the other readouts.")
+        if self._functional.initial_state is not InitialState.ZERO:
+            raise ValueError("RepetitionCode can only encode a circuit that starts from the zero state.")
+        circuit, distance = self._functional.circuit, self._distance
+        logger.info("[RepetitionCode] Executing {} logical qubits at distance {}", circuit.nqubits, distance)
+
+        physical = self.encode_circuit()
+        nshots, expand_samples = readout.sampling.nshots, readout.sampling.expand_samples
+        physical_result = backend.execute(DigitalPropagation(physical), Readout().with_sampling(nshots=nshots))
+
+        # Measurements at the end of the circuit, without which every qubit is read
+        gates = [gate for gate in circuit.gates if not isinstance(gate, Barrier)]
+        final_block: list[M] = []
+        while gates and isinstance(gates[-1], M):
+            final_block.insert(0, cast("M", gates.pop()))
+        measured = {q for gate in final_block for q in gate.qubits} or set(range(circuit.nqubits))
+        shown = [q for q in range(circuit.nqubits) if expand_samples or q in measured]
+
+        samples: dict[str, int] = {}
+        for bitstring, count in physical_result.get_samples("data").items():
+            votes = [bitstring[q * distance : (q + 1) * distance].count("1") > distance // 2 for q in shown]
+            key = "".join(("1" if vote else "0") if q in measured else "_" for q, vote in zip(shown, votes))
+            samples[key] = samples.get(key, 0) + count
+        sampling = SamplingReadoutResult(samples, {key: count / nshots for key, count in samples.items()})
+        backend._label_samples(sampling, circuit, final_block, expand_samples=expand_samples)  # ruff: ignore[private-member-access]
+        return FunctionalResult(ReadoutCompositeResults.from_list([sampling]))
