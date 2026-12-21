@@ -30,12 +30,11 @@ SAMPLING = Readout().with_sampling(nshots=200)
 LADDER = [CNOT(0, 1), CNOT(0, 2), CNOT(3, 4), CNOT(3, 5)]
 
 
-def _code(*gates, nqubits: int = 1, distance: int = 3, syndrome_repeats: int = 2, basis="bit") -> RepetitionCode:
+def _code(*gates, nqubits: int = 1, final_round: bool = True, **options) -> RepetitionCode:
+    """A code for the gates, with a final round so that circuits of one layer still have a round to inspect."""
     circuit = Circuit(nqubits)
     circuit.add(list(gates))
-    return RepetitionCode(
-        DigitalPropagation(circuit), distance=distance, syndrome_repeats=syndrome_repeats, basis=basis
-    )
+    return RepetitionCode(DigitalPropagation(circuit), final_round=final_round, **options)
 
 
 def test_only_a_digital_propagation_can_be_encoded():
@@ -63,13 +62,37 @@ def test_basis_has_to_be_bit_or_phase():
         RepetitionCode(DigitalPropagation(circuit), basis="sign")  # ty: ignore[invalid-argument-type]
 
 
+def test_rounds_have_to_be_at_least_one_layer_apart():
+    circuit = Circuit(1)
+    with pytest.raises(ValueError, match="at least one layer apart"):
+        RepetitionCode(DigitalPropagation(circuit), every=0)
+
+
 def test_properties():
-    code = _code(X(0), distance=5, syndrome_repeats=3, basis="phase")
+    code = _code(X(0), distance=5, syndrome_repeats=3, basis="phase", every=4)
     assert code.distance == 5
     assert code.syndrome_repeats == 3
     assert code.basis == "phase"
-    assert _code().basis == "bit"
+    assert code.every == 4
+    assert code.final_round
     assert code.functional.circuit.gates == [X(0)]
+    default = RepetitionCode(DigitalPropagation(Circuit(1)))
+    assert (default.basis, default.every, default.final_round) == ("bit", 1, False)
+
+
+def test_no_round_after_the_last_layer_by_default():
+    physical = _code(X(0), M(0), final_round=False).encode_circuit()
+    assert physical.gates == [X(0), X(1), X(2), M(0, 1, 2, onto=ClassicalRegister(3, "data"))]
+
+
+@pytest.mark.parametrize(
+    ("every", "final_round", "rounds"),
+    [(1, False, 6), (3, False, 2), (3, True, 3), (7, True, 1), (None, False, 0), (None, True, 1)],
+)
+def test_rounds_run_every_few_layers(every, final_round, rounds):
+    physical = _code(*[X(0)] * 7, every=every, final_round=final_round).encode_circuit()
+    # Each round measures the syndrome twice
+    assert sum(isinstance(gate, M) for gate in physical.gates[:-1]) == 2 * rounds
 
 
 def test_encoded_circuit_layout():
@@ -217,9 +240,10 @@ def test_final_measurements_keep_their_registers():
     assert result.get_samples("default") == {"0_": 200}
 
 
-def test_empty_circuit_still_gets_a_syndrome_round():
-    code = _code(nqubits=2)
-    assert sum(isinstance(gate, M) for gate in code.encode_circuit().gates) == 2 * 2 + 1
+@pytest.mark.parametrize(("final_round", "nmeasurements"), [(True, 2 * 2 + 1), (False, 1)])
+def test_empty_circuit_only_gets_a_final_round(final_round, nmeasurements):
+    code = _code(nqubits=2, final_round=final_round)
+    assert sum(isinstance(gate, M) for gate in code.encode_circuit().gates) == nmeasurements
     assert QiliSim().execute(code, SAMPLING).get_samples() == {"00": 200}
 
 

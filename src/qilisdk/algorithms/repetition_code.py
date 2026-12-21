@@ -61,17 +61,21 @@ _HADAMARD_CONJUGATES: dict[type[Gate], Callable[[Gate], Gate]] = {
 class RepetitionCode(Algorithm):
     """Protect a circuit against bit flips, or phase flips, by encoding each of its qubits into several physical qubits.
 
-    Each logical qubit is stored in ``distance`` data qubits, as ``|0...0>`` or ``|1...1>``. After every layer of the
-    circuit, a syndrome round measures the parity of each pair of neighbouring data qubits onto ``distance - 1``
+    Each logical qubit is stored in ``distance`` data qubits, as ``|0...0>`` or ``|1...1>``. After every ``every``
+    layers of the circuit, a syndrome round measures the parity of each pair of neighbouring data qubits onto ``distance - 1``
     ancillas, and resets them, ``syndrome_repeats`` times. If every measurement agrees, gates conditioned on them flip
     back whichever data qubits are most likely to have flipped. Otherwise an error happened during the round, which is
     left for the next one. With a single measurement per round, a bit flip between the two parity checks of a data
     qubit is mistaken for a flip of its neighbour, and correcting that neighbour turns one error into two, so measuring
     at least twice is what lets the code beat an unprotected circuit. At the end every data qubit is
-    measured, and each logical qubit reads as the majority of its data qubits. Up to ``(distance - 1) // 2`` bit flips
-    per logical qubit between two syndrome rounds are corrected. Phase flips are not. The syndrome rounds add noisy
-    gates of their own, so the code only lowers the error rate when every gate is reliable enough: below about 1% for
-    a bit flip after each gate at distance 3.
+    measured, and each logical qubit reads as the majority of its data qubits, which already corrects the flips since
+    the last round without adding any gates, so by default there is no round after the last layer. Up to
+    ``(distance - 1) // 2`` bit flips per logical qubit between two syndrome rounds are corrected. Phase flips are not.
+
+    Each syndrome round adds noisy gates of its own, touching every data qubit with two to four CNOTs, so a round only
+    lowers the error rate once enough errors have built up since the last one. With a bit flip after every gate, a round
+    every 3 to 7 layers works best, while a round after every layer can be worse than none. With ``every=None`` there
+    are no rounds between layers, only the final round if ``final_round`` is set.
 
     With ``basis="phase"`` the same code is rotated by Hadamards, so that it corrects phase flips instead of bit flips:
     each logical qubit is stored as ``|+...+>`` or ``|-...->``, every parity check measures ``X X`` rather than
@@ -107,7 +111,7 @@ class RepetitionCode(Algorithm):
 
             code = RepetitionCode(DigitalPropagation(circuit), distance=3)
             result = QiliSim(noise_model=noise_model).execute(code, Readout().with_sampling(nshots=1000))
-            result.get_samples()  # about 99.4% '11', against 98.5% without the code
+            result.get_samples()  # about 99.6% '11', against 98.5% without the code
     """
 
     def __init__(
@@ -116,6 +120,8 @@ class RepetitionCode(Algorithm):
         distance: int = 3,
         syndrome_repeats: int = 2,
         basis: Literal["bit", "phase"] = "bit",
+        every: int | None = 1,
+        final_round: bool = False,
     ) -> None:
         """
         Args:
@@ -128,11 +134,15 @@ class RepetitionCode(Algorithm):
             basis (Literal["bit", "phase"]): Whether the code corrects bit flips, storing each logical qubit as
                 ``|0...0>`` or ``|1...1>``, or phase flips, storing it as ``|+...+>`` or ``|-...->``. Defaults to
                 ``"bit"``.
+            every (int | None): How many layers of the circuit run between two syndrome rounds, or None for no rounds
+                between layers. Defaults to 1.
+            final_round (bool): Whether to run a syndrome round after the last layer too, right before the final
+                measurement. Defaults to False.
 
         Raises:
             TypeError: If the functional is not a :class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`.
-            ValueError: If the distance is not an odd number of at least 3, the syndrome is measured less than once, or
-                the basis is unknown.
+            ValueError: If the distance is not an odd number of at least 3, the syndrome is measured less than once,
+                the basis is unknown, or ``every`` is less than 1.
         """
         if not isinstance(functional, DigitalPropagation):
             raise TypeError(
@@ -149,9 +159,13 @@ class RepetitionCode(Algorithm):
             raise ValueError(f"Each syndrome round has to measure the syndrome at least once, got {syndrome_repeats}.")
         if basis not in {"bit", "phase"}:
             raise ValueError(f"The basis of a repetition code is either 'bit' or 'phase', got {basis!r}.")
+        if every is not None and every < 1:
+            raise ValueError(f"Syndrome rounds have to run at least one layer apart, got every={every}.")
         self._distance = distance
         self._syndrome_repeats = syndrome_repeats
         self._basis: Literal["bit", "phase"] = basis
+        self._every = every
+        self._final_round = final_round
         logger.debug(
             "[RepetitionCode] Created a {}-flip code with distance {} and {} syndrome repeats",
             basis,
@@ -178,6 +192,16 @@ class RepetitionCode(Algorithm):
     def basis(self) -> Literal["bit", "phase"]:
         """Whether the code corrects bit flips or phase flips."""
         return self._basis
+
+    @property
+    def every(self) -> int | None:
+        """How many layers of the circuit run between two syndrome rounds, or None for no rounds between layers."""
+        return self._every
+
+    @property
+    def final_round(self) -> bool:
+        """Whether a syndrome round runs right before the final measurement."""
+        return self._final_round
 
     def encode_circuit(self) -> Circuit:
         """Build the physical circuit that runs the wrapped circuit on encoded qubits.
@@ -236,8 +260,9 @@ class RepetitionCode(Algorithm):
         physical = Circuit(ndata + len(ancillas))
         if phase:
             physical.add([H(q) for q in range(ndata)])
-        # Even a circuit with no gates gets a syndrome round before it is measured
-        for layer in layers or [[]]:
+        # A circuit with no gates is a single empty layer, so it can still get a final round
+        nlayers = max(len(layers), 1)
+        for index, layer in enumerate(layers or [[]]):
             for gate in layer:
                 matrix = gate.matrix.dense()
                 firsts = tuple(q * distance for q in gate.qubits)
@@ -265,6 +290,9 @@ class RepetitionCode(Algorithm):
                     else:
                         hadamards = [H(q) for q in bit_gate.qubits]
                         physical.add([*hadamards, bit_gate, *hadamards])
+            between = self._every is not None and (index + 1) % self._every == 0
+            if not (self._final_round if index == nlayers - 1 else between):
+                continue
             for first in range(0, ndata, distance):
                 for repeat in range(repeats):
                     bits = syndrome[repeat * nchecks : (repeat + 1) * nchecks]
