@@ -18,7 +18,7 @@ import inspect
 import re
 from collections import defaultdict
 from copy import deepcopy
-from typing import NamedTuple, TypeAlias, TypeVar, cast, overload
+from typing import Any, Final, NamedTuple, TypeAlias, TypeVar, cast, overload
 
 import numpy as np
 from loguru import logger
@@ -65,6 +65,60 @@ def _gate_qubit_count(gate: GateType) -> int | None:
     if any(parameter.kind is inspect.Parameter.VAR_POSITIONAL for parameter in parameters):
         return None
     return sum(parameter.kind is inspect.Parameter.POSITIONAL_OR_KEYWORD for parameter in parameters)
+
+
+# A decimal number in a noise's repr, matched without backtracking
+_SHORTENED_NUMBER: Final = re.compile(r"\d++\.\d++(?:e[-+]?+\d++)?+")
+
+
+def _last_readout(noises: list[Noise]) -> ReadoutAssignment | None:
+    """Return the readout error that applies among some noises, which in QiliSim is the last one added.
+
+    Args:
+        noises (list[Noise]): The noises, in the order they were added.
+
+    Returns:
+        ReadoutAssignment | None: The last readout error, or ``None`` if there is none.
+    """
+    return next((noise for noise in reversed(noises) if isinstance(noise, ReadoutAssignment)), None)
+
+
+def _average_fidelity(
+    model: NoiseModel, circuits: list[Circuit], ideal_states: list[np.ndarray], seed: int | None
+) -> float:
+    """Return the average fidelity of some circuits under a noise model, as described in :meth:`NoiseModel.error_budget`.
+
+    Args:
+        model (NoiseModel): The noise model, copied first so that every model draws the same parameter perturbations.
+        circuits (list[Circuit]): The circuits to simulate with QiliSim.
+        ideal_states (list[np.ndarray]): Density matrix of the noiseless final state of each circuit.
+        seed (int | None): Seed for the simulator.
+
+    Returns:
+        float: The product of the state fidelity and the probability of a correct readout, averaged over the circuits.
+    """
+    from qilisdk.backends import QiliSim  # ruff:ignore[import-outside-top-level]
+    from qilisdk.backends.backend_config import ExecutionConfig  # ruff:ignore[import-outside-top-level]
+    from qilisdk.functionals import DigitalPropagation  # ruff:ignore[import-outside-top-level]
+    from qilisdk.readout import Readout  # ruff:ignore[import-outside-top-level]
+
+    model = deepcopy(model)
+    # Readout errors are only applied when sampling, so their effect is added from the exact probabilities
+    global_readout = _last_readout(model.global_noise)
+    backend = QiliSim(noise_model=model, execution_config=ExecutionConfig(seed=seed))
+    readout = Readout().with_state_tomography()
+    total = 0.0
+    for circuit, ideal in zip(circuits, ideal_states):
+        rho = backend.execute(DigitalPropagation(circuit), readout).get_state().as_density_matrix().dense()
+        correct_readout = np.clip(np.real(np.diag(rho)), 0.0, None).reshape((2,) * circuit.nqubits)
+        for q in range(circuit.nqubits):
+            # As in QiliSim, the larger of the global and per-qubit error probabilities applies
+            readouts = [r for r in (global_readout, _last_readout(model.per_qubit_noise.get(q, []))) if r is not None]
+            p01 = max((r.p01 for r in readouts), default=0.0)
+            p10 = max((r.p10 for r in readouts), default=0.0)
+            correct_readout = np.moveaxis(np.moveaxis(correct_readout, q, -1) * [1 - p01, 1 - p10], -1, q)
+        total += float(np.real(np.trace(ideal @ rho))) * float(np.sum(correct_readout))
+    return total / len(circuits)
 
 
 class NoiseModel:
@@ -370,88 +424,79 @@ class NoiseModel:
         from qilisdk.functionals import DigitalPropagation  # ruff:ignore[import-outside-top-level]
         from qilisdk.readout import Readout  # ruff:ignore[import-outside-top-level]
 
-        # Group the entries of every container into elements, each entry being (container, key, noise)
-        elements: dict[str, list[tuple[str, object, Noise | ParameterPerturbation]]] = defaultdict(list)
-        element_qubits: dict[str, list[Qubit]] = defaultdict(list)
-        for noise in self._global_noise:
-            elements[repr(noise)].append(("_global_noise", None, noise))
-        for qubit, noises in self._per_qubit_noise.items():
-            for noise in noises:
-                elements[f"{noise!r} on qubits"].append(("_per_qubit_noise", qubit, noise))
-                element_qubits[f"{noise!r} on qubits"].append(qubit)
-        for gate, noises in self._per_gate_noise.items():
-            for noise in noises:
-                elements[f"{noise!r} on {gate.__name__}"].append(("_per_gate_noise", gate, noise))
-        for (gate, qubit), noises in self._per_gate_per_qubit_noise.items():
-            for noise in noises:
-                elements[f"{noise!r} on {gate.__name__} qubits"].append(
-                    ("_per_gate_per_qubit_noise", (gate, qubit), noise)
-                )
-                element_qubits[f"{noise!r} on {gate.__name__} qubits"].append(qubit)
-        for parameter, perturbations in self._global_perturbations.items():
-            for perturbation in perturbations:
-                elements[f"{perturbation!r} on {parameter}"].append(("_global_perturbations", parameter, perturbation))
-        for (gate, parameter), perturbations in self._per_gate_perturbations.items():
-            for perturbation in perturbations:
-                elements[f"{perturbation!r} on {gate.__name__}.{parameter}"].append(
-                    ("_per_gate_perturbations", (gate, parameter), perturbation)
-                )
-        if not elements:
+        # Every entry of the model, as (element label, noise, arguments of add() that attach it, qubits named in the label)
+        entries: list[tuple[str, Noise | ParameterPerturbation, dict[str, Any], list[Qubit]]] = [
+            *((repr(n), n, {}, []) for n in self._global_noise),
+            *((f"{n!r} on qubits", n, {"qubits": [q]}, [q]) for q, ns in self._per_qubit_noise.items() for n in ns),
+            *((f"{n!r} on {g.__name__}", n, {"gate": g}, []) for g, ns in self._per_gate_noise.items() for n in ns),
+            *(
+                (f"{n!r} on {g.__name__} qubits", n, {"gate": g, "qubits": [q]}, [q])
+                for (g, q), ns in self._per_gate_per_qubit_noise.items()
+                for n in ns
+            ),
+            *(
+                (f"{p!r} on {name}", p, {"parameter": name}, [])
+                for name, ps in self._global_perturbations.items()
+                for p in ps
+            ),
+            *(
+                (f"{p!r} on {g.__name__}.{name}", p, {"gate": g, "parameter": name}, [])
+                for (g, name), ps in self._per_gate_perturbations.items()
+                for p in ps
+            ),
+        ]
+        if not entries:
             raise ValueError("The noise model has no elements to evaluate.")
-        # Numbers are shortened to 3 significant figures, so that labels stay readable in a legend
+        element_qubits: dict[str, set[Qubit]] = defaultdict(set)
+        for label, _, _, qubits in entries:
+            element_qubits[label].update(qubits)
+        # Qubits are listed after the label, and numbers shortened to 3 significant figures, to stay readable in a legend
         labels = {
-            label: re.sub(
-                r"\d+\.\d+(?:e[-+]?\d+)?",
+            label: _SHORTENED_NUMBER.sub(
                 lambda number: f"{float(number.group()):.3g}",
-                f"{label} {', '.join(str(q) for q in sorted(set(element_qubits[label])))}"
-                if label in element_qubits
-                else label,
+                " ".join([label, ", ".join(str(q) for q in sorted(qubits))]).rstrip(),
             )
-            for label in elements
+            for label, qubits in element_qubits.items()
         }
 
         # Build the circuits, by default random ones over the model's qubits and gate types
         if circuit is not None:
             circuits = [circuit]
         else:
-            referenced_qubits = {*self._per_qubit_noise, *(qubit for _, qubit in self._per_gate_per_qubit_noise)}
-            for environment in self.non_markovian_noise:
-                referenced_qubits.update(*(_qubits(system_operator) for _, system_operator, _ in environment.couplings))
+            referenced_qubits = {
+                *self._per_qubit_noise,
+                *(qubit for _, qubit in self._per_gate_per_qubit_noise),
+                *(
+                    qubit
+                    for environment in self.non_markovian_noise
+                    for _, system_operator, _ in environment.couplings
+                    for qubit in _qubits(system_operator)
+                ),
+            }
             nqubits = nqubits or max(2, max(referenced_qubits, default=0) + 1)
+            model_gates = {
+                *self._per_gate_noise,
+                *(gate for gate, _ in self._per_gate_per_qubit_noise),
+                *(gate for gate, _ in self._per_gate_perturbations),
+            }
             # Circuit.random builds any gate class from its qubits and parameters, not only basic gates
             gate_types = cast(
                 "set[type[BasicGate]]",
-                {
-                    H,
-                    RX,
-                    RY,
-                    RZ,
-                    CNOT,
-                    *(
-                        gate
-                        for gate in (
-                            *self._per_gate_noise,
-                            *(gate for gate, _ in self._per_gate_per_qubit_noise),
-                            *(gate for gate, _ in self._per_gate_perturbations),
-                        )
-                        if _gate_qubit_count(gate) in {1, 2}
-                    ),
-                },
+                {H, RX, RY, RZ, CNOT, *(gate for gate in model_gates if _gate_qubit_count(gate) in {1, 2})},
             )
             single_qubit_gates = {gate for gate in gate_types if _gate_qubit_count(gate) == 1}
-            two_qubit_gates = gate_types - single_qubit_gates
             circuits = [
                 Circuit.random(
                     nqubits,
                     single_qubit_gates,
-                    two_qubit_gates,
+                    gate_types - single_qubit_gates,
                     ngates,
                     seed=None if seed is None else seed + i,
                 )
                 for i in range(ncircuits)
             ]
         logger.info(
-            "[NoiseModel] Evaluating the error budget of {} elements over {} circuits", len(elements), len(circuits)
+            "[NoiseModel] Evaluating the error budget of {} elements over {} circuits", len(labels), len(circuits)
         )
 
         readout = Readout().with_state_tomography()
@@ -464,57 +509,16 @@ class NoiseModel:
             for c in circuits
         ]
 
-        def average_fidelity(model: NoiseModel) -> float:
-            # A fresh copy draws the same parameter perturbations for every model, so that their randomness cancels out
-            model = deepcopy(model)
-            # Readout errors are only applied when sampling, so their effect is added from the exact probabilities
-            global_readout = next(
-                (noise for noise in reversed(model.global_noise) if isinstance(noise, ReadoutAssignment)), None
-            )
-            backend = QiliSim(noise_model=model, execution_config=ExecutionConfig(seed=seed))
-            total = 0.0
-            for c, ideal in zip(circuits, ideal_states):
-                rho = backend.execute(DigitalPropagation(c), readout).get_state().as_density_matrix().dense()
-                state_fidelity = float(np.real(np.trace(ideal @ rho)))
-                correct_readout = np.clip(np.real(np.diag(rho)), 0.0, None).reshape((2,) * c.nqubits)
-                for q in range(c.nqubits):
-                    qubit_readout = next(
-                        (
-                            noise
-                            for noise in reversed(model.per_qubit_noise.get(q, []))
-                            if isinstance(noise, ReadoutAssignment)
-                        ),
-                        None,
-                    )
-                    # As in QiliSim, the larger of the global and per-qubit error probabilities applies
-                    readouts = [r for r in (global_readout, qubit_readout) if r is not None]
-                    p01 = max((r.p01 for r in readouts), default=0.0)
-                    p10 = max((r.p10 for r in readouts), default=0.0)
-                    correct_readout = np.moveaxis(np.moveaxis(correct_readout, q, -1) * [1 - p01, 1 - p10], -1, q)
-                total += state_fidelity * float(np.sum(correct_readout))
-            return total / len(circuits)
-
-        full_fidelity = average_fidelity(self)
+        full_fidelity = _average_fidelity(self, circuits, ideal_states, seed)
         contributions: dict[str, float] = {}
-        for label, entries in elements.items():
-            removed = {(container, key, id(noise)) for container, key, noise in entries}
+        for label, shown_label in labels.items():
+            # Rebuilt entry by entry, so that every list keeps its order, such as the last readout error winning
             reduced = NoiseModel(self._noise_config)
-            reduced._global_noise = [n for n in self._global_noise if ("_global_noise", None, id(n)) not in removed]
-            for container in (
-                "_per_qubit_noise",
-                "_per_gate_noise",
-                "_per_gate_per_qubit_noise",
-                "_global_perturbations",
-                "_per_gate_perturbations",
-            ):
-                for key, noises in getattr(self, container).items():
-                    kept = [n for n in noises if (container, key, id(n)) not in removed]
-                    if kept:
-                        getattr(reduced, container)[key] = kept
-            contributions[labels[label]] = average_fidelity(reduced) - full_fidelity
-            logger.debug(
-                "[NoiseModel] Removing {} raises the fidelity by {}", labels[label], contributions[labels[label]]
-            )
+            for entry_label, noise, attachment, _ in entries:
+                if entry_label != label:
+                    reduced.add(noise, **attachment)
+            contributions[shown_label] = _average_fidelity(reduced, circuits, ideal_states, seed) - full_fidelity
+            logger.debug("[NoiseModel] Removing {} raises the fidelity by {}", shown_label, contributions[shown_label])
         return ErrorBudget(full_fidelity, contributions, circuits)
 
     def draw(

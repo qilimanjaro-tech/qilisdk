@@ -1704,11 +1704,13 @@ def test_noise_model_renderer_on_given_axes_keeps_title_and_legend_on_them(subti
     renderer = MatplotlibNoiseModelRenderer(0.9, {"a": 0.1}, ax=ax, subtitle=subtitle)
     renderer.plot()
     figure.canvas.draw()
-    assert ax.get_title() == "Noise Model Error Budget"
+    (title,) = [text for text in ax.texts if text.get_text() == "Noise Model Error Budget"]
+    assert title.get_window_extent().y0 > ax.get_window_extent().y1
     subtitles = [text for text in ax.texts if text.get_text() == subtitle]
     assert len(subtitles) == (subtitle is not None)
     if subtitles:
-        assert subtitles[0].get_window_extent().y1 < ax.title.get_window_extent().y0
+        assert subtitles[0].get_window_extent().y0 > ax.get_window_extent().y1
+        assert subtitles[0].get_window_extent().y1 < title.get_window_extent().y0
     assert [text.get_text() for text in ax.get_legend().get_texts()] == ["a · 100.0%"]
     assert not figure.legends
     plt.close("all")
