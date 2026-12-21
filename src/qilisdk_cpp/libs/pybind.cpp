@@ -43,6 +43,7 @@ py::object ReadoutAssignment;
 py::object EnvironmentNoise;
 py::object NoiseConfig;
 py::object Circuit;
+py::object ClassicallyConditioned;
 py::object Schedule;
 py::object DigitalPropagation;
 py::object AnalogEvolution;
@@ -62,6 +63,7 @@ void initialize_all_pybind_types() {
     QUBO = py::module_::import("qilisdk.core.model").attr("QUBO");
     BaseVariable = py::module_::import("qilisdk.core.variables").attr("BaseVariable");
     Circuit = py::module_::import("qilisdk.digital.circuit").attr("Circuit");
+    ClassicallyConditioned = py::module_::import("qilisdk.digital.gates").attr("ClassicallyConditioned");
     Schedule = py::module_::import("qilisdk.analog.schedule").attr("Schedule");
     DigitalPropagation = py::module_::import("qilisdk.functionals.digital_propagation").attr("DigitalPropagation");
     AnalogEvolution = py::module_::import("qilisdk.functionals.analog_evolution").attr("AnalogEvolution");
@@ -143,6 +145,7 @@ void finalize_all_pybind_types() {
     QUBO = py::object();
     BaseVariable = py::object();
     Circuit = py::object();
+    ClassicallyConditioned = py::object();
     Schedule = py::object();
     DigitalPropagation = py::object();
     AnalogEvolution = py::object();

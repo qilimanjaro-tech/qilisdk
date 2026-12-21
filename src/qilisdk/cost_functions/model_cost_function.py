@@ -35,7 +35,8 @@ class ModelCostFunction(CostFunction):
     binary variables. This cost function maps a ``FunctionalResult`` -- obtained
     from a ``DigitalPropagation`` or ``AnalogEvolution`` -- onto a scalar by
     evaluating the model against either the final quantum state or the sampled
-    probability distribution.
+    probability distribution. The variables are assigned to the qubits in order,
+    whichever classical bits their outcomes were stored in.
 
     Example:
         .. code-block:: python
@@ -186,7 +187,8 @@ class ModelCostFunction(CostFunction):
                 variables.
         """
         total_cost = complex(0.0)
-        probabilities = results.get_probabilities()
+        # The variables are the qubits, whichever classical bits their outcomes were stored in
+        probabilities = results.sampling.qubit_probabilities
         logger.trace("[ModelCostFunction] Evaluating model over {} sampled bitstrings", len(probabilities))
         for sample, prob in probabilities.items():
             bit_configuration = [int(i) for i in sample]

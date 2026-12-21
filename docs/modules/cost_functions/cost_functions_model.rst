@@ -8,7 +8,8 @@ state.
 
 When the provided model is a :class:`~qilisdk.core.model.QUBO`, the cost function automatically converts it into a
 Hamiltonian and computes the expectation value. Otherwise, it maps each sample to the model's variables, feeds them
-through :meth:`~qilisdk.core.model.Model.evaluate`, and aggregates the resulting objective and constraint values.
+through :meth:`~qilisdk.core.model.Model.evaluate`, and aggregates the resulting objective and constraint values. The
+variables are assigned to the qubits in order, whichever classical bits their outcomes were stored in.
 
 **Example: scoring samples from a variational circuit**
 

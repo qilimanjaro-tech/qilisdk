@@ -14,12 +14,14 @@
 
 from .algorithm import Algorithm
 from .quantum_reservoirs import QuantumReservoir, ReservoirInput, ReservoirLayer
+from .repetition_code import RepetitionCode
 from .variational_program import VariationalProgram
 from .variational_program_result import VariationalProgramResult
 
 __all__ = [
     "Algorithm",
     "QuantumReservoir",
+    "RepetitionCode",
     "ReservoirInput",
     "ReservoirLayer",
     "VariationalProgram",

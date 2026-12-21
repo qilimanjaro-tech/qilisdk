@@ -28,6 +28,7 @@ from qilisdk.digital.gates import (
     RZ,
     U3,
     Gate,
+    M,
 )
 
 from .circuit_transpiler_pass import CircuitTranspilerPass
@@ -46,8 +47,10 @@ class FuseSingleQubitGatesPass(CircuitTranspilerPass):
       - For ``SingleQubitGateBasis.RxRyRz``: emit ``RZ``, ``RY``, ``RX`` when recognizable, otherwise emit
         the equivalent ``RZ(phi) · RY(theta) · RZ(gamma)`` sequence.
 
-    Any gate that is not a 1-qubit unitary matrix (including measurements or
-    unsupported/no-matrix gates) acts as a boundary for the touched qubits.
+    Any gate that is not a 1-qubit unitary matrix (including unsupported/no-matrix
+    gates) acts as a boundary for the touched qubits. A measurement is a boundary for
+    every qubit, since the gates around it determine whether it is a final or a
+    mid-circuit one.
     Always returns a NEW circuit.
     """
 
@@ -128,8 +131,8 @@ class FuseSingleQubitGatesPass(CircuitTranspilerPass):
                 pending[qubit] = unitary @ pending[qubit] if qubit in pending else unitary
                 continue
 
-            # Boundary: flush pending runs that touch gate qubits.
-            for qubit in gate.qubits:
+            # Boundary: flush pending runs that touch gate qubits, or all of them so that final measurements stay final.
+            for qubit in list(pending) if isinstance(gate, M) else gate.qubits:
                 flush_pending_qubit(qubit)
             output_gates.append(gate)
 

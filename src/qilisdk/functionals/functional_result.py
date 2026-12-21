@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from typing import Any, Never
 
     from qilisdk.core import QTensor
+    from qilisdk.digital.classical_register import Bit, ClassicalRegister
 
 
 @yaml.register_class
@@ -136,11 +137,19 @@ class FunctionalResult(Result, Generic[S, E, T]):
     # ``Never`` when it is absent (flagging the call as unreachable).
 
     @overload
-    def get_samples(self: FunctionalResult[SamplingReadoutResult, Any, Any]) -> dict[str, int]: ...
+    def get_samples(
+        self: FunctionalResult[SamplingReadoutResult, Any, Any], register: str | ClassicalRegister | Bit | None = None
+    ) -> dict[str, int]: ...
     @overload
-    def get_samples(self: FunctionalResult[None, Any, Any]) -> Never: ...
-    def get_samples(self) -> dict[str, int]:
+    def get_samples(
+        self: FunctionalResult[None, Any, Any], register: str | ClassicalRegister | Bit | None = None
+    ) -> Never: ...
+    def get_samples(self, register: str | ClassicalRegister | Bit | None = None) -> dict[str, int]:
         """Measurement samples from the final execution step.
+
+        Args:
+            register (str | ClassicalRegister | Bit | None): The only classical register to return the samples of, or
+                its name, or one of its bits. Defaults to None, for all of the registers, separated by spaces.
 
         Returns:
             dict[str, int]: Mapping of measured bitstring to count.
@@ -150,7 +159,29 @@ class FunctionalResult(Result, Generic[S, E, T]):
         """
         logger.trace("[FunctionalResult] Retrieving final samples")
         if has_sampling(self._readout_results):
-            return self._readout_results.sampling.samples
+            return self._readout_results.sampling.get_samples(register)
+        raise ValueError("Sampling readout was not provided.")
+
+    @overload
+    def get_classical_registers(
+        self: FunctionalResult[SamplingReadoutResult, Any, Any],
+    ) -> tuple[ClassicalRegister, ...]: ...
+    @overload
+    def get_classical_registers(self: FunctionalResult[None, Any, Any]) -> Never: ...
+    def get_classical_registers(self) -> tuple[ClassicalRegister, ...]:
+        """Classical registers in the samples from the final execution step.
+
+        Registers that are only written by mid-circuit measurements are in the ``intermediate_results`` instead.
+
+        Returns:
+            tuple[ClassicalRegister, ...]: The registers, in the order in which they appear in each bitstring.
+
+        Raises:
+            ValueError: If sampling readout was not provided.
+        """
+        logger.trace("[FunctionalResult] Retrieving classical registers")
+        if has_sampling(self._readout_results):
+            return self._readout_results.sampling.get_classical_registers()
         raise ValueError("Sampling readout was not provided.")
 
     @overload

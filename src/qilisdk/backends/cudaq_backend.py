@@ -72,6 +72,7 @@ from qilisdk.noise import (
 from qilisdk.readout import SamplingReadout
 from qilisdk.readout.readout_result import ReadoutCompositeResults, SamplingReadoutResult
 from qilisdk.settings import Precision, get_settings
+from qilisdk.utils.measurement_export import raise_if_classically_conditioned
 
 if TYPE_CHECKING:
     from qilisdk.analog.schedule import Schedule
@@ -329,7 +330,8 @@ class CudaqBackend(Backend):
 
         Raises:
             NotImplementedError: If the circuit contains intermediate
-                measurements (measurements followed by further gates).
+                measurements (measurements followed by further gates), or
+                classically conditioned gates.
             UnsupportedGateError: If the circuit contains a gate with no
                 registered CUDA handler.
             ValueError: If a noise model is set and a non-sampling readout
@@ -360,6 +362,8 @@ class CudaqBackend(Backend):
         if self._noise_model:
             og_param = copy(functional.get_parameters())
             self._handle_gate_parameter_perturbations(circuit, self._noise_model)
+
+        raise_if_classically_conditioned(circuit, "the Cuda backend", NotImplementedError)
 
         # Transpile the circuit into CUDAQ format
         transpiled_circuit = DecomposeMultiControlledGatesPass().run(circuit)

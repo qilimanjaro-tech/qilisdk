@@ -41,7 +41,7 @@ from qilisdk.digital.circuit_transpiler_passes.cancel_identity_pairs_pass import
     _try_matrix,
 )
 from qilisdk.digital.exceptions import GateHasNoMatrixError
-from qilisdk.digital.gates import Adjoint, Controlled, M
+from qilisdk.digital.gates import Adjoint, Barrier, Controlled, M
 
 
 def describe_gates(circuit: Circuit) -> list[tuple[str, tuple[int, ...], tuple[float, ...]]]:
@@ -251,3 +251,11 @@ def test_qubits_key_and_blocking() -> None:
 
     pass_obj._block_overlapping(stack, (1,))
     assert stack == {(("INV", "X"), (0,)): 1}
+
+
+def test_measurement_of_another_qubit_blocks_cancellation_but_a_barrier_does_not() -> None:
+    measured, separated = Circuit(2), Circuit(2)
+    measured.add([X(1), M(0), X(1)])
+    separated.add([X(1), Barrier(0), X(1)])
+    assert CancelIdentityPairsPass().run(measured).gates == measured.gates
+    assert CancelIdentityPairsPass().run(separated).gates == [Barrier(0)]

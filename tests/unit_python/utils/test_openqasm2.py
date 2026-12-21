@@ -21,6 +21,7 @@ import numpy as np
 import pytest
 
 from qilisdk.digital.circuit import Circuit
+from qilisdk.digital.classical_register import ClassicalRegister
 from qilisdk.digital.exceptions import UnsupportedGateError
 from qilisdk.digital.gates import (
     CNOT,
@@ -584,7 +585,7 @@ def test_from_qasm2_concatenates_several_quantum_registers():
             "OPENQASM 2.0;",
             "qreg a[2];",
             "qreg b[2];",
-            "creg c[4];",
+            "creg c[2];",
             "h a[0];",
             "cx a[1], b[0];",
             "x b[1];",
@@ -593,7 +594,7 @@ def test_from_qasm2_concatenates_several_quantum_registers():
     )
     circuit = from_qasm2(qasm_str)
     assert circuit.nqubits == 4
-    assert [str(gate) for gate in circuit.gates] == ["H(0)", "CNOT(1, 2)", "X(3)", "M(2, 3)"]
+    assert [str(gate) for gate in circuit.gates] == ["H(0)", "CNOT(1, 2)", "X(3)", "M(2, 3, onto=c)"]
 
 
 def test_from_qasm2_rejects_a_quantum_register_declared_after_an_instruction():
@@ -774,3 +775,53 @@ def test_from_qasm2_rejects_a_toffoli_on_the_wrong_number_of_qubits():
     qasm_str = "\n".join(["OPENQASM 2.0;", "qreg q[2];", "ccx q[0], q[1];"])
     with pytest.raises(UnsupportedGateError, match="acts on three qubits, got 2"):
         from_qasm2(qasm_str)
+
+
+def test_classical_registers_round_trip_through_qasm2():
+    syndrome, flag = ClassicalRegister(2, "syndrome"), ClassicalRegister(1, "flag")
+    circuit = Circuit(2)
+    circuit.add([X(0), M(0, 1, onto=syndrome), M(0, onto=flag), M(1, onto=syndrome[0]), M(1)])
+    qasm = to_qasm2(circuit)
+    assert qasm.splitlines()[3:] == [
+        "creg syndrome[2];",
+        "creg flag[1];",
+        "creg c[2];",
+        "x q[0];",
+        "measure q -> syndrome;",
+        "measure q[0] -> flag[0];",
+        "measure q[1] -> syndrome[0];",
+        "measure q[1] -> c[1];",
+    ]
+    assert from_qasm2(qasm) == circuit
+
+
+def test_measuring_every_qubit_out_of_order_is_exported_bit_by_bit_to_qasm2():
+    data = ClassicalRegister(2, "data")
+    circuit = Circuit(2)
+    circuit.add(M(0, 1, onto=[data[1], data[0]]))
+    assert to_qasm2(circuit).splitlines()[-2:] == ["measure q[0] -> data[1];", "measure q[1] -> data[0];"]
+
+
+@pytest.mark.parametrize("name", ["q", "x", "measure", "Data"])
+def test_to_qasm2_rejects_unusable_register_names(name):
+    circuit = Circuit(1)
+    circuit.add(M(0, onto=ClassicalRegister(1, name)))
+    with pytest.raises(ValueError, match=f"'{name}' can't be named"):
+        to_qasm2(circuit)
+
+
+def test_to_qasm2_rejects_a_register_named_like_the_default_one():
+    circuit = Circuit(1)
+    circuit.add([M(0), M(0, onto=ClassicalRegister(1, "c"))])
+    with pytest.raises(ValueError, match="'c' can't be named"):
+        to_qasm2(circuit)
+
+
+@pytest.mark.parametrize(
+    ("measurement", "match"),
+    [("measure q -> b;", "different sizes"), ("measure q[0] -> b[3];", "Bit 3 is out of range")],
+)
+def test_from_qasm2_rejects_measurements_that_do_not_fit_their_register(measurement, match):
+    qasm = f"OPENQASM 2.0;\nqreg q[2];\ncreg b[3];\n{measurement}"
+    with pytest.raises(ValueError, match=match):
+        from_qasm2(qasm)
