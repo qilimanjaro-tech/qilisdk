@@ -16,7 +16,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from itertools import accumulate
+from itertools import accumulate, product
 from operator import xor
 from typing import TYPE_CHECKING, Any, Literal, cast
 
@@ -89,9 +89,11 @@ class RepetitionCode(Algorithm):
 
     Gates that keep the code's states as code states are applied to the encoded qubits: permutations of the
     computational basis (``X``, ``CNOT``, ``SWAP``, Toffoli, ...) on every copy of the data qubits, ``Y`` as a ``Z`` and
-    an ``X``, and diagonal gates (``Z``, ``S``, ``T``, ``RZ``, ``CZ``, ...) on the first data qubit of each logical qubit.
-    Any other gate, such as ``H`` or ``RX``, is applied by decoding the logical qubits it acts on into their first data
-    qubit, applying the gate there and encoding them again, so it is not protected while it runs.
+    an ``X``, and diagonal gates that a bit flip only changes by a global phase (``Z``, ``Z Z``, ...) on the first data
+    qubit of each logical qubit. Any other gate, such as ``S``, ``RZ``, ``CZ``, ``H`` or ``RX``, is applied by decoding
+    the logical qubits it acts on into their first data qubit, applying the gate there and encoding them again. The
+    decoding writes the majority of the data qubits into the first one, so the gate still acts on the right logical
+    value after up to ``(distance - 1) // 2`` flips, but it is not protected against flips while it runs.
 
     The physical circuit has ``nqubits * distance`` data qubits followed by ``distance - 1`` ancillas, which every
     logical qubit shares, so it can only be executed on backends that support classically conditioned gates. The wrapped
@@ -302,10 +304,13 @@ class RepetitionCode(Algorithm):
     def _encode_gate(self, gate: Gate) -> list[Gate]:
         """Build the physical gates that apply a logical gate to the encoded qubits.
 
-        Diagonal gates act on the first data qubit of each logical qubit, ``Y`` as a ``Z`` and an ``X`` on every copy,
-        permutations of the computational basis on every copy, and any other gate between decoding the logical qubits
-        into their first data qubit and encoding them again. For the phase-flip code each of those gates is replaced by
-        its conjugate by Hadamards, or else wrapped in Hadamards.
+        Diagonal gates that a bit flip only changes by a global phase act on the first data qubit of each logical
+        qubit, ``Y`` as a ``Z`` and an ``X`` on every copy, permutations of the computational basis on every copy, and
+        any other gate between decoding the logical qubits into their first data qubit and encoding them again. The
+        decoding is a CNOT from the first data qubit onto each other one, which leaves those holding whether they
+        disagree with it, followed by flipping the first data qubit whenever most of them do, so that it holds the
+        majority. For the phase-flip code each of those gates is replaced by its conjugate by Hadamards, or else
+        wrapped in Hadamards.
 
         Args:
             gate (Gate): The logical gate, on the qubits of the wrapped circuit.
@@ -315,9 +320,15 @@ class RepetitionCode(Algorithm):
         """
         distance = self._distance
         matrix = gate.matrix.dense()
+        diagonal = np.diag(matrix)
         firsts = tuple(q * distance for q in gate.qubits)
+        # A flip of one qubit before a diagonal gate swaps its diagonal entries, which only matters beyond a global phase
+        flip_invariant = all(
+            np.allclose(diagonal[np.arange(len(diagonal)) ^ (1 << j)] * diagonal[0], diagonal * diagonal[1 << j])
+            for j in range(len(gate.qubits))
+        )
         emitted: list[Gate]
-        if np.allclose(matrix, np.diag(np.diag(matrix))):
+        if np.allclose(matrix, np.diag(diagonal)) and flip_invariant:
             emitted = [CircuitTranspilerPass._retarget_gate(gate, firsts)]  # ruff: ignore[private-member-access]
         elif type(gate) is Y:
             emitted = [Z(firsts[0]), *(X(firsts[0] + k) for k in range(distance))]
@@ -327,9 +338,17 @@ class RepetitionCode(Algorithm):
                 for k in range(distance)
             ]
         else:
-            ladder = [CNOT(first, first + k) for first in firsts for k in range(1, distance)]
+            others = range(1, distance)
+            decode: list[Gate] = [CNOT(first, first + k) for first in firsts for k in others]
+            # The first data qubit is in the minority when more than half of the others disagree with it
+            for first, disagreements in product(firsts, product((0, 1), repeat=distance - 1)):
+                if sum(disagreements) > distance // 2:
+                    agreeing = [X(first + k) for k, disagrees in zip(others, disagreements) if not disagrees]
+                    majority = X(first).controlled(*(first + k for k in others))
+                    decode += [*agreeing, majority, *agreeing]
             retargeted = CircuitTranspilerPass._retarget_gate(gate, firsts)  # ruff: ignore[private-member-access]
-            emitted = [*ladder, retargeted, *ladder]
+            # Every decoding gate is its own inverse, so encoding again is decoding backwards
+            emitted = [*decode, retargeted, *reversed(decode)]
         if self._basis == "bit":
             return emitted
         rotated: list[Gate] = []

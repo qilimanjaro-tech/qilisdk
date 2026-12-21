@@ -30,6 +30,13 @@ from qilisdk.utils.serialization import deserialize, serialize
 SAMPLING = Readout().with_sampling(nshots=200)
 # Decoding, then encoding again, logical qubits 0 and 1 at distance 3
 LADDER = [CNOT(0, 1), CNOT(0, 2), CNOT(3, 4), CNOT(3, 5)]
+# Flipping the first data qubit of logical qubits 0 and 1 when both others disagree with it
+MAJORITY = [Controlled(1, 2, basic_gate=X(0)), Controlled(4, 5, basic_gate=X(3))]
+DECODE_0 = [*LADDER[:2], MAJORITY[0]]
+DECODE_01 = [*LADDER, *MAJORITY]
+# The majority gates of the phase-flip code are wrapped in Hadamards
+WRAPPED_MAJORITY_0 = [H(1), H(2), H(0), MAJORITY[0], H(1), H(2), H(0)]
+WRAPPED_MAJORITY_1 = [H(4), H(5), H(3), MAJORITY[1], H(4), H(5), H(3)]
 
 
 def _code(*gates, nqubits: int = 1, final_round: bool = True, **options) -> RepetitionCode:
@@ -109,8 +116,11 @@ def test_encoded_circuit_layout():
     [
         (X(0), [X(0), X(1), X(2)]),
         (Y(0), [Z(0), X(0), X(1), X(2)]),
-        (RZ(0, phi=0.3), [RZ(0, phi=0.3)]),
-        (H(0), [CNOT(0, 1), CNOT(0, 2), H(0), CNOT(0, 1), CNOT(0, 2)]),
+        (Z(0), [Z(0)]),
+        (I(0), [I(0)]),
+        (RZ(0, phi=0.3), [*DECODE_0, RZ(0, phi=0.3), *reversed(DECODE_0)]),
+        (S(0), [*DECODE_0, S(0), *reversed(DECODE_0)]),
+        (H(0), [*DECODE_0, H(0), *reversed(DECODE_0)]),
     ],
 )
 def test_single_qubit_gates_are_encoded(gate, expected):
@@ -124,10 +134,10 @@ def test_single_qubit_gates_are_encoded(gate, expected):
     ("gate", "expected"),
     [
         (CNOT(0, 1), [CNOT(0, 3), CNOT(1, 4), CNOT(2, 5)]),
-        (Controlled(0, basic_gate=Z(1)), [Controlled(0, basic_gate=Z(3))]),
+        (CZ(0, 1), [*DECODE_01, CZ(0, 3), *reversed(DECODE_01)]),
         (
             Controlled(0, basic_gate=H(1)),
-            [*LADDER, Controlled(0, basic_gate=H(3)), *LADDER],
+            [*DECODE_01, Controlled(0, basic_gate=H(3)), *reversed(DECODE_01)],
         ),
     ],
 )
@@ -213,6 +223,62 @@ def test_every_correctable_flip_is_corrected(distance):
         flipped.append(physical)
         result = QiliSim().execute(DigitalPropagation(flipped), Readout().with_sampling(nshots=10))
         assert result.get_samples("data") == {"1" * distance: 10}
+
+
+# Puts both logical qubits in generic states first, and turns phases into populations after
+PREPARE = [RY(0, theta=0.7), RY(1, theta=1.9)]
+REVEAL = [RX(0, theta=1.1), RX(1, theta=0.4)]
+
+
+@pytest.mark.parametrize("basis", ["bit", "phase"])
+@pytest.mark.parametrize(
+    "gate",
+    [
+        Z(0),
+        Y(0),
+        S(0),
+        T(1),
+        RZ(0, phi=1.0),
+        U1(1, phi=0.6),
+        H(0),
+        RX(1, theta=0.8),
+        RY(0, theta=1.3),
+        CNOT(0, 1),
+        CZ(1, 0),
+        Controlled(0, basic_gate=H(1)),
+        Controlled(1, basic_gate=RY(0, theta=0.5)),
+    ],
+    ids=repr,
+)
+@pytest.mark.parametrize("distance", [3, 5])
+def test_a_flip_before_any_gate_is_corrected(basis, gate, distance):
+    circuit = Circuit(2)
+    circuit.add([*PREPARE, gate, *REVEAL])
+    exact = QiliSim().execute(DigitalPropagation(circuit), Readout().with_state_tomography()).get_probabilities()
+    code = RepetitionCode(DigitalPropagation(circuit), distance=distance, basis=basis, every=None)
+    physical = code.encode_circuit()
+    prepare = Circuit(2)
+    prepare.add(PREPARE)
+    # Right before the encoded gate, after the final measurement is left out of the prepared part
+    prepared = RepetitionCode(DigitalPropagation(prepare), distance=distance, basis=basis, every=None)
+    position = len(prepared.encode_circuit().gates)
+    position -= 1 + (2 * distance if basis == "phase" else 0)
+    for qubit in range(2 * distance):
+        flipped = Circuit(physical.nqubits)
+        flipped.add(physical.gates[:position])
+        flipped.add(Z(qubit) if basis == "phase" else X(qubit))
+        flipped.add(physical.gates[position:-1])
+        physical_probabilities = (
+            QiliSim().execute(DigitalPropagation(flipped), Readout().with_state_tomography()).get_probabilities()
+        )
+        decoded: dict[str, float] = {}
+        for bitstring, probability in physical_probabilities.items():
+            key = "".join(
+                str(int(bitstring[q * distance : (q + 1) * distance].count("1") > distance // 2)) for q in range(2)
+            )
+            decoded[key] = decoded.get(key, 0.0) + probability
+        for key in ("00", "01", "10", "11"):
+            assert decoded.get(key, 0.0) == pytest.approx(exact.get(key, 0.0), abs=1e-9), (qubit, key)
 
 
 def test_noiseless_execution_decodes_the_logical_samples():
@@ -309,13 +375,13 @@ def test_phase_flip_code_is_rotated_by_hadamards():
         (X(0), [Z(0), Z(1), Z(2)]),
         (Y(0), [X(0), Z(0), Z(1), Z(2)]),
         (Z(0), [X(0)]),
-        (S(0), [RX(0, theta=np.pi / 2)]),
-        (T(0), [RX(0, theta=np.pi / 4)]),
-        (RX(0, theta=0.3), [*LADDER[:2], RZ(0, phi=0.3), *LADDER[:2]]),
-        (RY(0, theta=0.3), [*LADDER[:2], RY(0, theta=-0.3), *LADDER[:2]]),
-        (RZ(0, phi=0.3), [RX(0, theta=0.3)]),
-        (U1(0, phi=0.3), [RX(0, theta=0.3)]),
-        (H(0), [*LADDER[:2], H(0), *LADDER[:2]]),
+        (S(0), [*LADDER[:2], *WRAPPED_MAJORITY_0, RX(0, theta=np.pi / 2), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
+        (T(0), [*LADDER[:2], *WRAPPED_MAJORITY_0, RX(0, theta=np.pi / 4), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
+        (RX(0, theta=0.3), [*LADDER[:2], *WRAPPED_MAJORITY_0, RZ(0, phi=0.3), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
+        (RY(0, theta=0.3), [*LADDER[:2], *WRAPPED_MAJORITY_0, RY(0, theta=-0.3), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
+        (RZ(0, phi=0.3), [*LADDER[:2], *WRAPPED_MAJORITY_0, RX(0, theta=0.3), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
+        (U1(0, phi=0.3), [*LADDER[:2], *WRAPPED_MAJORITY_0, RX(0, theta=0.3), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
+        (H(0), [*LADDER[:2], *WRAPPED_MAJORITY_0, H(0), *WRAPPED_MAJORITY_0, *LADDER[1::-1]]),
     ],
     ids=repr,
 )
@@ -332,7 +398,18 @@ def test_phase_flip_code_conjugates_single_qubit_gates(gate, expected):
     [
         (CNOT(0, 1), [CNOT(3, 0), CNOT(4, 1), CNOT(5, 2)]),
         (SWAP(0, 1), [SWAP(0, 3), SWAP(1, 4), SWAP(2, 5)]),
-        (CZ(0, 1), [H(0), H(3), CZ(0, 3), H(0), H(3)]),
+        (
+            CZ(0, 1),
+            [
+                *(CNOT(*reversed(g.qubits)) for g in LADDER),
+                *WRAPPED_MAJORITY_0,
+                *WRAPPED_MAJORITY_1,
+                *[H(0), H(3), CZ(0, 3), H(0), H(3)],
+                *WRAPPED_MAJORITY_1,
+                *WRAPPED_MAJORITY_0,
+                *(CNOT(*reversed(g.qubits)) for g in reversed(LADDER)),
+            ],
+        ),
     ],
 )
 def test_phase_flip_code_conjugates_two_qubit_gates(gate, expected):
@@ -431,9 +508,9 @@ def test_serialization_round_trip():
 def test_parameterized_gates_are_encoded_with_their_current_values():
     theta = Parameter("theta", 0.3)
     code = _code(RX(0, theta=theta))
-    assert code.encode_circuit().gates[2] == RX(0, theta=0.3)
+    assert code.encode_circuit().gates[3] == RX(0, theta=0.3)
     code.functional.set_parameter_values([0.7])
-    assert code.encode_circuit().gates[2] == RX(0, theta=0.7)
+    assert code.encode_circuit().gates[3] == RX(0, theta=0.7)
 
 
 def test_multi_qubit_permutations_act_on_every_copy():

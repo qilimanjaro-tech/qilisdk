@@ -139,5 +139,7 @@ def test_backends_without_conditioned_gates_reject_the_code():
     circuit = Circuit(1)
     circuit.add([X(0), M(0)])
     code = RepetitionCode(DigitalPropagation(circuit), final_round=True)
+    backend = QutipBackend()
+    readout = Readout().with_sampling(nshots=10)
     with pytest.raises(NotImplementedError, match="Classically conditioned gates"):
-        QutipBackend().execute(code, Readout().with_sampling(nshots=10))
+        backend.execute(code, readout)
