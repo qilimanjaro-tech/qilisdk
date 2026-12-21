@@ -1651,9 +1651,8 @@ def test_noise_model_renderer_slices_largest_first_with_shares_in_legend():
     wedges = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
     assert [wedge.theta2 - wedge.theta1 for wedge in wedges] == pytest.approx([270.0, 90.0])
     assert renderer.ax.figure.get_layout_engine() is not None
-    assert renderer.ax.figure.get_suptitle() == "Noise Model Error Budget"
-    (legend,) = renderer.ax.figure.legends
-    assert [text.get_text() for text in legend.get_texts()] == ["large (75.0%)", "small (25.0%)"]
+    legend = renderer.ax.get_legend()
+    assert [text.get_text() for text in legend.get_texts()] == ["large · 75.0%", "small · 25.0%"]
     assert not legend.get_title().get_text()
     assert same_color(wedges[0].get_facecolor(), renderer.style.theme.primary)
     assert same_color(wedges[1].get_facecolor(), renderer.style.theme.accent)
@@ -1668,8 +1667,8 @@ def test_noise_model_renderer_merges_beyond_max_slices_and_drops_non_lowering(mo
     contributions = {"a": 0.4, "b": 0.3, "c": 0.2, "d": 0.1, "e": -0.01}
     renderer = MatplotlibNoiseModelRenderer(0.5, contributions, style=NoiseModelStyle(max_slices=3, colormap="viridis"))
     renderer.plot()
-    labels = [text.get_text() for text in renderer.ax.figure.legends[0].get_texts()]
-    assert labels == ["a (40.0%)", "b (30.0%)", "other (2 elements) (30.0%)"]
+    labels = [text.get_text() for text in renderer.ax.get_legend().get_texts()]
+    assert labels == ["a · 40.0%", "b · 30.0%", "other (2 elements) · 30.0%"]
     wedges = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
     assert same_color(wedges[-1].get_facecolor(), renderer.style.theme.border)
     assert "e" in warnings[0][1]
@@ -1710,7 +1709,7 @@ def test_noise_model_renderer_on_given_axes_keeps_title_and_legend_on_them(subti
     assert len(subtitles) == (subtitle is not None)
     if subtitles:
         assert subtitles[0].get_window_extent().y1 < ax.title.get_window_extent().y0
-    assert [text.get_text() for text in ax.get_legend().get_texts()] == ["a (100.0%)"]
+    assert [text.get_text() for text in ax.get_legend().get_texts()] == ["a · 100.0%"]
     assert not figure.legends
     plt.close("all")
 
@@ -1721,8 +1720,6 @@ def test_noise_model_renderer_skips_colormap_stops_matching_the_background():
     wedges = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
     assert same_color(wedges[0].get_facecolor(), christmas.colormap[0])
     assert same_color(wedges[-1].get_facecolor(), christmas.colormap[2])
-    decorations = [text for text in renderer.ax.texts if not text.get_in_layout()]
-    assert len(decorations) == 2 * len(christmas.decorations[:3])
     plt.close("all")
 
 
@@ -1735,14 +1732,15 @@ def test_noise_model_renderer_places_title_between_figure_top_and_content(contri
     figure.canvas.draw()
     renderer_ = figure.canvas.get_renderer()
     (title,) = [artist for artist in figure.artists if isinstance(artist, Annotation)]
-    content = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)] + list(figure.legends)
-    content = content or renderer.ax.texts
+    legend = renderer.ax.get_legend()
+    content = [renderer.ax, *([legend] if legend is not None else [])]
     content_top = max(artist.get_window_extent(renderer_).y1 for artist in content)
     title_box = title.get_window_extent(renderer_)
     expected = figure.bbox.y1 - 0.6 * (figure.bbox.y1 - content_top)
+    clearance = title_box.height / 2 + renderer.style.subtitle_spacing * figure.dpi / 72
+    expected = min(max(expected, content_top + clearance), figure.bbox.y1 - title_box.height / 2)
     assert (title_box.y0 + title_box.y1) / 2 == pytest.approx(expected, abs=1.0)
     assert title.get_text() == "Noise Model Error Budget"
-    assert figure._suptitle.get_alpha() == 0.0
     plt.close("all")
 
 
@@ -1757,9 +1755,53 @@ def test_noise_model_renderer_keeps_titles_clear_of_content_and_on_the_figure(si
     figure.set_size_inches(*size)
     figure.canvas.draw()
     title, subtitle_text = [artist for artist in figure.artists if isinstance(artist, Annotation)]
-    content = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)] + list(figure.legends)
+    content = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)] + [renderer.ax.get_legend()]
     content_top = max(artist.get_window_extent().y1 for artist in content)
     assert subtitle_text.get_window_extent().y0 > content_top
     assert title.get_window_extent().y0 > subtitle_text.get_window_extent().y1
     assert title.get_window_extent().y1 <= figure.bbox.y1
+    plt.close("all")
+
+
+def test_noise_model_renderer_puts_parameters_on_a_second_legend_line():
+    contributions = {"PauliChannel(pX=0.02, pY=0) on CNOT qubits 1": 0.3, "Custom() on qubits 0": 0.1, "plain": 0.1}
+    renderer = MatplotlibNoiseModelRenderer(0.5, contributions)
+    renderer.plot()
+    figure = renderer.ax.figure
+    figure.canvas.draw()
+    legend = renderer.ax.get_legend()
+    labels = legend.get_texts()
+    assert [text.get_text() for text in labels] == [
+        "PauliChannel on CNOT qubits 1 · 60.0%",
+        "Custom on qubits 0 · 20.0%",
+        "plain · 20.0%",
+    ]
+    details = [
+        text
+        for text in legend.findobj(Text)
+        if text.get_text() not in {label.get_text() for label in labels} and text.get_text()
+    ]
+    assert [text.get_text() for text in details] == ["pX=0.02, pY=0"]
+    assert details[0].get_window_extent().y1 <= labels[0].get_window_extent().y0
+    assert details[0].get_fontsize() == renderer.style.legend_details_fontsize
+    assert legend.get_window_extent().x1 <= figure.bbox.x1
+    plt.close("all")
+
+
+@pytest.mark.parametrize("size", [(8, 5), (14, 4), (6, 8)])
+def test_noise_model_renderer_attaches_legend_to_pie_and_centres_them(size):
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"PauliChannel(pX=0.1) on CNOT": 0.3, "b": 0.1}, subtitle="sub")
+    renderer.plot()
+    figure = renderer.ax.figure
+    figure.set_size_inches(*size)
+    figure.canvas.draw()
+    pie = renderer.ax.get_window_extent()
+    legend = renderer.ax.get_legend().get_window_extent()
+    style = renderer.style
+    assert pie.width == pytest.approx(pie.height)
+    assert legend.x0 - pie.x1 == pytest.approx(style.legend_padding * style.legend_fontsize * figure.dpi / 72, abs=1.0)
+    assert pie.x0 - figure.bbox.x0 == pytest.approx(figure.bbox.x1 - legend.x1, abs=1.0)
+    margin = style.padding * figure.dpi
+    assert pie.x0 >= margin - 1
+    assert pie.y0 >= margin - 1
     plt.close("all")

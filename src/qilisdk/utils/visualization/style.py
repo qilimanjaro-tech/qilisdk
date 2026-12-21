@@ -396,7 +396,7 @@ class NoiseModelStyle(Style):
     figsize: Optional[tuple] = Field(default=(8, 5), description=_FIGSIZE_DESCRIPTION)
     tight_layout: bool = Field(
         default=True,
-        description="Whether to use matplotlib's tight_layout on axes passed to the renderer whose figure has no layout engine. A figure the renderer makes itself always uses constrained layout, which keeps the legend readable when the window is resized.",
+        description="Whether to use matplotlib's tight_layout on axes passed to the renderer whose figure has no layout engine. A figure the renderer makes itself is laid out again at every draw, keeping the legend beside the pie when the window is resized.",
     )
     title_fontsize: int = Field(default=16, description=_TITLE_FONTSIZE_DESCRIPTION)
     subtitle: str | None = Field(
@@ -404,10 +404,15 @@ class NoiseModelStyle(Style):
         description="Line drawn under the title. None lets NoiseModel.draw describe what the chart shows and the circuits it was computed on.",
     )
     subtitle_fontsize: int = Field(default=11, description="Font size for the subtitle.")
-    title_padding: float = Field(
+    subtitle_spacing: float = Field(
+        default=18.0,
+        ge=0.0,
+        description="Smallest space (points) between the subtitle, or the title without one, and the pie or legend, on a figure the renderer makes itself.",
+    )
+    padding: float = Field(
         default=0.15,
         ge=0.0,
-        description="Space (inches) kept above and below the title and subtitle on a figure the renderer makes itself.",
+        description="Space (inches) kept clear around the edges of a figure the renderer makes itself.",
     )
     title_position: float = Field(
         default=0.7,
@@ -437,14 +442,19 @@ class NoiseModelStyle(Style):
 
     # Legend
     show_legend: bool = Field(default=True, description="Whether to draw a legend naming the element of each slice.")
-    legend_fontsize: int = Field(default=9, description=_LEGEND_FONTSIZE_DESCRIPTION)
+    legend_fontsize: int = Field(
+        default=9, description="Font size for the first line of each legend entry, naming the noise and its share."
+    )
+    legend_details_fontsize: int = Field(
+        default=8, description="Font size for the second line of each legend entry, giving the noise's parameters."
+    )
     legend_labelspacing: float = Field(
         default=0.9, ge=0.0, description="Vertical space between legend entries, as a fraction of the font size."
     )
     legend_padding: float = Field(
         default=1.5,
         ge=0.0,
-        description="Space between the legend and the edge of the figure (or the pie, on axes passed in), as a fraction of the font size.",
+        description="Space between the pie and the legend to its right, as a fraction of the legend's font size.",
     )
     legend_frame: bool = Field(
         default=False,

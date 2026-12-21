@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import operator
+import re
 from typing import TYPE_CHECKING, Any, Final, cast
 
 import matplotlib.pyplot as plt
@@ -22,7 +23,8 @@ import numpy as np
 from loguru import logger
 from matplotlib.colors import LinearSegmentedColormap, same_color
 from matplotlib.figure import Figure
-from matplotlib.layout_engine import ConstrainedLayoutEngine
+from matplotlib.layout_engine import LayoutEngine
+from matplotlib.offsetbox import HPacker, TextArea, VPacker
 from matplotlib.text import Annotation, Text
 from matplotlib.transforms import Bbox
 
@@ -30,15 +32,47 @@ from qilisdk.utils.visualization.decorations import contrast_color, decorate_tit
 from qilisdk.utils.visualization.style import NoiseModelStyle
 
 if TYPE_CHECKING:
-    from matplotlib.artist import Artist
+    from collections.abc import Callable
+
     from matplotlib.axes import Axes
     from matplotlib.backend_bases import RendererBase
+    from matplotlib.legend import Legend
 
 
 # Gap (points) between the title and the subtitle
 _SUBTITLE_GAP: Final = 6.0
-# Opacity of the subtitle, which is quieter than the title
+# Opacity of the subtitle and of the parameters in the legend, which are quieter than the text above them
 _SUBTITLE_ALPHA: Final = 0.7
+# A label made by NoiseModel.error_budget: a noise's name, its parameters in brackets, and where it is attached
+_LABEL_PATTERN: Final = re.compile(r"(?P<name>\w+)\((?P<parameters>.*)\)(?P<place>[^()]*)")
+
+
+# Half the width of the axes, in pie radii, leaving room for the outline of the slices
+_PIE_LIMIT: Final = 1.02
+
+
+class _PieLayoutEngine(LayoutEngine):
+    """Layout engine running a layout function at every draw, such as when the window is resized."""
+
+    _adjust_compatible = False
+    _colorbar_gridspec = False
+
+    def __init__(self, layout: Callable[[RendererBase], None]) -> None:
+        """
+        Args:
+            layout (Callable[[RendererBase], None]): Places the figure's artists, given the renderer to measure them.
+        """
+        super().__init__()
+        self._layout = layout
+
+    def execute(self, fig: Figure) -> None:
+        """Lay the figure out.
+
+        Args:
+            fig (Figure): The figure being drawn.
+        """
+        # Matplotlib's own layout engines get their renderer the same way
+        self._layout(fig._get_renderer())  # ruff: ignore[private-member-access]  # ty: ignore[missing-attribute]
 
 
 class MatplotlibNoiseModelRenderer:
@@ -117,53 +151,28 @@ class MatplotlibNoiseModelRenderer:
         title_text = style.title or "Noise Model Error Budget"
         subtitle_text = style.subtitle or self.subtitle
         subtitle_kwargs: dict[str, Any] = {**title_kwargs, "alpha": _SUBTITLE_ALPHA}
-        # Artists whose top the title is placed above, filled in once they are drawn
-        content: list[Artist] = []
+        subtitle: Text | None = None
+        # The titles the layout engine places, on a figure made here
+        placed: list[Annotation] = []
         if self._owns_figure:
-            figure = cast("Figure", ax.figure)
-
-            def title_anchor(renderer: RendererBase) -> Bbox:
-                # Worked out at every draw, so the title follows the pie and legend when the window is resized
-                content_top = max(
-                    (artist.get_window_extent(renderer).y1 for artist in content),
-                    default=ax.get_window_extent(renderer).y1,
-                )
-                # Heights come from unplaced copies of the texts, as measuring the placed ones would call this again
-                gap = _SUBTITLE_GAP * figure.dpi / 72
-                title_height = Text(0, 0, title_text, figure=figure, **title_kwargs)
-                title_height.set_fontsize(style.title_fontsize)
-                height = title_height.get_window_extent(renderer).height
-                if subtitle_text is None:
-                    above, below = height / 2, height / 2
-                else:
-                    subtitle_height = Text(0, 0, subtitle_text, figure=figure, **subtitle_kwargs)
-                    subtitle_height.set_fontsize(style.subtitle_fontsize)
-                    above, below = gap / 2 + height, gap / 2 + subtitle_height.get_window_extent(renderer).height
-                y = figure.bbox.y1 - style.title_position * (figure.bbox.y1 - content_top)
-                # Kept clear of the pie and legend, and failing that, on the figure
-                y = min(max(y, content_top + below + gap), figure.bbox.y1 - above)
-                return Bbox.from_extents(figure.bbox.x0, y, figure.bbox.x1, y)
-
-            # An invisible figure title keeps room for the titles at the top, so they never overlap a pie filling the height
-            reserved = title_text if subtitle_text is None else f"{title_text}\n{subtitle_text}"
-            figure.suptitle(reserved, alpha=0.0, **title_kwargs).set_fontsize(style.title_fontsize)
-            # With a subtitle, the gap between the title and the subtitle sits at the anchor
-            title: Text = Annotation(
+            # Placed by the layout engine at every draw, so the titles follow the pie when the window is resized
+            title = Annotation(
                 title_text,
-                xy=(0.5, 0.5),
-                xycoords=title_anchor,
+                xy=(0, 0),
+                xycoords="figure pixels",
                 xytext=(0, 0 if subtitle_text is None else _SUBTITLE_GAP / 2),
                 textcoords="offset points",
                 ha="center",
                 va="center" if subtitle_text is None else "bottom",
                 **title_kwargs,
             )
-            figure.add_artist(title)
+            ax.figure.add_artist(title)
+            placed.append(title)
             if subtitle_text is not None:
                 subtitle = Annotation(
                     subtitle_text,
-                    xy=(0.5, 0.5),
-                    xycoords=title_anchor,
+                    xy=(0, 0),
+                    xycoords="figure pixels",
                     xytext=(0, -_SUBTITLE_GAP / 2),
                     textcoords="offset points",
                     ha="center",
@@ -172,7 +181,8 @@ class MatplotlibNoiseModelRenderer:
                     **subtitle_kwargs,
                 )
                 subtitle.set_fontsize(style.subtitle_fontsize)
-                figure.add_artist(subtitle)
+                ax.figure.add_artist(subtitle)
+                placed.append(subtitle)
         else:
             # On axes passed in the subtitle sits just above them, and the title is lifted clear of it
             pad = (
@@ -180,7 +190,7 @@ class MatplotlibNoiseModelRenderer:
                 if subtitle_text is None
                 else 6.0 + _SUBTITLE_GAP + 1.4 * style.subtitle_fontsize * (subtitle_text.count("\n") + 1)
             )
-            title = ax.set_title(title_text, pad=pad, **title_kwargs)
+            title: Text = ax.set_title(title_text, pad=pad, **title_kwargs)
             if subtitle_text is not None:
                 ax.annotate(
                     subtitle_text,
@@ -194,18 +204,13 @@ class MatplotlibNoiseModelRenderer:
                     **subtitle_kwargs,
                 ).set_fontsize(style.subtitle_fontsize)
         title.set_fontsize(style.title_fontsize)
-        # Decorations flank the title alone, so anything already on the axes, such as a subtitle, is left in the layout
-        undecorated = set(ax.texts)
         decorate_title(ax, title, theme)
-        # The decorations sit beside a figure title, far above the axes, so counting them would shrink the pie
-        if self._owns_figure:
-            for decoration in set(ax.texts) - undecorated:
-                decoration.set_in_layout(False)
         ax.set_aspect("equal")
+        legend: Legend | None = None
 
         if not slices:
             ax.set_axis_off()
-            note = ax.text(
+            ax.text(
                 0.5,
                 0.5,
                 f"No element lowers the fidelity\n(average fidelity {self.fidelity:.4f})",
@@ -215,46 +220,99 @@ class MatplotlibNoiseModelRenderer:
                 color=theme.on_background,
                 fontproperties=style.font,
             )
-            content.append(note)
-            return
 
-        wedges, _, percentages = ax.pie(
-            [value for _, value in slices],
-            colors=colors,
-            startangle=90,
-            counterclock=False,
-            autopct=lambda pct: f"{pct:.1f}%" if pct >= style.min_percentage else "",
-            pctdistance=0.7,
-            wedgeprops={"edgecolor": theme.background, "linewidth": style.wedge_linewidth},
-        )
-        content.extend(wedges)
-        for wedge, text in zip(wedges, percentages):
-            text.set_fontproperties(style.font)
-            text.set_fontsize(style.percentage_fontsize)
-            text.set_color(contrast_color(wedge.get_facecolor()))
-
-        if style.show_legend:
-            total = sum(value for _, value in slices)
-            legend_kwargs: dict[str, Any] = {
-                "frameon": style.legend_frame,
-                "facecolor": theme.surface,
-                "edgecolor": theme.border,
-                "prop": style.font,
-                "labelspacing": style.legend_labelspacing,
-                "borderaxespad": style.legend_padding,
-            }
-            labels = [f"{label} ({100 * value / total:.1f}%)" for label, value in slices]
-            # Constrained layout reserves room for an outside figure legend in one pass, so resizing never cuts it off
-            legend = (
-                ax.figure.legend(wedges, labels, loc="outside right center", **legend_kwargs)
-                if self._owns_figure
-                else ax.legend(wedges, labels, loc="center left", bbox_to_anchor=(1.0, 0.5), **legend_kwargs)
+        else:
+            wedges, _, percentages = ax.pie(
+                [value for _, value in slices],
+                colors=colors,
+                startangle=90,
+                counterclock=False,
+                autopct=lambda pct: f"{pct:.1f}%" if pct >= style.min_percentage else "",
+                pctdistance=0.7,
+                wedgeprops={"edgecolor": theme.background, "linewidth": style.wedge_linewidth},
             )
-            content.append(legend)
-            for text in legend.get_texts():
+            # Limits hugging the pie, so the legend sits a fixed gap from its edge
+            ax.set(xlim=(-_PIE_LIMIT, _PIE_LIMIT), ylim=(-_PIE_LIMIT, _PIE_LIMIT))
+            for wedge, text in zip(wedges, percentages):
                 text.set_fontproperties(style.font)
-                text.set_color(theme.on_surface)
-                text.set_fontsize(style.legend_fontsize)
+                text.set_fontsize(style.percentage_fontsize)
+                text.set_color(contrast_color(wedge.get_facecolor()))
+
+            if style.show_legend:
+                total = sum(value for _, value in slices)
+                legend_font = style.font
+                legend_font.set_size(style.legend_fontsize)
+                legend_kwargs: dict[str, Any] = {
+                    "frameon": style.legend_frame,
+                    "facecolor": theme.surface,
+                    "edgecolor": theme.border,
+                    "prop": legend_font,
+                    "labelspacing": style.legend_labelspacing,
+                    "borderaxespad": style.legend_padding,
+                }
+                # A label such as "PauliChannel(pX=0.02) on CNOT" is split into its name and place, and its parameters
+                entries = [(_LABEL_PATTERN.fullmatch(label), label, value) for label, value in slices]
+                names = [f"{match['name']}{match['place']}" if match else label for match, label, _ in entries]
+                labels = [f"{name} · {100 * value / total:.1f}%" for name, (_, _, value) in zip(names, entries)]
+                # Attached to the right of the pie, with a gap of borderaxespad between them
+                legend = ax.legend(wedges, labels, loc="center left", bbox_to_anchor=(1.0, 0.5), **legend_kwargs)
+                for text in legend.get_texts():
+                    text.set_fontproperties(style.font)
+                    text.set_color(theme.on_surface)
+                    text.set_fontsize(style.legend_fontsize)
+                # The parameters go on a quieter line below each entry, packed into the legend so that it is measured whole
+                details_font = style.font
+                details_font.set_size(style.legend_details_fontsize)
+                # A legend holds its title above its entries, which are packed in columns of rows of swatch and label
+                _, entry_box = legend.get_children()[0].get_children()
+                rows = cast(
+                    "list[HPacker]", [row for column in entry_box.get_children() for row in column.get_children()]
+                )
+                for row, (match, _, _) in zip(rows, entries):
+                    if match is None or not match["parameters"]:
+                        continue
+                    handle, label_box = row.get_children()
+                    details = TextArea(
+                        match["parameters"],
+                        textprops={"color": theme.on_surface, "alpha": _SUBTITLE_ALPHA, "fontproperties": details_font},
+                    )
+                    entry = VPacker(children=[label_box, details], align="left", pad=0, sep=2)
+                    entry.set_figure(cast("Figure", legend.get_figure(root=False)))
+                    row.get_children()[:] = [handle, entry]
+                    # The swatch lines up with the first line rather than the middle of the entry
+                    row.align = "top"
+
+        if self._owns_figure:
+            figure = cast("Figure", ax.figure)
+
+            def layout(renderer: RendererBase) -> None:
+                # Sizes the pie to fit beside the legend and under the titles, then centres the pie and legend together
+                width, height = figure.bbox.width, figure.bbox.height
+                points = figure.dpi / 72
+                margin = style.padding * figure.dpi
+                spacing = style.subtitle_spacing * points
+                title_height = title.get_window_extent(renderer).height
+                if subtitle is None:
+                    gap, subtitle_height = 0.0, 0.0
+                    above, below = title_height / 2, title_height / 2
+                else:
+                    gap, subtitle_height = _SUBTITLE_GAP * points, subtitle.get_window_extent(renderer).height
+                    above, below = gap / 2 + title_height, gap / 2 + subtitle_height
+                legend_box = legend.get_window_extent(renderer) if legend is not None else Bbox.from_bounds(0, 0, 0, 0)
+                legend_gap = style.legend_padding * style.legend_fontsize * points if legend is not None else 0.0
+                available_height = max(height - 2 * margin - title_height - gap - subtitle_height - spacing, 1.0)
+                diameter = max(min(available_height, width - 2 * margin - legend_gap - legend_box.width), 1.0)
+                left = (width - diameter - legend_gap - legend_box.width) / 2
+                centre = margin + available_height / 2
+                ax.set_position((left / width, (centre - diameter / 2) / height, diameter / width, diameter / height))
+                content_top = centre + max(diameter, legend_box.height) / 2
+                y = height - style.title_position * (height - content_top)
+                # Kept clear of the pie and legend, and failing that, on the figure
+                y = min(max(y, content_top + below + spacing), height - margin - above)
+                for text in placed:
+                    text.xy = (width / 2, y)
+
+            figure.set_layout_engine(_PieLayoutEngine(layout))
 
         # A figure with a layout engine, such as the constrained one of a figure made here, keeps re-laying itself out
         if style.tight_layout and isinstance(ax.figure, Figure) and ax.figure.get_layout_engine() is None:
@@ -284,11 +342,5 @@ class MatplotlibNoiseModelRenderer:
         Returns:
             Axes: The new axes.
         """
-        # Constrained layout is redone on every draw, so the legend keeps its room when the window is resized
-        _, ax = plt.subplots(
-            figsize=style.figsize,
-            dpi=style.dpi,
-            facecolor=style.theme.background,
-            layout=ConstrainedLayoutEngine(h_pad=style.title_padding),
-        )
+        _, ax = plt.subplots(figsize=style.figsize, dpi=style.dpi, facecolor=style.theme.background)
         return ax
