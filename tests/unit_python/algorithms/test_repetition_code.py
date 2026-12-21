@@ -17,13 +17,15 @@ from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 
 from qilisdk.algorithms import RepetitionCode
 from qilisdk.analog import Z as PauliZ
-from qilisdk.backends import QiliSim
+from qilisdk.backends import ExecutionConfig, MonteCarloConfig, QiliSim
+from qilisdk.core import Parameter
 from qilisdk.core.qtensor import InitialState
 from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, Barrier, Circuit, ClassicalRegister, H, I, M, S, T, X, Y, Z
 from qilisdk.digital.gates import Controlled
 from qilisdk.functionals import DigitalPropagation
-from qilisdk.noise import BitFlip, NoiseModel, PhaseFlip
+from qilisdk.noise import BitFlip, NoiseModel, PhaseFlip, ReadoutAssignment
 from qilisdk.readout import Readout
+from qilisdk.utils.serialization import deserialize, serialize
 
 SAMPLING = Readout().with_sampling(nshots=200)
 # Decoding, then encoding again, logical qubits 0 and 1 at distance 3
@@ -227,7 +229,7 @@ def test_circuit_without_measurements_reads_every_qubit():
 
 
 def test_partial_measurements_follow_expand_samples():
-    code = _code(X(0), RX(1, theta=0.3), M(0, 2), nqubits=3)
+    code = _code(X(0), RX(1, theta=0.3), M(0, 2), nqubits=3, final_round=False)
     assert QiliSim().execute(code, SAMPLING).get_samples() == {"1_0": 200}
     unexpanded = Readout().with_sampling(nshots=200, expand_samples=False)
     assert QiliSim().execute(code, unexpanded).get_samples() == {"10": 200}
@@ -377,3 +379,63 @@ def test_only_the_phase_flip_code_corrects_phase_flips_between_rounds():
     gates = [H(0), *[I(0)] * 4, H(0), M(0)]
     assert QiliSim(noise_model=noise_model).execute(_code(*gates, basis="phase"), SAMPLING).get_samples() == {"0": 200}
     assert len(QiliSim(noise_model=noise_model).execute(_code(*gates), SAMPLING).get_samples()) == 2
+
+
+def test_code_lowers_the_error_rate():
+    noise_model = NoiseModel()
+    noise_model.add(BitFlip(probability=0.01))
+    backend = QiliSim(noise_model=noise_model, execution_config=ExecutionConfig(seed=42))
+    readout = Readout().with_sampling(nshots=10000)
+    circuit = Circuit(1)
+    circuit.add([*[X(0)] * 5, M(0)])
+    code = RepetitionCode(DigitalPropagation(circuit), syndrome_repeats=2, every=3)
+    plain_error = backend.execute(DigitalPropagation(circuit), readout).get_probabilities()["0"]
+    encoded_error = backend.execute(code, readout).get_probabilities()["0"]
+    # About 4.4% against 1.0%
+    assert encoded_error < plain_error / 3
+
+
+def test_final_round_helps_against_readout_errors():
+    noise_model = NoiseModel()
+    noise_model.add(BitFlip(probability=0.02), gate=X)
+    noise_model.add(ReadoutAssignment(p01=0.03, p10=0.03), qubits=[0, 1, 2])
+    backend = QiliSim(noise_model=noise_model, execution_config=ExecutionConfig(seed=7))
+    readout = Readout().with_sampling(nshots=20000)
+    errors = [
+        backend.execute(_code(*[X(0)] * 5, M(0), every=None, final_round=final_round), readout).get_probabilities()["0"]
+        for final_round in (False, True)
+    ]
+    # About 3.7% against 2.7%, as the round fixes data flips before the vote spends its one error on the readout
+    assert errors[1] < errors[0] - 0.005
+
+
+def test_monte_carlo_execution():
+    backend = QiliSim(execution_config=ExecutionConfig(monte_carlo=MonteCarloConfig(trajectories=20)))
+    result = backend.execute(_code(X(0), CNOT(0, 1), M(0, 1), nqubits=2, every=1), SAMPLING)
+    assert result.get_samples() == {"11": 200}
+
+
+def test_serialization_round_trip():
+    code = _code(H(0), CNOT(0, 1), nqubits=2, distance=5, syndrome_repeats=3, basis="phase", every=None)
+    restored = deserialize(serialize(code), RepetitionCode)
+    assert (restored.distance, restored.syndrome_repeats, restored.basis, restored.every, restored.final_round) == (
+        5,
+        3,
+        "phase",
+        None,
+        True,
+    )
+    assert restored.encode_circuit() == code.encode_circuit()
+
+
+def test_parameterized_gates_are_encoded_with_their_current_values():
+    theta = Parameter("theta", 0.3)
+    code = _code(RX(0, theta=theta))
+    assert code.encode_circuit().gates[2] == RX(0, theta=0.3)
+    code.functional.set_parameter_values([0.7])
+    assert code.encode_circuit().gates[2] == RX(0, theta=0.7)
+
+
+def test_multi_qubit_permutations_act_on_every_copy():
+    physical = _code(Controlled(0, 1, basic_gate=X(2)), nqubits=3).encode_circuit()
+    assert physical.gates[:3] == [Controlled(k, 3 + k, basic_gate=X(6 + k)) for k in range(3)]
