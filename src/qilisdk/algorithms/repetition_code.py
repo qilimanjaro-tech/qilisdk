@@ -130,9 +130,16 @@ class RepetitionCode(Algorithm):
                 ``"bit"``.
 
         Raises:
+            TypeError: If the functional is not a :class:`~qilisdk.functionals.digital_propagation.DigitalPropagation`.
             ValueError: If the distance is not an odd number of at least 3, the syndrome is measured less than once, or
                 the basis is unknown.
         """
+        if not isinstance(functional, DigitalPropagation):
+            raise TypeError(
+                f"RepetitionCode encodes the circuit of a DigitalPropagation, got a {type(functional).__name__}. To "
+                "combine it with an algorithm that post-processes results, such as error mitigation, wrap the "
+                "RepetitionCode in that algorithm instead."
+            )
         if distance < _MIN_DISTANCE or distance % 2 == 0:
             raise ValueError(
                 f"The distance of a repetition code has to be an odd number of at least 3, got {distance}."

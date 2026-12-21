@@ -38,6 +38,12 @@ def _code(*gates, nqubits: int = 1, distance: int = 3, syndrome_repeats: int = 2
     )
 
 
+def test_only_a_digital_propagation_can_be_encoded():
+    inner = _code(X(0))
+    with pytest.raises(TypeError, match="got a RepetitionCode"):
+        RepetitionCode(inner)  # ty: ignore[invalid-argument-type]
+
+
 @pytest.mark.parametrize("distance", [1, 2, 4])
 def test_distance_has_to_be_odd_and_at_least_three(distance):
     circuit = Circuit(1)
