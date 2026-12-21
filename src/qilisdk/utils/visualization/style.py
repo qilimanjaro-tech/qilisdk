@@ -387,3 +387,66 @@ class DatasetStyle(Style):
 
     # Misc
     tight_layout: bool = Field(default=True, description=_TIGHT_LAYOUT_DESCRIPTION)
+
+
+class NoiseModelStyle(Style):
+    """All visual parameters controlling the appearance of a noise model's error budget pie chart."""
+
+    # Figure
+    figsize: Optional[tuple] = Field(default=(8, 5), description=_FIGSIZE_DESCRIPTION)
+    tight_layout: bool = Field(
+        default=True,
+        description="Whether to use matplotlib's tight_layout on axes passed to the renderer whose figure has no layout engine. A figure the renderer makes itself always uses constrained layout, which keeps the legend readable when the window is resized.",
+    )
+    title_fontsize: int = Field(default=16, description=_TITLE_FONTSIZE_DESCRIPTION)
+    subtitle: str | None = Field(
+        default=None,
+        description="Line drawn under the title. None lets NoiseModel.draw describe what the chart shows and the circuits it was computed on.",
+    )
+    subtitle_fontsize: int = Field(default=11, description="Font size for the subtitle.")
+    title_padding: float = Field(
+        default=0.15,
+        ge=0.0,
+        description="Space (inches) kept above and below the title and subtitle on a figure the renderer makes itself.",
+    )
+    title_position: float = Field(
+        default=0.7,
+        ge=0.0,
+        le=1.0,
+        description="Where the title is placed on a figure the renderer makes itself, as a fraction of the way from the top of the figure (0) to the top of the pie or legend (1). The title is centred there, or with a subtitle, the gap between them is.",
+    )
+
+    # Slices
+    colormap: str | None = Field(
+        default=None,
+        description="Name of a matplotlib colormap the slices are coloured from, largest first. Defaults to the theme's colours.",
+    )
+    percentage_fontsize: int = Field(default=10, description="Font size for the percentages written on the slices.")
+    min_percentage: float = Field(
+        default=5.0,
+        description="Smallest share (in percent) of a slice that still has its percentage written on it. Every share is listed in the legend.",
+    )
+    max_slices: int = Field(
+        default=8,
+        gt=1,
+        description="Largest number of slices drawn. The smallest elements beyond it are merged into a single 'other' slice.",
+    )
+    wedge_linewidth: float = Field(
+        default=1.5, description="Width of the background-coloured lines separating the slices."
+    )
+
+    # Legend
+    show_legend: bool = Field(default=True, description="Whether to draw a legend naming the element of each slice.")
+    legend_fontsize: int = Field(default=9, description=_LEGEND_FONTSIZE_DESCRIPTION)
+    legend_labelspacing: float = Field(
+        default=0.9, ge=0.0, description="Vertical space between legend entries, as a fraction of the font size."
+    )
+    legend_padding: float = Field(
+        default=1.5,
+        ge=0.0,
+        description="Space between the legend and the edge of the figure (or the pie, on axes passed in), as a fraction of the font size.",
+    )
+    legend_frame: bool = Field(
+        default=False,
+        description="Whether to draw a frame around the legend. Off by default, as nothing can overlap the legend.",
+    )

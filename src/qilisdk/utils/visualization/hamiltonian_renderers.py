@@ -26,7 +26,7 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, Polygon, Wedge
 
-from qilisdk.utils.visualization.decorations import decorate_title
+from qilisdk.utils.visualization.decorations import contrast_color, decorate_title
 from qilisdk.utils.visualization.style import HamiltonianStyle
 
 if TYPE_CHECKING:
@@ -42,8 +42,6 @@ _TWO_BODY: Final[int] = 2
 _IMAG_TOL: Final[float] = 1e-12
 # Colour scales narrower than this are widened so that the colour bar stays readable.
 _FLAT_SCALE_TOL: Final[float] = 1e-12
-# Relative luminance above which dark text is more legible than light text.
-_LUMINANCE_MIDPOINT: Final[float] = 0.55
 # Number of candidate directions tried when placing a qubit label around its node.
 _LABEL_CANDIDATES: Final[int] = 24
 # Cosine/sine magnitude above which a label anchors to a side rather than being centred.
@@ -393,20 +391,6 @@ class MatplotlibHamiltonianRenderer:
             return Normalize(vmin=low - 0.5, vmax=high + 0.5)
         return Normalize(vmin=low, vmax=high)
 
-    @staticmethod
-    def _contrast_color(facecolor: tuple[float, ...]) -> str:
-        """Pick a text colour that stays legible on the given fill.
-
-        Args:
-            facecolor (tuple[float, ...]): RGB(A) fill colour of the patch the text sits on.
-
-        Returns:
-            str: ``'black'`` on light fills, ``'white'`` on dark ones.
-        """
-        red, green, blue = facecolor[0], facecolor[1], facecolor[2]
-        luminance = 0.299 * red + 0.587 * green + 0.114 * blue
-        return "black" if luminance > _LUMINANCE_MIDPOINT else "white"
-
     # ------------------------------------------------------------------
     # Drawing
     # ------------------------------------------------------------------
@@ -462,7 +446,7 @@ class MatplotlibHamiltonianRenderer:
                         ha="center",
                         va="center",
                         fontsize=style.field_label_fontsize,
-                        color=self._contrast_color(facecolor),
+                        color=contrast_color(facecolor),
                         fontproperties=style.font,
                         zorder=self._Z["label"],
                     )
