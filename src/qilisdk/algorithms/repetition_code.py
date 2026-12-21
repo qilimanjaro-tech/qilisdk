@@ -15,6 +15,9 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
+from itertools import accumulate
+from operator import xor
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
@@ -217,101 +220,76 @@ class RepetitionCode(Algorithm):
             ValueError: If the wrapped circuit has a classically conditioned gate, or a measurement before its end.
         """
         circuit, distance, repeats = self._functional.circuit, self._distance, self._syndrome_repeats
-        nlogical = circuit.nqubits
-        ndata = nlogical * distance
-        ancillas = list(range(ndata, ndata + distance - 1))
         nchecks = distance - 1
+        ndata = circuit.nqubits * distance
+        ancillas = list(range(ndata, ndata + nchecks))
+        phase = self._basis == "phase"
         # Each round measures the parities several times, the first time onto the most significant bits
         syndrome = ClassicalRegister(repeats * nchecks, "syndrome")
 
-        # Most likely data qubits to have flipped for each nonzero syndrome, whose first bit is the most significant
+        # Most likely data qubits to have flipped, keyed by the syndrome value for which every measurement agrees
         corrections: dict[int, list[int]] = {}
         for value in range(1, 1 << nchecks):
-            flipped = [0]
-            for k in range(nchecks):
-                flipped.append(flipped[-1] ^ ((value >> (nchecks - 1 - k)) & 1))
-            if sum(flipped) > distance // 2:
-                flipped = [1 - bit for bit in flipped]
-            corrections[value] = [j for j, bit in enumerate(flipped) if bit]
+            flips = list(accumulate(((value >> (nchecks - 1 - k)) & 1 for k in range(nchecks)), xor, initial=0))
+            repeated = sum(value << (repeat * nchecks) for repeat in range(repeats))
+            corrections[repeated] = [j for j, flip in enumerate(min(flips, [1 - f for f in flips], key=sum)) if flip]
 
         # Split the gates into layers, as early as each fits, leaving out the final measurements
-        unitaries = list(circuit.gates)
-        while unitaries and isinstance(unitaries[-1], (M, Barrier)):
-            unitaries.pop()
-        depth = [0] * nlogical
-        layers: list[list[Gate]] = []
-        for gate in unitaries:
-            if isinstance(gate, (M, ClassicallyConditioned)):
-                raise ValueError(
-                    f"RepetitionCode only supports measurements at the end of the circuit and no classically "
-                    f"conditioned gates, but the circuit has {gate!r} before its end."
-                )
+        gates = list(circuit.gates)
+        while gates and isinstance(gates[-1], (M, Barrier)):
+            gates.pop()
+        unsupported = next((gate for gate in gates if isinstance(gate, (M, ClassicallyConditioned))), None)
+        if unsupported is not None:
+            raise ValueError(
+                f"RepetitionCode only supports measurements at the end of the circuit and no classically "
+                f"conditioned gates, but the circuit has {unsupported!r} before its end."
+            )
+        depth = dict.fromkeys(range(circuit.nqubits), 0)
+        layers: defaultdict[int, list[Gate]] = defaultdict(list)
+        for gate in gates:
             layer = max(depth[q] for q in gate.qubits)
-            for q in gate.qubits:
-                depth[q] = layer if isinstance(gate, Barrier) else layer + 1
-            if isinstance(gate, Barrier):
-                continue
-            if layer == len(layers):
-                layers.append([])
-            layers[layer].append(gate)
-
-        phase = self._basis == "phase"
-        correction = Z if phase else X
-        physical = Circuit(ndata + len(ancillas))
-        if phase:
-            physical.add([H(q) for q in range(ndata)])
+            # A barrier only lines its qubits up, so the gates after it start a new layer
+            depth.update(dict.fromkeys(gate.qubits, layer + (not isinstance(gate, Barrier))))
+            if not isinstance(gate, Barrier):
+                layers[layer].append(gate)
         # A circuit with no gates is a single empty layer, so it can still get a final round
         nlayers = max(len(layers), 1)
-        for index, layer in enumerate(layers or [[]]):
-            for gate in layer:
-                matrix = gate.matrix.dense()
-                firsts = tuple(q * distance for q in gate.qubits)
-                # The gates that run the logical gate on the bit-flip code
-                if np.allclose(matrix, np.diag(np.diag(matrix))):
-                    emitted = [CircuitTranspilerPass._retarget_gate(gate, firsts)]  # ruff: ignore[private-member-access]
-                elif type(gate) is Y:
-                    emitted = [Z(firsts[0]), *(X(firsts[0] + k) for k in range(distance))]
-                elif np.allclose(matrix.imag, 0) and np.all(np.isclose(matrix, 0) | np.isclose(matrix, 1)):
-                    emitted = [
-                        CircuitTranspilerPass._retarget_gate(gate, tuple(first + k for first in firsts))  # ruff: ignore[private-member-access]
-                        for k in range(distance)
-                    ]
-                else:
-                    ladder = [CNOT(first, first + k) for first in firsts for k in range(1, distance)]
-                    retargeted = CircuitTranspilerPass._retarget_gate(gate, firsts)  # ruff: ignore[private-member-access]
-                    emitted = [*ladder, retargeted, *ladder]
-                if not phase:
-                    physical.add(emitted)
-                    continue
-                for bit_gate in emitted:
-                    conjugate = _HADAMARD_CONJUGATES.get(type(bit_gate))
-                    if conjugate is not None:
-                        physical.add(conjugate(bit_gate))
-                    else:
-                        hadamards = [H(q) for q in bit_gate.qubits]
-                        physical.add([*hadamards, bit_gate, *hadamards])
-            between = self._every is not None and (index + 1) % self._every == 0
-            if not (self._final_round if index == nlayers - 1 else between):
-                continue
-            for first in range(0, ndata, distance):
-                for repeat in range(repeats):
-                    bits = syndrome[repeat * nchecks : (repeat + 1) * nchecks]
-                    for k, ancilla in enumerate(ancillas):
-                        if phase:
-                            # Measuring X X instead of Z Z flips both CNOTs, with the ancilla in the X basis
-                            physical.add(
-                                [H(ancilla), CNOT(ancilla, first + k), CNOT(ancilla, first + k + 1), H(ancilla)]
-                            )
-                        else:
-                            physical.add([CNOT(first + k, ancilla), CNOT(first + k + 1, ancilla)])
-                    physical.add(M(*ancillas, onto=bits))
-                    physical.add([X(ancilla).conditioned_on(bit) for ancilla, bit in zip(ancillas, bits)])
-                # A flip during the round reads as different syndromes, so it is left for the next round
-                for value, flipped in corrections.items():
-                    repeated = sum(value << (repeat * nchecks) for repeat in range(repeats))
-                    physical.add([correction(first + j).conditioned_on(syndrome, repeated) for j in flipped])
-        if phase:
-            physical.add([H(q) for q in range(ndata)])
+        rounds_after = set() if self._every is None else set(range(self._every - 1, nlayers - 1, self._every))
+        if self._final_round:
+            rounds_after.add(nlayers - 1)
+
+        # A syndrome round is the same after every layer
+        round_gates: list[Gate] = []
+        correction = Z if phase else X
+        for first in range(0, ndata, distance):
+            checks = [CNOT(first + k + side, ancilla) for k, ancilla in enumerate(ancillas) for side in (0, 1)]
+            if phase:
+                # Measuring X X instead of Z Z flips both CNOTs, with the ancilla in the X basis
+                checks = [
+                    gate
+                    for k, ancilla in enumerate(ancillas)
+                    for gate in (H(ancilla), CNOT(ancilla, first + k), CNOT(ancilla, first + k + 1), H(ancilla))
+                ]
+            for repeat in range(repeats):
+                bits = syndrome[repeat * nchecks : (repeat + 1) * nchecks]
+                resets = [X(ancilla).conditioned_on(bit) for ancilla, bit in zip(ancillas, bits)]
+                round_gates += [*checks, M(*ancillas, onto=bits), *resets]
+            # A flip during the round reads as different syndromes, so it is left for the next round
+            round_gates += [
+                correction(first + j).conditioned_on(syndrome, value)
+                for value, flipped in corrections.items()
+                for j in flipped
+            ]
+
+        hadamards = [H(q) for q in range(ndata)] if phase else []
+        physical = Circuit(ndata + len(ancillas))
+        physical.add(hadamards)
+        for index in range(nlayers):
+            for gate in layers[index]:
+                physical.add(self._encode_gate(gate))
+            if index in rounds_after:
+                physical.add(round_gates)
+        physical.add(hadamards)
         physical.add(M(*range(ndata), onto=ClassicalRegister(ndata, "data")))
         logger.debug(
             "[RepetitionCode] Encoded {} layers into {} gates on {} qubits",
@@ -320,6 +298,49 @@ class RepetitionCode(Algorithm):
             physical.nqubits,
         )
         return physical
+
+    def _encode_gate(self, gate: Gate) -> list[Gate]:
+        """Build the physical gates that apply a logical gate to the encoded qubits.
+
+        Diagonal gates act on the first data qubit of each logical qubit, ``Y`` as a ``Z`` and an ``X`` on every copy,
+        permutations of the computational basis on every copy, and any other gate between decoding the logical qubits
+        into their first data qubit and encoding them again. For the phase-flip code each of those gates is replaced by
+        its conjugate by Hadamards, or else wrapped in Hadamards.
+
+        Args:
+            gate (Gate): The logical gate, on the qubits of the wrapped circuit.
+
+        Returns:
+            list[Gate]: The physical gates.
+        """
+        distance = self._distance
+        matrix = gate.matrix.dense()
+        firsts = tuple(q * distance for q in gate.qubits)
+        emitted: list[Gate]
+        if np.allclose(matrix, np.diag(np.diag(matrix))):
+            emitted = [CircuitTranspilerPass._retarget_gate(gate, firsts)]  # ruff: ignore[private-member-access]
+        elif type(gate) is Y:
+            emitted = [Z(firsts[0]), *(X(firsts[0] + k) for k in range(distance))]
+        elif np.allclose(matrix.imag, 0) and np.all(np.isclose(matrix, 0) | np.isclose(matrix, 1)):
+            emitted = [
+                CircuitTranspilerPass._retarget_gate(gate, tuple(first + k for first in firsts))  # ruff: ignore[private-member-access]
+                for k in range(distance)
+            ]
+        else:
+            ladder = [CNOT(first, first + k) for first in firsts for k in range(1, distance)]
+            retargeted = CircuitTranspilerPass._retarget_gate(gate, firsts)  # ruff: ignore[private-member-access]
+            emitted = [*ladder, retargeted, *ladder]
+        if self._basis == "bit":
+            return emitted
+        rotated: list[Gate] = []
+        for bit_gate in emitted:
+            conjugate = _HADAMARD_CONJUGATES.get(type(bit_gate))
+            if conjugate is None:
+                wrapping = [H(q) for q in bit_gate.qubits]
+                rotated += [*wrapping, bit_gate, *wrapping]
+            else:
+                rotated.append(conjugate(bit_gate))
+        return rotated
 
     def _execute(
         self, backend: Backend, readout: Readout[Any, Any, Any]
