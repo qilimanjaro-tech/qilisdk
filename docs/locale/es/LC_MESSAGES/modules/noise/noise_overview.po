@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-05 11:44+0200\n"
+"POT-Creation-Date: 2026-12-22 11:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -53,18 +53,18 @@ msgstr ":class:`~qilisdk.backends.qilisim.QiliSim`"
 
 #: ../../modules/noise/noise_overview.rst:16
 #: ../../modules/noise/noise_overview.rst:18
-#: ../../modules/noise/noise_overview.rst:66
-#: ../../modules/noise/noise_overview.rst:68
-#: ../../modules/noise/noise_overview.rst:70
-#: ../../modules/noise/noise_overview.rst:72
-#: ../../modules/noise/noise_overview.rst:74
-#: ../../modules/noise/noise_overview.rst:76
-#: ../../modules/noise/noise_overview.rst:78
-#: ../../modules/noise/noise_overview.rst:80
-#: ../../modules/noise/noise_overview.rst:82
-#: ../../modules/noise/noise_overview.rst:84
-#: ../../modules/noise/noise_overview.rst:86
-#: ../../modules/noise/noise_overview.rst:88
+#: ../../modules/noise/noise_overview.rst:95
+#: ../../modules/noise/noise_overview.rst:97
+#: ../../modules/noise/noise_overview.rst:99
+#: ../../modules/noise/noise_overview.rst:101
+#: ../../modules/noise/noise_overview.rst:103
+#: ../../modules/noise/noise_overview.rst:105
+#: ../../modules/noise/noise_overview.rst:107
+#: ../../modules/noise/noise_overview.rst:109
+#: ../../modules/noise/noise_overview.rst:111
+#: ../../modules/noise/noise_overview.rst:113
+#: ../../modules/noise/noise_overview.rst:115
+#: ../../modules/noise/noise_overview.rst:117
 msgid "✔"
 msgstr "✔"
 
@@ -99,10 +99,71 @@ msgstr ""
 "inversión de bit:"
 
 #: ../../modules/noise/noise_overview.rst:54
+msgid "Visualizing the Error Budget"
+msgstr "Visualización del presupuesto de errores"
+
+#: ../../modules/noise/noise_overview.rst:56
+msgid ""
+"To see which noise in a model matters most, use "
+":meth:`.draw()<qilisdk.noise.noise_model.NoiseModel.draw>`. It draws a "
+"stacked bar of how much fidelity is regained by removing each noise from "
+"the model:"
+msgstr ""
+"Para ver qué ruido de un modelo es el más importante, utilice "
+":meth:`.draw()<qilisdk.noise.noise_model.NoiseModel.draw>`. Dibuja una "
+"barra apilada que muestra cuánta fidelidad se recupera al eliminar cada "
+"ruido del modelo:"
+
+#: ../../modules/noise/noise_overview.rst:70
+msgid ""
+"By default the fidelities are averaged over a few small random circuits, "
+"whose size and number are set with ``nqubits``, ``ngates`` and "
+"``ncircuits``. To evaluate the noise on a circuit of your own, pass it as"
+" ``circuit``. The circuits are simulated exactly with "
+":class:`~qilisdk.backends.qilisim.QiliSim`, once for each noise in the "
+"model, so this is intended for small circuits. Pass ``filepath`` to save "
+"the chart instead of showing it, and a "
+":class:`~qilisdk.utils.visualization.style.NoiseModelStyle` to customize "
+"its appearance."
+msgstr ""
+"Por defecto, las fidelidades se promedian sobre unos pocos circuitos "
+"aleatorios pequeños, cuyo tamaño y número se establecen con ``nqubits``, "
+"``ngates`` y ``ncircuits``. Para evaluar el ruido en un circuito propio, "
+"páselo como ``circuit``. Los circuitos se simulan de forma exacta con "
+":class:`~qilisdk.backends.qilisim.QiliSim`, una vez por cada ruido del "
+"modelo, por lo que está pensado para circuitos pequeños. Pase "
+"``filepath`` para guardar el gráfico en lugar de mostrarlo, y un "
+":class:`~qilisdk.utils.visualization.style.NoiseModelStyle` para "
+"personalizar su aspecto."
+
+#: ../../modules/noise/noise_overview.rst:76
+msgid ""
+"The percentages are shares of the bar, while its axis gives the fidelity "
+"regained. Noises interact, so the height of the whole bar is not exactly "
+"the fidelity lost to all of them. The subtitle gives the fidelity under "
+"the full model."
+msgstr ""
+"Los porcentajes son proporciones de la barra, mientras que su eje indica "
+"la fidelidad recuperada. Los ruidos interactúan entre sí, por lo que la "
+"altura de la barra completa no es exactamente la fidelidad perdida a "
+"causa de todos ellos. El subtítulo indica la fidelidad con el modelo "
+"completo."
+
+#: ../../modules/noise/noise_overview.rst:79
+msgid ""
+"A noise only contributes if the circuits trigger it, so noise attached to"
+" a gate or qubit that your own circuit does not use will show no "
+"contribution."
+msgstr ""
+"Un ruido solo contribuye si los circuitos lo activan, por lo que el ruido"
+" asociado a una puerta o a un cúbit que su propio circuito no utilice no "
+"mostrará ninguna contribución."
+
+#: ../../modules/noise/noise_overview.rst:83
 msgid "Summary of Noise Types"
 msgstr "Resumen de los tipos de ruido"
 
-#: ../../modules/noise/noise_overview.rst:56
+#: ../../modules/noise/noise_overview.rst:85
 msgid ""
 "Some of the noise passes available in QiliSDK can be used for both "
 "digital circuits and analog schedules, while others are specific to one "
@@ -112,77 +173,77 @@ msgstr ""
 "tanto para circuitos digitales como para programas analógicos, mientras "
 "que otros son específicos de uno u otro:"
 
-#: ../../modules/noise/noise_overview.rst:64
+#: ../../modules/noise/noise_overview.rst:93
 msgid "Noise Type"
 msgstr "Tipo de ruido"
 
-#: ../../modules/noise/noise_overview.rst:64
+#: ../../modules/noise/noise_overview.rst:93
 msgid "Digital Propagation"
 msgstr "Propagación digital"
 
-#: ../../modules/noise/noise_overview.rst:64
+#: ../../modules/noise/noise_overview.rst:93
 msgid "Analog Evolution"
 msgstr "Evolución analógica"
 
-#: ../../modules/noise/noise_overview.rst:66
+#: ../../modules/noise/noise_overview.rst:95
 msgid ":class:`~qilisdk.noise.representations.KrausChannel`"
 msgstr ":class:`~qilisdk.noise.representations.KrausChannel`"
 
-#: ../../modules/noise/noise_overview.rst:68
+#: ../../modules/noise/noise_overview.rst:97
 msgid ":class:`~qilisdk.noise.representations.LindbladGenerator`"
 msgstr ":class:`~qilisdk.noise.representations.LindbladGenerator`"
 
-#: ../../modules/noise/noise_overview.rst:70
+#: ../../modules/noise/noise_overview.rst:99
 msgid ":class:`~qilisdk.noise.pauli_channel.PauliChannel`"
 msgstr ":class:`~qilisdk.noise.pauli_channel.PauliChannel`"
 
-#: ../../modules/noise/noise_overview.rst:72
+#: ../../modules/noise/noise_overview.rst:101
 msgid ":class:`~qilisdk.noise.bit_flip.BitFlip`"
 msgstr ":class:`~qilisdk.noise.bit_flip.BitFlip`"
 
-#: ../../modules/noise/noise_overview.rst:74
+#: ../../modules/noise/noise_overview.rst:103
 msgid ":class:`~qilisdk.noise.phase_flip.PhaseFlip`"
 msgstr ":class:`~qilisdk.noise.phase_flip.PhaseFlip`"
 
-#: ../../modules/noise/noise_overview.rst:76
+#: ../../modules/noise/noise_overview.rst:105
 msgid ":class:`~qilisdk.noise.depolarizing.Depolarizing`"
 msgstr ":class:`~qilisdk.noise.depolarizing.Depolarizing`"
 
-#: ../../modules/noise/noise_overview.rst:78
+#: ../../modules/noise/noise_overview.rst:107
 msgid ":class:`~qilisdk.noise.amplitude_damping.AmplitudeDamping`"
 msgstr ":class:`~qilisdk.noise.amplitude_damping.AmplitudeDamping`"
 
-#: ../../modules/noise/noise_overview.rst:80
+#: ../../modules/noise/noise_overview.rst:109
 msgid ":class:`~qilisdk.noise.dephasing.Dephasing`"
 msgstr ":class:`~qilisdk.noise.dephasing.Dephasing`"
 
-#: ../../modules/noise/noise_overview.rst:82
+#: ../../modules/noise/noise_overview.rst:111
 msgid ":class:`~qilisdk.noise.gaussian_perturbation.GaussianPerturbation`"
 msgstr ":class:`~qilisdk.noise.gaussian_perturbation.GaussianPerturbation`"
 
-#: ../../modules/noise/noise_overview.rst:84
+#: ../../modules/noise/noise_overview.rst:113
 msgid ":class:`~qilisdk.noise.offset_perturbation.OffsetPerturbation`"
 msgstr ":class:`~qilisdk.noise.offset_perturbation.OffsetPerturbation`"
 
-#: ../../modules/noise/noise_overview.rst:86
+#: ../../modules/noise/noise_overview.rst:115
 msgid ":class:`~qilisdk.noise.readout_assignment.ReadoutAssignment`"
 msgstr ":class:`~qilisdk.noise.readout_assignment.ReadoutAssignment`"
 
-#: ../../modules/noise/noise_overview.rst:88
+#: ../../modules/noise/noise_overview.rst:117
 msgid ":class:`~qilisdk.noise.environment_noise.EnvironmentNoise`"
 msgstr ":class:`~qilisdk.noise.environment_noise.EnvironmentNoise`"
 
-#: ../../modules/noise/noise_overview.rst:93
+#: ../../modules/noise/noise_overview.rst:122
 msgid "Things to note"
 msgstr "Aspectos a tener en cuenta"
 
-#: ../../modules/noise/noise_overview.rst:95
+#: ../../modules/noise/noise_overview.rst:124
 msgid "Global noise acts on all qubits for all gates, including controls."
 msgstr ""
 "El ruido global actúa sobre todos los cúbits para todas las puertas, "
 "incluidos los controles."
 
-#: ../../modules/noise/noise_overview.rst:96
+#: ../../modules/noise/noise_overview.rst:125
 msgid ""
 "Gate noise applies to all qubits that a gate acts on, so if you put noise"
 " on a CNOT, it will apply to both the controls and the targets."
@@ -191,7 +252,7 @@ msgstr ""
 "puerta, así que si pone ruido en una CNOT, se aplicará tanto a los "
 "controles como a los objetivos."
 
-#: ../../modules/noise/noise_overview.rst:97
+#: ../../modules/noise/noise_overview.rst:126
 msgid ""
 "Noise applied to a specific qubit will only ever target that qubit, even "
 "if the gate applying the noise acts on multiple qubits."
@@ -199,7 +260,7 @@ msgstr ""
 "El ruido aplicado a un cúbit concreto solo afectará a ese cúbit, aunque "
 "la puerta que aplica el ruido actúe sobre varios cúbits."
 
-#: ../../modules/noise/noise_overview.rst:98
+#: ../../modules/noise/noise_overview.rst:127
 msgid ""
 ":class:`~qilisdk.noise.environment_noise.EnvironmentNoise` adds non-"
 "Markovian noise, from hidden environment qubits coupled to the system, "

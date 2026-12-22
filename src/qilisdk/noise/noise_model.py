@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import inspect
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from copy import deepcopy
 from typing import Any, Final, NamedTuple, TypeAlias, TypeVar, cast, overload
 
@@ -41,8 +41,8 @@ TNoise = TypeVar("TNoise", bound=Noise)
 TParameterPerturbation = TypeVar("TParameterPerturbation", bound=ParameterPerturbation)
 
 
-class ErrorBudget(NamedTuple):
-    """How much each element of a noise model lowers the fidelity of some circuits, from :meth:`NoiseModel.error_budget`."""
+class _ErrorBudget(NamedTuple):
+    """How much each element of a noise model lowers the fidelity of some circuits, from :meth:`NoiseModel._error_budget`."""
 
     fidelity: float
     """Average fidelity of the circuits under the full noise model."""
@@ -86,7 +86,7 @@ def _last_readout(noises: list[Noise]) -> ReadoutAssignment | None:
 def _average_fidelity(
     model: NoiseModel, circuits: list[Circuit], ideal_states: list[np.ndarray], seed: int | None
 ) -> float:
-    """Return the average fidelity of some circuits under a noise model, as described in :meth:`NoiseModel.error_budget`.
+    """Return the average fidelity of some circuits under a noise model, as described in :meth:`NoiseModel._error_budget`.
 
     Args:
         model (NoiseModel): The noise model, copied first so that every model draws the same parameter perturbations.
@@ -374,7 +374,7 @@ class NoiseModel:
             parameter,
         )
 
-    def error_budget(
+    def _error_budget(
         self,
         circuit: Circuit | None = None,
         *,
@@ -382,12 +382,14 @@ class NoiseModel:
         ngates: int = 20,
         ncircuits: int = 5,
         seed: int | None = None,
-    ) -> ErrorBudget:
+    ) -> _ErrorBudget:
         """Estimate how much each element of the noise model lowers the fidelity of a circuit, simulated with QiliSim.
 
         An element is a noise source or parameter perturbation together with where it is attached, so that the entries
         made by one call to :meth:`add` (such as a noise added on several qubits at once) form a single element. Equal
-        noises (same ``repr``) attached to the same gate or parameter are merged into one element too.
+        noises (same ``repr``) attached to the same gate or parameter are merged into one element too, except those made
+        of matrices, such as :class:`~qilisdk.noise.KrausChannel`, which are only merged if they are the same object.
+        Labels round numbers and leave out matrices, and elements that would share a label are numbered (``#1``, ``#2``).
 
         Each circuit is simulated exactly with the full model, with the model missing each element in turn, and
         without noise. The fidelity of a noisy run is the product of two factors:
@@ -413,11 +415,11 @@ class NoiseModel:
             seed (int | None): Seed for the random circuits and the simulator, for reproducible results.
 
         Returns:
-            ErrorBudget: The average fidelity under the full model, the fidelity gained by removing each element
+            _ErrorBudget: The average fidelity under the full model, the fidelity gained by removing each element
             (keyed by a label naming the element), and the circuits they were computed on.
 
         Raises:
-            ValueError: If the noise model has no elements.
+            ValueError: If the noise model has no elements, or if ``ncircuits`` is less than 1 and no circuit is given.
         """
         from qilisdk.backends import QiliSim  # ruff:ignore[import-outside-top-level]
         from qilisdk.backends.backend_config import ExecutionConfig  # ruff:ignore[import-outside-top-level]
@@ -447,22 +449,36 @@ class NoiseModel:
         ]
         if not entries:
             raise ValueError("The noise model has no elements to evaluate.")
-        element_qubits: dict[str, set[Qubit]] = defaultdict(set)
-        for label, _, _, qubits in entries:
-            element_qubits[label].update(qubits)
+        # A noise made of matrices, whose repr spans several lines, is shown by name alone, and told apart from others by
+        # identity, as its repr rounds the matrices
+        elements = [(label, id(noise) if "\n" in repr(noise) else None) for label, noise, _, _ in entries]
+        names: dict[tuple[str, int | None], str] = {}
+        element_qubits: dict[tuple[str, int | None], set[Qubit]] = defaultdict(set)
+        for element, (label, noise, _, qubits) in zip(elements, entries):
+            names[element] = label if element[1] is None else label.replace(repr(noise), type(noise).__name__)
+            element_qubits[element].update(qubits)
         # Qubits are listed after the label, and numbers shortened to 3 significant figures, to stay readable in a legend
         labels = {
-            label: _SHORTENED_NUMBER.sub(
+            element: _SHORTENED_NUMBER.sub(
                 lambda number: f"{float(number.group()):.3g}",
-                " ".join([label, ", ".join(str(q) for q in sorted(qubits))]).rstrip(),
+                " ".join([names[element], ", ".join(str(q) for q in sorted(qubits))]).rstrip(),
             )
-            for label, qubits in element_qubits.items()
+            for element, qubits in element_qubits.items()
         }
+        # Different elements can be shortened to the same label, so those are numbered
+        repeats = Counter(labels.values())
+        numbered: Counter[str] = Counter()
+        for element, label in labels.items():
+            if repeats[label] > 1:
+                numbered[label] += 1
+                labels[element] = f"{label} #{numbered[label]}"
 
         # Build the circuits, by default random ones over the model's qubits and gate types
         if circuit is not None:
             circuits = [circuit]
         else:
+            if ncircuits < 1:
+                raise ValueError(f"The number of random circuits must be at least 1, got {ncircuits}.")
             referenced_qubits = {
                 *self._per_qubit_noise,
                 *(qubit for _, qubit in self._per_gate_per_qubit_noise),
@@ -511,15 +527,15 @@ class NoiseModel:
 
         full_fidelity = _average_fidelity(self, circuits, ideal_states, seed)
         contributions: dict[str, float] = {}
-        for label, shown_label in labels.items():
+        for element, shown_label in labels.items():
             # Rebuilt entry by entry, so that every list keeps its order, such as the last readout error winning
             reduced = NoiseModel(self._noise_config)
-            for entry_label, noise, attachment, _ in entries:
-                if entry_label != label:
+            for entry_element, (_, noise, attachment, _) in zip(elements, entries):
+                if entry_element != element:
                     reduced.add(noise, **attachment)
             contributions[shown_label] = _average_fidelity(reduced, circuits, ideal_states, seed) - full_fidelity
             logger.debug("[NoiseModel] Removing {} raises the fidelity by {}", shown_label, contributions[shown_label])
-        return ErrorBudget(full_fidelity, contributions, circuits)
+        return _ErrorBudget(full_fidelity, contributions, circuits)
 
     def draw(
         self,
@@ -532,30 +548,37 @@ class NoiseModel:
         ncircuits: int = 5,
         seed: int | None = None,
     ) -> None:
-        """Draw a pie chart of how much each element of the noise model lowers the fidelity of a circuit.
+        """Draw a stacked bar of how much each element of the noise model lowers the fidelity of a circuit.
 
-        The contributions are computed with :meth:`error_budget`, which simulates the circuits with QiliSim once
-        with the full model and once without each element, and each slice is an element's share of their sum. A
-        subtitle names the circuits, unless the style sets its own. An
-        element whose removal does not raise the fidelity has no slice. If ``filepath`` is given, the figure is saved
-        to disk (the output format is inferred from the file extension, e.g. ``.png``, ``.pdf``, ``.svg``), otherwise
-        it is shown.
+        An element is a noise source or parameter perturbation together with where it is attached. The circuits are
+        simulated exactly with QiliSim, once with the full model and once without each element, and the contribution of
+        an element is the fidelity gained by removing it. The fidelity includes the probability of a correct readout.
+        Each segment of the bar is the contribution of an element, labelled with its share of their sum. The sum need not
+        equal the total infidelity, as noise sources interact. An element whose removal does not raise the fidelity has
+        no segment.
+
+        A subtitle names the circuits and gives their fidelity under the full model, unless the style sets its own. If
+        ``filepath`` is given, the figure is saved to disk (the output format is inferred from the file extension, e.g.
+        ``.png``, ``.pdf``, ``.svg``), otherwise it is shown.
 
         Args:
             style (NoiseModelStyle | None): Visual style configuration applied to the plot. If not provided, the
                 default :class:`NoiseModelStyle` is used.
             filepath (str | None): Destination file path for the rendered figure. If ``None``, the figure is shown.
-            circuit (Circuit | None): Circuit to evaluate the model on. If ``None``, random circuits are used.
-            nqubits (int | None): Number of qubits of the random circuits. See :meth:`error_budget`.
-            ngates (int): Number of gates of each random circuit.
-            ncircuits (int): Number of random circuits to average over.
+            circuit (Circuit | None): Circuit to evaluate the model on. If ``None``, ``ncircuits`` random circuits
+                are generated instead, from the gates ``H``, ``RX``, ``RY``, ``RZ`` and ``CNOT`` plus the one- and
+                two-qubit gate types the model attaches noise or perturbations to.
+            nqubits (int | None): Number of qubits of the random circuits. Defaults to one more than the highest
+                qubit the model refers to, and at least 2. Ignored when ``circuit`` is given.
+            ngates (int): Number of gates of each random circuit. Ignored when ``circuit`` is given.
+            ncircuits (int): Number of random circuits to average over. Ignored when ``circuit`` is given.
             seed (int | None): Seed for the random circuits and the simulator, for reproducible results.
         """
         from qilisdk.utils.visualization.noise_model_renderers import (  # ruff:ignore[import-outside-top-level]
             MatplotlibNoiseModelRenderer,
         )
 
-        budget = self.error_budget(circuit, nqubits=nqubits, ngates=ngates, ncircuits=ncircuits, seed=seed)
+        budget = self._error_budget(circuit, nqubits=nqubits, ngates=ngates, ncircuits=ncircuits, seed=seed)
         first = budget.circuits[0]
         ngates_used = len(first.gates) if circuit is not None else ngates
         size_text = (
@@ -568,7 +591,7 @@ class NoiseModel:
         renderer = MatplotlibNoiseModelRenderer(
             budget.fidelity,
             budget.contributions,
-            subtitle=f"Fidelity regained by removing each noise source\n{circuits_text}",
+            subtitle=f"Fidelity regained by removing each noise source\n{circuits_text} (fidelity {budget.fidelity:.3f})",
             style=style or NoiseModelStyle(),
         )
         renderer.plot()

@@ -23,7 +23,7 @@ from matplotlib import font_manager as fm
 from matplotlib.colors import same_color, to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.offsetbox import AnnotationBbox
-from matplotlib.patches import Polygon, Wedge
+from matplotlib.patches import Polygon, Rectangle, Wedge
 from matplotlib.path import Path
 from matplotlib.text import Annotation, Text
 from matplotlib.transforms import Bbox
@@ -1645,40 +1645,45 @@ def test_title_decorations_are_replaced_when_the_title_is_decorated_again(no_plo
 # ---------------------------------------------------------------------------
 
 
-def test_noise_model_renderer_slices_largest_first_with_shares_in_legend():
+def test_noise_model_renderer_stacks_largest_on_top_with_shares_in_legend():
     renderer = MatplotlibNoiseModelRenderer(0.8, {"small": 0.05, "large": 0.15})
     renderer.plot()
-    wedges = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
-    assert [wedge.theta2 - wedge.theta1 for wedge in wedges] == pytest.approx([270.0, 90.0])
+    bars = [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert [bar.get_y() for bar in bars] == pytest.approx([0.05, 0.0])
+    assert [bar.get_height() for bar in bars] == pytest.approx([0.15, 0.05])
+    assert [text.get_text() for text in renderer.ax.texts] == ["75.0%", "25.0%"]
+    assert renderer.ax.get_ylim() == pytest.approx((0.0, 0.2))
     assert renderer.ax.figure.get_layout_engine() is not None
     legend = renderer.ax.get_legend()
     assert [text.get_text() for text in legend.get_texts()] == ["large · 75.0%", "small · 25.0%"]
     assert not legend.get_title().get_text()
-    assert same_color(wedges[0].get_facecolor(), renderer.style.theme.primary)
-    assert same_color(wedges[1].get_facecolor(), renderer.style.theme.accent)
+    assert same_color(bars[0].get_facecolor(), renderer.style.theme.primary)
+    assert same_color(bars[1].get_facecolor(), renderer.style.theme.accent)
     plt.close("all")
 
 
-def test_noise_model_renderer_merges_beyond_max_slices_and_drops_non_lowering(monkeypatch):
+def test_noise_model_renderer_merges_beyond_max_segments_and_drops_non_lowering(monkeypatch):
     warnings = []
     monkeypatch.setattr(
         qilisdk.utils.visualization.noise_model_renderers.logger, "warning", lambda *args: warnings.append(args)
     )
     contributions = {"a": 0.4, "b": 0.3, "c": 0.2, "d": 0.1, "e": -0.01}
-    renderer = MatplotlibNoiseModelRenderer(0.5, contributions, style=NoiseModelStyle(max_slices=3, colormap="viridis"))
+    renderer = MatplotlibNoiseModelRenderer(
+        0.5, contributions, style=NoiseModelStyle(max_segments=3, colormap="viridis")
+    )
     renderer.plot()
     labels = [text.get_text() for text in renderer.ax.get_legend().get_texts()]
     assert labels == ["a · 40.0%", "b · 30.0%", "other (2 elements) · 30.0%"]
-    wedges = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
-    assert same_color(wedges[-1].get_facecolor(), renderer.style.theme.border)
+    bars = [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert same_color(bars[-1].get_facecolor(), renderer.style.theme.border)
     assert "e" in warnings[0][1]
     plt.close("all")
 
 
-def test_noise_model_renderer_without_slices_writes_a_note():
+def test_noise_model_renderer_without_segments_writes_a_note():
     renderer = MatplotlibNoiseModelRenderer(1.0, {"a": 0.0}, style=NoiseModelStyle(theme=christmas))
     renderer.plot()
-    assert not [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
+    assert not [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
     assert any("No element lowers the fidelity" in text.get_text() for text in renderer.ax.texts)
     plt.close("all")
 
@@ -1719,49 +1724,57 @@ def test_noise_model_renderer_on_given_axes_keeps_title_and_legend_on_them(subti
 def test_noise_model_renderer_skips_colormap_stops_matching_the_background():
     renderer = MatplotlibNoiseModelRenderer(0.5, {"a": 0.3, "b": 0.2, "c": 0.1}, style=NoiseModelStyle(theme=christmas))
     renderer.plot()
-    wedges = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)]
-    assert same_color(wedges[0].get_facecolor(), christmas.colormap[0])
-    assert same_color(wedges[-1].get_facecolor(), christmas.colormap[2])
+    bars = [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert same_color(bars[0].get_facecolor(), christmas.colormap[0])
+    assert same_color(bars[-1].get_facecolor(), christmas.colormap[2])
     plt.close("all")
 
 
+@pytest.mark.parametrize("size", [(8, 5), (12, 3.5)])
+@pytest.mark.parametrize(
+    "subtitle", [None, "Fidelity regained by removing each noise source\nAveraged over 5 circuits"]
+)
 @pytest.mark.parametrize("contributions", [{"a": 0.3, "b": 0.1}, {"a": 0.0}])
-def test_noise_model_renderer_places_title_between_figure_top_and_content(contributions):
-    renderer = MatplotlibNoiseModelRenderer(0.5, contributions, style=NoiseModelStyle(title_position=0.6))
-    renderer.plot()
-    figure = renderer.ax.figure
-    figure.set_size_inches(9, 7)
-    figure.canvas.draw()
-    renderer_ = figure.canvas.get_renderer()
-    (title,) = [artist for artist in figure.artists if isinstance(artist, Annotation)]
-    legend = renderer.ax.get_legend()
-    content = [renderer.ax, *([legend] if legend is not None else [])]
-    content_top = max(artist.get_window_extent(renderer_).y1 for artist in content)
-    title_box = title.get_window_extent(renderer_)
-    expected = figure.bbox.y1 - 0.6 * (figure.bbox.y1 - content_top)
-    clearance = title_box.height / 2 + renderer.style.subtitle_spacing * figure.dpi / 72
-    expected = min(max(expected, content_top + clearance), figure.bbox.y1 - title_box.height / 2)
-    assert (title_box.y0 + title_box.y1) / 2 == pytest.approx(expected, abs=1.0)
-    assert title.get_text() == "Noise Model Error Budget"
-    plt.close("all")
-
-
-@pytest.mark.parametrize(("size", "title_position"), [((8, 5), 0.7), ((12, 3.5), 1.0)])
-def test_noise_model_renderer_keeps_titles_clear_of_content_and_on_the_figure(size, title_position):
-    subtitle = "Fidelity regained by removing each noise source\nAveraged over 5 random circuits"
-    renderer = MatplotlibNoiseModelRenderer(
-        0.5, {"a": 0.3, "b": 0.1}, subtitle=subtitle, style=NoiseModelStyle(title_position=title_position)
-    )
+def test_noise_model_renderer_keeps_titles_clear_of_bar_and_on_the_figure(size, subtitle, contributions):
+    renderer = MatplotlibNoiseModelRenderer(0.5, contributions, subtitle=subtitle)
     renderer.plot()
     figure = renderer.ax.figure
     figure.set_size_inches(*size)
     figure.canvas.draw()
-    title, subtitle_text = [artist for artist in figure.artists if isinstance(artist, Annotation)]
-    content = [patch for patch in renderer.ax.patches if isinstance(patch, Wedge)] + [renderer.ax.get_legend()]
-    content_top = max(artist.get_window_extent().y1 for artist in content)
-    assert subtitle_text.get_window_extent().y0 > content_top
-    assert title.get_window_extent().y0 > subtitle_text.get_window_extent().y1
-    assert title.get_window_extent().y1 <= figure.bbox.y1
+    titles = [artist.get_window_extent() for artist in figure.artists if isinstance(artist, Annotation)]
+    assert len(titles) == 1 + (subtitle is not None)
+    spacing = renderer.style.subtitle_spacing * figure.dpi / 72
+    assert titles[-1].y0 - renderer.ax.get_window_extent().y1 == pytest.approx(spacing, abs=1.0)
+    assert titles[0].y0 >= titles[-1].y0
+    assert figure.bbox.y1 - titles[0].y1 == pytest.approx(renderer.style.padding * figure.dpi, abs=1.0)
+    plt.close("all")
+
+
+def test_noise_model_renderer_keeps_title_centred_when_saving_crops_the_figure(monkeypatch, tmp_path):
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"a": 0.3, "b": 0.1})
+    renderer.plot()
+    centres = []
+    original_draw = Annotation.draw
+
+    def recording_draw(self, canvas_renderer):
+        original_draw(self, canvas_renderer)
+        if self is renderer._title:
+            title, bar = self.get_window_extent(), renderer.ax.get_window_extent()
+            centres.append((title.x0 + title.x1) / 2 - bar.x0)
+
+    monkeypatch.setattr(Annotation, "draw", recording_draw)
+    renderer.ax.figure.canvas.draw()
+    renderer.save(str(tmp_path / "budget.png"))
+    # The last draw is of the cropped figure
+    assert len(centres) > 1
+    assert centres[-1] == pytest.approx(centres[0], abs=1.0)
+    plt.close("all")
+
+
+def test_noise_model_renderer_accepts_labels_spanning_lines():
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"Custom(a\nb) on CNOT": 0.3})
+    renderer.plot()
+    assert [text.get_text() for text in renderer.ax.get_legend().get_texts()] == ["Custom on CNOT · 100.0%"]
     plt.close("all")
 
 
@@ -1791,19 +1804,20 @@ def test_noise_model_renderer_puts_parameters_on_a_second_legend_line():
 
 
 @pytest.mark.parametrize("size", [(8, 5), (14, 4), (6, 8)])
-def test_noise_model_renderer_attaches_legend_to_pie_and_centres_them(size):
+def test_noise_model_renderer_attaches_legend_to_bar_and_centres_them(size):
     renderer = MatplotlibNoiseModelRenderer(0.5, {"PauliChannel(pX=0.1) on CNOT": 0.3, "b": 0.1}, subtitle="sub")
     renderer.plot()
     figure = renderer.ax.figure
     figure.set_size_inches(*size)
     figure.canvas.draw()
-    pie = renderer.ax.get_window_extent()
+    bar = renderer.ax.get_window_extent()
+    axis = renderer.ax.yaxis.get_tightbbox(figure.canvas.get_renderer())
     legend = renderer.ax.get_legend().get_window_extent()
     style = renderer.style
-    assert pie.width == pytest.approx(pie.height)
-    assert legend.x0 - pie.x1 == pytest.approx(style.legend_padding * style.legend_fontsize * figure.dpi / 72, abs=1.0)
-    assert pie.x0 - figure.bbox.x0 == pytest.approx(figure.bbox.x1 - legend.x1, abs=1.0)
+    assert bar.width == pytest.approx(style.bar_width * figure.dpi)
+    assert legend.x0 - bar.x1 == pytest.approx(style.legend_padding * style.legend_fontsize * figure.dpi / 72, abs=1.0)
+    assert axis.x0 - figure.bbox.x0 == pytest.approx(figure.bbox.x1 - legend.x1, abs=1.0)
     margin = style.padding * figure.dpi
-    assert pie.x0 >= margin - 1
-    assert pie.y0 >= margin - 1
+    assert axis.x0 >= margin - 1
+    assert bar.y0 >= margin - 1
     plt.close("all")

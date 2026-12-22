@@ -390,13 +390,13 @@ class DatasetStyle(Style):
 
 
 class NoiseModelStyle(Style):
-    """All visual parameters controlling the appearance of a noise model's error budget pie chart."""
+    """All visual parameters controlling the appearance of a noise model's error budget bar."""
 
     # Figure
     figsize: Optional[tuple] = Field(default=(8, 5), description=_FIGSIZE_DESCRIPTION)
     tight_layout: bool = Field(
         default=True,
-        description="Whether to use matplotlib's tight_layout on axes passed to the renderer whose figure has no layout engine. A figure the renderer makes itself is laid out again at every draw, keeping the legend beside the pie when the window is resized.",
+        description="Whether to use matplotlib's tight_layout on axes passed to the renderer whose figure has no layout engine. A figure the renderer makes itself is laid out again at every draw, keeping the legend beside the bar when the window is resized.",
     )
     title_fontsize: int = Field(default=16, description=_TITLE_FONTSIZE_DESCRIPTION)
     subtitle: str | None = Field(
@@ -407,41 +407,39 @@ class NoiseModelStyle(Style):
     subtitle_spacing: float = Field(
         default=18.0,
         ge=0.0,
-        description="Smallest space (points) between the subtitle, or the title without one, and the pie or legend, on a figure the renderer makes itself.",
+        description="Smallest space (points) between the subtitle, or the title without one, and the bar, on a figure the renderer makes itself.",
     )
     padding: float = Field(
         default=0.15,
         ge=0.0,
         description="Space (inches) kept clear around the edges of a figure the renderer makes itself.",
     )
-    title_position: float = Field(
-        default=0.7,
-        ge=0.0,
-        le=1.0,
-        description="Where the title is placed on a figure the renderer makes itself, as a fraction of the way from the top of the figure (0) to the top of the pie or legend (1). The title is centred there, or with a subtitle, the gap between them is.",
-    )
 
-    # Slices
+    # Bar
+    bar_width: float = Field(
+        default=0.9, gt=0.0, description="Width (inches) of the bar, on a figure the renderer makes itself."
+    )
+    axis_fontsize: int = Field(default=9, description="Font size for the axis of the bar and its label.")
     colormap: str | None = Field(
         default=None,
-        description="Name of a matplotlib colormap the slices are coloured from, largest first. Defaults to the theme's colours.",
+        description="Name of a matplotlib colormap the segments are coloured from, largest first. Defaults to the theme's colours.",
     )
-    percentage_fontsize: int = Field(default=10, description="Font size for the percentages written on the slices.")
+    percentage_fontsize: int = Field(default=10, description="Font size for the percentages written on the segments.")
     min_percentage: float = Field(
         default=5.0,
-        description="Smallest share (in percent) of a slice that still has its percentage written on it. Every share is listed in the legend.",
+        description="Smallest share (in percent) of a segment that still has its percentage written on it. Every share is listed in the legend.",
     )
-    max_slices: int = Field(
+    max_segments: int = Field(
         default=8,
         gt=1,
-        description="Largest number of slices drawn. The smallest elements beyond it are merged into a single 'other' slice.",
+        description="Largest number of segments drawn. The smallest elements beyond it are merged into a single 'other' segment.",
     )
-    wedge_linewidth: float = Field(
-        default=1.5, description="Width of the background-coloured lines separating the slices."
+    segment_linewidth: float = Field(
+        default=1.5, description="Width of the background-coloured lines separating the segments."
     )
 
     # Legend
-    show_legend: bool = Field(default=True, description="Whether to draw a legend naming the element of each slice.")
+    show_legend: bool = Field(default=True, description="Whether to draw a legend naming the element of each segment.")
     legend_fontsize: int = Field(
         default=9, description="Font size for the first line of each legend entry, naming the noise and its share."
     )
@@ -454,7 +452,7 @@ class NoiseModelStyle(Style):
     legend_padding: float = Field(
         default=1.5,
         ge=0.0,
-        description="Space between the pie and the legend to its right, as a fraction of the legend's font size.",
+        description="Space between the bar and the legend to its right, as a fraction of the legend's font size.",
     )
     legend_frame: bool = Field(
         default=False,

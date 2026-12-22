@@ -20,7 +20,7 @@ from .environment_noise import EnvironmentNoise
 from .gaussian_perturbation import GaussianPerturbation
 from .noise import Noise
 from .noise_config import NoiseConfig
-from .noise_model import ErrorBudget, NoiseModel
+from .noise_model import NoiseModel
 from .offset_perturbation import OffsetPerturbation
 from .parameter_perturbation import ParameterPerturbation
 from .pauli_channel import PauliChannel
@@ -40,7 +40,6 @@ __all__ = [
     "Dephasing",
     "Depolarizing",
     "EnvironmentNoise",
-    "ErrorBudget",
     "GaussianPerturbation",
     "KrausChannel",
     "LindbladGenerator",
