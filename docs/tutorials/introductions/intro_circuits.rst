@@ -183,8 +183,13 @@ And finally we should also add some measurements:
 
 This results in the circuit we showed at the beginning of this tutorial, 
 which creates a superposition on the first qubit, 
-entangles it with the second qubit, and then measures both qubits.
+entangles it with the second qubit, and then measures both qubits. We can visualize the circuit
+ourselves using the :meth:`~qilisdk.digital.circuit.Circuit.draw` method:
 
+.. code-block:: python
+ 
+   circuit.draw()
+  
 If we want to simulate this circuit, we can use the :doc:`QiliSim </modules/backends/backends_qilisim>` backend.
 To tell the simulator that we want to simulate a circuit we use the
 :doc:`DigitalPropagation </modules/functionals/functionals_digital>` class
