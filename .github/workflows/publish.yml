@@ -189,14 +189,14 @@ jobs:
           uv run --frozen --only-group publish --no-build twine check dist/*
       - name: Configure AWS Credentials (OIDC)
         if: ${{ !inputs.dry_run }}
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
         with:
           role-to-assume: arn:aws:iam::723412851021:role/GitHub_actions_role
           aws-region: eu-west-1
           role-session-name: GitHubActions-DevOps
       - name: Assume deploy role in target account
         if: ${{ !inputs.dry_run }}
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
         with:
           role-to-assume: arn:aws:iam::723412851021:role/Code-Artifact-Publish
           aws-region: eu-west-1
