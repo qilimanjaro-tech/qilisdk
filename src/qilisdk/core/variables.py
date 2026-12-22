@@ -612,7 +612,7 @@ class BinaryVariable(BaseVariable):
 
     is_idempotent_under_mul: ClassVar[bool] = True
 
-    def num_binary_equivalent(self) -> int:  # ruff: ignore[no-self-use]
+    def num_binary_equivalent(self) -> int:  # ruff: ignore[unused-self]
         return 1
 
     def evaluate(self, env: Mapping[BaseVariable, Number | list[int]] | None = None) -> RealNumber:
@@ -654,7 +654,7 @@ class SpinVariable(BaseVariable):
     def __init__(self, label: str) -> None:
         super().__init__(label=label, domain=Domain.SPIN, bounds=(-1, 1))
 
-    def num_binary_equivalent(self) -> int:  # ruff: ignore[no-self-use]
+    def num_binary_equivalent(self) -> int:  # ruff: ignore[unused-self]
         return 1
 
     def to_binary(self) -> Expression:
@@ -904,7 +904,7 @@ class Parameter(BaseVariable):
         self.check_value(value)
         self._value = cast("RealNumber", value.item()) if isinstance(value, np.generic) else value
 
-    def num_binary_equivalent(self) -> int:  # ruff: ignore[no-self-use]
+    def num_binary_equivalent(self) -> int:  # ruff: ignore[unused-self]
         """A parameter has no binary representation.
 
         Returns:

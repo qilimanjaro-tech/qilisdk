@@ -357,7 +357,7 @@ def from_qasm2(qasm_str: str) -> Circuit:
 
     Returns:
         Circuit: The constructed Circuit object.
-    """  # ruff: ignore[docstring-missing-exception]
+    """  # ruff: ignore[undocumented-raised-exception]
     logger.info("[OpenQASM2] Importing circuit from OpenQASM 2.0")
     circuit = None
     qregs: dict[str, tuple[int, int]] = {}

@@ -264,7 +264,7 @@ class MatplotlibQTensorRenderer:
         if isinstance(self.axes.figure, Figure):
             self.axes.figure.savefig(filename, bbox_inches="tight")
 
-    def show(self) -> None:  # ruff: ignore[no-self-use]
+    def show(self) -> None:  # ruff: ignore[unused-self]
         """Show the current figure."""
         plt.show()
 
