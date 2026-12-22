@@ -34,6 +34,7 @@ from qilisdk.digital.gates import (
     Adjoint,
     Barrier,
     BasicGate,
+    ClassicallyConditioned,
     Controlled,
     Exponential,
     Gate,
@@ -517,6 +518,10 @@ class DecomposeToCanonicalBasisPass(CircuitTranspilerPass):
         # measurements and barriers pass through
         if isinstance(gate, (M, Barrier)):
             return [gate]
+
+        # A condition applies to every gate that the gate it wraps is rewritten into
+        if isinstance(gate, ClassicallyConditioned):
+            return [gate.with_gate(rewritten) for rewritten in self._rewrite_gate(gate.gate)]
 
         # already basis
         if isinstance(gate, (U3, RX, RY, RZ)):

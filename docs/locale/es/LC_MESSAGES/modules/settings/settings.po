@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-15 15:03+0200\n"
+"POT-Creation-Date: 2026-12-16 19:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -168,79 +168,99 @@ msgid "Relative counterpart of ``atol``."
 msgstr "Equivalente relativo de ``atol``."
 
 #: ../../modules/settings/settings.rst:80
+msgid "``theme``"
+msgstr "``theme``"
+
+#: ../../modules/settings/settings.rst:81
+msgid "``QILISDK_THEME``"
+msgstr "``QILISDK_THEME``"
+
+#: ../../modules/settings/settings.rst:82
+msgid "``light``"
+msgstr "``light``"
+
+#: ../../modules/settings/settings.rst:83
+msgid ""
+"Colour theme (``light``, ``dark`` or ``christmas``) of every plot whose "
+"style does not choose one itself."
+msgstr ""
+"Tema de color (``light``, ``dark`` o ``christmas``) de todas las gráficas"
+" cuyo estilo no elija uno por sí mismo."
+
+#: ../../modules/settings/settings.rst:84
 msgid "``logging_config_path``"
 msgstr "``logging_config_path``"
 
-#: ../../modules/settings/settings.rst:81
+#: ../../modules/settings/settings.rst:85
 msgid "``QILISDK_LOGGING_CONFIG_PATH``"
 msgstr "``QILISDK_LOGGING_CONFIG_PATH``"
 
-#: ../../modules/settings/settings.rst:82
+#: ../../modules/settings/settings.rst:86
 msgid "the packaged ``logging_config.yaml``"
 msgstr "el archivo ``logging_config.yaml`` incluido en el paquete"
 
-#: ../../modules/settings/settings.rst:83
+#: ../../modules/settings/settings.rst:87
 msgid "YAML file describing the logging sinks."
 msgstr "Archivo YAML que describe los destinos de registro."
 
-#: ../../modules/settings/settings.rst:84
+#: ../../modules/settings/settings.rst:88
 msgid "``speqtrum_username``"
 msgstr "``speqtrum_username``"
 
-#: ../../modules/settings/settings.rst:85
+#: ../../modules/settings/settings.rst:89
 msgid "``QILISDK_SPEQTRUM_USERNAME``"
 msgstr "``QILISDK_SPEQTRUM_USERNAME``"
 
-#: ../../modules/settings/settings.rst:86
 #: ../../modules/settings/settings.rst:90
+#: ../../modules/settings/settings.rst:94
 msgid "``None``"
 msgstr "``None``"
 
-#: ../../modules/settings/settings.rst:87
+#: ../../modules/settings/settings.rst:91
 msgid "SpeQtrum username used for authentication."
 msgstr "Nombre de usuario de SpeQtrum utilizado para la autenticación."
 
-#: ../../modules/settings/settings.rst:88
+#: ../../modules/settings/settings.rst:92
 msgid "``speqtrum_apikey``"
 msgstr "``speqtrum_apikey``"
 
-#: ../../modules/settings/settings.rst:89
+#: ../../modules/settings/settings.rst:93
 msgid "``QILISDK_SPEQTRUM_APIKEY``"
 msgstr "``QILISDK_SPEQTRUM_APIKEY``"
 
-#: ../../modules/settings/settings.rst:91
+#: ../../modules/settings/settings.rst:95
 msgid "SpeQtrum API key associated with the account."
 msgstr "Clave de API de SpeQtrum asociada a la cuenta."
 
-#: ../../modules/settings/settings.rst:92
+#: ../../modules/settings/settings.rst:96
 msgid "``speqtrum_api_url``"
 msgstr "``speqtrum_api_url``"
 
-#: ../../modules/settings/settings.rst:93
+#: ../../modules/settings/settings.rst:97
 msgid "``QILISDK_SPEQTRUM_API_URL``"
 msgstr "``QILISDK_SPEQTRUM_API_URL``"
 
-#: ../../modules/settings/settings.rst:94
+#: ../../modules/settings/settings.rst:98
 msgid "``https://backend-pro.qaas.qilimanjaro.tech/api/v1``"
 msgstr "``https://backend-pro.qaas.qilimanjaro.tech/api/v1``"
 
-#: ../../modules/settings/settings.rst:95
+#: ../../modules/settings/settings.rst:99
 msgid "Base URL of the SpeQtrum API."
 msgstr "URL base de la API de SpeQtrum."
 
-#: ../../modules/settings/settings.rst:96
+#: ../../modules/settings/settings.rst:100
 msgid "``speqtrum_audience``"
 msgstr "``speqtrum_audience``"
 
-#: ../../modules/settings/settings.rst:97
+#: ../../modules/settings/settings.rst:101
 msgid "``QILISDK_SPEQTRUM_AUDIENCE``"
 msgstr "``QILISDK_SPEQTRUM_AUDIENCE``"
 
-#: ../../modules/settings/settings.rst:98
+#: ../../modules/settings/settings.rst:102
 msgid "``urn:qilimanjaro.tech:public-api:pro``"
 msgstr "``urn:qilimanjaro.tech:public-api:pro``"
 
-#: ../../modules/settings/settings.rst:99
+#: ../../modules/settings/settings.rst:103
 msgid "Audience claim expected in the authentication token."
 msgstr "Valor de «audience» esperado en el token de autenticación."
 

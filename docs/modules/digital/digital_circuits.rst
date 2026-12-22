@@ -81,6 +81,195 @@ The :meth:`~qilisdk.digital.circuit.Circuit.from_state` method builds a circuit 
 
 The circuit only uses ``RY``, ``RZ`` and ``CNOT`` gates, following the uniformly controlled rotation construction of `Möttönen et al. <https://arxiv.org/abs/quant-ph/0407010>`_. A general ``n``-qubit state needs at most ``2**(n+1) - 4`` CNOTs, while simpler states such as basis states, uniform superpositions or states with real amplitudes need fewer gates. The state is prepared up to a global phase, and an unnormalized ket is normalized with a warning.
 
+.. _classical_registers:
+
+Classical Registers
+^^^^^^^^^^^^^^^^^^^
+
+Measurements store their outcomes in classical bits, which are grouped into named registers. A measurement that is not
+told where to store its outcomes uses the circuit's ``default`` register, which has one bit per qubit, and stores each
+outcome in the bit with the same index as the qubit. To store them anywhere else, create a
+:class:`~qilisdk.digital.classical_register.ClassicalRegister` and measure ``onto`` it:
+
+.. code-block:: python
+
+    from qilisdk.backends import QiliSim
+    from qilisdk.digital import CNOT, Circuit, ClassicalRegister, H, M, X
+    from qilisdk.functionals import DigitalPropagation
+    from qilisdk.readout import Readout
+
+    syndrome = ClassicalRegister(nbits=2, name="syndrome")
+    flag = ClassicalRegister(nbits=1, name="flag")
+
+    circuit = Circuit(nqubits=3)
+    circuit.add([H(0), CNOT(0, 1), X(2)])
+
+    # Store qubits 0 and 1 in the two bits of the syndrome, and qubit 2 in the flag
+    circuit.add(M(0, 1, onto=syndrome))
+    circuit.add(M(2, onto=flag))
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+    print(result.get_samples(register="syndrome"))
+    print(result.get_samples(register=syndrome[1]))
+    print(result.get_classical_registers())
+
+**Output**
+
+::
+
+    {'00 1': 500, '11 1': 500}
+    {'00': 500, '11': 500}
+    {'0': 500, '1': 500}
+    (ClassicalRegister(nbits=2, name='syndrome'), ClassicalRegister(nbits=1, name='flag'))
+
+The samples are the registers written by the final block of measurements, separated by spaces, in the order in which the
+circuit first uses them, which is also the order of ``get_classical_registers``. Give ``get_samples`` a register, its name
+or one of its bits to only get that one. If several measurements write to the same bit, the last one wins, and a bit that
+none of them writes to is shown as ``_``, like an unmeasured qubit, or left out with ``expand_samples=False``. A circuit
+with no final measurements reads every qubit into the ``default`` register at the end. A circuit that only uses the
+``default`` register therefore gives plain bitstrings, with one character per qubit.
+
+A measurement takes one bit per measured qubit, in the same order. Index a register to choose its bits, which may come
+from different registers:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=3)
+    circuit.add(M(0, onto=syndrome[1]))
+    circuit.add(M(1, 2, onto=[syndrome[0], flag[0]]))
+
+A register joins a circuit the first time a measurement stores into it, or a :ref:`condition <classically_conditioned_gates>`
+reads it. ``circuit.classical_registers`` lists the
+registers of a circuit, and ``circuit.get_classical_register`` retrieves one by name, or one of its bits:
+
+.. code-block:: python
+
+    circuit.add(M(0, 1, onto=circuit.get_classical_register("syndrome")))
+    circuit.add(M(2, onto=circuit.get_classical_register("syndrome", index=0)))
+
+Two registers with the same name and size are the same register, also when they come from different circuits that are
+joined together. A circuit can't have two registers with the same name but different sizes, so this raises an error.
+
+The ``default`` register is the exception, since it grows when a measurement needs more bits. This matters for circuits
+transpiled onto a larger device. They keep the registers of the original circuit, so their samples have the same bits in
+the same order even if the measurements moved to other qubits, until a measurement of another qubit is added.
+
+Measurements in the middle of a circuit are reported as intermediate results, as usual, and do not appear in the final
+samples, even if they store into another register. Each result is sampled separately, so the counts of a qubit measured
+twice can differ slightly. Here only qubit 1 is measured at the end, so only bit 1 is read:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=2)
+    circuit.add([H(0), M(0), CNOT(0, 1), M(1)])
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+    print(result.intermediate_results[0].get_samples())
+
+**Output**
+
+::
+
+    {'_0': 485, '_1': 515}
+    {'0_': 500, '1_': 500}
+
+Any gate after a measurement makes it a mid-circuit one, even if the gate acts on other qubits, but a barrier does not.
+The transpiler never moves gates across a measurement, so this stays the same. However, if all of the gates between two
+measurements cancel out then there is nothing left to separate them, and they become a single block.
+
+By default a measurement collapses the state of the qubits it measures, so the rest of the circuit acts on the
+post-measurement state. ``M(0, collapse=False)`` still records the outcome as an intermediate result, but leaves the
+state untouched, which is cheaper to simulate. Here the two Hadamards cancel because the measurement between them does
+not collapse:
+
+.. code-block:: python
+
+    circuit = Circuit(nqubits=1)
+    circuit.add([H(0), M(0, collapse=False), H(0), M(0)])
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 1000}
+
+Only the statevector methods of QiliSim can collapse the state mid-circuit. The stabilizer and MPS methods ignore it
+with a warning, and the other backends do not support mid-circuit measurements.
+
+The state after a collapse is mixed, so QiliSim continues with a density matrix, which is also what a state tomography
+readout returns. It takes far more memory than a state vector, and QiliSim raises an error if it can't fit in the memory
+of the machine. To simulate larger circuits, set a :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample
+the collapse with a number of state vectors instead:
+
+.. code-block:: python
+
+    from qilisdk.backends import ExecutionConfig, MonteCarloConfig
+
+    circuit = Circuit(nqubits=16)
+    circuit.add([H(0), M(0), H(0), M(0)])
+
+    backend = QiliSim(execution_config=ExecutionConfig(monte_carlo=MonteCarloConfig(trajectories=100)))
+    result = backend.execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000, expand_samples=False))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 510, '1': 490}
+
+When a circuit measures a qubit onto anything other than its own bit of the ``default`` register, its drawing gives each
+classical bit its own double-lined wire below the qubits, labelled with the name of its register, and every measurement
+its own column with an arrow down to its bit. ``circuit.draw(force_classical_registers=True)`` draws them for any circuit.
+
+.. _classically_conditioned_gates:
+
+Classically Conditioned Gates
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A gate can depend on what was measured earlier in the circuit. ``gate.conditioned_on(bit)`` only applies the gate when the
+bit holds 1, and ``gate.conditioned_on(register, value)`` only when the whole register holds ``value``. This resets a
+qubit by measuring it and flipping it back whenever the outcome was 1, so it always ends in 0:
+
+.. code-block:: python
+
+    flag = ClassicalRegister(nbits=1, name="flag")
+    circuit = Circuit(nqubits=1)
+    circuit.add([H(0), M(0, onto=flag)])
+    circuit.add(X(0).conditioned_on(flag[0]))
+    circuit.add(M(0))
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.intermediate_results[0].get_samples())
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'0': 485, '1': 515}
+    {'0': 1000}
+
+A register is read as a binary number with bit 0 as its most significant bit, which is how it is written in the samples,
+so ``X(0).conditioned_on(register, value=2)`` applies when the samples of a register of two bits would read ``10``. A
+bit that no measurement has stored into yet holds 0. Any gate can be conditioned except a measurement, a barrier or a
+gate that is already conditioned, and the transpiler conditions every gate that it decomposes a conditioned gate into.
+
+The value a condition reads is the reported one, so a readout error also changes which gates are applied. A condition
+can't read a bit last written by a measurement with ``collapse=False``, since the state then does not match any single
+outcome. Only the statevector methods of QiliSim support conditioned gates, with or without a
+:class:`~qilisdk.backends.backend_config.MonteCarloConfig`, and the other methods and backends raise an error, as does
+exporting them to OpenQASM or QIR. Without a ``MonteCarloConfig``, QiliSim keeps a density matrix for every value of the
+bits that are still to be read, so each measured bit that a later condition reads can double the memory it needs.
+
+In a drawing, a double line runs down from a conditioned gate to each bit it reads, ending in a filled dot if the bit
+must be 1 and a hollow one if it must be 0.
+
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^
 

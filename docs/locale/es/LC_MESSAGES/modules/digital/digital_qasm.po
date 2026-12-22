@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-27 17:03+0200\n"
+"POT-Creation-Date: 2026-12-16 22:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -180,6 +180,7 @@ msgstr "comentarios"
 #: ../../modules/digital/digital_qasm.rst:113
 #: ../../modules/digital/digital_qasm.rst:116
 #: ../../modules/digital/digital_qasm.rst:118
+#: ../../modules/digital/digital_qasm.rst:121
 msgid "✅"
 msgstr "✅"
 
@@ -215,7 +216,6 @@ msgstr "bit"
 #: ../../modules/digital/digital_qasm.rst:114
 #: ../../modules/digital/digital_qasm.rst:117
 #: ../../modules/digital/digital_qasm.rst:119
-#: ../../modules/digital/digital_qasm.rst:121
 #: ../../modules/digital/digital_qasm.rst:122
 #: ../../modules/digital/digital_qasm.rst:123
 #: ../../modules/digital/digital_qasm.rst:124
@@ -485,9 +485,50 @@ msgstr ""
 " mediante aplicación repetida de la puerta."
 
 #: ../../modules/digital/digital_qasm.rst:151
-msgid "Mid-circuit measurements are not supported in QiliSDK."
-msgstr "Las mediciones a mitad de circuito no están soportadas en QiliSDK."
+msgid ""
+"The bits that measurements are assigned to become the classical registers"
+" of the circuit. Their values are only known when it runs, so using them "
+"in an expression or condition is not supported."
+msgstr ""
+"Los bits a los que se asignan las mediciones se convierten en los "
+"registros clásicos del circuito. Sus valores solo se conocen cuando se "
+"ejecuta, así que no se admite usarlos en una expresión o condición."
+
+#: ../../modules/digital/digital_qasm.rst:155
+msgid "Classical registers"
+msgstr "Registros clásicos"
+
+#: ../../modules/digital/digital_qasm.rst:157
+msgid ""
+"Classical registers keep their names in both versions of OpenQASM, except"
+" for the ``default`` one. That name is reserved, so it is exported as "
+"``c``, and a register named ``c`` with one bit per qubit is imported as "
+"``default``. Exporting raises a ``ValueError`` if a circuit uses both "
+"``default`` and a register named ``c`` that can't be told apart, or if a "
+"register has a name that OpenQASM does not allow."
+msgstr ""
+"Los registros clásicos conservan su nombre en ambas versiones de "
+"OpenQASM, excepto el registro ``default``. Ese nombre está reservado, así"
+" que se exporta como ``c``, y un registro llamado ``c`` con un bit por "
+"qubit se importa como ``default``. La exportación lanza un ``ValueError``"
+" si un circuito usa a la vez ``default`` y un registro llamado ``c`` que "
+"no se pueden distinguir, o si un registro tiene un nombre que OpenQASM no"
+" permite."
+
+#: ../../modules/digital/digital_qasm.rst:162
+msgid ""
+"Measurements always collapse the state in OpenQASM. Exporting a circuit "
+"that applies gates after a measurement with ``collapse=False`` logs a "
+"warning, since the exported circuit may give different results."
+msgstr ""
+"Las mediciones siempre colapsan el estado en OpenQASM. Exportar un "
+"circuito que aplica puertas después de una medición con "
+"``collapse=False`` registra un aviso, ya que el circuito exportado puede "
+"dar resultados diferentes."
 
 #~ msgid "QiliSDK"
 #~ msgstr "QiliSDK"
+
+#~ msgid "Mid-circuit measurements are not supported in QiliSDK."
+#~ msgstr "Las mediciones a mitad de circuito no están soportadas en QiliSDK."
 

@@ -21,7 +21,29 @@ from scipy.linalg import expm
 from qilisdk.core.expression import Expression
 from qilisdk.core.qtensor import QTensor
 from qilisdk.core.variables import Domain, Parameter, Variable
-from qilisdk.digital import CNOT, CZ, RX, RY, RZ, SWAP, U1, U2, U3, Circuit, H, I, M, S, T, X, Y, Z
+from qilisdk.digital import (
+    CNOT,
+    CZ,
+    RX,
+    RY,
+    RZ,
+    SWAP,
+    U1,
+    U2,
+    U3,
+    Barrier,
+    Circuit,
+    ClassicallyConditioned,
+    ClassicalRegister,
+    H,
+    I,
+    M,
+    S,
+    T,
+    X,
+    Y,
+    Z,
+)
 from qilisdk.digital.exceptions import GateHasNoMatrixError, InvalidParameterNameError, ParametersNotEqualError
 from qilisdk.digital.gates import Adjoint, BasicGate, Controlled, Exponential, Gate, GateNotParameterizedError
 from qilisdk.settings import get_settings
@@ -1161,3 +1183,159 @@ def test_loosening_atol_merges_previously_distinct_hashes(monkeypatch):
     monkeypatch.setattr(get_settings(), "atol", 1e-4)
     assert gate1 == gate2
     assert hash(gate1) == hash(gate2)
+
+
+def test_measurement_bits():
+    register = ClassicalRegister(2, "data")
+    assert M(0, 1).bits == ()
+    assert M(0, 1, onto=register).bits == (register[0], register[1])
+    assert M(0, onto=register[1]).bits == (register[1],)
+    assert M(0, 1, onto=[register[1], register[0]]).bits == (register[1], register[0])
+
+
+def test_measurement_needs_one_bit_per_qubit():
+    register = ClassicalRegister(3, "data")
+    with pytest.raises(ValueError, match="one classical bit per measured qubit"):
+        M(0, 1, onto=register)
+
+
+@pytest.mark.parametrize("onto", [0, [0]])
+def test_measurement_rejects_integer_bits(onto):
+    with pytest.raises(TypeError, match="onto a ClassicalRegister or its bits"):
+        M(0, onto=onto)
+
+
+def test_measurement_equality_and_hash_include_bits():
+    register, default = ClassicalRegister(2, "data"), ClassicalRegister(4, "default")
+    measurement, same_measurement = M(0, onto=register[1]), M(0, onto=ClassicalRegister(2, "data")[1])
+    assert measurement == same_measurement
+    assert hash(measurement) == hash(same_measurement)
+    assert measurement != M(0, onto=register[0])
+    assert measurement != M(0, onto=ClassicalRegister(3, "data")[1])
+    assert measurement != M(0)
+    assert hash(measurement) != hash(M(0))
+    assert M(0) == M(0, onto=default[0])
+    assert hash(M(0)) == hash(M(0, onto=default[0]))
+    assert M(0) != M(0, onto=default[1])
+    assert M(0) != X(0)
+
+
+def test_measurement_repr_shows_bits():
+    register = ClassicalRegister(2, "data")
+    assert repr(M(0)) == "M(0)"
+    assert repr(M(0, onto=ClassicalRegister(1, "default"))) == "M(0)"
+    assert repr(M(0, 2, onto=register)) == "M(0, 2, onto=data)"
+    assert repr(M(0, onto=register[1])) == "M(0, onto=data[1])"
+    assert repr(M(0, 2, onto=[register[1], register[0]])) == "M(0, 2, onto=[data[1], data[0]])"
+
+
+def test_measurement_collapse():
+    assert M(0).collapse
+    assert not M(0, collapse=False).collapse
+    assert M(0) != M(0, collapse=False)
+    assert hash(M(0)) != hash(M(0, collapse=False))
+    assert repr(M(0, collapse=False)) == "M(0, collapse=False)"
+    register = ClassicalRegister(1, "flag")
+    assert repr(M(0, onto=register, collapse=False)) == "M(0, onto=flag, collapse=False)"
+
+
+def test_conditioned_gate_properties():
+    register = ClassicalRegister(2, "data")
+    on_bit = X(0).conditioned_on(register[1])
+    assert isinstance(on_bit, ClassicallyConditioned)
+    assert on_bit.gate == X(0)
+    assert on_bit.bits == (register[1],)
+    assert on_bit.value == 1
+    on_register = CNOT(0, 1).conditioned_on(register, value=2)
+    assert on_register.bits == (register[0], register[1])
+    assert on_register.value == 2
+    assert on_register.name == "CNOT"
+    assert on_register.qubits == (0, 1)
+    assert on_register.control_qubits == (0,)
+    assert on_register.target_qubits == (1,)
+    assert X(0).conditioned_on(register, value=0).value == 0
+
+
+def test_conditioned_gate_has_no_matrix():
+    gate = X(0).conditioned_on(ClassicalRegister(1, "flag"))
+    with pytest.raises(GateHasNoMatrixError):
+        _ = gate.matrix
+
+
+@pytest.mark.parametrize("gate", [M(0), Barrier(0), X(0).conditioned_on(ClassicalRegister(1, "flag"))])
+def test_conditioned_gate_rejects_non_unitary_or_conditioned_gates(gate):
+    flag = ClassicalRegister(1, "flag")
+    with pytest.raises(TypeError, match="classically conditioned"):
+        ClassicallyConditioned(gate, flag)
+
+
+@pytest.mark.parametrize("condition", [0, [ClassicalRegister(1, "flag")[0]]])
+def test_conditioned_gate_rejects_other_conditions(condition):
+    gate = X(0)
+    with pytest.raises(TypeError, match="ClassicalRegister or one of its bits"):
+        gate.conditioned_on(condition)
+
+
+@pytest.mark.parametrize(
+    ("nbits", "value", "match"), [(1, 2, "1 classical bit[.]"), (2, 4, "2 classical bits"), (2, -1, "-1")]
+)
+def test_conditioned_gate_rejects_values_its_bits_cannot_hold(nbits, value, match):
+    gate, register = X(0), ClassicalRegister(nbits, "data")
+    with pytest.raises(ValueError, match=match):
+        gate.conditioned_on(register, value=value)
+
+
+def test_conditioned_gate_rejects_non_integer_values():
+    gate, register = X(0), ClassicalRegister(1, "data")
+    with pytest.raises(TypeError):
+        gate.conditioned_on(register, value=1.0)
+
+
+def test_conditioned_gate_equality_and_hash():
+    register = ClassicalRegister(2, "data")
+    gate = X(0).conditioned_on(register[1])
+    same = X(0).conditioned_on(ClassicalRegister(2, "data")[1])
+    assert gate == same
+    assert hash(gate) == hash(same)
+    assert gate != X(0)
+    assert X(0) != gate
+    assert gate != X(0).conditioned_on(register[0])
+    assert gate != X(0).conditioned_on(register[1], value=0)
+    assert gate != X(0).conditioned_on(ClassicalRegister(3, "data")[1])
+    assert gate != Y(0).conditioned_on(register[1])
+    assert gate != "X"
+    assert X(0).conditioned_on(ClassicalRegister(1, "default")[0]) == X(0).conditioned_on(
+        ClassicalRegister(3, "default")[0]
+    )
+
+
+def test_conditioned_gate_repr():
+    register = ClassicalRegister(2, "data")
+    assert repr(X(0).conditioned_on(register[1])) == "X(0).conditioned_on(data[1])"
+    assert repr(X(0).conditioned_on(register, value=2)) == "X(0).conditioned_on(data, value=2)"
+    circuit = Circuit(3)
+    circuit.add([X(0).conditioned_on(ClassicalRegister(2, "default"), value=3), M(2)])
+    assert repr(circuit.gates[0]) == "X(0).conditioned_on([default[0], default[1]], value=3)"
+
+
+def test_conditioned_gate_forwards_parameters():
+    gate = RX(0, theta=0.5).conditioned_on(ClassicalRegister(1, "flag"))
+    assert gate.is_parameterized
+    assert gate.nparameters == 1
+    assert gate.get_parameters() == {"theta": 0.5}
+    assert gate.get_parameter_names() == ["theta"]
+    assert gate.get_parameter_values() == [0.5]
+    gate.set_parameters({"theta": 0.7})
+    assert gate.gate.get_parameter_values() == [0.7]
+    gate.set_parameter_values([0.9])
+    assert gate.gate.theta == 0.9
+    gate.set_parameter_bounds({"theta": (0.0, 1.0)})
+    assert gate.get_parameter_bounds() == {"theta": (0.0, 1.0)}
+    assert not X(0).conditioned_on(ClassicalRegister(1, "flag")).is_parameterized
+
+
+def test_conditioned_gate_with_another_gate_keeps_the_condition():
+    register = ClassicalRegister(2, "data")
+    gate = X(0).conditioned_on(register, value=2)
+    other = gate.with_gate(Y(1))
+    assert other == Y(1).conditioned_on(register, value=2)

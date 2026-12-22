@@ -244,6 +244,18 @@ TEST(CombineSingleQubitGatesTest, MultipleGroupsSeparatedByTwoQubitGates) {
     EXPECT_TRUE(toDense(out[2].get_base_matrix()).isApprox(exp2, kTol));
 }
 
+// Combining across a measurement of another qubit would change which gates come before it
+TEST(CombineSingleQubitGatesTest, MeasurementOfAnotherQubitIsABarrier) {
+    Gate measure("M", SparseMatrix(2, 2), {}, {0}, {});
+    std::vector<Gate> in = {X(1), measure, Z(1), H(1)};
+    auto out = combine_single_qubit_gates(in);
+    ASSERT_EQ(out.size(), 3u);
+    EXPECT_EQ(out[0].get_name(), "X");
+    EXPECT_EQ(out[1].get_name(), "M");
+    Eigen::MatrixXcd expected = toDense(hadamard()) * toDense(pauliZ());
+    EXPECT_TRUE(toDense(out[2].get_base_matrix()).isApprox(expected, kTol));
+}
+
 TEST(CombineSingleQubitGatesTest, OrderMatters_XZ_NeqZX) {
     auto outXZ = combine_single_qubit_gates({X(0), Z(0)});
     auto outZX = combine_single_qubit_gates({Z(0), X(0)});
@@ -477,6 +489,25 @@ TEST(AutoMaxFusedQubitsTest, TypicalSizesReturnPositiveCappedDepth) {
     EXPECT_LE(auto_max_fused_qubits(4), 8);
     EXPECT_GE(auto_max_fused_qubits(30), 1);
     EXPECT_LE(auto_max_fused_qubits(30), 8);
+}
+
+TEST(CombineSingleQubitGatesTest, ConditionedGatesAreNeverCombined) {
+    Gate conditioned = X(0);
+    conditioned.set_condition({0}, 1);
+    auto out = combine_single_qubit_gates({X(0), conditioned, X(0), conditioned});
+    ASSERT_EQ(out.size(), 4u);
+    EXPECT_TRUE(out[1].is_conditioned());
+    EXPECT_TRUE(out[3].is_conditioned());
+}
+
+TEST(FuseGatesTest, ConditionedGatesAreNeverFused) {
+    Gate conditioned = X(0);
+    conditioned.set_condition({0}, 1);
+    auto out = fuse_gates({X(0), H(0), conditioned, X(0), H(0)}, 4);
+    ASSERT_EQ(out.size(), 3u);
+    EXPECT_EQ(out[0].get_name(), "FUSED");
+    EXPECT_TRUE(out[1].is_conditioned());
+    EXPECT_EQ(out[2].get_name(), "FUSED");
 }
 
 // GCOV_EXCL_BR_STOP

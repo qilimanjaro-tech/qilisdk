@@ -331,7 +331,7 @@ DenseMatrix trajectories_to_density_matrix(const DenseMatrix& trajectories) {
     return rho;
 }
 
-DenseMatrix collapse_trajectories(const DenseMatrix& trajectories, unsigned long long measured_mask, int seed) {
+DenseMatrix collapse_trajectories(const DenseMatrix& trajectories, unsigned long long measured_mask, int seed, std::vector<unsigned long long>* outcomes) {
     /*
     Apply a non-selective measurement of the masked qubits to each Monte Carlo trajectory (columns
     are state vectors). This is the stochastic unravelling of the density-matrix version
@@ -344,6 +344,8 @@ DenseMatrix collapse_trajectories(const DenseMatrix& trajectories, unsigned long
         measured_mask (unsigned long long): Bitmask of the full-state indices' bits corresponding to
             the measured qubits.
         seed (int): Base random seed (each trajectory uses a deterministic offset).
+        outcomes (std::vector<unsigned long long>*): If given, set to the outcome of each trajectory, as the
+            measured bits of the full-state index it collapsed onto.
 
     Returns:
         DenseMatrix: The collapsed trajectories (same shape).
@@ -351,6 +353,9 @@ DenseMatrix collapse_trajectories(const DenseMatrix& trajectories, unsigned long
     const long dim = trajectories.rows();
     const long n_traj = trajectories.cols();
     DenseMatrix out = DenseMatrix::Zero(dim, n_traj);
+    if (outcomes != nullptr) {
+        outcomes->assign(n_traj, 0ULL);
+    }
 
 #if defined(_OPENMP)
 #pragma omp parallel for schedule(static)
@@ -388,6 +393,10 @@ DenseMatrix collapse_trajectories(const DenseMatrix& trajectories, unsigned long
                 chosen = kv.first;
                 break;
             }
+        }
+
+        if (outcomes != nullptr) {
+            (*outcomes)[c] = chosen;
         }
 
         // Collapse onto the chosen configuration and renormalise

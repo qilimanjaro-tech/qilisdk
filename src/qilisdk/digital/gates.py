@@ -13,14 +13,16 @@
 # limitations under the License.
 from __future__ import annotations
 
+import operator
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from functools import cached_property
 from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 
 import numpy as np
 from loguru import logger
 from scipy.linalg import expm
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from qilisdk.core.expression import Expression
 from qilisdk.core.parameterizable import Parameterizable
@@ -30,6 +32,7 @@ from qilisdk.settings import get_settings
 from qilisdk.utils.hashing import hash as qili_hash
 from qilisdk.yaml import yaml
 
+from .classical_register import DEFAULT_REGISTER, Bit, ClassicalRegister
 from .exceptions import (
     GateHasNoMatrixError,
     GateNotParameterizedError,
@@ -39,11 +42,13 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from qilisdk.core.interpolator import ParameterizedNumber
 
 TBasicGate = TypeVar("TBasicGate", bound="BasicGate")
+TGate = TypeVar("TGate", bound="Gate")
+TOtherGate = TypeVar("TOtherGate", bound="Gate")
 
 # Name used for this class in the error messages raised for analog objects.
 _REJECT_TARGET = "a Gate"
@@ -300,6 +305,32 @@ class Gate(Parameterizable, ABC):
 
     __rsub__ = __sub__
 
+    def conditioned_on(self: Self, condition: ClassicalRegister | Bit, value: int = 1) -> ClassicallyConditioned[Self]:
+        """
+        Return this gate, but only applied when a classical bit or register holds a given value.
+
+        The register's bits are read as a binary number whose most significant bit is bit 0, which is how they are
+        written in the samples. A bit that no measurement has stored into yet holds 0.
+
+        Example:
+            .. code-block:: python
+
+                from qilisdk.digital import Circuit, ClassicalRegister, M, X
+
+                flag = ClassicalRegister(nbits=1, name="flag")
+                circuit = Circuit(nqubits=1)
+                circuit.add(M(0, onto=flag))
+                circuit.add(X(0).conditioned_on(flag[0]))
+
+        Args:
+            condition (ClassicalRegister | Bit): The register or bit that is compared with ``value``.
+            value (int): The value for which the gate is applied. Defaults to 1.
+
+        Returns:
+            ClassicallyConditioned: The conditioned gate.
+        """
+        return ClassicallyConditioned(self, condition, value)
+
     def __repr__(self) -> str:
         qubits_str = f"{self.qubits[0]}" if self.nqubits == 1 else str(self.qubits).replace("(", "").replace(")", "")
         if self.is_parameterized:
@@ -308,7 +339,8 @@ class Gate(Parameterizable, ABC):
         return f"{self.name}({qubits_str})"
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Gate):
+        # A conditioned gate has the name and qubits of the gate it wraps, so let it compare itself
+        if not isinstance(other, Gate) or isinstance(other, ClassicallyConditioned):
             return NotImplemented
         return (
             self.name == other.name
@@ -641,20 +673,280 @@ class Exponential(Modified[TBasicGate]):
 
 
 @yaml.register_class
-class M(Gate):
+class ClassicallyConditioned(Gate, Generic[TGate]):
     """
-    Measurement operation on a qubit. The measurement is performed in the computational basis and the
-    result is stored in a classical bit with the same label as the measured qubit.
+    A gate that is only applied when a classical bit, or a whole classical register, holds a given value.
+
+    The bits are those that measurements store their outcomes in, so the rest of a circuit can depend on what was
+    measured. A register's bits are read as a binary number whose most significant bit is bit 0, which is how they are
+    written in the samples, so ``value=1`` on a register of two bits applies the gate when bit 0 holds 0 and bit 1
+    holds 1. A bit that no measurement has stored into yet holds 0. A condition can't read a bit that was last written
+    by a measurement with ``collapse=False``, since the state then does not match any single outcome.
+
+    Only the statevector methods of QiliSim can simulate classically conditioned gates. Create them with
+    :meth:`Gate.conditioned_on`.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.digital import CNOT, Circuit, ClassicalRegister, H, M, X, Z
+
+            # Teleport the state of qubit 0 onto qubit 2
+            bits = ClassicalRegister(nbits=2, name="bits")
+            circuit = Circuit(nqubits=3)
+            circuit.add([H(1), CNOT(1, 2), CNOT(0, 1), H(0)])
+            circuit.add(M(0, 1, onto=bits))
+            circuit.add(X(2).conditioned_on(bits[1]))
+            circuit.add(Z(2).conditioned_on(bits[0]))
     """
 
-    def __init__(self, *qubits: int) -> None:
+    def __init__(self, gate: TGate, condition: ClassicalRegister | Bit, value: int = 1) -> None:
+        """
+        Initialize a classically conditioned gate.
+
+        Args:
+            gate (Gate): The gate to apply when the condition holds.
+            condition (ClassicalRegister | Bit): The register or bit that is compared with ``value``.
+            value (int): The value for which the gate is applied. Defaults to 1.
+
+        Raises:
+            TypeError: If ``gate`` is a measurement, a barrier or already conditioned, or ``condition`` is not a
+                classical register or bit.
+            ValueError: If ``value`` can't be held by the bits of ``condition``.
+        """
+        if isinstance(gate, (M, Barrier)):
+            raise TypeError(f"Only unitary gates can be classically conditioned, got {gate!r}.")
+        if isinstance(gate, ClassicallyConditioned):
+            raise TypeError(f"The gate {gate!r} is already classically conditioned, and can't take another condition.")
+        if isinstance(condition, ClassicalRegister):
+            bits = tuple(condition)
+        elif isinstance(condition, Bit):
+            bits = (condition,)
+        else:
+            raise TypeError(f"A gate is conditioned on a ClassicalRegister or one of its bits, got {condition!r}.")
+        value = operator.index(value)
+        if not 0 <= value < 1 << len(bits):
+            raise ValueError(f"The value {value} can't be held by {len(bits)} classical bit{'s' * (len(bits) > 1)}.")
+        super().__init__()
+        self._gate: TGate = gate
+        self._bits = bits
+        self._value = value
+        self._link_parameters(gate)
+
+    @property
+    def gate(self) -> TGate:
+        """
+        Retrieve the gate that is applied when the condition holds.
+
+        Returns:
+            Gate: The conditioned gate.
+        """
+        return self._gate
+
+    @property
+    def bits(self) -> tuple[Bit, ...]:
+        """
+        Retrieve the classical bits that the condition reads, most significant first.
+
+        Returns:
+            tuple[Bit, ...]: The bits compared with :attr:`value`.
+        """
+        return self._bits
+
+    @property
+    def value(self) -> int:
+        """
+        Retrieve the value that the bits must hold for the gate to be applied.
+
+        Returns:
+            int: The value, read with the first of :attr:`bits` as the most significant bit.
+        """
+        return self._value
+
+    @property
+    def name(self) -> str:
+        return self._gate.name
+
+    @property
+    def matrix(self) -> QTensor:
+        raise GateHasNoMatrixError
+
+    @property
+    def control_qubits(self) -> tuple[int, ...]:
+        return self._gate.control_qubits
+
+    @property
+    def target_qubits(self) -> tuple[int, ...]:
+        return self._gate.target_qubits
+
+    @property
+    def nparameters(self) -> int:
+        return self._gate.nparameters
+
+    @property
+    def is_parameterized(self) -> bool:
+        return self._gate.is_parameterized
+
+    def get_parameters(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> dict[str, float]:
+        return self._gate.get_parameters(where=where)
+
+    def get_parameter_names(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> list[str]:
+        return self._gate.get_parameter_names(where=where)
+
+    def get_parameter_values(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> list[float]:
+        return self._gate.get_parameter_values(where=where)
+
+    def set_parameters(self, parameters: dict[str, float]) -> None:
+        self._gate.set_parameters(parameters=parameters)
+
+    def set_parameter_values(
+        self,
+        values: list[float],
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> None:
+        self._gate.set_parameter_values(values=values, where=where)
+
+    def get_parameter_bounds(
+        self,
+        where: Callable[[Parameter], bool] | None = None,
+    ) -> dict[str, tuple[float, float]]:
+        return self._gate.get_parameter_bounds(where=where)
+
+    def set_parameter_bounds(self, ranges: dict[str, tuple[float, float]]) -> None:
+        self._gate.set_parameter_bounds(ranges)
+
+    def with_gate(self, gate: TOtherGate) -> ClassicallyConditioned[TOtherGate]:
+        """
+        Return another gate conditioned on the same bits and value as this one.
+
+        Args:
+            gate (Gate): The gate to condition.
+
+        Returns:
+            ClassicallyConditioned: The conditioned gate.
+        """
+        conditioned = ClassicallyConditioned(gate, self._bits[0], 0)
+        conditioned._bits = self._bits
+        conditioned._value = self._value
+        return conditioned
+
+    def _condition_key(self) -> tuple:
+        """
+        Everything that identifies the condition.
+
+        The size of the ``"default"`` register is left out, as it can grow once the gate is in a circuit.
+
+        Returns:
+            tuple: The register name, size and index of every bit, and the value.
+        """
+        bits = tuple(
+            (bit.register.name, 0 if bit.register.name == DEFAULT_REGISTER else bit.register.nbits, bit.index)
+            for bit in self._bits
+        )
+        return bits, self._value
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Gate):
+            return NotImplemented
+        if not isinstance(other, ClassicallyConditioned):
+            return False
+        return self._gate == other._gate and self._condition_key() == other._condition_key()
+
+    @override
+    def __hash__(self) -> int:
+        return qili_hash((hash(self._gate), *self._condition_key()))
+
+    @override
+    def __repr__(self) -> str:
+        register = self._bits[0].register
+        if len(self._bits) == 1:
+            condition = repr(self._bits[0])
+        elif self._bits == tuple(register):
+            condition = register.name
+        else:
+            condition = repr(list(self._bits))
+        value = f", value={self._value}" if self._value != 1 else ""
+        return f"{self._gate!r}.conditioned_on({condition}{value})"
+
+
+@yaml.register_class
+class M(Gate):
+    """
+    Measurement operation on a qubit. The measurement is performed in the computational basis.
+
+    The outcome of each measured qubit is stored in a classical bit, by default the bit with the same index as the qubit
+    in the circuit's ``"default"`` register. ``onto`` stores it in the bits of any other
+    :class:`~qilisdk.digital.classical_register.ClassicalRegister` instead. The samples of a circuit are the registers
+    written by its final block of measurements, while measurements in the middle of the circuit are reported as
+    intermediate results.
+
+    By default a measurement collapses the state of the qubits it measures, so later gates act on the post-measurement
+    (mixed) state. With ``collapse=False`` the outcome is still recorded, but the state is left untouched, which is
+    cheaper to simulate and useful for peeking at a state mid-circuit. Only simulators can honour this.
+
+    Simulating a mid-circuit collapse exactly needs a density matrix, whose memory grows with ``4**nqubits``. Set a
+    :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample it with state vectors instead.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.digital import Circuit, ClassicalRegister, M
+
+            flag = ClassicalRegister(nbits=1, name="flag")
+            circuit = Circuit(nqubits=3)
+            circuit.add(M(0, 1))
+            circuit.add(M(2, onto=flag))
+            circuit.add(M(0, collapse=False))
+    """
+
+    # Default for measurements serialized before they stored their bits
+    _bits: tuple[Bit, ...] = ()
+    # Default for measurements serialized before they chose whether to collapse
+    _collapse: bool = True
+
+    def __init__(
+        self,
+        *qubits: int,
+        onto: ClassicalRegister | Bit | Sequence[Bit] | None = None,
+        collapse: bool = True,
+    ) -> None:
         """
         Initialize a measurement operation.
 
         Args:
             qubits (int): One or more qubit indices to measure.
+            onto (ClassicalRegister | Bit | Sequence[Bit] | None): The register, bit or bits in which
+                to store the outcome of each measured qubit, one bit per qubit and in the same order. Defaults to None,
+                which stores each outcome in the bit of the ``"default"`` register with the same index as its qubit.
+            collapse (bool): Whether the measurement collapses the state of the measured qubits. Defaults to True.
+
+        Raises:
+            TypeError: If ``onto`` contains anything other than classical bits.
+            ValueError: If ``onto`` is given and does not contain exactly one bit per measured qubit.
         """
         self._target_qubits = qubits
+        self._collapse = collapse
+        if onto is not None:
+            self._bits = tuple(onto) if isinstance(onto, Iterable) else (onto,)
+            if not all(isinstance(bit, Bit) for bit in self._bits):
+                raise TypeError(
+                    f"Measurements are stored onto a ClassicalRegister or its bits, such as register[0], got {onto!r}."
+                )
+        if onto is not None and len(self._bits) != len(qubits):
+            raise ValueError(
+                f"A measurement needs exactly one classical bit per measured qubit, got {len(self._bits)} bits "
+                f"for {len(qubits)} qubits."
+            )
         super().__init__()
 
     @property
@@ -668,6 +960,77 @@ class M(Gate):
     @property
     def target_qubits(self) -> tuple[int, ...]:
         return self._target_qubits
+
+    @property
+    def bits(self) -> tuple[Bit, ...]:
+        """
+        Retrieve the classical bits in which the measurement outcomes are stored.
+
+        Returns:
+            tuple[Bit, ...]: One bit per target qubit. Empty for a measurement that was not given any bits,
+                as it only gets those of the ``"default"`` register once it is added to a circuit.
+        """
+        return self._bits
+
+    @property
+    def uses_default_bits(self) -> bool:
+        """
+        Whether every outcome is stored in the bit of the ``"default"`` register with the same index as its qubit.
+
+        Returns:
+            bool: True for a measurement that was not given any other bits.
+        """
+        return all(
+            bit.register.name == DEFAULT_REGISTER and bit.index == qubit for qubit, bit in zip(self.qubits, self.bits)
+        )
+
+    @property
+    def collapse(self) -> bool:
+        """
+        Whether the measurement collapses the state of the measured qubits.
+
+        Returns:
+            bool: True if the state collapses, False if the outcome is only recorded.
+        """
+        return self._collapse
+
+    def _key(self) -> tuple:
+        """
+        Everything that identifies the measurement.
+
+        The size of the ``"default"`` register is left out, as it is only known once the measurement is in a circuit.
+
+        Returns:
+            tuple: The measured qubits, the bits they are stored in, and whether they collapse.
+        """
+        if self.uses_default_bits:
+            return self.qubits, None, self.collapse
+        bits = tuple(
+            (bit.register.name, 0 if bit.register.name == DEFAULT_REGISTER else bit.register.nbits, bit.index)
+            for bit in self.bits
+        )
+        return self.qubits, bits, self.collapse
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, M):
+            return super().__eq__(other)
+        return self._key() == other._key()
+
+    @override
+    def __hash__(self) -> int:
+        return qili_hash((self.name, *self._key()))
+
+    @override
+    def __repr__(self) -> str:
+        extras = ""
+        if not self.uses_default_bits:
+            register = self.bits[0].register
+            onto = list(self.bits) if len(self.bits) > 1 else self.bits[0]
+            extras += f", onto={register.name if self.bits == tuple(register) else onto}"
+        if not self.collapse:
+            extras += ", collapse=False"
+        return f"{super().__repr__()[:-1]}{extras})"
 
 
 @yaml.register_class

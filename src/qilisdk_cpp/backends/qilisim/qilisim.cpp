@@ -21,6 +21,7 @@
 #include "../../libs/numpy.h"
 #include "analog/time_evolution.h"
 #include "config/qilisim_config.h"
+#include "digital/classical_memory.h"
 #include "digital/gate.h"
 #include "digital/sampling.h"
 #include "noise/noise_model.h"
@@ -75,6 +76,9 @@ py::object execute_digital_propagation_with_non_markovian_noise(const py::object
     // One step per gate, since each step is exponentiated exactly
     std::vector<bool> final_qubits_to_measure = parse_measurements(circuit);
     std::vector<Gate> gates = parse_gates(circuit, config.get_atol(), noise_model);
+    if (has_conditioned_gates(gates)) {
+        throw py::value_error("Classically conditioned gates are not supported with non-Markovian noise.");
+    }
     std::map<std::string, float> gate_durations = resolve_gate_durations(circuit, noise_model.attr("noise_config"));
     double dt = 0.0;
     for (const auto& [key, duration] : gate_durations) {
@@ -115,16 +119,19 @@ py::object execute_digital_propagation_with_non_markovian_noise(const py::object
 
         // A block of measurements, unless it ends the circuit (those are the final readout)
         std::vector<bool> qubits_measured(n_qubits, false);
+        std::vector<bool> qubits_to_collapse(n_qubits, false);
         while (gate_index < gates.size() && gates[gate_index].get_name() == "M") {
-            for (int target : gates[gate_index++].get_target_qubits()) {
+            const Gate& measurement = gates[gate_index++];
+            for (int target : measurement.get_target_qubits()) {
                 qubits_measured[target] = true;
+                qubits_to_collapse[target] = qubits_to_collapse[target] || measurement.get_collapse();
             }
         }
         bool any_measured = std::find(qubits_measured.begin(), qubits_measured.end(), true) != qubits_measured.end();
         if (any_measured && gate_index < gates.size()) {
             intermediate_results.push_back(construct_result_object(environment.trace_out(rho), readout, noise_model_cpp, n_qubits, config, qubits_measured, false));
-            if (config.get_measurement_collapse()) {
-                rho = collapse_state(rho, qubits_measured);
+            if (std::find(qubits_to_collapse.begin(), qubits_to_collapse.end(), true) != qubits_to_collapse.end()) {
+                rho = collapse_state(rho, qubits_to_collapse);
             }
         }
     }

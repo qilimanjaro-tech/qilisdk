@@ -18,7 +18,7 @@ from typing import TypeGuard
 from loguru import logger
 
 from qilisdk.digital import RX, RY, RZ, U1, U2, U3, Circuit, Gate, H, I, S, T, X, Y, Z
-from qilisdk.digital.gates import BasicGate, Controlled
+from qilisdk.digital.gates import BasicGate, ClassicallyConditioned, Controlled
 
 from .circuit_transpiler_pass import CircuitTranspilerPass
 from .numeric_helpers import (
@@ -64,7 +64,7 @@ class DecomposeMultiControlledGatesPass(CircuitTranspilerPass):
 
         return output_circuit
 
-    def _rewrite_gate(self, gate: Gate) -> list[Gate]:  # ruff: ignore[no-self-use]
+    def _rewrite_gate(self, gate: Gate) -> list[Gate]:
         """Expand unsupported gates into equivalent elementary gates.
 
         Args:
@@ -73,6 +73,10 @@ class DecomposeMultiControlledGatesPass(CircuitTranspilerPass):
         Returns:
             list[Gate]: Sequence of equivalent gates that rely on supported primitives.
         """
+        # A condition applies to every gate that the gate it wraps is decomposed into
+        if isinstance(gate, ClassicallyConditioned):
+            return [gate.with_gate(rewritten) for rewritten in self._rewrite_gate(gate.gate)]
+
         # --- Multi-controlled gates ---
         if _is_controlled(gate) and len(gate.control_qubits) > 1:
             basic_gate: BasicGate = gate.basic_gate

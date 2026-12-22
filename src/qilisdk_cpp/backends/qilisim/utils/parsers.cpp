@@ -652,7 +652,12 @@ std::map<std::string, float> resolve_gate_durations(const py::object& circuit, c
     if (circuit.is_none()) {
         return durations;
     }
-    for (auto py_gate : circuit.attr("gates")) {
+    for (auto py_gate_handle : circuit.attr("gates")) {
+        // A classically conditioned gate takes as long as the gate it wraps
+        py::object py_gate = py::reinterpret_borrow<py::object>(py_gate_handle);
+        if (py::isinstance(py_gate, ClassicallyConditioned)) {
+            py_gate = py_gate.attr("gate");
+        }
         // A barrier is only a drawing aid, so it takes no time and gets no noise
         if (py_gate.attr("name").cast<std::string>() == "Barrier") {
             continue;
@@ -1236,8 +1241,31 @@ std::vector<Gate> parse_gates(const py::object& circuit, double atol, const py::
     std::vector<Gate> gates;
     int nqubits = circuit.attr("nqubits").cast<int>();
     py::list py_gates = circuit.attr("gates");
+
+    // Number every classical bit, one register after another
+    std::map<std::string, int> register_offsets;
+    int n_bits = 0;
+    for (auto py_register : circuit.attr("classical_registers")) {
+        register_offsets[py_register.attr("name").cast<std::string>()] = n_bits;
+        n_bits += py_register.attr("nbits").cast<int>();
+    }
+    auto bit_indices = [&](const py::object& py_bits) {
+        std::vector<int> indices;
+        for (auto py_bit : py_bits) {
+            indices.push_back(register_offsets.at(py_bit.attr("register").attr("name").cast<std::string>()) + py_bit.attr("index").cast<int>());
+        }
+        return indices;
+    };
+
     for (auto py_gate_handle : py_gates) {
         py::object py_gate = py::reinterpret_borrow<py::object>(py_gate_handle);
+
+        // A classically conditioned gate is parsed as the gate it wraps, plus the bits its condition reads
+        py::object py_condition = py::none();
+        if (py::isinstance(py_gate, ClassicallyConditioned)) {
+            py_condition = py_gate;
+            py_gate = py_gate.attr("gate");
+        }
 
         // Get the name
         std::string gate_type_str = py_gate.attr("name").cast<std::string>();
@@ -1352,6 +1380,13 @@ std::vector<Gate> parse_gates(const py::object& circuit, double atol, const py::
 
         // Add the gate
         gates.emplace_back(gate_type_str, base_matrix, controls, targets, parameters);
+        if (gate_type_str == "M") {
+            gates.back().set_collapse(py_gate.attr("collapse").cast<bool>());
+            gates.back().set_classical_bits(bit_indices(py_gate.attr("bits")));
+        }
+        if (!py_condition.is_none()) {
+            gates.back().set_condition(bit_indices(py_condition.attr("bits")), py_condition.attr("value").cast<unsigned long long>());
+        }
     }
 
     return gates;
@@ -1469,9 +1504,6 @@ QiliSimConfig parse_solver_params(const py::dict& solver_params) {
     }
     if (solver_params.contains("max_fused_qubits")) {
         config.set_max_fused_qubits(solver_params["max_fused_qubits"].cast<int>());
-    }
-    if (solver_params.contains("measurement_collapse")) {
-        config.set_measurement_collapse(solver_params["measurement_collapse"].cast<bool>());
     }
     if (solver_params.contains("variational_order")) {
         config.set_order(solver_params["variational_order"].cast<int>());
