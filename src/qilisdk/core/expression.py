@@ -350,7 +350,7 @@ class Expression(ABC):
         """
         return all(symbol.is_parameter for symbol in self.free_symbols())
 
-    def get_constant(self) -> Number:  # ruff: ignore[no-self-use]
+    def get_constant(self) -> Number:  # ruff: ignore[unused-self]
         """Return the additive constant of the expression.
 
         Returns:
@@ -488,23 +488,23 @@ class Constant(Expression):
     def evaluate(self, env: Mapping[BaseVariable, Number | list[int]] | None = None) -> Number:
         return _finalize(self._value)
 
-    def free_symbols(self) -> set[BaseVariable]:  # ruff: ignore[no-self-use]
+    def free_symbols(self) -> set[BaseVariable]:  # ruff: ignore[unused-self]
         return set()
 
     @property
     def degree(self) -> int:
         return 0
 
-    def derivative(self, symbol: BaseVariable) -> Expression:  # ruff: ignore[no-self-use]
+    def derivative(self, symbol: BaseVariable) -> Expression:  # ruff: ignore[unused-self]
         return Constant(0)
 
     def get_constant(self) -> Number:
         return self._value
 
-    def as_coefficients_dict(self) -> dict[Expression, Number]:  # ruff: ignore[no-self-use]
+    def as_coefficients_dict(self) -> dict[Expression, Number]:  # ruff: ignore[unused-self]
         return {}
 
-    def monomial_factors(self) -> list[tuple[Expression, int]]:  # ruff: ignore[no-self-use]
+    def monomial_factors(self) -> list[tuple[Expression, int]]:  # ruff: ignore[unused-self]
         return []
 
     def _sort_key(self) -> tuple:
@@ -954,11 +954,11 @@ class Function(Expression, ABC):
         return f"{type(self).__name__}({self._arg!r})"
 
     @classmethod
-    def to_yaml(cls, representer, node):  # ruff: ignore[missing-type-function-argument, missing-return-type-class-method]
+    def to_yaml(cls, representer, node):  # ruff: ignore[unannotated-parameter, missing-return-annotation-for-class-method]
         return representer.represent_mapping(cls.yaml_tag, {"arg": node.arg})  # ty:ignore[missing-attribute]
 
     @classmethod
-    def from_yaml(cls, constructor, node):  # ruff: ignore[missing-type-function-argument, missing-return-type-class-method]
+    def from_yaml(cls, constructor, node):  # ruff: ignore[unannotated-parameter, missing-return-annotation-for-class-method]
         mapping = constructor.construct_mapping(node, deep=True)
         return cls(mapping["arg"])
 
@@ -973,7 +973,7 @@ class Sin(Function):
     def _numeric(value: RealNumber) -> Number:
         return float(np.sin(value))
 
-    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[no-self-use]
+    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[unused-self]
         return Cos(operand)
 
 
@@ -987,7 +987,7 @@ class Cos(Function):
     def _numeric(value: RealNumber) -> Number:
         return float(np.cos(value))
 
-    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[no-self-use]
+    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[unused-self]
         return -Sin(operand)
 
 
@@ -1001,7 +1001,7 @@ class Exp(Function):
     def _numeric(value: RealNumber) -> Number:
         return float(np.exp(value))
 
-    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[no-self-use]
+    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[unused-self]
         return Exp(operand)
 
 
@@ -1015,7 +1015,7 @@ class Log(Function):
     def _numeric(value: RealNumber) -> Number:
         return float(np.log(value))
 
-    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[no-self-use]
+    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[unused-self]
         return Pow.build(operand, Constant(-1))
 
 
@@ -1031,7 +1031,7 @@ class Tan(Function):
             raise ValueError("Tangent is not defined for values where cosine is zero.")
         return float(np.tan(value))
 
-    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[no-self-use]
+    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[unused-self]
         return Pow.build(Cos(operand), Constant(-2))
 
 
@@ -1045,7 +1045,7 @@ class Sqrt(Function):
     def _numeric(value: RealNumber) -> Number:
         return float(np.sqrt(value))
 
-    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[no-self-use]
+    def _outer_derivative(self, operand: Expression) -> Expression:  # ruff: ignore[unused-self]
         return Constant(0.5) * Pow.build(operand, Constant(-0.5))
 
 

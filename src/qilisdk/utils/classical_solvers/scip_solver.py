@@ -100,7 +100,7 @@ class ScipSolver(ClassicalSolver):
             result = ScipSolver().solve(model)
     """
 
-    def solve(  # ruff: ignore[no-self-use]
+    def solve(  # ruff: ignore[unused-self]
         self,
         model: Model,
         verbose: bool = False,

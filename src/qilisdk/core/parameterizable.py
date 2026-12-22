@@ -42,7 +42,7 @@ class Parameterizable(ABC):
 
     # Private Methods
 
-    def _iter_parameter_children(self) -> Iterable[Parameterizable]:  # ruff: ignore[no-self-use]
+    def _iter_parameter_children(self) -> Iterable[Parameterizable]:  # ruff: ignore[unused-self]
         """Yield child objects that compose this object's parameter interface.
 
         Override this method in subclasses that expose nested
