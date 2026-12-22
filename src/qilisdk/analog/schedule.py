@@ -475,9 +475,15 @@ class Schedule(Parameterizable):
                 if isinstance(p, Parameter):
                     self._add_parameter(p.label, p)
 
-    def scale_max_time(self, max_time: ParameterizedNumber) -> None:  # FIX!
+    def scale_max_time(self, max_time: ParameterizedNumber) -> None:
         """
         Rescale the schedule to a new maximum time while keeping relative points fixed.
+
+        All Hamiltonians are rescaled by the same factor, such that the latest time point among all of them is moved to
+        ``max_time``. Hamiltonians added or updated afterwards should be given in the original (unscaled) time units.
+
+        Args:
+            max_time (ParameterizedNumber): Desired total time of the schedule after rescaling.
 
         Raises:
             ValueError: If the max time provided is zero.
@@ -486,8 +492,9 @@ class Schedule(Parameterizable):
             raise ValueError("Cannot set the total time to zero.")
         self._extract_parameters(max_time)
         self._max_time = max_time
-        for ham in self._hamiltonians:
-            self._coefficients[ham].set_max_time(max_time)
+        times = [t for coeff in self._coefficients.values() for t in coeff.coefficients_dict]
+        for coeff in self._coefficients.values():
+            coeff.set_max_time(max_time, reference_times=times)
 
     def _add_hamiltonian_from_dict(
         self,
@@ -553,7 +560,7 @@ class Schedule(Parameterizable):
         else:
             raise ValueError("Unsupported type of coefficient.")
         if self._max_time is not None:
-            self._coefficients[label].set_max_time(self._max_time)
+            self.scale_max_time(self._max_time)
 
     def _update_hamiltonian_from_dict(
         self,
@@ -610,7 +617,7 @@ class Schedule(Parameterizable):
                 raise ValueError("Unsupported type of coefficient.")
 
         if self._max_time is not None:
-            self._coefficients[label].set_max_time(self._max_time)
+            self.scale_max_time(self._max_time)
 
     def __getitem__(self, time_step: float) -> Hamiltonian:
         """

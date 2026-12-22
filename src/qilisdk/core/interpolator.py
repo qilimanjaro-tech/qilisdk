@@ -141,6 +141,7 @@ class Interpolator(Parameterizable):
         self._tlist: list[ParameterizedNumber] | None = None
         self._fixed_tlist: list[float] | None = None
         self._max_time: ParameterizedNumber | None = None
+        self._reference_times: list[ParameterizedNumber] = []
         self._time_scale_cache: float | None = None
 
         fixed_times: list[ParameterizedNumber | tuple[float, float]] = sorted(
@@ -214,9 +215,9 @@ class Interpolator(Parameterizable):
                 if self._tlist is None:
                     self._tlist = self._generate_tlist()
 
-                # Find the maximum time value in the tlist
+                # Find the maximum time value in the tlist and the reference times
                 max_t = 0.0
-                for t in self._tlist:
+                for t in [*self._tlist, *self._reference_times]:
                     max_t = max(max_t, self._get_value(t))
                 max_t = max_t if abs(max_t) > get_settings().atol else 1.0
 
@@ -329,12 +330,18 @@ class Interpolator(Parameterizable):
         """
         return [self._get_value(self[t]) for t in self.fixed_tlist]
 
-    def set_max_time(self, max_time: ParameterizedNumber) -> None:
+    def set_max_time(
+        self, max_time: ParameterizedNumber, reference_times: list[ParameterizedNumber] | None = None
+    ) -> None:
         """
         Rescale all time points to a new maximum duration while keeping relative spacing.
 
         Args:
             max_time (ParameterizedNumber): Desired maximum time after rescaling.
+            reference_times (list[ParameterizedNumber] | None): Additional unscaled time points to consider when
+                looking for the latest time, which is the one mapped to ``max_time``. Passing the same list to several
+                interpolators rescales them all by the same factor. If omitted, only this interpolator's own time
+                points are used.
 
         Raises:
             ValueError: If the max time is set to zero.
@@ -344,6 +351,7 @@ class Interpolator(Parameterizable):
         logger.debug("[Interpolator] Setting max time to {}", max_time)
         self.delete_cache()
         self._max_time = max_time
+        self._reference_times = reference_times or []
 
     def delete_cache(self) -> None:
         """Clear cached evaluations and derived lists."""

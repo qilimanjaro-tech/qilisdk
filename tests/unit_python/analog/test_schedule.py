@@ -637,6 +637,80 @@ def test_scale_max_time_add_hamiltonian():
     assert _isclose(sched.T, 20.0)
 
 
+def _schedule_with_different_end_times(**kwargs) -> Schedule:
+    return Schedule(
+        dt=0.1,
+        hamiltonians={"a": X(0), "b": Z(0)},
+        coefficients={"a": {0: 0.0, 10: 1.0}, "b": {0: 0.0, 5: 1.0}},
+        **kwargs,
+    )
+
+
+@pytest.mark.parametrize(("total", "factor"), [(20, 2.0), (5, 0.5)])
+@pytest.mark.parametrize("in_constructor", [True, False])
+def test_scale_max_time_keeps_relative_timing(total, factor, in_constructor):
+    before = _schedule_with_different_end_times()
+    if in_constructor:
+        after = _schedule_with_different_end_times(total_time=total)
+    else:
+        after = _schedule_with_different_end_times()
+        after.scale_max_time(total)
+    assert _isclose(after.T, total)
+    for label in ("a", "b"):
+        for t in (1.0, 2.5, 5.0, 8.0, 10.0):
+            assert _isclose(after.coefficients[label][t * factor], before.coefficients[label][t])
+
+
+def test_scale_max_time_twice():
+    sched = _schedule_with_different_end_times()
+    sched.scale_max_time(20)
+    sched.scale_max_time(40)
+    assert _isclose(sched.T, 40)
+    assert _isclose(sched.coefficients["b"][20.0], 1.0)
+    assert _isclose(sched.coefficients["b"][10.0], 0.5)
+
+
+def test_scale_max_time_add_hamiltonian_uses_original_units():
+    sched = _schedule_with_different_end_times(total_time=20)
+    sched.add_hamiltonian("c", X(0), coefficients={0: 0.0, 5: 1.0})
+    assert sched.coefficients["c"].fixed_tlist == pytest.approx([0, 10])
+
+    # a Hamiltonian ending later than the rest changes the common factor from 2 to 1
+    sched.add_hamiltonian("d", X(0), coefficients={0: 0.0, 20: 1.0})
+    assert _isclose(sched.T, 20)
+    assert sched.coefficients["a"].fixed_tlist == pytest.approx([0, 10])
+    assert sched.coefficients["b"].fixed_tlist == pytest.approx([0, 5])
+    assert sched.coefficients["d"].fixed_tlist == pytest.approx([0, 20])
+
+
+def test_scale_max_time_update_hamiltonian_uses_original_units():
+    sched = _schedule_with_different_end_times(total_time=20)
+    sched.update_hamiltonian("b", new_coefficients={0: 0.0, 2: 1.0})
+    assert sched.coefficients["b"].fixed_tlist == pytest.approx([0, 4])
+
+    # shortening the longest Hamiltonian changes the common factor from 2 to 4
+    sched.update_hamiltonian("a", new_coefficients={0: 0.0, 5: 1.0})
+    assert _isclose(sched.T, 20)
+    assert sched.coefficients["a"].fixed_tlist == pytest.approx([0, 20])
+    assert sched.coefficients["b"].fixed_tlist == pytest.approx([0, 8])
+
+
+def test_scale_max_time_follows_parameters():
+    end = Parameter("end", 10.0)
+    total = Parameter("total", 20.0)
+    sched = Schedule(
+        hamiltonians={"a": X(0), "b": Z(0)},
+        coefficients={"a": {0: 0.0, end: 1.0}, "b": {0: 0.0, 5: 1.0}},
+        total_time=total,
+    )
+    assert sched.coefficients["b"].fixed_tlist == pytest.approx([0, 10])
+    sched.set_parameters({"end": 20.0})
+    assert sched.coefficients["b"].fixed_tlist == pytest.approx([0, 5])
+    sched.set_parameters({"total": 40.0})
+    assert sched.coefficients["a"].fixed_tlist == pytest.approx([0, 40])
+    assert sched.coefficients["b"].fixed_tlist == pytest.approx([0, 10])
+
+
 def test_update_hamiltonian_from_interpolator():
     dt = 1
     H1 = PauliZ(0).to_hamiltonian()
