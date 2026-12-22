@@ -165,7 +165,7 @@ def about() -> str:
 
         _ = QiliSim()
         info += "QiliSim Import: Success\n"
-    except Exception as e:  # ruff: ignore[blind-except]
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
         info += f"QiliSim Import: Failed with error: {e}\n"
 
     # Try importing QTensor
@@ -174,7 +174,7 @@ def about() -> str:
 
         _ = ket(0)
         info += "QTensor Import: Success\n"
-    except Exception as e:  # ruff: ignore[blind-except]
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
         info += f"QTensor Import: Failed with error: {e}\n"
 
     info += f"{_DIVIDER}\n"

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# ruff: file-ignore[missing-type-function-argument, missing-return-type-public-function, docstring-missing-returns, suspicious-pickle-import]
+# ruff: file-ignore[unannotated-parameter, missing-return-annotation-for-public-function, missing-docstring-returns-section, suspicious-pickle-import]
 
 import base64
 import types
@@ -283,7 +283,7 @@ class QiliYAML(YAML):
         """
         if cls is None:
 
-            def decorator(target_cls):  # ruff: ignore[missing-return-type-private-function]
+            def decorator(target_cls):  # ruff: ignore[missing-return-annotation-for-private-function]
                 return self.register_class(target_cls, shared=shared)
 
             return decorator

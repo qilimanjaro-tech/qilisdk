@@ -97,7 +97,7 @@ class InterceptHandler(logging.Handler):
     Redirect stdlib 'logging' records to Loguru, optionally filtering by name_prefix.
     """
 
-    def emit(self, record: logging.LogRecord) -> None:  # ruff: ignore[no-self-use]
+    def emit(self, record: logging.LogRecord) -> None:  # ruff: ignore[unused-self]
         try:
             level = logger.level(record.levelname).name
         except ValueError:
