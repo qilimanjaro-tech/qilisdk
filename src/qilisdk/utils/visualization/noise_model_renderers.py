@@ -153,10 +153,11 @@ class MatplotlibNoiseModelRenderer:
         # layout engine of a figure made here puts the anchor at every draw, so the titles follow a resized window. The
         # anchor uses the figure's own transform, which keeps it in place when saving crops the figure
         title_kwargs: dict[str, Any] = {"color": theme.on_background, "fontproperties": style.font}
-        subtitle_text = style.subtitle or self.subtitle
+        subtitle_text = style.subtitle or self.subtitle or ""
+        parent, xycoords = (ax.figure, ax.figure.transFigure) if self._owns_figure else (ax, "axes fraction")
         anchor: dict[str, Any] = {
             "xy": (0.5, 1.0),
-            "xycoords": ax.figure.transFigure if self._owns_figure else "axes fraction",
+            "xycoords": xycoords,
             "xytext": (0.0, 0.0),
             "textcoords": _OFFSET_POINTS,
             "ha": "center",
@@ -165,12 +166,11 @@ class MatplotlibNoiseModelRenderer:
             # Axes clip what is added to them to the axes, which the titles above them are outside of
             "clip_on": False,
         }
-        parent = ax.figure if self._owns_figure else ax
         self._title = Annotation(style.title or "Noise Model Error Budget", **anchor, **title_kwargs)
         self._title.set_fontsize(style.title_fontsize)
         parent.add_artist(self._title)
         self._subtitle: Annotation | None = None
-        if subtitle_text is not None:
+        if subtitle_text:
             self._subtitle = Annotation(subtitle_text, **anchor, **title_kwargs, alpha=_SUBTITLE_ALPHA)
             self._subtitle.set_fontsize(style.subtitle_fontsize)
             parent.add_artist(self._subtitle)
@@ -181,7 +181,7 @@ class MatplotlibNoiseModelRenderer:
         else:
             ax.set_box_aspect(_BAR_ASPECT)
             # Estimated from the font size, as the axes passed in are laid out once, by tight_layout or their owner
-            self._stack_titles(6.0, 1.4 * style.subtitle_fontsize * ((subtitle_text or "").count("\n") + 1))
+            self._stack_titles(6.0, 1.4 * style.subtitle_fontsize * (subtitle_text.count("\n") + 1))
 
         if not segments:
             ax.set_axis_off()
@@ -335,7 +335,7 @@ class MatplotlibNoiseModelRenderer:
         if isinstance(self.ax.figure, Figure):
             self.ax.figure.savefig(filename, bbox_inches="tight", facecolor=self.style.theme.background)
 
-    def show(self) -> None:  # ruff: ignore[no-self-use]
+    def show(self) -> None:  # ruff: ignore[unused-self]
         """Show the current figure."""
         plt.show()
 

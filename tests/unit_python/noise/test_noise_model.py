@@ -253,10 +253,10 @@ def test_error_budget_random_circuits_cover_model_qubits_and_gates(monkeypatch):
     gate_model._error_budget(ngates=4, ncircuits=1)
     environment_model = NoiseModel()
     environment_model.add(Dephasing(t_phi=10.0), qubits=[1])
-    environment_model.add(EnvironmentNoise(n_environment_qubits=1, couplings=[(0.1, Z(3), PauliX(0))]))
-    environment_model._error_budget(ngates=4, ncircuits=1)
+    environment_model.add(EnvironmentNoise(n_environment_qubits=1, couplings=[(0.1, Z(2), PauliX(0))]))
+    environment_model._error_budget(ngates=1, ncircuits=1)
     assert calls[0][:3] == (2, {H, RX, RY, RZ, S}, {CNOT, SWAP})
-    assert calls[1][0] == 4
+    assert calls[1][0] == 3
 
 
 def test_error_budget_empty_model_raises():
