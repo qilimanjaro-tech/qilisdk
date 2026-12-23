@@ -749,7 +749,7 @@ class I(BasicGate):
     def name(self) -> str:
         return "I"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[1, 0], [0, 1]], dtype=_complex_dtype()))
 
 
@@ -781,7 +781,7 @@ class X(BasicGate):
     def name(self) -> str:
         return "X"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[0, 1], [1, 0]], dtype=_complex_dtype()))
 
 
@@ -813,7 +813,7 @@ class Y(BasicGate):
     def name(self) -> str:
         return "Y"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[0, -1j], [1j, 0]], dtype=_complex_dtype()))
 
 
@@ -845,7 +845,7 @@ class Z(BasicGate):
     def name(self) -> str:
         return "Z"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[1, 0], [0, -1]], dtype=_complex_dtype()))
 
 
@@ -877,7 +877,7 @@ class H(BasicGate):
     def name(self) -> str:
         return "H"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor((1 / np.sqrt(2)) * np.array([[1, 1], [1, -1]], dtype=_complex_dtype()))
 
 
@@ -909,7 +909,7 @@ class S(BasicGate):
     def name(self) -> str:
         return "S"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[1, 0], [0, 1j]], dtype=_complex_dtype()))
 
 
@@ -941,7 +941,7 @@ class T(BasicGate):
     def name(self) -> str:
         return "T"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[1, 0], [0, np.exp(1j * np.pi / 4)]], dtype=_complex_dtype()))
 
 
@@ -1508,5 +1508,5 @@ class SWAP(BasicGate):
     def name(self) -> str:
         return "SWAP"
 
-    def _generate_matrix(self) -> QTensor:  # ruff: ignore[no-self-use]
+    def _generate_matrix(self) -> QTensor:  # ruff: ignore[unused-self]
         return QTensor(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], dtype=_complex_dtype()))
