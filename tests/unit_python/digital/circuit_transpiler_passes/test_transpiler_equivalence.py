@@ -64,7 +64,7 @@ from qilisdk.digital.gates import (
 )
 from qilisdk.digital.topology import build_topology_graph
 
-from .utils import _apply_sequence_to_state, _unitaries_equivalent, _vectors_equal_up_to_phase
+from .utils import _apply_sequence_to_state, _equal_up_to_global_phase
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -135,7 +135,7 @@ def _assert_same_unitary(original: Circuit, transpiled: Circuit) -> None:
     nqubits = max(original.nqubits, transpiled.nqubits)
     expected = _circuit_unitary(original.gates, nqubits)
     actual = _circuit_unitary(transpiled.gates, nqubits)
-    assert _unitaries_equivalent(expected, actual), "transpiled circuit does not implement the original unitary"
+    assert _equal_up_to_global_phase(expected, actual), "transpiled circuit does not implement the original unitary"
 
 
 def _assert_routed_equivalent(
@@ -167,7 +167,7 @@ def _assert_routed_equivalent(
         extracted = output.transpose(logical_axes + ancilla_axes).reshape(1 << nlogical, -1)
 
         assert np.allclose(extracted[:, 1:], 0.0, atol=1e-9), "routing leaked amplitude into ancilla qubits"
-        assert _vectors_equal_up_to_phase(expected, extracted[:, 0]), "routed circuit does not match the original"
+        assert _equal_up_to_global_phase(expected, extracted[:, 0]), "routed circuit does not match the original"
 
 
 def _assert_only_basis_gates(circuit: Circuit, single: SingleQubitGateBasis, two: TwoQubitGateBasis) -> None:
