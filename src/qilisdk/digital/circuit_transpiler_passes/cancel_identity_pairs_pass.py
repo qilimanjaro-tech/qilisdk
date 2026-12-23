@@ -393,10 +393,6 @@ class CancelIdentityPairsPass(CircuitTranspilerPass):
                 `(None, None)` when no key can be derived.
         """
         k = len(g.control_qubits)
-        if type(self) is not CancelIdentityPairsPass:
-            base_f, _ = self._forward_inverse_keys(g.basic_gate)
-            if base_f is None:
-                return self._matrix_keys(g, exact_phase=exact_phase)
         f_base, inv_base = self._forward_inverse_keys_with_phase(g.basic_gate, exact_phase=True)
         if f_base is None:
             # Fallback to matrix signature

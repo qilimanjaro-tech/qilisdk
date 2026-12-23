@@ -215,10 +215,10 @@ def test_try_matrix_handles_missing_matrix() -> None:
 
 def test_controlled_gate_falls_back_to_matrix_signature_when_basic_key_is_unavailable() -> None:
     class FallbackCancelIdentityPairsPass(CancelIdentityPairsPass):
-        def _forward_inverse_keys(self, gate: Gate) -> tuple[Any | None, Any | None]:
+        def _forward_inverse_keys_with_phase(self, gate: Gate, *, exact_phase: bool) -> tuple[Any | None, Any | None]:
             if isinstance(gate, RX):
                 return (None, None)
-            return super()._forward_inverse_keys(gate)
+            return super()._forward_inverse_keys_with_phase(gate, exact_phase=exact_phase)
 
     forward_key, inverse_key = FallbackCancelIdentityPairsPass()._forward_inverse_keys(
         Controlled(1, basic_gate=RX(0, theta=0.3))
