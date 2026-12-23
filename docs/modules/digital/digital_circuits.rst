@@ -81,6 +81,26 @@ The :meth:`~qilisdk.digital.circuit.Circuit.from_state` method builds a circuit 
 
 The circuit only uses ``RY``, ``RZ`` and ``CNOT`` gates, following the uniformly controlled rotation construction of `Möttönen et al. <https://arxiv.org/abs/quant-ph/0407010>`_. A general ``n``-qubit state needs at most ``2**(n+1) - 4`` CNOTs, while simpler states such as basis states, uniform superpositions or states with real amplitudes need fewer gates. The state is prepared up to a global phase, and an unnormalized ket is normalized with a warning.
 
+Circuit Metrics
+^^^^^^^^^^^^^^^
+
+Circuits expose a few properties to summarize their size and structure:
+
+- :attr:`~qilisdk.digital.circuit.Circuit.ngates`: the total number of gates.
+- :attr:`~qilisdk.digital.circuit.Circuit.gate_counts`: the number of gates grouped by gate name.
+- :attr:`~qilisdk.digital.circuit.Circuit.depth`: the number of layers when every gate is scheduled as early as possible.
+
+.. code-block:: python
+
+    from qilisdk.digital import Circuit, H, CNOT
+
+    circuit = Circuit(3)
+    circuit.add([H(0), H(1), CNOT(0, 1), CNOT(1, 2)])
+
+    print(circuit.ngates)       # 4
+    print(circuit.gate_counts)  # {'H': 2, 'CNOT': 2}
+    print(circuit.depth)        # 3
+
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^
 
