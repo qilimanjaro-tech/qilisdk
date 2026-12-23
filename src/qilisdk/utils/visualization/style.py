@@ -387,3 +387,74 @@ class DatasetStyle(Style):
 
     # Misc
     tight_layout: bool = Field(default=True, description=_TIGHT_LAYOUT_DESCRIPTION)
+
+
+class NoiseModelStyle(Style):
+    """All visual parameters controlling the appearance of a noise model's error budget bar."""
+
+    # Figure
+    figsize: Optional[tuple] = Field(default=(8, 5), description=_FIGSIZE_DESCRIPTION)
+    tight_layout: bool = Field(
+        default=True,
+        description="Whether to use matplotlib's tight_layout on axes passed to the renderer whose figure has no layout engine. A figure the renderer makes itself is laid out again at every draw, keeping the legend beside the bar when the window is resized.",
+    )
+    title_fontsize: int = Field(default=16, description=_TITLE_FONTSIZE_DESCRIPTION)
+    subtitle: str | None = Field(
+        default=None,
+        description="Line drawn under the title. None lets NoiseModel.draw describe what the chart shows and the circuits it was computed on.",
+    )
+    subtitle_fontsize: int = Field(default=11, description="Font size for the subtitle.")
+    subtitle_spacing: float = Field(
+        default=18.0,
+        ge=0.0,
+        description="Smallest space (points) between the subtitle, or the title without one, and the bar, on a figure the renderer makes itself.",
+    )
+    padding: float = Field(
+        default=0.15,
+        ge=0.0,
+        description="Space (inches) kept clear around the edges of a figure the renderer makes itself.",
+    )
+
+    # Bar
+    bar_width: float = Field(
+        default=0.9, gt=0.0, description="Width (inches) of the bar, on a figure the renderer makes itself."
+    )
+    axis_fontsize: int = Field(default=9, description="Font size for the axis of the bar and its label.")
+    colormap: str | None = Field(
+        default=None,
+        description="Name of a matplotlib colormap the segments are coloured from, largest first. Defaults to the theme's colours.",
+    )
+    percentage_fontsize: int = Field(default=10, description="Font size for the percentages written on the segments.")
+    min_percentage: float = Field(
+        default=5.0,
+        description="Smallest share (in percent) of a segment that still has its percentage written on it. Every share is listed in the legend.",
+    )
+    max_segments: int = Field(
+        default=8,
+        gt=1,
+        description="Largest number of segments drawn. The smallest elements beyond it are merged into a single 'other' segment.",
+    )
+    segment_linewidth: float = Field(
+        default=1.5, description="Width of the background-coloured lines separating the segments."
+    )
+
+    # Legend
+    show_legend: bool = Field(default=True, description="Whether to draw a legend naming the element of each segment.")
+    legend_fontsize: int = Field(
+        default=9, description="Font size for the first line of each legend entry, naming the noise and its share."
+    )
+    legend_details_fontsize: int = Field(
+        default=8, description="Font size for the second line of each legend entry, giving the noise's parameters."
+    )
+    legend_labelspacing: float = Field(
+        default=0.9, ge=0.0, description="Vertical space between legend entries, as a fraction of the font size."
+    )
+    legend_padding: float = Field(
+        default=1.5,
+        ge=0.0,
+        description="Space between the bar and the legend to its right, as a fraction of the legend's font size.",
+    )
+    legend_frame: bool = Field(
+        default=False,
+        description="Whether to draw a frame around the legend. Off by default, as nothing can overlap the legend.",
+    )

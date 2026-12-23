@@ -30,6 +30,8 @@ _EMOJI_FONTS: Final = ("notocoloremoji.ttf", "apple color emoji.ttc", "seguiemj.
 _EMOJI_SIZES: Final = (109, 160)
 # Tags the decorations flanking a title, so that drawing the title again replaces them
 _TITLE_DECORATION_GID: Final = "qilisdk-title-decoration"
+# Relative luminance above which dark text is more legible than light text
+_LUMINANCE_MIDPOINT: Final = 0.55
 
 
 @cache
@@ -103,3 +105,18 @@ def decorate_title(ax: Axes, title: Text, theme: Theme) -> None:
                 color=colors[i % len(colors)],
                 gid=_TITLE_DECORATION_GID,
             )
+
+
+def contrast_color(facecolor: tuple[float, ...]) -> str:
+    """
+    Pick a text colour that stays legible on the given fill.
+
+    Args:
+        facecolor: RGB(A) fill colour of the patch the text sits on.
+
+    Returns:
+        ``'black'`` on light fills, ``'white'`` on dark ones.
+    """
+    red, green, blue = facecolor[0], facecolor[1], facecolor[2]
+    luminance = 0.299 * red + 0.587 * green + 0.114 * blue
+    return "black" if luminance > _LUMINANCE_MIDPOINT else "white"

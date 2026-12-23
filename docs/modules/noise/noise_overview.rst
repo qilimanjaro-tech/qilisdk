@@ -50,6 +50,35 @@ For example, to create a simple circuit and then simulate it with a CUDA backend
     res = backend_cuda.execute(functional, readout=Readout().with_sampling(nshots=1000))
     print(res)
 
+Visualizing the Error Budget
+----------------------------
+
+To see which noise in a model matters most, use :meth:`.draw()<qilisdk.noise.noise_model.NoiseModel.draw>`. It draws a
+stacked bar of how much fidelity is regained by removing each noise from the model:
+
+.. code-block:: python
+
+    from qilisdk.digital import CNOT
+    from qilisdk.noise import BitFlip, Depolarizing, NoiseModel, ReadoutAssignment
+
+    nm = NoiseModel()
+    nm.add(Depolarizing(probability=0.01))
+    nm.add(BitFlip(probability=0.03), gate=CNOT, qubits=[1])
+    nm.add(ReadoutAssignment(p01=0.02, p10=0.04))
+    nm.draw(seed=42)
+
+By default the fidelities are averaged over a few small random circuits, whose size and number are set with ``nqubits``,
+``ngates`` and ``ncircuits``. To evaluate the noise on a circuit of your own, pass it as ``circuit``. The circuits are
+simulated exactly with :class:`~qilisdk.backends.qilisim.QiliSim`, once for each noise in the model, so this is intended
+for small circuits. Pass ``filepath`` to save the chart instead of showing it, and a
+:class:`~qilisdk.utils.visualization.style.NoiseModelStyle` to customize its appearance.
+
+The percentages are shares of the bar, while its axis gives the fidelity regained. Noises interact, so the height of the
+whole bar is not exactly the fidelity lost to all of them. The subtitle gives the fidelity under the full model.
+
+A noise only contributes if the circuits trigger it, so noise attached to a gate or qubit that your own circuit does not
+use will show no contribution.
+
 Summary of Noise Types
 ----------------------
 

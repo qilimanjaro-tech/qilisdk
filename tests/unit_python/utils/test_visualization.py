@@ -23,7 +23,7 @@ from matplotlib import font_manager as fm
 from matplotlib.colors import same_color, to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.offsetbox import AnnotationBbox
-from matplotlib.patches import Polygon, Wedge
+from matplotlib.patches import Polygon, Rectangle, Wedge
 from matplotlib.path import Path
 from matplotlib.text import Annotation, Text
 from matplotlib.transforms import Bbox
@@ -34,6 +34,7 @@ from pydantic import ValidationError
 import qilisdk.utils.visualization.circuit_renderers
 import qilisdk.utils.visualization.decorations
 import qilisdk.utils.visualization.hamiltonian_renderers
+import qilisdk.utils.visualization.noise_model_renderers
 import qilisdk.utils.visualization.schedule_renderers
 from qilisdk.analog import Hamiltonian, I, Schedule, X, Y, Z
 from qilisdk.core import QTensor
@@ -43,11 +44,19 @@ from qilisdk.digital import Y as YGate
 from qilisdk.settings import QiliSDKSettings, get_settings
 from qilisdk.utils.visualization.circuit_renderers import MatplotlibCircuitRenderer
 from qilisdk.utils.visualization.dataset_renderers import MatplotlibDatasetRenderer
-from qilisdk.utils.visualization.decorations import decorate_title, emoji_image
+from qilisdk.utils.visualization.decorations import contrast_color, decorate_title, emoji_image
 from qilisdk.utils.visualization.hamiltonian_renderers import MatplotlibHamiltonianRenderer
+from qilisdk.utils.visualization.noise_model_renderers import MatplotlibNoiseModelRenderer
 from qilisdk.utils.visualization.qtensor_renderers import MatplotlibQTensorRenderer
 from qilisdk.utils.visualization.schedule_renderers import MatplotlibEigenvalueRenderer, MatplotlibScheduleRenderer
-from qilisdk.utils.visualization.style import CircuitStyle, DatasetStyle, HamiltonianStyle, QTensorStyle, ScheduleStyle
+from qilisdk.utils.visualization.style import (
+    CircuitStyle,
+    DatasetStyle,
+    HamiltonianStyle,
+    NoiseModelStyle,
+    QTensorStyle,
+    ScheduleStyle,
+)
 from qilisdk.utils.visualization.themes import christmas, dark, light
 
 
@@ -987,9 +996,9 @@ def test_hamiltonian_renderer_custom_colormap(no_plot):
     assert renderer._make_colormap().name == "viridis"
 
 
-def test_hamiltonian_renderer_contrast_color():
-    assert MatplotlibHamiltonianRenderer._contrast_color((1.0, 1.0, 1.0, 1.0)) == "black"
-    assert MatplotlibHamiltonianRenderer._contrast_color((0.0, 0.0, 0.0, 1.0)) == "white"
+def test_contrast_color():
+    assert contrast_color((1.0, 1.0, 1.0, 1.0)) == "black"
+    assert contrast_color((0.0, 0.0, 0.0, 1.0)) == "white"
 
 
 @pytest.mark.parametrize("layout", ["spring", "circular", "shell", "spiral", "random"])
@@ -1629,3 +1638,186 @@ def test_title_decorations_are_replaced_when_the_title_is_decorated_again(no_plo
     # and a theme without decorations takes them away
     decorate_title(ax, title, light)
     assert len(ax.texts) == 0
+
+
+# ---------------------------------------------------------------------------
+# Noise model error budget
+# ---------------------------------------------------------------------------
+
+
+def test_noise_model_renderer_stacks_largest_on_top_with_shares_in_legend():
+    renderer = MatplotlibNoiseModelRenderer(0.8, {"small": 0.05, "large": 0.15})
+    renderer.plot()
+    bars = [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert [bar.get_y() for bar in bars] == pytest.approx([0.05, 0.0])
+    assert [bar.get_height() for bar in bars] == pytest.approx([0.15, 0.05])
+    assert [text.get_text() for text in renderer.ax.texts] == ["75.0%", "25.0%"]
+    assert renderer.ax.get_ylim() == pytest.approx((0.0, 0.2))
+    assert renderer.ax.figure.get_layout_engine() is not None
+    legend = renderer.ax.get_legend()
+    assert [text.get_text() for text in legend.get_texts()] == ["large · 75.0%", "small · 25.0%"]
+    assert not legend.get_title().get_text()
+    assert same_color(bars[0].get_facecolor(), renderer.style.theme.primary)
+    assert same_color(bars[1].get_facecolor(), renderer.style.theme.accent)
+    plt.close("all")
+
+
+def test_noise_model_renderer_merges_beyond_max_segments_and_drops_non_lowering(monkeypatch):
+    warnings = []
+    monkeypatch.setattr(
+        qilisdk.utils.visualization.noise_model_renderers.logger, "warning", lambda *args: warnings.append(args)
+    )
+    contributions = {"a": 0.4, "b": 0.3, "c": 0.2, "d": 0.1, "e": -0.01}
+    renderer = MatplotlibNoiseModelRenderer(
+        0.5, contributions, style=NoiseModelStyle(max_segments=3, colormap="viridis")
+    )
+    renderer.plot()
+    labels = [text.get_text() for text in renderer.ax.get_legend().get_texts()]
+    assert labels == ["a · 40.0%", "b · 30.0%", "other (2 elements) · 30.0%"]
+    bars = [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert same_color(bars[-1].get_facecolor(), renderer.style.theme.border)
+    assert "e" in warnings[0][1]
+    plt.close("all")
+
+
+def test_noise_model_renderer_without_segments_writes_a_note():
+    renderer = MatplotlibNoiseModelRenderer(1.0, {"a": 0.0}, style=NoiseModelStyle(theme=christmas))
+    renderer.plot()
+    assert not [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert any("No element lowers the fidelity" in text.get_text() for text in renderer.ax.texts)
+    plt.close("all")
+
+
+def test_noise_model_renderer_without_legend_on_given_axes(monkeypatch):
+    saved = []
+    monkeypatch.setattr(plt.Figure, "savefig", lambda self, *args, **kwargs: saved.append(args))
+    _, ax = plt.subplots()
+    renderer = MatplotlibNoiseModelRenderer(
+        0.9, {"a": 0.1}, ax=ax, style=NoiseModelStyle(show_legend=False, tight_layout=False)
+    )
+    renderer.plot()
+    renderer.save("budget.png")
+    assert renderer.ax is ax
+    assert ax.get_legend() is None
+    assert saved == [("budget.png",)]
+    plt.close("all")
+
+
+@pytest.mark.parametrize("subtitle", [None, "line one\nline two"])
+def test_noise_model_renderer_on_given_axes_keeps_title_and_legend_on_them(subtitle):
+    figure, ax = plt.subplots()
+    renderer = MatplotlibNoiseModelRenderer(0.9, {"a": 0.1}, ax=ax, subtitle=subtitle)
+    renderer.plot()
+    figure.canvas.draw()
+    (title,) = [text for text in ax.texts if text.get_text() == "Noise Model Error Budget"]
+    assert title.get_window_extent().y0 > ax.get_window_extent().y1
+    subtitles = [text for text in ax.texts if text.get_text() == subtitle]
+    assert len(subtitles) == (subtitle is not None)
+    if subtitles:
+        assert subtitles[0].get_window_extent().y0 > ax.get_window_extent().y1
+        assert subtitles[0].get_window_extent().y1 < title.get_window_extent().y0
+    assert [text.get_text() for text in ax.get_legend().get_texts()] == ["a · 100.0%"]
+    assert not figure.legends
+    plt.close("all")
+
+
+def test_noise_model_renderer_skips_colormap_stops_matching_the_background():
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"a": 0.3, "b": 0.2, "c": 0.1}, style=NoiseModelStyle(theme=christmas))
+    renderer.plot()
+    bars = [patch for patch in renderer.ax.patches if isinstance(patch, Rectangle)]
+    assert same_color(bars[0].get_facecolor(), christmas.colormap[0])
+    assert same_color(bars[-1].get_facecolor(), christmas.colormap[2])
+    plt.close("all")
+
+
+@pytest.mark.parametrize("size", [(8, 5), (12, 3.5)])
+@pytest.mark.parametrize(
+    "subtitle", [None, "Fidelity regained by removing each noise source\nAveraged over 5 circuits"]
+)
+@pytest.mark.parametrize("contributions", [{"a": 0.3, "b": 0.1}, {"a": 0.0}])
+def test_noise_model_renderer_keeps_titles_clear_of_bar_and_on_the_figure(size, subtitle, contributions):
+    renderer = MatplotlibNoiseModelRenderer(0.5, contributions, subtitle=subtitle)
+    renderer.plot()
+    figure = renderer.ax.figure
+    figure.set_size_inches(*size)
+    figure.canvas.draw()
+    titles = [artist.get_window_extent() for artist in figure.artists if isinstance(artist, Annotation)]
+    assert len(titles) == 1 + (subtitle is not None)
+    spacing = renderer.style.subtitle_spacing * figure.dpi / 72
+    assert titles[-1].y0 - renderer.ax.get_window_extent().y1 == pytest.approx(spacing, abs=1.0)
+    assert titles[0].y0 >= titles[-1].y0
+    assert figure.bbox.y1 - titles[0].y1 == pytest.approx(renderer.style.padding * figure.dpi, abs=1.0)
+    plt.close("all")
+
+
+def test_noise_model_renderer_keeps_title_centred_when_saving_crops_the_figure(monkeypatch, tmp_path):
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"a": 0.3, "b": 0.1})
+    renderer.plot()
+    centres = []
+    original_draw = Annotation.draw
+
+    def recording_draw(self, canvas_renderer):
+        original_draw(self, canvas_renderer)
+        if self is renderer._title:
+            title, bar = self.get_window_extent(), renderer.ax.get_window_extent()
+            centres.append((title.x0 + title.x1) / 2 - bar.x0)
+
+    monkeypatch.setattr(Annotation, "draw", recording_draw)
+    renderer.ax.figure.canvas.draw()
+    renderer.save(str(tmp_path / "budget.png"))
+    # The last draw is of the cropped figure
+    assert len(centres) > 1
+    assert centres[-1] == pytest.approx(centres[0], abs=1.0)
+    plt.close("all")
+
+
+def test_noise_model_renderer_accepts_labels_spanning_lines():
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"Custom(a\nb) on CNOT": 0.3})
+    renderer.plot()
+    assert [text.get_text() for text in renderer.ax.get_legend().get_texts()] == ["Custom on CNOT · 100.0%"]
+    plt.close("all")
+
+
+def test_noise_model_renderer_puts_parameters_on_a_second_legend_line():
+    contributions = {"PauliChannel(pX=0.02, pY=0) on CNOT qubits 1": 0.3, "Custom() on qubits 0": 0.1, "plain": 0.1}
+    renderer = MatplotlibNoiseModelRenderer(0.5, contributions)
+    renderer.plot()
+    figure = renderer.ax.figure
+    figure.canvas.draw()
+    legend = renderer.ax.get_legend()
+    labels = legend.get_texts()
+    assert [text.get_text() for text in labels] == [
+        "PauliChannel on CNOT qubits 1 · 60.0%",
+        "Custom on qubits 0 · 20.0%",
+        "plain · 20.0%",
+    ]
+    details = [
+        text
+        for text in legend.findobj(Text)
+        if text.get_text() not in {label.get_text() for label in labels} and text.get_text()
+    ]
+    assert [text.get_text() for text in details] == ["pX=0.02, pY=0"]
+    assert details[0].get_window_extent().y1 <= labels[0].get_window_extent().y0
+    assert details[0].get_fontsize() == renderer.style.legend_details_fontsize
+    assert legend.get_window_extent().x1 <= figure.bbox.x1
+    plt.close("all")
+
+
+@pytest.mark.parametrize("size", [(8, 5), (14, 4), (6, 8)])
+def test_noise_model_renderer_attaches_legend_to_bar_and_centres_them(size):
+    renderer = MatplotlibNoiseModelRenderer(0.5, {"PauliChannel(pX=0.1) on CNOT": 0.3, "b": 0.1}, subtitle="sub")
+    renderer.plot()
+    figure = renderer.ax.figure
+    figure.set_size_inches(*size)
+    figure.canvas.draw()
+    bar = renderer.ax.get_window_extent()
+    axis = renderer.ax.yaxis.get_tightbbox(figure.canvas.get_renderer())
+    legend = renderer.ax.get_legend().get_window_extent()
+    style = renderer.style
+    assert bar.width == pytest.approx(style.bar_width * figure.dpi)
+    assert legend.x0 - bar.x1 == pytest.approx(style.legend_padding * style.legend_fontsize * figure.dpi / 72, abs=1.0)
+    assert axis.x0 - figure.bbox.x0 == pytest.approx(figure.bbox.x1 - legend.x1, abs=1.0)
+    margin = style.padding * figure.dpi
+    assert axis.x0 >= margin - 1
+    assert bar.y0 >= margin - 1
+    plt.close("all")
