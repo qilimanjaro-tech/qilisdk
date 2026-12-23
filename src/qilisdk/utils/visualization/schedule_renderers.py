@@ -240,7 +240,7 @@ class MatplotlibScheduleRenderer:
         if isinstance(self.ax.figure, Figure):
             self.ax.figure.savefig(filename, bbox_inches="tight")
 
-    def show(self) -> None:  # ruff: ignore[no-self-use]
+    def show(self) -> None:  # ruff: ignore[unused-self]
         """Show the current figure."""
 
         plt.show()

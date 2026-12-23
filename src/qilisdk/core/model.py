@@ -1420,7 +1420,7 @@ class QUBO(Model):
     def __repr__(self) -> str:
         return self.label
 
-    def _compute_lower_and_upper_limits(  # ruff: ignore[no-self-use]
+    def _compute_lower_and_upper_limits(  # ruff: ignore[unused-self]
         self,
         term: Expression,
     ) -> tuple[RealNumber, RealNumber, RealNumber]:

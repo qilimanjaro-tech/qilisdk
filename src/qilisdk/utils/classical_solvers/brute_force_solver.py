@@ -35,7 +35,7 @@ class BruteForceSolver(ClassicalSolver):
             result = BruteForceSolver().solve(model)
     """
 
-    def solve(self, model: Model) -> SolverResult:  # ruff: ignore[no-self-use]
+    def solve(self, model: Model) -> SolverResult:  # ruff: ignore[unused-self]
         """Solve the given model by brute-force enumeration of all variable assignments.
 
         Binary variables are assigned values from {0, 1} and spin variables values from {-1, 1}.
