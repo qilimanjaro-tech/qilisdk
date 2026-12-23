@@ -101,7 +101,7 @@ py::object execute_digital_propagation_with_non_markovian_noise(const py::object
     size_t gate_index = 0;
     while (gate_index < gates.size()) {
         std::vector<Gate> segment;
-        while (gate_index < gates.size() && gates[gate_index].get_name() != "M") {
+        while (gate_index < gates.size() && gates[gate_index].get_name() != "M" && gates[gate_index].get_name() != "Reset") {
             segment.push_back(gates[gate_index++]);
         }
         if (!segment.empty()) {
@@ -115,6 +115,12 @@ py::object execute_digital_propagation_with_non_markovian_noise(const py::object
             std::vector<DenseMatrix> intermediate_rhos;
             time_evolution(rho.sparseView(), hamiltonians, parameters_list, step_list, segment_noise_model_cpp, config, rho_t, intermediate_rhos);
             rho = rho_t;
+        }
+
+        // A reset takes no time and leaves the environment as it was
+        if (gate_index < gates.size() && gates[gate_index].get_name() == "Reset") {
+            rho = reset_state(rho, target_qubit_mask(gates[gate_index++], n_total_qubits));
+            continue;
         }
 
         // A block of measurements, unless it ends the circuit (those are the final readout)
@@ -764,23 +770,7 @@ py::object QiliSimCpp::execute_quantum_reservoir(const py::object& functional, c
                 if (trajectory_mode) {
                     state = reset_trajectories(state, reset_mask, config.next_seed());
                 } else {
-                    DenseMatrix reset_rho = DenseMatrix::Zero(state.rows(), state.cols());
-                    for (Eigen::Index row = 0; row < state.rows(); ++row) {
-                        for (Eigen::Index col = 0; col < state.cols(); ++col) {
-                            if (state(row, col) == Complex(0.0, 0.0)) {
-                                continue;
-                            }
-                            const uint64_t urow = static_cast<uint64_t>(row);
-                            const uint64_t ucol = static_cast<uint64_t>(col);
-                            if (((urow ^ ucol) & reset_mask) != 0ULL) {
-                                continue;
-                            }
-                            const Eigen::Index out_row = static_cast<Eigen::Index>(urow & ~reset_mask);
-                            const Eigen::Index out_col = static_cast<Eigen::Index>(ucol & ~reset_mask);
-                            reset_rho(out_row, out_col) += state(row, col);
-                        }
-                    }
-                    state = std::move(reset_rho);
+                    state = reset_state(state, reset_mask);
                 }
             }
         }

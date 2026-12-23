@@ -38,6 +38,7 @@ from qilisdk.digital import (
     H,
     I,
     M,
+    Reset,
     S,
     T,
     X,
@@ -1262,7 +1263,7 @@ def test_conditioned_gate_has_no_matrix():
         _ = gate.matrix
 
 
-@pytest.mark.parametrize("gate", [M(0), Barrier(0), X(0).conditioned_on(ClassicalRegister(1, "flag"))])
+@pytest.mark.parametrize("gate", [M(0), Barrier(0), Reset(0), X(0).conditioned_on(ClassicalRegister(1, "flag"))])
 def test_conditioned_gate_rejects_non_unitary_or_conditioned_gates(gate):
     flag = ClassicalRegister(1, "flag")
     with pytest.raises(TypeError, match="classically conditioned"):

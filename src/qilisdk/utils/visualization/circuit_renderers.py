@@ -27,7 +27,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Arc, Circle, FancyArrow, FancyBboxPatch, Polygon
 from matplotlib.text import Text
 
-from qilisdk.digital.gates import Barrier, ClassicallyConditioned, Controlled, Gate, M, X
+from qilisdk.digital.gates import Barrier, ClassicallyConditioned, Controlled, Gate, M, Reset, X
 from qilisdk.utils.visualization.decorations import emoji_image
 from qilisdk.utils.visualization.style import CircuitStyle
 
@@ -194,6 +194,12 @@ class MatplotlibCircuitRenderer:
                     gates.append(M(q, onto=bit, collapse=gate.collapse))
                     spans[id(gates[-1])] = tuple(range(q, self.circuit.nqubits))
                     self._measure_bits[id(gates[-1])] = bit_wires[bit]
+                continue
+            if isinstance(gate, Reset) and len(gate.qubits) > 1:
+                # Every qubit gets its own box, as one box would also cover the wires between them
+                for q in gate.qubits:
+                    gates.append(Reset(q))
+                    spans[id(gates[-1])] = (q,)
                 continue
             gates.append(gate)
             qubits = gate.qubits
@@ -1360,8 +1366,10 @@ class MatplotlibCircuitRenderer:
             gate: Gate object.
 
         Returns:
-            Label text. Parameterized gates get ``name ( $args$ )``.
+            Label text. Parameterized gates get ``name ( $args$ )``, and resets the state they prepare.
         """
+        if isinstance(gate, Reset):
+            return r"$|0\rangle$"
         name = MatplotlibCircuitRenderer._with_superscript_dagger(gate.name)
         if gate.is_parameterized and gate.get_parameter_values():
             parameters = ", ".join(

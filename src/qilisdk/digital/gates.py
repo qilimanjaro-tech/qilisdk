@@ -710,11 +710,11 @@ class ClassicallyConditioned(Gate, Generic[TGate]):
             value (int): The value for which the gate is applied. Defaults to 1.
 
         Raises:
-            TypeError: If ``gate`` is a measurement, a barrier or already conditioned, or ``condition`` is not a
+            TypeError: If ``gate`` is a measurement, a barrier, a reset or already conditioned, or ``condition`` is not a
                 classical register or bit.
             ValueError: If ``value`` can't be held by the bits of ``condition``.
         """
-        if isinstance(gate, (M, Barrier)):
+        if isinstance(gate, (M, Barrier, Reset)):
             raise TypeError(f"Only unitary gates can be classically conditioned, got {gate!r}.")
         if isinstance(gate, ClassicallyConditioned):
             raise TypeError(f"The gate {gate!r} is already classically conditioned, and can't take another condition.")
@@ -1075,6 +1075,62 @@ class Barrier(Gate):
     @property
     def name(self) -> str:
         return "Barrier"
+
+    @property
+    def matrix(self) -> QTensor:
+        raise GateHasNoMatrixError
+
+    @property
+    def target_qubits(self) -> tuple[int, ...]:
+        return self._target_qubits
+
+
+@yaml.register_class
+class Reset(Gate):
+    """
+    Return qubits to :math:`|0\\rangle`, whatever state they are in.
+
+    The qubits can then be used again within the same circuit. Unlike a measurement nothing is recorded, so a reset adds
+    no classical bits or intermediate results. It is not unitary: resetting a qubit that is entangled with others leaves
+    those in a mixed state, as if the qubit had been measured and the outcome thrown away.
+
+    Simulating this exactly needs a density matrix, whose memory grows with ``4**nqubits``. Set a
+    :class:`~qilisdk.backends.backend_config.MonteCarloConfig` to sample it with state vectors instead.
+
+    Only the statevector methods of QiliSim can simulate resets. Noise attached to every gate, or to ``Reset``, is
+    applied right after the reset, which can be used to model an imperfect one.
+
+    Example:
+        .. code-block:: python
+
+            from qilisdk.digital import CNOT, Circuit, H, M, Reset
+
+            circuit = Circuit(nqubits=2)
+            circuit.add([H(0), CNOT(0, 1)])
+            circuit.add(Reset(0))
+            circuit.add(M(0, 1))
+    """
+
+    def __init__(self, *qubits: int) -> None:
+        """
+        Initialize a reset.
+
+        Args:
+            qubits (int): One or more qubit indices to reset.
+
+        Raises:
+            ValueError: If no qubits are given, or the same qubit is given more than once.
+        """
+        if not qubits:
+            raise ValueError("A reset needs at least one qubit.")
+        if len(set(qubits)) != len(qubits):
+            raise ValueError(f"A reset cannot act on the same qubit more than once, got {qubits}.")
+        self._target_qubits = tuple(qubits)
+        super().__init__()
+
+    @property
+    def name(self) -> str:
+        return "Reset"
 
     @property
     def matrix(self) -> QTensor:

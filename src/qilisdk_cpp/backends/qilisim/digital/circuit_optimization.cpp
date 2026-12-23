@@ -71,7 +71,8 @@ std::vector<Gate> combine_single_qubit_gates(const std::vector<Gate>& gates) {
     Combine consecutive single-qubit gates on the same qubit into a single gate to speed up simulation.
     Measurements act as a barrier on every qubit, since moving a gate across one would change which gates come
     before it, and so what an intermediate result reads and which measurements are the final ones. Classically
-    conditioned gates are never combined, since they are not always applied.
+    conditioned gates are never combined, since they are not always applied, and neither are resets, since they are not
+    unitary.
 
     Args:
         gates (std::vector<Gate>&): The list of gates in the circuit.
@@ -89,7 +90,7 @@ std::vector<Gate> combine_single_qubit_gates(const std::vector<Gate>& gates) {
         already_used[i] = true;
 
         // Find a single-qubit gate
-        if (gate.get_qubits().size() == 1 && gate.get_name() != "M" && !gate.is_conditioned()) {
+        if (gate.get_qubits().size() == 1 && gate.get_name() != "M" && gate.get_name() != "Reset" && !gate.is_conditioned()) {
             // Start with the current gate
             int qubit = gate.get_qubits()[0];
             std::vector<Gate> gates_to_combine = {gate};
@@ -101,7 +102,7 @@ std::vector<Gate> combine_single_qubit_gates(const std::vector<Gate>& gates) {
                     break;
                 }
                 std::vector<int> next_gate_qubits = next_gate.get_qubits();
-                if (!already_used[j] && next_gate_qubits.size() == 1 && next_gate_qubits[0] == qubit && !next_gate.is_conditioned()) {
+                if (!already_used[j] && next_gate_qubits.size() == 1 && next_gate_qubits[0] == qubit && next_gate.get_name() != "Reset" && !next_gate.is_conditioned()) {
                     gates_to_combine.push_back(next_gate);
                     already_used[j] = true;
 
@@ -266,8 +267,8 @@ std::vector<Gate> fuse_gates(const std::vector<Gate>& gates, int max_fused_qubit
             }
         }
 
-        // Check if the gate and the merged block fit within the max qubit limit, which a conditioned gate never does
-        bool gate_fits = int(gate_qubit_set.size()) <= max_fused_qubits && !gate.is_conditioned();
+        // Check if the gate and the merged block fit within the max qubit limit, which a conditioned gate or a reset never does
+        bool gate_fits = int(gate_qubit_set.size()) <= max_fused_qubits && gate.get_name() != "Reset" && !gate.is_conditioned();
         bool merged_fits = int(candidate_qubits.size()) <= max_fused_qubits;
 
         // If so, merge it

@@ -117,7 +117,7 @@ gphase                        ❌
 ``negctrl @``                 🟡            1
 ``inv @``                     ✅
 ``pow(k) @``                  🟡            1, 2
-reset                         ❌
+reset                         ✅
 measure                       ✅            3
 bit operations                🟡            1
 boolean operations            🟡            1

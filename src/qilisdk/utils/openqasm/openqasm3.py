@@ -54,6 +54,7 @@ from openqasm3.ast import (
     QuantumGateDefinition,
     QuantumMeasurement,
     QuantumMeasurementStatement,
+    QuantumReset,
     QubitDeclaration,
     RangeDefinition,
     ReturnStatement,
@@ -86,6 +87,7 @@ from qilisdk.digital import (
     H,
     I,
     M,
+    Reset,
     S,
     T,
     X,
@@ -182,7 +184,7 @@ class OpenQasmParser:
     negctrl @                   🟡            1
     inv @                       ✅
     pow(k) @                    🟡            1, 2
-    reset                       ❌
+    reset                       ✅
     measure                     ✅            3
     bit operations              🟡            1
     boolean operations          🟡            1
@@ -1161,6 +1163,10 @@ class OpenQasmParser:
             barrier_qubits = self._flatten([self._evaluate_register(qubit) for qubit in statement.qubits])
             self.gates_to_add.append(Barrier(*dict.fromkeys(barrier_qubits)))
 
+        # Resets, of a single qubit or a whole register
+        elif isinstance(statement, QuantumReset):
+            self.gates_to_add.append(Reset(*self._flatten(self._evaluate_register(statement.qubits))))
+
         # If it's an expression, evaluate it just in case there's a subroutine call inside
         elif isinstance(statement, ExpressionStatement):
             self._evaluate_expression(statement.expression)
@@ -1331,6 +1337,9 @@ class OpenQasmParser:
             if isinstance(gate, Barrier):
                 covers_all = gate.qubits == tuple(range(circuit.nqubits))
                 qasm3 += f"barrier {'q' if covers_all else ', '.join([f'q[{qb}]' for qb in gate.qubits])};\n"
+                continue
+            if isinstance(gate, Reset):
+                qasm3 += "".join([f"reset q[{qb}];\n" for qb in gate.qubits])
                 continue
             # Controls and adjoints are written out as OpenQASM 3.0 modifiers on the gate they wrap
             base_gate: Gate = gate

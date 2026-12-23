@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 22:53+0100\n"
+"POT-Creation-Date: 2026-12-23 15:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -182,21 +182,19 @@ msgstr ""
 
 #: ../../modules/digital/digital_gates.rst:43
 msgid ""
-":class:`M(*qubits: int, onto: ClassicalRegister | Bit | "
-"list[Bit] | None = None, collapse: bool = "
-"True)<qilisdk.digital.gates.M>` Measures the listed qubits in the "
-"computational basis, storing each outcome in a classical bit, by default "
-"the bit of the ``default`` register with the same index as its qubit (see"
-" :ref:`classical_registers`). With ``collapse=False`` the outcome is "
-"recorded without changing the state."
+":class:`M(*qubits: int, onto: ClassicalRegister | Bit | list[Bit] | None "
+"= None, collapse: bool = True)<qilisdk.digital.gates.M>` Measures the "
+"listed qubits in the computational basis, storing each outcome in a "
+"classical bit, by default the bit of the ``default`` register with the "
+"same index as its qubit (see :ref:`classical_registers`). With "
+"``collapse=False`` the outcome is recorded without changing the state."
 msgstr ""
-":class:`M(*qubits: int, onto: ClassicalRegister | Bit | "
-"list[Bit] | None = None, collapse: bool = "
-"True)<qilisdk.digital.gates.M>` Mesura els qubits indicats en la base "
-"computacional i desa cada resultat en un bit clàssic, per defecte el bit "
-"del registre ``default`` amb el mateix índex que el seu qubit (vegeu "
-":ref:`classical_registers`). Amb ``collapse=False`` el resultat es "
-"registra sense canviar l'estat."
+":class:`M(*qubits: int, onto: ClassicalRegister | Bit | list[Bit] | None "
+"= None, collapse: bool = True)<qilisdk.digital.gates.M>` Mesura els "
+"qubits indicats en la base computacional i desa cada resultat en un bit "
+"clàssic, per defecte el bit del registre ``default`` amb el mateix índex "
+"que el seu qubit (vegeu :ref:`classical_registers`). Amb "
+"``collapse=False`` el resultat es registra sense canviar l'estat."
 
 #: ../../modules/digital/digital_gates.rst:47
 msgid ""
@@ -210,11 +208,21 @@ msgstr ""
 "se n'indica cap. Es dibuixa com una línia vertical, i el transpilador mai"
 " no cancel·la ni fusiona portes a través d'ella."
 
-#: ../../modules/digital/digital_gates.rst:52
+#: ../../modules/digital/digital_gates.rst:50
+msgid ""
+":class:`Reset(*qubits: int)<qilisdk.digital.gates.Reset>` Returns the "
+"listed qubits to :math:`|0\\rangle`, whatever state they are in (see "
+":ref:`resetting_qubits`)."
+msgstr ""
+":class:`Reset(*qubits: int)<qilisdk.digital.gates.Reset>` Retorna els "
+"qubits indicats a :math:`|0\\rangle`, sigui quin sigui el seu estat "
+"(vegeu :ref:`resetting_qubits`)."
+
+#: ../../modules/digital/digital_gates.rst:54
 msgid "Controlled Gates"
 msgstr "Portes controlades"
 
-#: ../../modules/digital/digital_gates.rst:54
+#: ../../modules/digital/digital_gates.rst:56
 msgid ""
 "Any basic gate can be turned into a controlled gate using the "
 ":class:`~qilisdk.digital.gates.Controlled` class:"
@@ -222,7 +230,7 @@ msgstr ""
 "Qualsevol porta bàsica es pot convertir en una porta controlada "
 "utilitzant la classe :class:`~qilisdk.digital.gates.Controlled`:"
 
-#: ../../modules/digital/digital_gates.rst:63
+#: ../../modules/digital/digital_gates.rst:65
 msgid ""
 "Or alternatively, you can use the "
 ":meth:`.controlled()<qilisdk.digital.gates.BasicGate.controlled>` method "
@@ -232,11 +240,11 @@ msgstr ""
 ":meth:`.controlled()<qilisdk.digital.gates.BasicGate.controlled>` sobre "
 "qualsevol instància de porta:"
 
-#: ../../modules/digital/digital_gates.rst:74
+#: ../../modules/digital/digital_gates.rst:76
 msgid "Adjoint Gates"
 msgstr "Portes adjuntes"
 
-#: ../../modules/digital/digital_gates.rst:76
+#: ../../modules/digital/digital_gates.rst:78
 msgid ""
 "You can create the Hermitian conjugate (dagger) of a gate either using "
 "the :class:`~qilisdk.digital.gates.Adjoint` class or using the "
@@ -248,11 +256,11 @@ msgstr ""
 ":meth:`.adjoint()<qilisdk.digital.gates.BasicGate.adjoint>` sobre "
 "qualsevol instància de porta:"
 
-#: ../../modules/digital/digital_gates.rst:87
+#: ../../modules/digital/digital_gates.rst:89
 msgid "Exponential Gates"
 msgstr "Portes exponencials"
 
-#: ../../modules/digital/digital_gates.rst:89
+#: ../../modules/digital/digital_gates.rst:91
 msgid ""
 "To apply a gate as an exponential operator, use either the "
 ":class:`~qilisdk.digital.gates.Exponential` class or the "

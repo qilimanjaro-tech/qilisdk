@@ -38,6 +38,7 @@ from qilisdk.digital.gates import (
     H,
     I,
     M,
+    Reset,
     S,
     T,
     X,
@@ -321,6 +322,9 @@ def to_qasm2(circuit: Circuit) -> str:
                 qasm_lines.append("barrier q;")
             else:
                 qasm_lines.append(f"barrier {', '.join(f'q[{q}]' for q in gate.qubits)};")
+        # OpenQASM 2.0 resets either a single qubit or a whole register at a time.
+        elif isinstance(gate, Reset):
+            qasm_lines.extend(f"reset q[{q}];" for q in gate.qubits)
         # Special conversion for measurement.
         elif isinstance(gate, M):
             outcomes = {(q, bit.register, bit.index) for q, bit in zip(gate.target_qubits, gate.bits)}
@@ -373,6 +377,7 @@ def from_qasm2(qasm_str: str) -> Circuit:
         - Gate instructions (one-qubit and two-qubit gates, plus the three-qubit "ccx" gate)
         - Measurement instructions (e.g., "measure q[0] -> c[0];")
         - Barrier instructions (e.g., "barrier q[0], q[1];" or "barrier q;")
+        - Reset instructions (e.g., "reset q[0];" or "reset q;")
 
     The registers may be given any name, and any instruction that refers to a register that was never declared
     raises rather than being skipped. Several quantum registers are laid out one after another in the order they
@@ -466,29 +471,32 @@ def from_qasm2(qasm_str: str) -> Circuit:
             circuit.add(M(*measured, onto=register if bit is None else register[bit]))
             continue
 
-        # Process barriers, whose operands may be whole registers as well as single qubits.
-        if re.match(r"barrier\b", line):
-            # e.g., "barrier q[0], q[1];" or "barrier q;"
-            operands = line[len("barrier") :].strip()
-            if not operands.endswith(";") or not operands[:-1].strip():
-                raise ValueError(f"Invalid barrier instruction: {line}")
-            barrier_qubits: list[int] = []
+        # Process barriers and resets, whose operands may be whole registers as well as single qubits.
+        instruction = re.match(r"(barrier|reset)\b", line)
+        if instruction is not None:
+            # e.g., "barrier q[0], q[1];" or "reset q;"
+            keyword = instruction.group(1)
+            operands = line[len(keyword) :].strip()
+            # Unlike a barrier, a reset has a single operand
+            if not operands.endswith(";") or not operands[:-1].strip() or (keyword == "reset" and "," in operands):
+                raise ValueError(f"Invalid {keyword} instruction: {line}")
+            operand_qubits: list[int] = []
             for operand in operands[:-1].split(","):
                 om = re.fullmatch(r"(\w+)\s*(?:\[\s*(\d+)\s*\])?", operand.strip())
                 if om is None:
-                    raise ValueError(f"Invalid barrier operand '{operand.strip()}': {line}")
+                    raise ValueError(f"Invalid {keyword} operand '{operand.strip()}': {line}")
                 name = om.group(1)
                 if name not in qregs:
-                    raise ValueError(f"Undeclared quantum register '{name}' in barrier: {line}")
+                    raise ValueError(f"Undeclared quantum register '{name}' in {keyword}: {line}")
                 offset, size = qregs[name]
                 if om.group(2) is None:
-                    barrier_qubits.extend(range(offset, offset + size))
+                    operand_qubits.extend(range(offset, offset + size))
                 elif int(om.group(2)) >= size:
                     raise ValueError(f"Qubit {om.group(2)} is out of range for quantum register '{name}': {line}")
                 else:
-                    barrier_qubits.append(offset + int(om.group(2)))
+                    operand_qubits.append(offset + int(om.group(2)))
             # A qubit listed twice, directly or through its register, is still only one qubit of the barrier
-            circuit.add(Barrier(*dict.fromkeys(barrier_qubits)))
+            circuit.add((Barrier if keyword == "barrier" else Reset)(*dict.fromkeys(operand_qubits)))
             continue
 
         # Process gate instructions.

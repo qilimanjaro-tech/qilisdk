@@ -1562,4 +1562,19 @@ TEST_F(SamplingTest, MPS_QubitCountMismatchThrows) {
     EXPECT_THROW(sampling_mps(gates, 3, initial, noNoise, final_state, intermediate_results, cfg, readout), py::value_error);
 }
 
+TEST(ResetStateTest, TracesOutTheQubitAndPutsItInZero) {
+    // Resetting one half of a Bell pair leaves the other half maximally mixed
+    DenseMatrix bell = DenseMatrix::Zero(4, 1);
+    bell(0, 0) = bell(3, 0) = 1.0 / std::sqrt(2.0);
+    DenseMatrix expected = DenseMatrix::Zero(4, 4);
+    expected(0, 0) = expected(1, 1) = 0.5;
+    EXPECT_NEAR((reset_state(bell, 0b10ULL) - expected).norm(), 0.0, kTol);
+    EXPECT_NEAR((reset_state(bell * bell.adjoint(), 0b10ULL) - expected).norm(), 0.0, kTol);
+
+    // Resetting both leaves nothing else to be mixed
+    expected = DenseMatrix::Zero(4, 4);
+    expected(0, 0) = 1.0;
+    EXPECT_NEAR((reset_state(bell, 0b11ULL) - expected).norm(), 0.0, kTol);
+}
+
 // GCOV_EXCL_BR_STOP

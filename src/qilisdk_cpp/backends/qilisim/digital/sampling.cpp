@@ -106,6 +106,75 @@ unsigned long long measured_qubit_mask(const std::vector<bool>& qubits_measured)
     return mask;
 }
 
+bool has_resets(const std::vector<Gate>& gates) {
+    /*
+    Whether any gate of a circuit is a reset.
+
+    Args:
+        gates (std::vector<Gate>&): The gates of the circuit.
+
+    Returns:
+        bool: True if some gate returns its qubits to |0>.
+    */
+    return std::any_of(gates.begin(), gates.end(), [](const Gate& gate) { return gate.get_name() == "Reset"; });
+}
+
+unsigned long long target_qubit_mask(const Gate& gate, int n_qubits) {
+    /*
+    Build the bitmask of the state-index bits belonging to the target qubits of a gate.
+
+    Args:
+        gate (Gate&): The gate.
+        n_qubits (int): The number of qubits of the state.
+
+    Returns:
+        unsigned long long: The mask of the corresponding state-index bits.
+    */
+    unsigned long long mask = 0ULL;
+    for (int target : gate.get_target_qubits()) {
+        mask |= 1ULL << (n_qubits - 1 - target);
+    }
+    return mask;
+}
+
+DenseMatrix reset_state(const DenseMatrix& state, unsigned long long reset_mask) {
+    /*
+    Trace out a set of qubits and put them back in |0>, which leaves the other qubits as they were.
+
+    Args:
+        state (DenseMatrix&): The state, either as a statevector or density matrix.
+        reset_mask (unsigned long long): Mask of the state-index bits belonging to the qubits being reset.
+
+    Returns:
+        DenseMatrix: The resulting density matrix.
+    */
+    const bool is_statevector = (state.cols() == 1);
+    const long dim = state.rows();
+    DenseMatrix result = DenseMatrix::Zero(dim, dim);
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(guided)
+#endif
+    for (long col = 0; col < dim; ++col) {
+        if ((static_cast<unsigned long long>(col) & reset_mask) != 0ULL) {
+            continue;
+        }
+        // Sum the blocks in which the reset qubits hold the same outcome on both sides, for each outcome
+        unsigned long long outcome = 0ULL;
+        do {
+            const long source_col = col | static_cast<long>(outcome);
+            for (long row = 0; row < dim; ++row) {
+                if ((static_cast<unsigned long long>(row) & reset_mask) != 0ULL) {
+                    continue;
+                }
+                const long source_row = row | static_cast<long>(outcome);
+                result(row, col) += is_statevector ? state(source_row, 0) * std::conj(state(source_col, 0)) : state(source_row, source_col);
+            }
+            outcome = (outcome - reset_mask) & reset_mask;
+        } while (outcome != 0ULL);
+    }
+    return result;
+}
+
 static bool has_mid_circuit_collapse(const std::vector<Gate>& gates) {
     /*
     Whether a collapsing measurement is followed by a gate that is not a measurement.
@@ -139,7 +208,7 @@ static void check_density_matrix_fits(int n_qubits, int branch_bits) {
     const double required = double(sizeof(DenseMatrix::Scalar)) * std::pow(4.0, n_qubits) * std::pow(2.0, branch_bits) / bytes_per_gib;
     if (available > 0.0 && required > available) {
         const std::string branches = branch_bits > 0 ? " and one per value of the " + std::to_string(branch_bits) + " classical bits that conditions read" : "";
-        throw std::runtime_error("A mid-circuit measurement that collapses the state needs a density matrix" + branches + ", which for " + std::to_string(n_qubits) + " qubits takes " + std::to_string(std::llround(required)) + " GiB, more than the memory of this machine. Use M(..., collapse=False) to leave the state as it is, or set a MonteCarloConfig in the ExecutionConfig to sample the collapse with state vectors instead.");
+        throw std::runtime_error("A reset, or a mid-circuit measurement that collapses the state, needs a density matrix" + branches + ", which for " + std::to_string(n_qubits) + " qubits takes " + std::to_string(std::llround(required)) + " GiB, more than the memory of this machine. Set a MonteCarloConfig in the ExecutionConfig to sample the outcomes with state vectors instead, or use M(..., collapse=False) for measurements that can leave the state as it is.");
     }
 #endif
 }
@@ -220,7 +289,7 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
     bool has_noise = !noise_model_cpp.is_empty();
 
     // Whether we should do monte-carlo sampling, which is only useful if the state is or becomes mixed
-    const bool becomes_mixed = has_mid_circuit_collapse(gates);
+    const bool becomes_mixed = has_mid_circuit_collapse(gates) || has_resets(gates);
     bool monte_carlo = input_is_trajectories || (config.get_monte_carlo() && (!is_statevector || has_noise || becomes_mixed));
 
     // If we have noise but start with a statevector, convert to density matrix
@@ -375,8 +444,12 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
         }
 
         // Apply the gate (Sparse-Dense multiplication, already OpenMP parallel if enabled) and any relevant Kraus operators
+        const bool is_reset = gate.get_name() == "Reset";
         auto apply_gate = [&](DenseMatrix& target) {
-            if (is_statevector || state_is_trajectories) {
+            if (is_reset) {
+                const unsigned long long reset_mask = target_qubit_mask(gate, n_qubits);
+                target = state_is_trajectories ? reset_trajectories(target, reset_mask, config.next_seed()) : reset_state(target, reset_mask);
+            } else if (is_statevector || state_is_trajectories) {
                 target = gate_matrix * target;
             } else {
                 target = gate_matrix * target * gate_matrix.adjoint();
@@ -401,6 +474,9 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
         } else {
             apply_gate(state);
         }
+
+        // A reset can leave the other qubits mixed, so its result is always a density matrix
+        is_statevector = is_statevector && !is_reset;
 
         // Renormalize the state
         if (config.get_normalize_state() && config.get_normalize_after_gate()) {
@@ -488,7 +564,7 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
     }
 
     // Whether we should do monte-carlo sampling, which is only useful if the state is or becomes mixed
-    const bool becomes_mixed = has_mid_circuit_collapse(gates);
+    const bool becomes_mixed = has_mid_circuit_collapse(gates) || has_resets(gates);
     bool monte_carlo = input_is_trajectories || (config.get_monte_carlo() && (!is_statevector || has_noise || becomes_mixed));
 
     // If we have noise but start with a statevector, convert to density matrix
@@ -522,7 +598,7 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
     // Fuse gates for speed if not using noise models, either in groups of single-qubit gates or multi-qubit gates (up to a limit)
     const int min_threads_for_fusion = 4;
-    // A collapsing mid-circuit measurement turns a statevector into a density matrix, which fused gates cannot act on
+    // A reset or a collapsing mid-circuit measurement turns a statevector into a density matrix, which fused gates cannot act on
     bool use_fusion = !has_noise && config.get_fuse_gates() && ((is_statevector && !becomes_mixed) || monte_carlo) && config.get_num_threads() >= min_threads_for_fusion;
     std::vector<Gate> optimized_gates = gates;
     if (use_fusion) {
@@ -601,8 +677,12 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
         qilisdk::log_trace("[Sampling, C++] Applying gate " + gate.get_id() + " (matrix-free)");
 
         // Apply the gate and any noise
+        const bool is_reset = gate.get_name() == "Reset";
         auto apply_gate = [&](DenseMatrix& target) {
-            if (state_is_trajectories) {
+            if (is_reset) {
+                const unsigned long long reset_mask = target_qubit_mask(gate, n_qubits);
+                target = state_is_trajectories ? reset_trajectories(target, reset_mask, config.next_seed()) : reset_state(target, reset_mask);
+            } else if (state_is_trajectories) {
                 for (int col = 0; col < target.cols(); ++col) {
                     DenseMatrix traj = target.col(col);
                     op.apply(traj, MatrixFreeApplicationType::Left);
@@ -633,6 +713,9 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
         } else {
             apply_gate(state);
         }
+
+        // A reset can leave the other qubits mixed, so its result is always a density matrix
+        is_statevector = is_statevector && !is_reset;
 
         // Renormalize the state
         if (config.get_normalize_state() && config.get_normalize_after_gate()) {
@@ -691,6 +774,11 @@ void sampling_stabilizer(const std::vector<Gate>& gates, int n_qubits, const Sta
     // A stabilizer sum can't be split by the outcome of a measurement
     if (has_conditioned_gates(gates)) {
         throw py::value_error("Classically conditioned gates are not supported by the stabilizer method. Use a statevector method instead.");
+    }
+
+    // Nor can it hold the mixed state that a reset can leave
+    if (has_resets(gates)) {
+        throw py::value_error("Resets are not supported by the stabilizer method. Use a statevector method instead.");
     }
 
     // Throw a warning if we have noise, since the stabilizer simulator does not support noise models
@@ -775,6 +863,11 @@ void sampling_mps(const std::vector<Gate>& gates, int n_qubits, const MPSState& 
     // An MPS can't be split by the outcome of a measurement
     if (has_conditioned_gates(gates)) {
         throw py::value_error("Classically conditioned gates are not supported by the MPS method. Use a statevector method instead.");
+    }
+
+    // Nor can it hold the mixed state that a reset can leave
+    if (has_resets(gates)) {
+        throw py::value_error("Resets are not supported by the MPS method. Use a statevector method instead.");
     }
 
     // Kraus and Lindblad noise would make the state mixed, which an MPS cannot hold

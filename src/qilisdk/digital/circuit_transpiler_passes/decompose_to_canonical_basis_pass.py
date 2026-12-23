@@ -41,6 +41,7 @@ from qilisdk.digital.gates import (
     H,
     I,
     M,
+    Reset,
     X,
     Y,
     Z,
@@ -515,8 +516,8 @@ class DecomposeToCanonicalBasisPass(CircuitTranspilerPass):
         Raises:
             NotImplementedError: If no rewrite rule exists for ``gate``.
         """
-        # measurements and barriers pass through
-        if isinstance(gate, (M, Barrier)):
+        # measurements, barriers and resets pass through
+        if isinstance(gate, (M, Barrier, Reset)):
             return [gate]
 
         # A condition applies to every gate that the gate it wraps is rewritten into

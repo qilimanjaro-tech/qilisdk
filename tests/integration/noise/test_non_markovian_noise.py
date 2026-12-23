@@ -27,7 +27,7 @@ from qilisdk.backends import QiliSim
 from qilisdk.backends.backend_config import AnalogMethod, ExecutionConfig, MonteCarloConfig
 from qilisdk.core import QTensor, ket
 from qilisdk.core.interpolator import Interpolation
-from qilisdk.digital import CNOT, CZ, RX, RY, SWAP, Circuit, H, I, M, X
+from qilisdk.digital import CNOT, CZ, RX, RY, SWAP, Circuit, H, I, M, Reset, X
 from qilisdk.functionals import AnalogEvolution, DigitalPropagation
 from qilisdk.noise import (
     AmplitudeDamping,
@@ -236,6 +236,22 @@ def test_digital_mid_circuit_measurement_with_environment(collapse):
         assert set(result.get_samples()) == {"0", "1"}
     else:
         assert result.get_samples() == {"0": 200}
+
+
+def test_digital_reset_with_environment():
+    # The reset disentangles the system from the environment, and the X then acts on |0>
+    noise_model = NoiseModel()
+    noise_model.add(_zz_environment(1.0))
+    circuit = _idle_circuit(np.pi / 4, noise_model)
+    noise_model.noise_config.set_gate_time(X, 1e-6)
+    circuit.add([Reset(0), X(0)])
+
+    result = QiliSim(noise_model=noise_model, execution_config=EXECUTION_CONFIG).execute(
+        DigitalPropagation(circuit), readout=Readout().with_state_tomography()
+    )
+
+    assert not result.intermediate_results
+    np.testing.assert_allclose(result.get_state().to_density_matrix().dense(), np.diag([0, 1]), atol=1e-6)
 
 
 def _analog_evolution(hamiltonian, initial_state, total_time=1.0, store_intermediate_results=False):

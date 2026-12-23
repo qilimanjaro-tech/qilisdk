@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: QiliSDK \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 13:40+0100\n"
+"POT-Creation-Date: 2026-12-23 15:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -125,7 +125,8 @@ msgstr ""
 #: ../../modules/digital/digital_circuits.rst:195
 #: ../../modules/digital/digital_circuits.rst:220
 #: ../../modules/digital/digital_circuits.rst:251
-#: ../../modules/digital/digital_circuits.rst:350
+#: ../../modules/digital/digital_circuits.rst:294
+#: ../../modules/digital/digital_circuits.rst:382
 msgid "**Output**"
 msgstr "**Salida**"
 
@@ -320,18 +321,18 @@ msgid ""
 "``X(0).conditioned_on(register, value=2)`` applies when the samples of a "
 "register of two bits would read ``10``. A bit that no measurement has "
 "stored into yet holds 0. Any gate can be conditioned except a "
-"measurement, a barrier or a gate that is already conditioned, and the "
-"transpiler conditions every gate that it decomposes a conditioned gate "
-"into."
+"measurement, a barrier, a reset or a gate that is already conditioned, "
+"and the transpiler conditions every gate that it decomposes a conditioned"
+" gate into."
 msgstr ""
 "Un registro se lee como un número binario cuyo bit más significativo es "
 "el bit 0, que es como se escribe en las muestras, así que "
 "``X(0).conditioned_on(register, value=2)`` se aplica cuando las muestras "
 "de un registro de dos bits serían ``10``. Un bit en el que ninguna "
 "medición ha guardado nada todavía vale 0. Se puede condicionar cualquier "
-"puerta excepto una medición, una barrera o una puerta que ya está "
-"condicionada, y el transpilador condiciona cada una de las puertas en las"
-" que descompone una puerta condicionada."
+"puerta excepto una medición, una barrera, un reinicio o una puerta que ya"
+" está condicionada, y el transpilador condiciona cada una de las puertas "
+"en las que descompone una puerta condicionada."
 
 #: ../../modules/digital/digital_circuits.rst:263
 msgid ""
@@ -369,11 +370,47 @@ msgstr ""
 "cada bit que lee, y termina en un punto relleno si el bit debe valer 1 y "
 "en uno hueco si debe valer 0."
 
-#: ../../modules/digital/digital_circuits.rst:274
+#: ../../modules/digital/digital_circuits.rst:276
+msgid "Resetting Qubits"
+msgstr "Reinicio de qubits"
+
+#: ../../modules/digital/digital_circuits.rst:278
+msgid ""
+":class:`~qilisdk.digital.gates.Reset` returns qubits to "
+":math:`|0\\rangle` whatever state they are in, so that they can be used "
+"again later in the circuit. Unlike the measurement and conditioned gate "
+"above, it needs no classical register and adds no intermediate results:"
+msgstr ""
+":class:`~qilisdk.digital.gates.Reset` devuelve los qubits a "
+":math:`|0\\rangle` sea cual sea su estado, de modo que se pueden volver a"
+" usar más adelante en el circuito. A diferencia de la medición y la "
+"puerta condicionada anteriores, no necesita ningún registro clásico y no "
+"añade resultados intermedios:"
+
+#: ../../modules/digital/digital_circuits.rst:300
+msgid ""
+"Resetting a qubit that is entangled with others leaves those in a mixed "
+"state, as it does here to qubit 1. QiliSim therefore continues with a "
+"density matrix, unless a "
+":class:`~qilisdk.backends.backend_config.MonteCarloConfig` is set to "
+"sample the reset with state vectors instead. Only the statevector methods"
+" of QiliSim support resets, and the other methods and backends raise an "
+"error. Resets can be exported to and imported from OpenQASM, but not QIR."
+msgstr ""
+"Reiniciar un qubit que está entrelazado con otros deja a estos en un "
+"estado mixto, como le ocurre aquí al qubit 1. Por eso QiliSim continúa "
+"con una matriz densidad, salvo que se configure un "
+":class:`~qilisdk.backends.backend_config.MonteCarloConfig` para muestrear"
+" el reinicio con vectores de estado. Solo los métodos statevector de "
+"QiliSim admiten reinicios, y los demás métodos y backends lanzan un "
+"error. Los reinicios se pueden exportar a OpenQASM e importar desde él, "
+"pero no a QIR."
+
+#: ../../modules/digital/digital_circuits.rst:306
 msgid "Parameterized Circuits"
 msgstr "Circuitos parametrizados"
 
-#: ../../modules/digital/digital_circuits.rst:276
+#: ../../modules/digital/digital_circuits.rst:308
 msgid ""
 "Circuits can include parameterized gates. Adding them is similar to "
 "regular gates:"
@@ -381,30 +418,30 @@ msgstr ""
 "Los circuitos pueden incluir puertas parametrizadas. Su adición es "
 "similar a la de las puertas regulares:"
 
-#: ../../modules/digital/digital_circuits.rst:286
+#: ../../modules/digital/digital_circuits.rst:318
 msgid "You can retrieve the current parameter using:"
 msgstr "Se puede obtener el parámetro actual usando:"
 
-#: ../../modules/digital/digital_circuits.rst:293
-#: ../../modules/digital/digital_circuits.rst:307
+#: ../../modules/digital/digital_circuits.rst:325
+#: ../../modules/digital/digital_circuits.rst:339
 msgid "**Output:**"
 msgstr "**Salida:**"
 
-#: ../../modules/digital/digital_circuits.rst:300
+#: ../../modules/digital/digital_circuits.rst:332
 msgid "You can also retrieve a list containing only the current parameter values:"
 msgstr ""
 "También se puede obtener una lista que contenga solo los valores actuales"
 " de los parámetros:"
 
-#: ../../modules/digital/digital_circuits.rst:314
+#: ../../modules/digital/digital_circuits.rst:346
 msgid "To update parameters by their keys:"
 msgstr "Para actualizar parámetros por sus claves:"
 
-#: ../../modules/digital/digital_circuits.rst:320
+#: ../../modules/digital/digital_circuits.rst:352
 msgid "To update all parameters with new values:"
 msgstr "Para actualizar todos los parámetros con nuevos valores:"
 
-#: ../../modules/digital/digital_circuits.rst:328
+#: ../../modules/digital/digital_circuits.rst:360
 msgid ""
 "The order of parameters in the list passed to ``set_parameter_values`` "
 "must match the order in which the gates were added to the circuit."
@@ -412,11 +449,11 @@ msgstr ""
 "El orden de los parámetros en la lista pasada a ``set_parameter_values`` "
 "debe coincidir con el orden en que se añadieron las puertas al circuito."
 
-#: ../../modules/digital/digital_circuits.rst:331
+#: ../../modules/digital/digital_circuits.rst:363
 msgid "Visualization"
 msgstr "Visualización"
 
-#: ../../modules/digital/digital_circuits.rst:333
+#: ../../modules/digital/digital_circuits.rst:365
 msgid ""
 "Use :meth:`~qilisdk.digital.circuit.Circuit.draw` to render a circuit "
 "with Matplotlib. By default, the renderer applies the library's built-in "
@@ -434,15 +471,15 @@ msgstr ""
 "personalizado, que limita el estilo a la llamada específica sin modificar"
 " la configuración global de Matplotlib."
 
-#: ../../modules/digital/digital_circuits.rst:352
+#: ../../modules/digital/digital_circuits.rst:384
 msgid "Example digital circuit rendered with Circuit.draw"
 msgstr "Ejemplo de circuito digital renderizado con Circuit.draw"
 
-#: ../../modules/digital/digital_circuits.rst:356
+#: ../../modules/digital/digital_circuits.rst:388
 msgid "Example circuit produced by ``circuit.draw()``."
 msgstr "Circuito de ejemplo producido por ``circuit.draw()``."
 
-#: ../../modules/digital/digital_circuits.rst:358
+#: ../../modules/digital/digital_circuits.rst:390
 msgid ""
 "The plot can also be saved to a file by providing a filepath to the draw "
 "method:"
@@ -450,7 +487,7 @@ msgstr ""
 "El gráfico también se puede guardar en un archivo proporcionando una ruta"
 " de archivo al método draw:"
 
-#: ../../modules/digital/digital_circuits.rst:365
+#: ../../modules/digital/digital_circuits.rst:397
 msgid ""
 "By default, long circuits are wrapped onto multiple rows, to customize "
 "this behavior you can use the ``fold`` parameter in the "
@@ -460,7 +497,7 @@ msgstr ""
 "personalizar este comportamiento se puede usar el parámetro ``fold`` de "
 "la :class:`~qilisdk.utils.visualization.style.CircuitStyle`:"
 
-#: ../../modules/digital/digital_circuits.rst:380
+#: ../../modules/digital/digital_circuits.rst:412
 msgid ""
 "Custom styling with "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
@@ -468,7 +505,7 @@ msgstr ""
 "Estilo personalizado con "
 ":class:`~qilisdk.utils.visualization.style.CircuitStyle`"
 
-#: ../../modules/digital/digital_circuits.rst:382
+#: ../../modules/digital/digital_circuits.rst:414
 msgid ""
 "Create a style object to control theme, fonts, spacing, DPI, labels, and "
 "more. Passing this object to "
@@ -486,7 +523,7 @@ msgstr ""
 " al máximo cambiando el parámetro **layout** a *\"normal\"* "
 "(predeterminado) o *\"compact\"* respectivamente."
 
-#: ../../modules/digital/digital_circuits.rst:426
+#: ../../modules/digital/digital_circuits.rst:458
 msgid ""
 "``CircuitStyle`` fields map directly to the renderer's layout and font "
 "configuration. In particular, you can switch fonts in two ways: (1) "
@@ -503,11 +540,11 @@ msgstr ""
 "``fontfamily=[...]`` para usar fuentes del sistema. Ambos enfoques solo "
 "afectan a la llamada de dibujo actual."
 
-#: ../../modules/digital/digital_circuits.rst:432
+#: ../../modules/digital/digital_circuits.rst:464
 msgid "Parameter Utilities"
 msgstr "Utilidades de parámetros"
 
-#: ../../modules/digital/digital_circuits.rst:434
+#: ../../modules/digital/digital_circuits.rst:466
 msgid ""
 "Circuits collect the symbolic parameters contributed by each gate. Beyond"
 " the quick examples above, you can query names, current values, and "
@@ -517,7 +554,7 @@ msgstr ""
 "puerta. Más allá de los ejemplos rápidos anteriores, se pueden consultar "
 "nombres, valores actuales y límites, o actualizarlos de forma selectiva:"
 
-#: ../../modules/digital/digital_circuits.rst:459
+#: ../../modules/digital/digital_circuits.rst:491
 msgid ""
 "These helpers make it straightforward to plug the circuit into classical "
 "optimization loops while keeping parameter metadata synchronized."
@@ -526,7 +563,7 @@ msgstr ""
 "optimización clásica manteniendo sincronizados los metadatos de los "
 "parámetros."
 
-#: ../../modules/digital/digital_circuits.rst:464
+#: ../../modules/digital/digital_circuits.rst:496
 msgid ""
 "Parameterized gates and circuits expose parameter information through "
 "``get_parameter_names``, ``get_parameters``, ``get_parameter_values``, "

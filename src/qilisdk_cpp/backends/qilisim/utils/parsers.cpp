@@ -1329,9 +1329,9 @@ std::vector<Gate> parse_gates(const py::object& circuit, double atol, const py::
             py_gate.attr("set_parameters")(gate_parameters);
         }
 
-        // Get the matrix (if it's not a measurement, since those don't have matrices)
+        // Get the matrix (if it's not a measurement or a reset, since those don't have matrices)
         SparseMatrix base_matrix;
-        if (gate_type_str != "M") {
+        if (gate_type_str != "M" && gate_type_str != "Reset") {
             base_matrix = from_qtensor(py_gate.attr("matrix"), atol);
         } else {
             base_matrix = SparseMatrix(2, 2);

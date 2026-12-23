@@ -510,4 +510,20 @@ TEST(FuseGatesTest, ConditionedGatesAreNeverFused) {
     EXPECT_EQ(out[2].get_name(), "FUSED");
 }
 
+TEST(CombineSingleQubitGatesTest, ResetsAreNeverCombined) {
+    Gate reset("Reset", X(0).get_base_matrix(), {}, {0}, {});
+    auto out = combine_single_qubit_gates({X(0), H(1), reset, X(0), H(1)});
+    ASSERT_EQ(out.size(), 4u);
+    EXPECT_EQ(out[2].get_name(), "Reset");
+}
+
+TEST(FuseGatesTest, ResetsAreNeverFused) {
+    Gate reset("Reset", X(0).get_base_matrix(), {}, {0}, {});
+    auto out = fuse_gates({X(0), H(0), reset, X(0), H(0)}, 4);
+    ASSERT_EQ(out.size(), 3u);
+    EXPECT_EQ(out[0].get_name(), "FUSED");
+    EXPECT_EQ(out[1].get_name(), "Reset");
+    EXPECT_EQ(out[2].get_name(), "FUSED");
+}
+
 // GCOV_EXCL_BR_STOP

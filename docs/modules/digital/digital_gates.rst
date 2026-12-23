@@ -47,6 +47,8 @@ Use these constructors to apply standard single- and two-qubit operations:
 - :class:`Barrier(*qubits: int)<qilisdk.digital.gates.Barrier>`
   Separates sections of a circuit on the listed qubits, or on every qubit when none are given. It is drawn as
   a vertical line, and the transpiler never cancels or fuses gates across it.
+- :class:`Reset(*qubits: int)<qilisdk.digital.gates.Reset>`
+  Returns the listed qubits to :math:`|0\rangle`, whatever state they are in (see :ref:`resetting_qubits`).
 
 Controlled Gates
 ^^^^^^^^^^^^^^^^

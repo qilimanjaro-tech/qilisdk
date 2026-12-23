@@ -1333,8 +1333,8 @@ MatrixFreeOperator::MatrixFreeOperator(const std::string& name, const std::vecto
     bool is_dense_multi_qubit = this->control_qubits.empty() && this->base_matrix.rows() == this->base_matrix.cols() && this->base_matrix.rows() == (1LL << this->target_qubits.size());
 
     // Checks
-    if (this->target_qubits.size() != 1 && this->name != "SWAP" && this->name != "M" && !is_dense_multi_qubit) {
-        throw py::value_error("MatrixFreeOperator requires a gate with exactly 1 target qubit (other than SWAP, M, or a dense multi-qubit gate).");
+    if (this->target_qubits.size() != 1 && this->name != "SWAP" && this->name != "M" && this->name != "Reset" && !is_dense_multi_qubit) {
+        throw py::value_error("MatrixFreeOperator requires a gate with exactly 1 target qubit (other than SWAP, M, Reset, or a dense multi-qubit gate).");
     }
     std::vector<int> all_qubits = this->control_qubits;
     all_qubits.insert(all_qubits.end(), this->target_qubits.begin(), this->target_qubits.end());

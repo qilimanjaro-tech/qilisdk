@@ -19,7 +19,7 @@ import pytest
 
 from qilisdk.backends.backend_config import DigitalMethod, ExecutionConfig, MonteCarloConfig
 from qilisdk.backends.qilisim import QiliSim
-from qilisdk.digital import CNOT, RX, RY, Circuit, ClassicalRegister, H, M, X, Z
+from qilisdk.digital import CNOT, RX, RY, Circuit, ClassicalRegister, H, M, Reset, X, Z
 from qilisdk.digital.gates import ClassicallyConditioned, Controlled, Gate
 from qilisdk.functionals import DigitalPropagation
 from qilisdk.noise import NoiseModel, ReadoutAssignment
@@ -30,6 +30,7 @@ DATA, FLAG, PEEK = ClassicalRegister(2, "data"), ClassicalRegister(1, "flag"), C
 CONDITION_BITS = [*DATA, *FLAG]
 # Probability of reporting 1 for a 0, and 0 for a 1, on each qubit
 READOUT_ERRORS = {0: (0.1, 0.2), 2: (0.05, 0.0)}
+_RESET_KRAUS = (np.array([[1, 0], [0, 0]]), np.array([[0, 1], [0, 0]]))
 
 
 def _random_unitary(rng: np.random.Generator) -> Gate:
@@ -60,7 +61,9 @@ def _random_circuit(seed: int) -> Circuit:
             circuit.add(M(*qubits, onto=[CONDITION_BITS[b] for b in bits]))
         elif roll < 0.25:
             circuit.add(M(int(rng.integers(NQUBITS)), onto=PEEK, collapse=False))
-        elif roll < 0.6:
+        elif roll < 0.33:
+            circuit.add(Reset(*rng.choice(NQUBITS, size=int(rng.integers(1, 3)), replace=False).tolist()))
+        elif roll < 0.65:
             gate = _random_unitary(rng)
             choice = rng.integers(3)
             if choice == 0:
@@ -113,6 +116,11 @@ def _reference(circuit: Circuit, readout_errors: dict[int, tuple[float, float]])
                             new_key = (*key[:position], reported, *key[position + 1 :])
                             split[new_key] = split.get(new_key, 0) + weight * part
                 branches = split
+        elif isinstance(gate, Reset):
+            for q in gate.qubits:
+                # The Kraus operators |0><0| and |0><1| on the qubit
+                kraus = [np.kron(np.kron(np.eye(2**q), k), np.eye(2 ** (NQUBITS - 1 - q))) for k in _RESET_KRAUS]
+                branches = {key: sum(k @ rho @ k.T for k in kraus) for key, rho in branches.items()}
         elif isinstance(gate, ClassicallyConditioned):
             unitary = _embed(gate.gate)
             positions = [CONDITION_BITS.index(bit) for bit in gate.bits]
@@ -175,3 +183,4 @@ def test_random_circuits_use_every_kind_of_condition():
     assert {gate.value for gate in conditioned} == {0, 1, 2, 3}
     assert any(isinstance(gate, M) and not gate.collapse for gate in gates)
     assert any(isinstance(gate, M) and len(gate.qubits) == 2 for gate in gates)
+    assert {len(gate.qubits) for gate in gates if isinstance(gate, Reset)} == {1, 2}

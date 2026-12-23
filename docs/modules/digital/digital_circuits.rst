@@ -257,8 +257,8 @@ qubit by measuring it and flipping it back whenever the outcome was 1, so it alw
 
 A register is read as a binary number with bit 0 as its most significant bit, which is how it is written in the samples,
 so ``X(0).conditioned_on(register, value=2)`` applies when the samples of a register of two bits would read ``10``. A
-bit that no measurement has stored into yet holds 0. Any gate can be conditioned except a measurement, a barrier or a
-gate that is already conditioned, and the transpiler conditions every gate that it decomposes a conditioned gate into.
+bit that no measurement has stored into yet holds 0. Any gate can be conditioned except a measurement, a barrier, a
+reset or a gate that is already conditioned, and the transpiler conditions every gate that it decomposes a conditioned gate into.
 
 The value a condition reads is the reported one, so a readout error also changes which gates are applied. A condition
 can't read a bit last written by a measurement with ``collapse=False``, since the state then does not match any single
@@ -269,6 +269,38 @@ bits that are still to be read, so each measured bit that a later condition read
 
 In a drawing, a double line runs down from a conditioned gate to each bit it reads, ending in a filled dot if the bit
 must be 1 and a hollow one if it must be 0.
+
+.. _resetting_qubits:
+
+Resetting Qubits
+^^^^^^^^^^^^^^^^
+
+:class:`~qilisdk.digital.gates.Reset` returns qubits to :math:`|0\rangle` whatever state they are in, so that they can be
+used again later in the circuit. Unlike the measurement and conditioned gate above, it needs no classical register and
+adds no intermediate results:
+
+.. code-block:: python
+
+    from qilisdk.digital import CNOT, Reset
+
+    circuit = Circuit(nqubits=2)
+    circuit.add([H(0), CNOT(0, 1)])
+    circuit.add(Reset(0))
+    circuit.add(M(0, 1))
+
+    result = QiliSim().execute(DigitalPropagation(circuit), Readout().with_sampling(nshots=1000))
+    print(result.get_samples())
+
+**Output**
+
+::
+
+    {'00': 493, '01': 507}
+
+Resetting a qubit that is entangled with others leaves those in a mixed state, as it does here to qubit 1. QiliSim
+therefore continues with a density matrix, unless a :class:`~qilisdk.backends.backend_config.MonteCarloConfig` is set to
+sample the reset with state vectors instead. Only the statevector methods of QiliSim support resets, and the other methods
+and backends raise an error. Resets can be exported to and imported from OpenQASM, but not QIR.
 
 Parameterized Circuits
 ^^^^^^^^^^^^^^^^^^^^^^
