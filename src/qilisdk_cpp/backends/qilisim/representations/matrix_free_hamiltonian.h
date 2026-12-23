@@ -120,6 +120,15 @@ class MatrixFreeHamiltonian {
     mutable DenseMatrix m_temp_state;
     mutable DenseMatrix m_new_state;
 
+    // A Pauli term as it acts on a basis index i: P|i> = (sign_mask parity of i ? -1 : 1) * base_phase |i ^ flip_mask>
+    struct Term {
+        Complex base_phase;      // coefficient * (-i)^n_Y, precomputed
+        Complex base_phase_neg;  // -coefficient * (-i)^n_Y, precomputed
+        long flip_mask;          // XOR of all X and Y qubit masks
+        long sign_mask;          // OR of all Y and Z qubit masks (popcount parity = sign flip)
+    };
+    std::vector<Term> precompute_terms(int num_qubits) const;
+
    public:
     MatrixFreeHamiltonian(int nqubits) : nqubits(nqubits) {}
     MatrixFreeHamiltonian(int nqubits, double val) : nqubits(nqubits) { operators[PauliString(nqubits)] = Complex(val, 0.0); }
@@ -129,6 +138,7 @@ class MatrixFreeHamiltonian {
 
     QILISIM_EXPORT void apply(const DenseMatrix& input_state, MatrixFreeApplicationType application_type, DenseMatrix& output_state) const;
     double expectation_value(const DenseMatrix& state) const;
+    QILISIM_EXPORT Complex trace_product(const DenseMatrix& rho) const;
     double expectation_value(const MatrixFreeHamiltonian& other) const;
     MatrixFreeHamiltonian operator*(const Complex& scalar) const;
     MatrixFreeHamiltonian operator*(const double& scalar) const;

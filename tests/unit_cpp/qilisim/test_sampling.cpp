@@ -1490,4 +1490,90 @@ TEST_F(SamplingTest, MPS_QubitCountMismatchThrows) {
     EXPECT_THROW(sampling_mps(gates, 3, initial, noNoise, final_state, intermediate_results, cfg, readout), py::value_error);
 }
 
+namespace {
+
+// Applies the gate and then each Kraus set in order to a density matrix, with every operator expanded onto the full register
+DenseMatrix reference_noisy_gate(const DenseMatrix& rho, const DenseMatrix& gate_full, const std::vector<std::vector<DenseMatrix>>& channels) {
+    DenseMatrix out = gate_full * rho * gate_full.adjoint();
+    for (const auto& channel : channels) {
+        DenseMatrix next = DenseMatrix::Zero(out.rows(), out.cols());
+        for (const auto& K : channel) {
+            next += K * out * K.adjoint();
+        }
+        out = next;
+    }
+    return out;
+}
+
+}  // namespace
+
+TEST_F(SamplingMatrixFreeTest, NoisyGatesOnDensityMatrixMatchKrausSums) {
+    const int n = 3;
+    DenseMatrix A = DenseMatrix::Random(8, 8);
+    DenseMatrix rho = A * A.adjoint();
+    rho /= rho.trace();
+
+    // Amplitude damping and dephasing, both single-qubit
+    const double gamma = 0.3;
+    const double p = 0.2;
+    DenseMatrix D0(2, 2);
+    D0 << 1, 0, 0, std::sqrt(1 - gamma);
+    DenseMatrix D1(2, 2);
+    D1 << 0, std::sqrt(gamma), 0, 0;
+    DenseMatrix P0 = std::sqrt(1 - p) * DenseMatrix::Identity(2, 2);
+    DenseMatrix P1(2, 2);
+    P1 << std::sqrt(p), 0, 0, -std::sqrt(p);
+    const std::vector<SparseMatrix> damping = {D0.sparseView(), D1.sparseView()};
+    const std::vector<SparseMatrix> dephasing = {P0.sparseView(), P1.sparseView()};
+    auto expanded = [&](const std::vector<SparseMatrix>& set, int qubit) {
+        std::vector<DenseMatrix> out;
+        for (const auto& K : set) {
+            out.emplace_back(expand_operator(qubit, n, K));
+        }
+        return out;
+    };
+    const DenseMatrix H_full = DenseMatrix(expand_operator(0, n, hadamard2()));
+
+    // Per-gate and per-qubit noise on the gate's qubit are both folded into the gate's superoperator
+    {
+        NoiseModelCpp nm;
+        nm.add_kraus_operators_per_gate("H", damping);
+        nm.add_kraus_operators_per_qubit(0, dephasing);
+        DenseMatrix state = rho;
+        std::vector<py::object> intermediate_results;
+        sampling_matrix_free({makeH(0)}, n, nm, state, intermediate_results, cfg, readout);
+        const DenseMatrix expected = reference_noisy_gate(rho, H_full, {expanded(damping, 0), expanded(dephasing, 0)});
+        EXPECT_LT((state - expected).cwiseAbs().maxCoeff(), 1e-12);
+    }
+
+    // A whole-register channel comes first, so nothing is folded and the channels keep their order
+    {
+        DenseMatrix flip_first = DenseMatrix(expand_operator(0, n, pauliX2()));
+        const std::vector<DenseMatrix> global = {std::sqrt(1 - p) * DenseMatrix::Identity(8, 8), std::sqrt(p) * flip_first};
+        NoiseModelCpp nm;
+        nm.add_kraus_operators_global({global[0].sparseView(), global[1].sparseView()});
+        nm.add_kraus_operators_per_gate("H", damping);
+        DenseMatrix state = rho;
+        std::vector<py::object> intermediate_results;
+        sampling_matrix_free({makeH(0)}, n, nm, state, intermediate_results, cfg, readout);
+        const DenseMatrix expected = reference_noisy_gate(rho, H_full, {global, expanded(damping, 0)});
+        EXPECT_LT((state - expected).cwiseAbs().maxCoeff(), 1e-12);
+    }
+
+    // A controlled gate is applied on its own, followed by its noise on every qubit it touches
+    {
+        NoiseModelCpp nm;
+        nm.add_kraus_operators_per_gate(NoiseModelCpp::make_gate_key("X", 1), damping);
+        DenseMatrix state = rho;
+        std::vector<py::object> intermediate_results;
+        sampling_matrix_free({Gate("X", pauliX2(), {0}, {2}, {})}, n, nm, state, intermediate_results, cfg, readout);
+        DenseMatrix cnot = DenseMatrix::Identity(8, 8);
+        for (long i = 4; i < 8; i += 2) {
+            cnot.row(i).swap(cnot.row(i + 1));
+        }
+        const DenseMatrix expected = reference_noisy_gate(rho, cnot, {expanded(damping, 0), expanded(damping, 2)});
+        EXPECT_LT((state - expected).cwiseAbs().maxCoeff(), 1e-12);
+    }
+}
+
 // GCOV_EXCL_BR_STOP

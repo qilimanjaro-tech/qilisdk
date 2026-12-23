@@ -18,6 +18,7 @@
 #include <sstream>
 #include <stdexcept>
 #include "../../../libs/pybind.h"
+#include "../utils/matrix_utils.h"
 #if defined(__BMI2__) || (defined(__AVX2__) && defined(__FMA__))
 #include <immintrin.h>
 #endif
@@ -87,6 +88,12 @@ void MatrixFreeOperator::apply(DenseMatrix& output_state, MatrixFreeApplicationT
     const long block_mask = ~offset_mask;
     long half = N >> 1;
     long dim = 1LL << num_qubits;
+
+    // On a density matrix an uncontrolled single-qubit gate is applied in one pass over its 2x2 blocks, as the superoperator U (x) conj(U)
+    if (application_type == MatrixFreeApplicationType::LeftAndRight && output_state.cols() > 1 && control_qubits.empty() && target_qubits.size() == 1 && base_matrix.rows() == 2 && base_matrix.cols() == 2) {
+        apply_superoperator(output_state, Eigen::kroneckerProduct(base_matrix, base_matrix.conjugate()).eval(), target_qubits[0], num_qubits);
+        return;
+    }
 
     // If we have an X on qubit i, we swap the amplitudes of all basis states where qubit i is 0 with those where qubit i is 1
     if (name == "X" && control_qubits.empty()) {
@@ -819,30 +826,18 @@ void MatrixFreeOperator::apply(DenseMatrix& output_state, MatrixFreeApplicationT
                 }
             }
         } else if (application_type == MatrixFreeApplicationType::LeftAndRight) {
+            // An entry changes sign when exactly one of its row and column has every control and the target set
+            const long flip_mask = control_mask | mask;
+            Complex* data = output_state.data();
 #if defined(_OPENMP)
-#pragma omp parallel
+#pragma omp parallel for schedule(static)
 #endif
-            {
-#if defined(_OPENMP)
-#pragma omp for schedule(static)
-#endif
-                for (long i = 0; i < long(dim); ++i) {
-                    if ((i & control_mask) == control_mask) {
-                        long j = i ^ mask;
-                        if (i < j) {
-                            output_state.row(j) *= -1.0;
-                        }
-                    }
-                }
-#if defined(_OPENMP)
-#pragma omp for schedule(static)
-#endif
-                for (long i = 0; i < long(dim); ++i) {
-                    if ((i & control_mask) == control_mask) {
-                        long j = i ^ mask;
-                        if (i < j) {
-                            output_state.col(j) *= -1.0;
-                        }
+            for (long c = 0; c < long(dim); ++c) {
+                const bool flip_col = (c & flip_mask) == flip_mask;
+                Complex* col = data + c * N;
+                for (long r = 0; r < long(dim); ++r) {
+                    if (((r & flip_mask) == flip_mask) != flip_col) {
+                        col[r] = -col[r];
                     }
                 }
             }
@@ -987,39 +982,6 @@ void MatrixFreeOperator::apply(DenseMatrix& output_state, MatrixFreeApplicationT
                 DenseVector temp1 = output_state.col(c1);
                 output_state.col(c0) = base_matrix_conj(0, 0) * temp0 + base_matrix_conj(1, 0) * temp1;
                 output_state.col(c1) = base_matrix_conj(0, 1) * temp0 + base_matrix_conj(1, 1) * temp1;
-            }
-        } else if (application_type == MatrixFreeApplicationType::LeftAndRight) {
-            DenseMatrix base_matrix_conj = base_matrix.conjugate().transpose();
-#if defined(_OPENMP)
-#pragma omp parallel
-#endif
-            {
-#if defined(_OPENMP)
-#pragma omp for schedule(static)
-#endif
-                for (long k = 0; k < long(half); ++k) {
-                    long offset = k & offset_mask;
-                    long base = (k & block_mask) << 1;
-                    long r0 = base + offset;
-                    long r1 = r0 + stride;
-                    DenseRowVector temp0 = output_state.row(r0);
-                    DenseRowVector temp1 = output_state.row(r1);
-                    output_state.row(r0) = base_matrix(0, 0) * temp0 + base_matrix(0, 1) * temp1;
-                    output_state.row(r1) = base_matrix(1, 0) * temp0 + base_matrix(1, 1) * temp1;
-                }
-#if defined(_OPENMP)
-#pragma omp for schedule(static)
-#endif
-                for (long k = 0; k < long(half); ++k) {
-                    long offset = k & offset_mask;
-                    long base = (k & block_mask) << 1;
-                    long c0 = base + offset;
-                    long c1 = c0 + stride;
-                    DenseVector temp0 = output_state.col(c0);
-                    DenseVector temp1 = output_state.col(c1);
-                    output_state.col(c0) = base_matrix_conj(0, 0) * temp0 + base_matrix_conj(1, 0) * temp1;
-                    output_state.col(c1) = base_matrix_conj(0, 1) * temp0 + base_matrix_conj(1, 1) * temp1;
-                }
             }
         }
 
