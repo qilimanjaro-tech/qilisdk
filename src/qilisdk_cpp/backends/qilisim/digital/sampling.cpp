@@ -13,9 +13,11 @@
 // limitations under the License.
 
 #include <algorithm>
+#include <cmath>
 #include <iomanip>
 #include <random>
 #include <sstream>
+#include <stdexcept>
 
 #include "../../../libs/logging.h"
 #include "../../../libs/pybind.h"
@@ -29,6 +31,9 @@
 
 #if defined(_OPENMP)
 #include <omp.h>
+#endif
+#if defined(__linux__) || defined(__APPLE__)
+#include <unistd.h>
 #endif
 
 // GCOV_EXCL_BR_START
@@ -100,7 +105,43 @@ static unsigned long long measured_qubit_mask(const std::vector<bool>& qubits_me
     return mask;
 }
 
-static int group_measurements(const std::vector<Gate>& gates, int start, std::vector<bool>& qubits_to_measure) {
+static bool has_mid_circuit_collapse(const std::vector<Gate>& gates) {
+    /*
+    Whether a collapsing measurement is followed by a gate that is not a measurement.
+
+    Args:
+        gates (std::vector<Gate>&): The gates of the circuit.
+
+    Returns:
+        bool: True if some collapsing measurement comes before the final block of measurements.
+    */
+    const auto is_measurement = [](const Gate& gate) { return gate.get_name() == "M"; };
+    const auto final_block = std::find_if_not(gates.rbegin(), gates.rend(), is_measurement).base();
+    return std::any_of(gates.begin(), final_block, [&](const Gate& gate) { return is_measurement(gate) && gate.get_collapse(); });
+}
+
+static void check_density_matrix_fits(int n_qubits) {
+    /*
+    Check that a density matrix is not larger than the memory of the machine. Such an allocation may only fail once
+    the memory is used, which gets the whole process killed rather than raising an error.
+
+    Args:
+        n_qubits (int): The number of qubits in the circuit.
+
+    Raises:
+        std::runtime_error: If the density matrix is too large.
+    */
+#if defined(_SC_PHYS_PAGES) && defined(_SC_PAGESIZE)
+    const double bytes_per_gib = 1024.0 * 1024.0 * 1024.0;
+    const double available = double(sysconf(_SC_PHYS_PAGES)) * double(sysconf(_SC_PAGESIZE)) / bytes_per_gib;
+    const double required = double(sizeof(DenseMatrix::Scalar)) * std::pow(4.0, n_qubits) / bytes_per_gib;
+    if (available > 0.0 && required > available) {
+        throw std::runtime_error("A mid-circuit measurement that collapses the state needs a density matrix, which for " + std::to_string(n_qubits) + " qubits takes " + std::to_string(std::llround(required)) + " GiB, more than the memory of this machine. Use M(..., collapse=False) to leave the state as it is, or set a MonteCarloConfig in the ExecutionConfig to sample the collapse with state vectors instead.");
+    }
+#endif
+}
+
+static int group_measurements(const std::vector<Gate>& gates, int start, std::vector<bool>& qubits_to_measure, std::vector<bool>* qubits_to_collapse = nullptr) {
     /*
     Group the run of adjacent measurement gates starting at a given index, so they can be done all at once.
 
@@ -108,6 +149,7 @@ static int group_measurements(const std::vector<Gate>& gates, int start, std::ve
         gates (std::vector<Gate>&): The gates of the circuit.
         start (int): The index of the first measurement gate in the run.
         qubits_to_measure (std::vector<bool>&): Set to true for every qubit measured in the run.
+        qubits_to_collapse (std::vector<bool>*): If given, set to true for every qubit measured by a collapsing measurement in the run.
 
     Returns:
         int: The number of adjacent measurement gates in the run.
@@ -116,6 +158,9 @@ static int group_measurements(const std::vector<Gate>& gates, int start, std::ve
     for (int j = start; j < int(gates.size()) && gates[j].get_name() == "M"; ++j) {
         for (int target : gates[j].get_target_qubits()) {
             qubits_to_measure[target] = true;
+            if (qubits_to_collapse != nullptr && gates[j].get_collapse()) {
+                (*qubits_to_collapse)[target] = true;
+            }
         }
         num_measurements++;
     }
@@ -171,14 +216,20 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
     // Check if we have noise
     bool has_noise = !noise_model_cpp.is_empty();
 
-    // Whether we should do monte-carlo sampling
-    bool monte_carlo = input_is_trajectories || (config.get_monte_carlo() && (!is_statevector || has_noise));
+    // Whether we should do monte-carlo sampling, which is only useful if the state is or becomes mixed
+    const bool becomes_mixed = has_mid_circuit_collapse(gates);
+    bool monte_carlo = input_is_trajectories || (config.get_monte_carlo() && (!is_statevector || has_noise || becomes_mixed));
 
     // If we have noise but start with a statevector, convert to density matrix
     if (has_noise && is_statevector && !monte_carlo) {
         qilisdk::log_debug("[Sampling, C++] Noise model present, promoting statevector to density matrix");
         state = state * state.adjoint();
         is_statevector = false;
+    }
+
+    // Fail early if collapsing the statevector can't possibly work
+    if (is_statevector && !monte_carlo && becomes_mixed) {
+        check_density_matrix_fits(n_qubits);
     }
 
     // Build the trajectory ensemble
@@ -264,7 +315,8 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
         if (gate.get_name() == "M") {
             // Check for adjacent measurements and if we have any, do them all at once
             std::vector<bool> qubits_to_measure_after_gate(n_qubits, false);
-            int num_measurements = group_measurements(optimized_gates, i, qubits_to_measure_after_gate);
+            std::vector<bool> qubits_to_collapse(n_qubits, false);
+            int num_measurements = group_measurements(optimized_gates, i, qubits_to_measure_after_gate, &qubits_to_collapse);
             bool are_final_measurements = (i + num_measurements == int(optimized_gates.size()));
 
             qilisdk::log_trace("[Sampling, C++] Measuring " + std::to_string(num_measurements) + " qubits at gate index " + std::to_string(i));
@@ -274,12 +326,12 @@ void sampling(const std::vector<Gate>& gates, int n_qubits, NoiseModelCpp& noise
                 py::object result = construct_result_object(state, readout, noise_model_cpp, n_qubits, config, qubits_to_measure_after_gate, state_is_trajectories);
                 intermediate_results.push_back(result);
 
-                // If we have measurement_collapse enabled, apply the measurement and collapse the state
-                if (config.get_measurement_collapse()) {
+                // Collapse the qubits whose measurements ask for it
+                if (std::find(qubits_to_collapse.begin(), qubits_to_collapse.end(), true) != qubits_to_collapse.end()) {
                     if (state_is_trajectories) {
-                        state = collapse_trajectories(state, measured_qubit_mask(qubits_to_measure_after_gate), config.next_seed());
+                        state = collapse_trajectories(state, measured_qubit_mask(qubits_to_collapse), config.next_seed());
                     } else {
-                        state = collapse_state(state, qubits_to_measure_after_gate);
+                        state = collapse_state(state, qubits_to_collapse);
                         is_statevector = false;
                     }
                 }
@@ -410,14 +462,20 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
         }
     }
 
-    // Whether we should do monte-carlo sampling
-    bool monte_carlo = input_is_trajectories || (config.get_monte_carlo() && (!is_statevector || has_noise));
+    // Whether we should do monte-carlo sampling, which is only useful if the state is or becomes mixed
+    const bool becomes_mixed = has_mid_circuit_collapse(gates);
+    bool monte_carlo = input_is_trajectories || (config.get_monte_carlo() && (!is_statevector || has_noise || becomes_mixed));
 
     // If we have noise but start with a statevector, convert to density matrix
     if (has_noise && is_statevector && !monte_carlo) {
         qilisdk::log_debug("[Sampling, C++] Noise model present, promoting statevector to density matrix");
         state = state * state.adjoint();
         is_statevector = false;
+    }
+
+    // Fail early if collapsing the statevector can't possibly work
+    if (is_statevector && !monte_carlo && becomes_mixed) {
+        check_density_matrix_fits(n_qubits);
     }
 
     // Build the trajectory ensemble
@@ -444,7 +502,8 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
 
     // Fuse gates for speed if not using noise models, either in groups of single-qubit gates or multi-qubit gates (up to a limit)
     const int min_threads_for_fusion = 4;
-    bool use_fusion = !has_noise && config.get_fuse_gates() && (is_statevector || monte_carlo) && config.get_num_threads() >= min_threads_for_fusion;
+    // A collapsing mid-circuit measurement turns a statevector into a density matrix, which fused gates cannot act on
+    bool use_fusion = !has_noise && config.get_fuse_gates() && ((is_statevector && !becomes_mixed) || monte_carlo) && config.get_num_threads() >= min_threads_for_fusion;
     std::vector<Gate> optimized_gates = gates;
     if (use_fusion) {
         // A configured value of <= 0 means auto pick the depth from the qubit count
@@ -477,7 +536,8 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
         if (gate.get_name() == "M") {
             // Check for adjacent measurements and if we have any, do them all at once
             std::vector<bool> qubits_to_measure_after_gate(n_qubits, false);
-            int num_measurements = group_measurements(optimized_gates, i, qubits_to_measure_after_gate);
+            std::vector<bool> qubits_to_collapse(n_qubits, false);
+            int num_measurements = group_measurements(optimized_gates, i, qubits_to_measure_after_gate, &qubits_to_collapse);
             bool are_final_measurements = (i + num_measurements == int(optimized_gates.size()));
 
             // Construct the result
@@ -485,12 +545,12 @@ void sampling_matrix_free(const std::vector<Gate>& gates, int n_qubits, NoiseMod
                 py::object result = construct_result_object(state, readout, noise_model_cpp, n_qubits, config, qubits_to_measure_after_gate, state_is_trajectories);
                 intermediate_results.push_back(result);
 
-                // If we have measurement_collapse enabled, apply the measurement and collapse the state
-                if (config.get_measurement_collapse()) {
+                // Collapse the qubits whose measurements ask for it
+                if (std::find(qubits_to_collapse.begin(), qubits_to_collapse.end(), true) != qubits_to_collapse.end()) {
                     if (state_is_trajectories) {
-                        state = collapse_trajectories(state, measured_qubit_mask(qubits_to_measure_after_gate), config.next_seed());
+                        state = collapse_trajectories(state, measured_qubit_mask(qubits_to_collapse), config.next_seed());
                     } else {
-                        state = collapse_state(state, qubits_to_measure_after_gate);
+                        state = collapse_state(state, qubits_to_collapse);
                         is_statevector = false;
                     }
                 }
@@ -592,7 +652,7 @@ void sampling_stabilizer(const std::vector<Gate>& gates, int n_qubits, const Sta
     }
 
     // Throw a warning if we are using measurement collapse, since a stabilizer sum cannot represent the resulting mixed state
-    if (config.get_measurement_collapse()) {
+    if (has_mid_circuit_collapse(gates)) {
         warning("Measurement collapse is not supported in the stabilizer simulator. Measurement collapse will be ignored.");
     }
 
@@ -672,7 +732,7 @@ void sampling_mps(const std::vector<Gate>& gates, int n_qubits, const MPSState& 
     }
 
     // Throw a warning if we are using measurement collapse, since an MPS cannot represent the resulting mixed state
-    if (config.get_measurement_collapse()) {
+    if (has_mid_circuit_collapse(gates)) {
         warning("Measurement collapse is not supported in the MPS simulator. Measurement collapse will be ignored.");
     }
 

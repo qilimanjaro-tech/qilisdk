@@ -118,7 +118,7 @@ gphase                        ❌
 ``inv @``                     ✅
 ``pow(k) @``                  🟡            1, 2
 reset                         ❌
-measure                       🟡            3
+measure                       ✅            3
 bit operations                🟡            1
 boolean operations            🟡            1
 arithmetic expressions        🟡            1
@@ -148,4 +148,16 @@ output                        ❌
 2) ``pow(k) @`` is only supported when ``k`` is an integer; it is implemented
    by repeated gate application.
 
-3) Mid-circuit measurements are not supported in QiliSDK.
+3) The bits that measurements are assigned to become the classical registers of the circuit. Their values are only known
+   when it runs, so using them in an expression or condition is not supported.
+
+Classical registers
+^^^^^^^^^^^^^^^^^^^
+
+Classical registers keep their names in both versions of OpenQASM, except for the ``default`` one. That name is reserved,
+so it is exported as ``c``, and a register named ``c`` with one bit per qubit is imported as ``default``. Exporting raises
+a ``ValueError`` if a circuit uses both ``default`` and a register named ``c`` that can't be told apart, or if a register
+has a name that OpenQASM does not allow.
+
+Measurements always collapse the state in OpenQASM. Exporting a circuit that applies gates after a measurement with
+``collapse=False`` logs a warning, since the exported circuit may give different results.

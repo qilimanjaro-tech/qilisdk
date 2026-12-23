@@ -880,7 +880,6 @@ TEST_F(SamplingMonteCarloTest, MidCircuitCollapseKeepsTheTrajectoryBatch) {
     QiliSimConfig cfgMC = cfg;
     cfgMC.set_monte_carlo(true);
     cfgMC.set_num_monte_carlo_trajectories(2000);
-    cfgMC.set_measurement_collapse(true);
     NoiseModelCpp nm = dampingKrausNoise(0.1);
     DenseMatrix state = zeroState(n);
     std::vector<py::object> intermediate_results;
@@ -899,7 +898,6 @@ TEST_F(SamplingMonteCarloTest, MatrixFreeMidCircuitCollapseKeepsTheTrajectoryBat
     QiliSimConfig cfgMC = cfg;
     cfgMC.set_monte_carlo(true);
     cfgMC.set_num_monte_carlo_trajectories(2000);
-    cfgMC.set_measurement_collapse(true);
     NoiseModelCpp nm = dampingKrausNoise(0.1);
     DenseMatrix state = zeroState(n);
     std::vector<py::object> intermediate_results;
@@ -918,7 +916,6 @@ TEST_F(SamplingMonteCarloTest, MidCircuitCollapseWithoutMonteCarloGivesADensityM
     int n = 1;
     std::vector<Gate> gates = {makeH(0), makeM(0), makeX(0)};
     QiliSimConfig cfgCollapse = cfg;
-    cfgCollapse.set_measurement_collapse(true);
     DenseMatrix state = zeroState(n);
     std::vector<py::object> intermediate_results;
     sampling(gates, n, noNoise, state, intermediate_results, cfgCollapse, readout);
@@ -929,6 +926,64 @@ TEST_F(SamplingMonteCarloTest, MidCircuitCollapseWithoutMonteCarloGivesADensityM
     EXPECT_NEAR(std::real(state(0, 0)), 0.5, kTol);
     EXPECT_NEAR(std::real(state(1, 1)), 0.5, kTol);
     EXPECT_NEAR(std::abs(state(0, 1)), 0.0, kTol);
+}
+
+// A measurement with collapse disabled records its outcome but leaves the state alone, so H M H returns to |0>
+TEST_F(SamplingTest, NonCollapsingMeasurementKeepsTheStatevector) {
+    int n = 1;
+    Gate peek = makeM(0);
+    peek.set_collapse(false);
+    std::vector<Gate> gates = {makeH(0), peek, makeH(0)};
+    for (bool matrix_free : {false, true}) {
+        DenseMatrix state = zeroState(n);
+        std::vector<py::object> intermediate_results;
+        if (matrix_free) {
+            sampling_matrix_free(gates, n, noNoise, state, intermediate_results, cfg, readout);
+        } else {
+            sampling(gates, n, noNoise, state, intermediate_results, cfg, readout);
+        }
+        EXPECT_EQ(intermediate_results.size(), 1u);
+        ASSERT_EQ(state.cols(), 1);
+        EXPECT_NEAR(std::abs(state(0, 0)), 1.0, kTol);
+    }
+}
+
+// In one block of measurements only the qubits whose measurement collapses are dephased
+TEST_F(SamplingTest, MixedCollapseInOneBlockOnlyCollapsesTheChosenQubits) {
+    int n = 2;
+    Gate peek = makeM(1);
+    peek.set_collapse(false);
+    std::vector<Gate> gates = {makeH(0), makeH(1), makeM(0), peek, makeH(0), makeH(1)};
+    for (bool matrix_free : {false, true}) {
+        DenseMatrix state = zeroState(n);
+        std::vector<py::object> intermediate_results;
+        if (matrix_free) {
+            sampling_matrix_free(gates, n, noNoise, state, intermediate_results, cfg, readout);
+        } else {
+            sampling(gates, n, noNoise, state, intermediate_results, cfg, readout);
+        }
+        ASSERT_EQ(state.rows(), 4);
+        ASSERT_EQ(state.cols(), 4);
+        // Qubit 0 is left as I/2 and qubit 1 returns to |0>, so only |00> and |10> are populated
+        EXPECT_NEAR(std::real(state(0, 0)), 0.5, kTol);
+        EXPECT_NEAR(std::real(state(2, 2)), 0.5, kTol);
+        EXPECT_NEAR(std::real(state(1, 1)), 0.0, kTol);
+        EXPECT_NEAR(std::real(state(3, 3)), 0.0, kTol);
+    }
+}
+
+// Without a collapsing mid-circuit measurement the stabilizer and MPS methods have nothing to warn about
+TEST_F(SamplingTest, NonCollapsingMeasurementDoesNotWarnInMPS) {
+    int n = 1;
+    Gate peek = makeM(0);
+    peek.set_collapse(false);
+    std::vector<Gate> gates = {makeH(0), peek, makeH(0), makeM(0)};
+    MPSState initial(n);
+    MPSState final_state(n);
+    std::vector<py::object> intermediate_results;
+    EXPECT_NO_THROW(sampling_mps(gates, n, initial, noNoise, final_state, intermediate_results, cfg, readout));
+    EXPECT_EQ(intermediate_results.size(), 1u);
+    EXPECT_EQ(final_state.sample(1).begin()->first, "0");
 }
 
 // A caller that passes output_is_trajectories opts into receiving the raw Monte Carlo ensemble
@@ -984,7 +1039,6 @@ TEST_F(SamplingMonteCarloTest, MidCircuitCollapseKeepsTrajectories) {
     DenseMatrix state;
     QiliSimConfig cfgMC = cfg;
     cfgMC.set_monte_carlo(true);
-    cfgMC.set_measurement_collapse(true);
     state = DenseMatrix::Zero(2, 2000);
     state.row(0).setOnes();
     std::vector<py::object> intermediate_results;
@@ -1008,7 +1062,6 @@ TEST_F(SamplingMonteCarloTest, MatrixFreeMidCircuitCollapseKeepsTrajectories) {
     DenseMatrix state;
     QiliSimConfig cfgMC = cfg;
     cfgMC.set_monte_carlo(true);
-    cfgMC.set_measurement_collapse(true);
     state = DenseMatrix::Zero(2, 2000);
     state.row(0).setOnes();
     std::vector<py::object> intermediate_results;
@@ -1026,13 +1079,33 @@ TEST_F(SamplingMonteCarloTest, MatrixFreeMidCircuitCollapseKeepsTrajectories) {
     EXPECT_LT((averaged - 0.5 * DenseMatrix::Identity(2, 2)).cwiseAbs().maxCoeff(), 0.05);
 }
 
+// A collapse is enough to unravel a noiseless statevector when Monte Carlo is enabled, and without it
+// a density matrix that can't fit in memory is an error rather than a crash
+TEST_F(SamplingMonteCarloTest, CollapseOfANoiselessStatevectorUsesTrajectories) {
+    std::vector<Gate> gates = {makeH(0), makeM(0), makeH(0)};
+    QiliSimConfig cfgMC = cfg;
+    cfgMC.set_monte_carlo(true);
+    cfgMC.set_num_monte_carlo_trajectories(2000);
+    for (auto simulate : {sampling, sampling_matrix_free}) {
+        DenseMatrix state = zeroState(1);
+        std::vector<py::object> intermediate_results;
+        bool is_trajectories = false;
+        simulate(gates, 1, noNoise, state, intermediate_results, cfgMC, readout, &is_trajectories, false);
+        EXPECT_TRUE(is_trajectories);
+        ASSERT_EQ(state.cols(), 2000);
+        EXPECT_LT((trajectories_to_density_matrix(state) - 0.5 * DenseMatrix::Identity(2, 2)).cwiseAbs().maxCoeff(), 0.05);
+
+        DenseMatrix large_state = zeroState(20);
+        EXPECT_THROW(simulate(gates, 20, noNoise, large_state, intermediate_results, cfg, readout, nullptr, false), std::runtime_error);
+    }
+}
+
 // Measuring qubit 1 of a two-qubit batch must collapse that qubit, not qubit 0: with H(0) H(1) M(1) H(0),
 // qubit 0 returns to |0> and only qubit 1 is left as an even mixture.
 TEST_F(SamplingMonteCarloTest, MidCircuitCollapseHitsTheMeasuredQubit) {
     int n = 2;
     std::vector<Gate> gates = {makeH(0), makeH(1), makeM(1), makeH(0)};
     QiliSimConfig cfgMC = cfg;
-    cfgMC.set_measurement_collapse(true);
     DenseMatrix expected = DenseMatrix::Zero(4, 4);
     expected(0, 0) = 0.5;
     expected(1, 1) = 0.5;
@@ -1402,7 +1475,6 @@ TEST_F(SamplingTest, MPS_MeasurementCollapse_IgnoredWithWarning) {
     MPSState final_state(n);
     std::vector<py::object> intermediate_results;
     QiliSimConfig cfgCollapse = cfg;
-    cfgCollapse.set_measurement_collapse(true);
     EXPECT_NO_THROW(sampling_mps(gates, n, initial, noNoise, final_state, intermediate_results, cfgCollapse, readout));
     EXPECT_EQ(intermediate_results.size(), 1u);
     EXPECT_EQ(final_state.sample(1).begin()->first, "0");  // H H |0> = |0>, uncollapsed

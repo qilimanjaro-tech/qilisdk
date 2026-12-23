@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 from abc import ABC
+from itertools import groupby
 from time import perf_counter
 from typing import TYPE_CHECKING, Any, Callable, cast, overload
 
@@ -24,8 +25,11 @@ from qilisdk.algorithms.algorithm import Algorithm
 from qilisdk.algorithms.quantum_reservoirs import QuantumReservoir
 from qilisdk.algorithms.variational_program import VariationalProgram
 from qilisdk.core.result import Result
+from qilisdk.digital import Barrier, ClassicalRegister, M
+from qilisdk.digital.classical_register import DEFAULT_REGISTER
 from qilisdk.functionals.analog_evolution import AnalogEvolution
 from qilisdk.functionals.digital_propagation import DigitalPropagation
+from qilisdk.functionals.functional_result import FunctionalResult
 from qilisdk.readout import (
     E,
     ExpectationReadout,
@@ -44,8 +48,8 @@ from qilisdk.readout.readout_result import ReadoutCompositeResults
 if TYPE_CHECKING:
     from qilisdk.algorithms.variational_program_result import VariationalProgramResult
     from qilisdk.core import QTensor
+    from qilisdk.digital import Circuit
     from qilisdk.functionals.functional import Functional, PrimitiveFunctional
-    from qilisdk.functionals.functional_result import FunctionalResult
     from qilisdk.noise import NoiseModel
 
 
@@ -138,7 +142,9 @@ class Backend(ABC):
             NotImplementedError: If the backend does not support the given
                 functional type, or the noise model contains non-Markovian
                 noise the backend cannot simulate.
-            ValueError: If the readout specification is empty.
+            ValueError: If the readout specification is empty, or the backend
+                returns a different number of intermediate results than the
+                circuit has blocks of mid-circuit measurements.
         """
         logger.debug("[Backend] Dispatching {} to {}", type(functional).__qualname__, type(self).__qualname__)
         handler = next((h for cls, h in self._handlers.items() if isinstance(functional, cls)), None)
@@ -163,7 +169,68 @@ class Backend(ABC):
             result = cast("Algorithm", functional)._execute(self, readout)  # ruff: ignore[private-member-access]
         if isinstance(result, Result):
             result.execution_time = perf_counter() - start
+
+        if isinstance(functional, DigitalPropagation) and isinstance(result, FunctionalResult):
+            expand_samples = next((ro.expand_samples for ro in readout_list if isinstance(ro, SamplingReadout)), True)
+            # Barriers have no effect, so measurements on either side of one belong to the same block
+            gates = [gate for gate in functional.circuit.gates if not isinstance(gate, Barrier)]
+            blocks = [
+                cast("list[M]", list(block)) for is_m, block in groupby(gates, lambda g: isinstance(g, M)) if is_m
+            ]
+            final_block = blocks.pop() if gates and isinstance(gates[-1], M) else []
+            steps = [(result.sampling, final_block)]
+            if result.intermediate_results:
+                # A backend may not report these, but if it does then there has to be one per mid-circuit block
+                steps.extend(
+                    (step.sampling, block) for step, block in zip(result.intermediate_results, blocks, strict=True)
+                )
+            for sampling, block in steps:
+                if sampling is not None:
+                    self._label_samples(sampling, functional.circuit, block, expand_samples=expand_samples)
         return result
+
+    @staticmethod
+    def _label_samples(
+        sampling: SamplingReadoutResult, circuit: Circuit, measurements: list[M], *, expand_samples: bool
+    ) -> None:
+        """
+        Turn the sampled qubits of a block of measurements into the classical registers that the block writes to.
+
+        Args:
+            sampling (SamplingReadoutResult): The samples of the qubits, modified in place.
+            circuit (Circuit): The circuit that was sampled.
+            measurements (list[M]): The block of measurements. If empty, every qubit is read into its own bit of the
+                ``"default"`` register.
+            expand_samples (bool): Whether to show the bits that the block does not write to as ``_``.
+        """
+        if not measurements:
+            everything = ClassicalRegister(circuit.nqubits, DEFAULT_REGISTER)
+            measurements = [M(*range(circuit.nqubits), onto=everything)]
+        # If several measurements write to the same bit, the last one wins
+        sources = {bit: q for gate in measurements for q, bit in zip(gate.target_qubits, gate.bits)}
+        written = {bit.register for bit in sources}
+        registers = [register for register in circuit.classical_registers if register in written] or list(written)
+        # Expanded bitstrings hold every qubit, the others only the measured ones in ascending order
+        measured = sorted({q for gate in measurements for q in gate.target_qubits})
+        expanded = len(next(iter(sampling.samples), "")) == circuit.nqubits
+        position = {q: q if expanded else i for i, q in enumerate(measured)}
+        shown = [[bit for bit in register if expand_samples or bit in sources] for register in registers]
+        # Bits that are not written read the "_" appended to each bitstring
+        positions = [[position.get(sources.get(bit, -1), -1) for bit in bits] for bits in shown]
+        samples: dict[str, int] = {}
+        probabilities: dict[str, float] = {}
+        for bitstring, count in sampling.samples.items():
+            key = " ".join("".join((bitstring + "_")[i] for i in register) for register in positions)
+            samples[key] = samples.get(key, 0) + count
+        for bitstring, probability in sampling.probabilities.items():
+            key = " ".join("".join((bitstring + "_")[i] for i in register) for register in positions)
+            probabilities[key] = probabilities.get(key, 0.0) + probability
+        # Keep the outcomes of the qubits for anything that needs them, whichever bits they were stored in
+        sampling._qubit_samples = sampling.samples  # ruff: ignore[private-member-access]
+        sampling._qubit_probabilities = sampling.probabilities  # ruff: ignore[private-member-access]
+        sampling._samples = samples  # ruff: ignore[private-member-access]
+        sampling._probabilities = probabilities  # ruff: ignore[private-member-access]
+        sampling._bits = tuple(bit for bits in shown for bit in bits)  # ruff: ignore[private-member-access]
 
     def _execute_digital_propagation(
         self, functional: DigitalPropagation, readout: list[ReadoutMethod]

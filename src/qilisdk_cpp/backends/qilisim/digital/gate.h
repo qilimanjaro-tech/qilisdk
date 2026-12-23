@@ -28,6 +28,8 @@ class Gate {
     std::vector<int> control_qubits;
     std::vector<int> target_qubits;
     std::vector<std::pair<std::string, double>> parameters;
+    // Only meaningful for measurements: whether they collapse the state of the measured qubits
+    bool collapse = true;
     int permute_bits(int index, const std::vector<int>& perm) const;
     Triplets tensor_product(Triplets& A, Triplets& B, int B_width) const;
     SparseMatrix base_to_full(const SparseMatrix& base_gate, int num_qubits, const std::vector<int>& control_qubits, const std::vector<int>& target_qubits) const;
@@ -40,6 +42,8 @@ class Gate {
     std::vector<int> get_control_qubits() const;
     bool is_normalized() const;
     std::vector<std::pair<std::string, double>> get_parameters() const;
+    bool get_collapse() const { return collapse; }
+    void set_collapse(bool value) { collapse = value; }
     std::string get_name() const;
     std::string get_id() const;
     SparseMatrix get_base_matrix() const;

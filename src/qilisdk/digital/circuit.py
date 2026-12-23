@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import random
 from copy import deepcopy
-from typing import TYPE_CHECKING, Callable, Iterable
+from typing import TYPE_CHECKING, Callable, Iterable, overload
 
 import numpy as np
 from loguru import logger
@@ -28,8 +28,9 @@ from qilisdk.utils.hashing import hash as qili_hash
 from qilisdk.utils.visualization import CircuitStyle
 from qilisdk.yaml import yaml
 
+from .classical_register import DEFAULT_REGISTER, Bit, ClassicalRegister
 from .exceptions import QubitOutOfRangeError
-from .gates import CNOT, RY, RZ, Barrier, BasicGate, Gate, Modified, _reject_analog_object
+from .gates import CNOT, RY, RZ, Barrier, BasicGate, Gate, M, Modified, _reject_analog_object
 
 if TYPE_CHECKING:
     from qilisdk.analog.hamiltonian import Hamiltonian
@@ -142,6 +143,115 @@ class Circuit(Parameterizable):
         """
         return self._nqubits
 
+    def __setstate__(self, state: dict) -> None:
+        self.__dict__.update(state)
+        # Measurements serialized before they stored their bits get those of the default register
+        if any(isinstance(gate, M) and not gate.bits for gate in self._gates):
+            self._gates = [self._assign_bits(gate) if isinstance(gate, M) else gate for gate in self._gates]
+
+    @property
+    def classical_registers(self) -> tuple[ClassicalRegister, ...]:
+        """
+        Retrieve the classical registers that the circuit's measurements store their outcomes in.
+
+        Returns:
+            tuple[ClassicalRegister, ...]: The registers, in the order in which the circuit first uses them.
+        """
+        return tuple(dict.fromkeys(bit.register for gate in self.gates if isinstance(gate, M) for bit in gate.bits))
+
+    @overload
+    def get_classical_register(self, name: str = ..., index: None = ...) -> ClassicalRegister: ...
+    @overload
+    def get_classical_register(self, name: str = ..., *, index: int) -> Bit: ...
+    @overload
+    def get_classical_register(self, name: str, index: int) -> Bit: ...
+    def get_classical_register(self, name: str = DEFAULT_REGISTER, index: int | None = None) -> ClassicalRegister | Bit:
+        """
+        Retrieve one of the circuit's classical registers by name, or one of its bits.
+
+        The ``"default"`` register always exists, with one bit per qubit. A transpiled circuit can have fewer, as it
+        keeps the bits of the original one until a measurement needs more. Any other register joins the circuit the
+        first time a measurement stores into it.
+
+        Args:
+            name (str): The name of the register. Defaults to ``"default"``.
+            index (int | None): The index of a bit of the register. Defaults to None, for the whole register.
+
+        Returns:
+            ClassicalRegister | Bit: The register, or its bit at ``index`` if given.
+
+        Raises:
+            ValueError: If no measurement of the circuit stores into a register with that name.
+        """
+        register = self._find_register(name)
+        if register is None:
+            if name != DEFAULT_REGISTER:
+                known = [register.name for register in self.classical_registers]
+                raise ValueError(f"The circuit has no classical register named '{name}', only {known}.")
+            register = ClassicalRegister(self.nqubits, DEFAULT_REGISTER)
+        return register if index is None else register[index]
+
+    def _find_register(self, name: str) -> ClassicalRegister | None:
+        """
+        Look up a register among the bits that the circuit's measurements store into.
+
+        Args:
+            name (str): The name of the register.
+
+        Returns:
+            ClassicalRegister | None: The register, or None if no measurement uses it.
+        """
+        # From the end, where a register is most likely to have been used last
+        bits = (bit for gate in reversed(self._gates) if isinstance(gate, M) for bit in gate.bits)
+        return next((bit.register for bit in bits if bit.register.name == name), None)
+
+    def _assign_bits(self, measurement: M) -> M:
+        """
+        Give a measurement the bits it stores into, checking that they fit the registers of the circuit.
+
+        If the ``"default"`` register is too small for the measurement then it grows, which also updates the
+        measurements that are already in the circuit.
+
+        Args:
+            measurement (M): The measurement being added to the circuit.
+
+        Returns:
+            M: The measurement, or one onto the ``"default"`` register if it was not given any bits.
+
+        Raises:
+            ValueError: If a register has the same name as another of the circuit but a different size, unless it is
+                the ``"default"`` one.
+        """
+        if not measurement.bits and measurement.qubits:
+            default = self.get_classical_register()
+            if max(measurement.qubits) >= default.nbits:
+                default = ClassicalRegister(self.nqubits, DEFAULT_REGISTER)
+            measurement = M(
+                *measurement.qubits, onto=[default[q] for q in measurement.qubits], collapse=measurement.collapse
+            )
+        known: dict[str, ClassicalRegister] = {}
+        defaults: set[ClassicalRegister] = set()
+        for register in dict.fromkeys(bit.register for bit in measurement.bits):
+            if register.name == DEFAULT_REGISTER:
+                defaults |= {register, self._find_register(DEFAULT_REGISTER) or register}
+                continue
+            existing = known.setdefault(register.name, self._find_register(register.name) or register)
+            if existing != register:
+                raise ValueError(
+                    f"The circuit already has a classical register named '{register.name}' with {existing.nbits} "
+                    f"bits, so it can't also have one with {register.nbits}."
+                )
+        if len(defaults) > 1:
+            largest = max(defaults, key=len)
+
+            def resize(gate: M) -> M:
+                bits = [largest[bit.index] if bit.register.name == DEFAULT_REGISTER else bit for bit in gate.bits]
+                return M(*gate.qubits, onto=bits, collapse=gate.collapse)
+
+            self._gates[:] = [resize(gate) if isinstance(gate, M) else gate for gate in self._gates]
+            measurement = resize(measurement)
+        return measurement
+
     @property
     def nparameters(self) -> int:
         """
@@ -251,6 +361,7 @@ class Circuit(Parameterizable):
         Raises:
             NotAGateError: If the object to be added is an analog object rather than a gate.
             QubitOutOfRangeError: If any qubit index used by the gate is not within the circuit's qubit range.
+            ValueError: If a measurement stores into a register with the name of another of a different size.
         """
         logger.trace("[Circuit] Adding gate: {}", gate)
         _reject_analog_object(gate, _REJECT_TARGET)
@@ -259,6 +370,8 @@ class Circuit(Parameterizable):
             gate = Barrier(*range(self.nqubits))
         if any(qubit < 0 or qubit >= self.nqubits for qubit in gate.qubits):
             raise QubitOutOfRangeError
+        if isinstance(gate, M):
+            gate = self._assign_bits(gate)
 
         self._parse_params(gate)
         self._gates.append(gate)
@@ -291,6 +404,7 @@ class Circuit(Parameterizable):
         Raises:
             NotAGateError: If the object to be inserted is an analog object rather than a gate.
             QubitOutOfRangeError: If any qubit index used by the gate is not within the circuit's qubit range.
+            ValueError: If a measurement stores into a register with the name of another of a different size.
         """
         _reject_analog_object(gate, _REJECT_TARGET)
         # A barrier created without any qubits spans every qubit of the circuit
@@ -298,6 +412,8 @@ class Circuit(Parameterizable):
             gate = Barrier(*range(self.nqubits))
         if any(qubit < 0 or qubit >= self.nqubits for qubit in gate.qubits):
             raise QubitOutOfRangeError
+        if isinstance(gate, M):
+            gate = self._assign_bits(gate)
 
         logger.trace("[Circuit] Inserting gate: {} at index: {}", gate, index)
         self._parse_params(gate)
@@ -334,11 +450,16 @@ class Circuit(Parameterizable):
     def append(self, circuit: Circuit) -> None:
         """Append circuit elements at the end of the current circuit.
 
+        Classical registers with the same name and size are shared between both circuits. The ``"default"`` registers are
+        always shared, taking the larger size.
+
         Args:
             circuit (Circuit): The circuit to be appended.
 
         Raises:
-            QubitOutOfRangeError: If the appended circuit acts on more qubits than the current circuit.
+            QubitOutOfRangeError: If the appended circuit has a different number of qubits from the current circuit.
+            ValueError: If both circuits have a classical register with the same name but a different size, unless it is
+                the ``"default"`` one.
         """
         logger.trace("[Circuit] Appending circuit: {}", circuit)
         if circuit.nqubits != self.nqubits:
@@ -352,11 +473,16 @@ class Circuit(Parameterizable):
     def prepend(self, circuit: Circuit) -> None:
         """Prepend circuit elements to the beginning of the current circuit.
 
+        Classical registers with the same name and size are shared between both circuits. The ``"default"`` registers are
+        always shared, taking the larger size.
+
         Args:
             circuit (Circuit): The circuit to be prepended.
 
         Raises:
-            QubitOutOfRangeError: If the circuit to be prepended acts on more qubits than the current circuit.
+            QubitOutOfRangeError: If the circuit to be prepended has a different number of qubits from the current circuit.
+            ValueError: If both circuits have a classical register with the same name but a different size, unless it is
+                the ``"default"`` one.
         """
         logger.trace("[Circuit] Prepending circuit: {}", circuit)
         if circuit.nqubits != self.nqubits:
@@ -483,18 +609,24 @@ class Circuit(Parameterizable):
         logger.trace("[Circuit] Checking equality of circuit with {}.", other)
         if not isinstance(other, Circuit):
             return NotImplemented
-        if self.nqubits != other.nqubits:
+        if self.nqubits != other.nqubits or self.classical_registers != other.classical_registers:
             return False
         if len(self.gates) != len(other.gates):
             return False
         return all(g1 == g2 for g1, g2 in zip(self.gates, other.gates))
 
     def __hash__(self) -> int:
-        h = qili_hash((self.nqubits, tuple(self.gates)))
+        h = qili_hash((self.nqubits, [(r.name, r.nbits) for r in self.classical_registers], tuple(self.gates)))
         logger.trace("[Circuit] Hashing circuit: {}", h)
         return h
 
-    def draw(self, style: CircuitStyle | None = None, filepath: str | None = None) -> None:
+    def draw(
+        self,
+        style: CircuitStyle | None = None,
+        filepath: str | None = None,
+        *,
+        force_classical_registers: bool = False,
+    ) -> None:
         """
         Render this circuit with Matplotlib and optionally save it to a file.
 
@@ -507,13 +639,18 @@ class Circuit(Parameterizable):
                 If not provided, the default :class:`CircuitStyle` is used.
             filepath (str | None): Destination file path for the rendered figure.
                 If ``None``, the figure is not saved.
+            force_classical_registers (bool): Whether to always draw a wire for every classical bit. By default
+                they are only drawn when a measurement stores a qubit onto anything other than its own bit of the
+                ``"default"`` register.
         """
         logger.debug("[Circuit] Drawing circuit with style: {} and filepath: {}", style, filepath)
         from qilisdk.utils.visualization.circuit_renderers import (  # ruff:ignore[import-outside-top-level]
             MatplotlibCircuitRenderer,
         )
 
-        renderer = MatplotlibCircuitRenderer(self, style=style or CircuitStyle())
+        renderer = MatplotlibCircuitRenderer(
+            self, style=style or CircuitStyle(), force_classical_registers=force_classical_registers
+        )
         renderer.plot()
         if filepath:
             renderer.save(filepath)

@@ -88,3 +88,11 @@ result is more compact but ambiguous unless you know the measurement configurati
 if there were mid-circuit measurements, since you might measure just qubit 1 early on and then just qubit 2 later, so the 
 position of the underscore would indicate which qubits were measured at each step.
 
+Strictly, each position of a sample is a bit of one of the circuit's classical registers, and an underscore marks a bit
+that no measurement writes to. By default there is a single register with one bit per qubit and each measurement writes
+to the bit of its own qubit, so the positions match the qubits as above. Several registers are separated by spaces, and
+``get_samples(register="name")`` returns only one of them. See :ref:`classical_registers` for details.
+
+To get the samples in qubit order whichever bits the outcomes were stored in, use ``result.sampling.qubit_samples`` or
+``result.sampling.qubit_probabilities``.
+
