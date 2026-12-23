@@ -19,12 +19,14 @@ from loguru_caplog import loguru_caplog as caplog  # ruff: ignore[unused-import]
 
 pytest.importorskip("cudaq", reason="CUDA noise tests require the 'cudaq' optional dependency")
 
+from qilisdk.algorithms import ReadoutMitigation
 from qilisdk.analog import PauliX as pauli_x
 from qilisdk.analog import Schedule
 from qilisdk.backends.cudaq_backend import _SWAP_OP_NAME, CudaqBackend, _to_cuda_noise, cudaq
 from qilisdk.core import Parameter
 from qilisdk.core.qtensor import QTensor
-from qilisdk.digital import CNOT, CZ, RX, SWAP, U1, Circuit, X
+from qilisdk.digital import CNOT, CZ, RX, SWAP, U1, Circuit, M, X
+from qilisdk.functionals import DigitalPropagation
 from qilisdk.noise import (
     AmplitudeDamping,
     BitFlip,
@@ -38,6 +40,7 @@ from qilisdk.noise import (
     PhaseFlip,
     ReadoutAssignment,
 )
+from qilisdk.readout import Readout
 
 
 def test_to_cuda_noise():
@@ -65,7 +68,73 @@ def test_handle_readout_errors():
     total_counts = sum(adjusted_results.values())
     assert total_counts == 100
     assert all(bitstring in ["00", "01", "10", "11"] for bitstring in adjusted_results)
-    assert adjusted_results["10"] == 100
+    # Qubit 0 reads its 0 correctly, while qubit 1 always misreads its 1
+    assert adjusted_results == {"00": 100}
+
+
+def test_handle_readout_errors_applies_each_qubit_its_own_rates():
+    cudaq_results = {"00": 100}
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=1.0, p10=0.0), qubits=[0])
+    adjusted_results = CudaqBackend._handle_readout_errors(cudaq_results, noise_model, nqubits=2)
+    assert adjusted_results == {"10": 100}
+
+
+def test_handle_readout_errors_maps_bits_to_the_measured_qubits():
+    # Qubits 0 and 2 of 3 are measured, so the bitstrings have two bits, the second being qubit 2
+    cudaq_results = {"00": 100}
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=1.0, p10=0.0), qubits=[2])
+    noise_model.add(ReadoutAssignment(p01=1.0, p10=0.0), qubits=[1])
+    adjusted_results = CudaqBackend._handle_readout_errors(
+        cudaq_results, noise_model, nqubits=3, measured_qubits=[2, 0]
+    )
+    assert adjusted_results == {"01": 100}
+
+
+@pytest.mark.parametrize("measure", [False, True])
+def test_readout_errors_flip_the_noisy_qubit(measure):
+    circuit = Circuit(3)
+    circuit.add(X(0))
+    if measure:
+        circuit.add(M(0, 2))
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=1.0, p10=0.0), qubits=[2])
+    result = CudaqBackend(noise_model=noise_model).execute(
+        DigitalPropagation(circuit), Readout().with_sampling(nshots=100)
+    )
+    assert result.get_samples() == ({"1_1": 100} if measure else {"101": 100})
+
+
+@pytest.mark.parametrize("measure", [False, True])
+def test_readout_mitigation_corrects_per_qubit_errors(measure):
+    circuit = Circuit(3)
+    circuit.add([X(0), RX(1, theta=1.0)])
+    if measure:
+        circuit.add(M(0, 2))
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=0.05, p10=0.1))
+    noise_model.add(ReadoutAssignment(p01=0.3, p10=0.0), qubits=[0])
+    noise_model.add(ReadoutAssignment(p01=0.2, p10=0.0), qubits=[2])
+    readout = Readout().with_sampling(nshots=50_000)
+
+    ideal = CudaqBackend().execute(DigitalPropagation(circuit), readout).get_probabilities()
+    result = CudaqBackend(noise_model=noise_model, seed=1).execute(
+        ReadoutMitigation(DigitalPropagation(circuit)), readout
+    )
+
+    for bitstring in set(ideal) | set(result.get_probabilities()):
+        assert abs(result.get_probabilities().get(bitstring, 0) - ideal.get(bitstring, 0)) < 0.02
+
+
+def test_handle_readout_errors_takes_the_larger_of_global_and_per_qubit_rates():
+    cudaq_results = {"00": 100}
+    noise_model = NoiseModel()
+    noise_model.add(ReadoutAssignment(p01=1.0, p10=0.0))
+    # Smaller than the global rate, so like on QiliSim it does not lower the error of qubit 1
+    noise_model.add(ReadoutAssignment(p01=0.0, p10=0.0), qubits=[1])
+    adjusted_results = CudaqBackend._handle_readout_errors(cudaq_results, noise_model, nqubits=2)
+    assert adjusted_results == {"11": 100}
 
 
 def test_no_readout_errors():
