@@ -1354,9 +1354,8 @@ class OpenQasmParser:
             qasm_gate_name = _OPENQASM3_NAMES.get(type(base_gate))
             if qasm_gate_name is None:
                 raise UnsupportedGateError(f"Cannot express the {gate.name} gate in OpenQASM 3.0.")
-            qasm_parameter_str = ""
-            if base_gate.is_parameterized:
-                qasm_parameter_str = "(" + ", ".join([str(param) for param in base_gate.get_parameter_values()]) + ")"
+            qasm_parameters = ", ".join([str(param) for param in base_gate.get_parameter_values()])
+            qasm_parameter_str = f"({qasm_parameters})" * base_gate.is_parameterized
             qasm_qubits_str = ", ".join([f"q[{qb}]" for qb in control_qubits + base_gate.qubits])
             qasm3 += f"{qasm_modifier_str}{qasm_gate_name}{qasm_parameter_str} {qasm_qubits_str};\n"
         return qasm3.strip()
