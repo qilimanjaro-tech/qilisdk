@@ -62,6 +62,15 @@ def test_nvidia_lib_dirs_collects_existing_lib_dir(monkeypatch, tmp_path):
     assert str(lib_dir) in dirs
 
 
+def test_nvidia_lib_dirs_finds_cuda13_layout(monkeypatch, tmp_path):
+    # The CUDA 13 wheels all install to nvidia/cu13/lib rather than nvidia/<component>/lib.
+    lib_dir = tmp_path / "lib"
+    lib_dir.mkdir()
+    spec = type("Spec", (), {"submodule_search_locations": [str(tmp_path)]})()
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: spec if name == "nvidia.cu13" else None)
+    assert _gpu._nvidia_lib_dirs() == [str(lib_dir)]
+
+
 # --- preload_cuda_libraries() ---
 
 
