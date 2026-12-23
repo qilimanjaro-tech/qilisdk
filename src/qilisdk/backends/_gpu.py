@@ -35,6 +35,8 @@ _NVIDIA_COMPONENTS: tuple[str, ...] = (
     "nvidia.cusparse",
     "nvidia.cublas",
     "nvidia.cusolver",
+    # the CUDA 13 wheels all share a single directory
+    "nvidia.cu13",
 )
 
 _preloaded = False
