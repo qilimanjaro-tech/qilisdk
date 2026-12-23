@@ -42,6 +42,8 @@ from qilisdk.readout import (
 from qilisdk.readout.readout_result import ReadoutCompositeResults
 
 if TYPE_CHECKING:
+    from qilisdk.algorithms.shors_algorithm import ShorsAlgorithm
+    from qilisdk.algorithms.shors_algorithm_result import ShorsAlgorithmResult
     from qilisdk.algorithms.variational_program_result import VariationalProgramResult
     from qilisdk.core import QTensor
     from qilisdk.functionals.functional import Functional, PrimitiveFunctional
@@ -110,6 +112,9 @@ class Backend(ABC):
 
     @overload
     def execute(self, functional: PrimitiveFunctional, readout: Readout[S, E, T]) -> FunctionalResult[S, E, T]: ...
+
+    @overload
+    def execute(self, functional: ShorsAlgorithm, readout: Readout[Any, Any, Any]) -> ShorsAlgorithmResult: ...
 
     @overload
     def execute(self, functional: Algorithm, readout: Readout[Any, Any, Any]) -> Result: ...
