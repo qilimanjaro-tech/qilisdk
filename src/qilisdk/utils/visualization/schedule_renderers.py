@@ -15,11 +15,14 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Final, cast
 
 import matplotlib.pyplot as plt
+import numpy as np
 from loguru import logger
 from matplotlib.figure import Figure
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.transforms import offset_copy
 
 from qilisdk.analog.hamiltonian import Hamiltonian
 
@@ -28,11 +31,15 @@ if TYPE_CHECKING:
     from qilisdk.core import QTensor
     from qilisdk.core.types import Number
 
+from qilisdk.utils.visualization.decorations import decorate_title, emoji_image
 from qilisdk.utils.visualization.style import ScheduleStyle
 
 
 class MatplotlibScheduleRenderer:
     """Render a Schedule using matplotlib, with theme support."""
+
+    # Height (points) of the theme's emoji along the schedule
+    _EMOJI_HEIGHT: Final = 24
 
     def __init__(
         self,
@@ -60,30 +67,39 @@ class MatplotlibScheduleRenderer:
         self.ax.set_facecolor(facecolor)
         if hasattr(self.ax, "figure"):
             self.ax.figure.set_facecolor(facecolor)
+        for spine in self.ax.spines.values():
+            spine.set_edgecolor(theme.border)
 
         if style.grid:
             grid_style = dict(style.grid_style)
             if "color" not in grid_style:
-                grid_style["color"] = theme.surface_muted
+                grid_style["color"] = theme.surface
             self.ax.grid(**grid_style)
-        leg = self.ax.legend(
-            loc=cast("Any", style.legend_loc),
-            fontsize=style.legend_fontsize,
-            frameon=style.legend_frame,
-            facecolor=legend_facecolor,
-            edgecolor=legend_edgecolor,
+        # Only lines with a label are listed, and with none there is no legend to draw
+        handles, _ = self.ax.get_legend_handles_labels()
+        leg = (
+            self.ax.legend(
+                loc=cast("Any", style.legend_loc),
+                fontsize=style.legend_fontsize,
+                frameon=style.legend_frame,
+                facecolor=legend_facecolor,
+                edgecolor=legend_edgecolor,
+            )
+            if handles
+            else None
         )
         # Set legend text color to match theme text color
         if leg:
             for text in leg.get_texts():
                 text.set_color(legend_text_color)
-        self.ax.set_title(
+        title = self.ax.set_title(
             self.style.title or "Schedule",
             fontsize=style.title_fontsize,
             color=title_color,
             fontweight=style.fontweight,
             family=style.fontfamily,
         )
+        decorate_title(self.ax, title, theme)
         self.ax.set_xlabel(
             style.xlabel,
             fontsize=style.label_fontsize,
@@ -162,9 +178,56 @@ class MatplotlibScheduleRenderer:
                 **line_style,  # ty:ignore[invalid-argument-type]
             )
 
+        if theme.schedule_emoji and hamiltonians:
+            self._draw_emoji_along(np.asarray(times, dtype=float), np.real(plots[list(hamiltonians)[-1]]))
+
         self.setup_axes()
 
         plt.draw()
+
+    def _draw_emoji_along(self, times: np.ndarray, values: np.ndarray) -> None:
+        """
+        Draw the theme's stacks of schedule emoji in a row along a line, standing on it, with a line joining them.
+
+        Args:
+            times: The times the line is drawn at.
+            values: The values of the line.
+        """
+        stacks = self.style.theme.schedule_emoji
+        # Without an emoji font there is nothing for the joining line to join
+        if any(emoji_image(emoji) is None for stack in stacks for emoji in stack):
+            return
+        span = times[-1] - times[0]
+        # From a fifth of the way along, each a little after the last
+        stops = times[0] + span * (0.2 + 0.07 * np.arange(len(stacks)))
+        for stack, t in zip(stacks, stops, strict=True):
+            for level, emoji in enumerate(stack):
+                image = cast("np.ndarray", emoji_image(emoji))
+                # Emoji animals face left, so they are turned to lead the row along the line
+                self.ax.add_artist(
+                    AnnotationBbox(
+                        OffsetImage(image[:, ::-1], zoom=self._EMOJI_HEIGHT / image.shape[0]),
+                        (t, np.interp(t, times, values)),
+                        xybox=(0, level * self._EMOJI_HEIGHT / 2),
+                        boxcoords="offset points",
+                        box_alignment=(0.5, 0.0),
+                        frameon=False,
+                        pad=0,
+                        zorder=5,
+                    )
+                )
+        # The joining line follows the line, halfway up the emoji
+        joining = np.linspace(stops[0], stops[-1], 50)
+        self.ax.plot(
+            joining,
+            np.interp(joining, times, values),
+            color=self.style.theme.on_background,
+            lw=0.8,
+            transform=offset_copy(
+                self.ax.transData, fig=self.ax.get_figure(root=True), y=self._EMOJI_HEIGHT / 2, units="points"
+            ),
+            zorder=3,
+        )
 
     # thin wrapper
     def save(self, filename: str) -> None:
@@ -177,7 +240,7 @@ class MatplotlibScheduleRenderer:
         if isinstance(self.ax.figure, Figure):
             self.ax.figure.savefig(filename, bbox_inches="tight")
 
-    def show(self) -> None:  # ruff: ignore[no-self-use]
+    def show(self) -> None:  # ruff: ignore[unused-self]
         """Show the current figure."""
 
         plt.show()
@@ -274,7 +337,7 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
 
     def plot(self, ax: plt.Axes | None = None) -> None:
         """
-        Plot the schedule coefficients for each Hamiltonian over time.
+        Plot the lowest eigenvalues of the schedule's total Hamiltonian over time.
 
         Args:
             ax (plt.Axes | None): The matplotlib axes to plot on, replacing the renderer's axes. Default is None.
@@ -289,25 +352,15 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
 
         logger.debug("[ScheduleRenderer] Rendering eigenvalue schedule with {} levels", self.levels)
 
-        plots: dict[str, list[Number]] = {}
-        hamiltonians: dict[str, Hamiltonian] = self.schedule.hamiltonians
         times = self.schedule.tlist
-        for h in hamiltonians:
-            coef = self.schedule.coefficients[h]
-            plots[h] = [coef[float(t)] for t in times]
 
-        n_hams = len(hamiltonians)
-        grad_colors = self.gradient_colors(theme.primary, theme.accent, n_hams)
-
-        # Plot the eigenvalues of the full Hamiltonian as solid lines
+        # The eigenvalues of the full Hamiltonian, drawn dashed
         full_eigenvalues, full_eigenstates = self.schedule.eig(self.levels)
         actual_expectation_values = self._calculate_expectation_values()
 
         min_eigenvalue = min(min(evs) for evs in full_eigenvalues)
         max_eigenvalue = max(max(evs) for evs in full_eigenvalues)
         eigen_range = max_eigenvalue - min_eigenvalue
-
-        color = grad_colors[-1] if grad_colors else theme.accent
 
         # We have the eigenvalues as a list of lists (one list per time step),
         # but we want to plot each eigenvalue trajectory over time, so we need to transpose the list of lists
@@ -317,8 +370,9 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
             new_eigenvalues.append([full_eigenvalues[j][i] for j in range(len(full_eigenvalues))])
         full_eigenvalues = new_eigenvalues
 
-        # only show the id for the first one
-        for idx, evs in enumerate(full_eigenvalues):
+        # From the lowest eigenvalue in the primary colour to the highest in the accent, labelling only the lowest
+        colors = self.gradient_colors(theme.primary, theme.accent, len(full_eigenvalues))
+        for idx, (evs, color) in enumerate(zip(full_eigenvalues, colors, strict=True)):
             label = "Eigenvalues" if idx == 0 and self.intermediate_states else None
             self.ax.plot(
                 times,
@@ -328,13 +382,16 @@ class MatplotlibEigenvalueRenderer(MatplotlibScheduleRenderer):
                 color=color,
             )
 
+        if theme.schedule_emoji:
+            self._draw_emoji_along(np.asarray(times, dtype=float), np.asarray(full_eigenvalues[0]))
+
         if self.intermediate_states and actual_expectation_values:
             self.ax.plot(
                 times,
                 actual_expectation_values,
                 label="State Expectation Value",
                 linestyle="-",
-                color="black",
+                color=theme.on_background,
                 zorder=10,
             )
 
